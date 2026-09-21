@@ -42,12 +42,32 @@ each pin). Copy it as Markdown or download it.
 
 ## Motor driver schemes
 
-On the **Drive & Motors** tab, the motor-driver type sets how many pins each motor needs:
+On the **Drive & Motors** tab, the motor-driver type sets how many pins each motor needs — and
+on a microcontroller, pins are the budget that runs out first.
 
-| Driver | Pins per motor | Notes |
+| Driver | Pins per motor | How it steers |
 |---|---|---|
-| **GENERIC_2_IN** (L298N, TB6612 with STBY, VNH5019) | 3 — PWM enable + IN A + IN B | Recommended for beginners |
-| **BTS7960 / DRV8833** | 2 — dual PWM (RPWM + LPWM), no enable pin | |
+| **BTS7960** (also DRV8833 and the Waveshare board's TB6612) — **recommended** | **2** | IN A and IN B carry the **complementary PWM**: one side drives, the other rests, and swapping them reverses the motor |
+| **GENERIC_2_IN** (L298N, TB6612 with STBY, VNH5019) | **3** | IN A and IN B are plain direction lines and a third pin carries the PWM |
+| **GENERIC_1_IN** | 2 | one direction line and one PWM |
+| **ESC** | 1 | a servo-style pulse; brushless controllers |
+
+**Prefer BTS7960: it is two pins per motor instead of three.** On a 4-wheel robot that is
+**8 GPIOs instead of 12**, and the four you save are usually the four you need for the I2C bus,
+the LiDAR UART or the sonar pair. On a Pico or an ESP32 DevKit that difference decides whether
+a mecanum build fits at all.
+
+> [!NOTE]
+> In the two-PWM scheme the config's **`pwm` pin is not a PWM pin**. If you give one, the
+> firmware treats it as the driver's **enable** — a BTS7960 module's R_EN/L_EN, or the
+> Waveshare TB6612's PWMA/PWMB — and simply holds it HIGH for as long as the motor exists.
+> Because it is one level rather than a signal, **several motors may share one enable GPIO**,
+> and the pin checker allows that deliberately: a shared enable is one ⚠ row on the wiring
+> chart, not four collisions. Leave it at `-1` on a module whose enable is already tied high
+> in hardware.
+
+Whichever you pick, it is an env key (`motor_driver`), so changing driver is a 4 KB write and a
+re-wire — not a rebuild.
 
 ## Wheel-order convention
 
