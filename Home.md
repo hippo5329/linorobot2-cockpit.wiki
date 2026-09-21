@@ -51,15 +51,15 @@ flowchart LR
 
 | If you want to… | Go to |
 |---|---|
-| Install it and open the UI | [[Installation & Docker|Installation-and-Docker]] |
-| Understand the one-click flow | [[The One-Click Pipeline|The-One-Click-Pipeline]] |
-| Learn the Web UI, tab by tab | [[Web UI Guide|Web-UI-Guide]] |
-| Try it with no robot wired | [[Fake Mode & the Bare Module|Fake-Mode-and-the-Bare-Module]] |
-| Wire a real board safely | [[Pin Matrix & Wiring|Pin-Matrix-and-Wiring]] |
-| Know how config reaches the board | [[The Env Partition & Prebuilt Images|The-Env-Partition-and-Prebuilt-Images]] |
-| Calibrate an ESP32's battery ADC | [[ADC Calibration (ESP32)|ADC-Calibration-ESP32]] |
-| Run two robots on one network | [[Multi-Robot Namespacing|Multi-Robot-Namespacing]] |
-| Fix something that went wrong | [[Troubleshooting|Troubleshooting]] |
+| Install it and open the UI | [[Installation & Docker\|Installation-and-Docker]] |
+| Understand the one-click flow | [[The One-Click Pipeline\|The-One-Click-Pipeline]] |
+| Learn the Web UI, tab by tab | [[Web UI Guide\|Web-UI-Guide]] |
+| Try it with no robot wired | [[Fake Mode & the Bare Module\|Fake-Mode-and-the-Bare-Module]] |
+| Wire a real board safely | [[Pin Matrix & Wiring\|Pin-Matrix-and-Wiring]] |
+| Know how config reaches the board | [[The Env Partition & Prebuilt Images\|The-Env-Partition-and-Prebuilt-Images]] |
+| Calibrate an ESP32's battery ADC | [[ADC Calibration (ESP32)\|ADC-Calibration-ESP32]] |
+| Run two robots on one network | [[Multi-Robot Namespacing\|Multi-Robot-Namespacing]] |
+| Fix something that went wrong | [[Troubleshooting\|Troubleshooting]] |
 
 ---
 
@@ -69,7 +69,7 @@ flowchart LR
 |---|---|---|---|
 | Raspberry Pi Pico 2 / Pico 2 W | RP2350 | `pico2` / `pico2w` | Recommended for new builds |
 | Raspberry Pi Pico / Pico W | RP2040 | `pico` / `picow` | |
-| ESP32 DevKit | ESP32 | `esp32` | Battery ADC is linearisable — see [[ADC Calibration (ESP32)|ADC-Calibration-ESP32]] |
+| ESP32 DevKit | ESP32 | `esp32` | Battery ADC is linearisable — see [[ADC Calibration (ESP32)\|ADC-Calibration-ESP32]] |
 | ESP32-S3 | ESP32-S3 | `esp32s3` | Images shipped; on-hardware run tracked upstream |
 | Waveshare General Driver | ESP32 | `gendrv` | ESP32 over Wi-Fi; on-board motor driver |
 

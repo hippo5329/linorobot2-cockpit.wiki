@@ -21,11 +21,11 @@ the right are tools you reach when you need them.
 
 | # | Tab | What you do here |
 |---|---|---|
-| 1 | **Base & MCU** | Pick kinematics (2WD / 4WD / mecanum), wheel size, gearing, rated RPM; see the [[Fake Mode|Fake-Mode-and-the-Bare-Module]] preview card |
+| 1 | **Base & MCU** | Pick kinematics (2WD / 4WD / mecanum), wheel size, gearing, rated RPM; see the [[Fake Mode\|Fake-Mode-and-the-Bare-Module]] preview card |
 | 2 | **Drive & Motors** | Motor driver type (BTS7960, L298N/TB6612…), PID, motor invert |
 | 3 | **Sensors** | IMU, magnetometer, barometer, battery, sonar — real, fake, or absent |
-| 4 | **Pin Matrix** | Assign GPIOs; validation and the [[wiring chart|Pin-Matrix-and-Wiring]] |
-| 5 | **Hardware Tests** | Switch to a diagnostic application (an env write, not a reflash), monitor the serial console, [[ADC calibration|ADC-Calibration-ESP32]] with the curve drawn as a chart |
+| 4 | **Pin Matrix** | Assign GPIOs; validation and the [[wiring chart\|Pin-Matrix-and-Wiring]] |
+| 5 | **Hardware Tests** | Switch to a diagnostic application (an env write, not a reflash), monitor the serial console, [[ADC calibration\|ADC-Calibration-ESP32]] with the curve drawn as a chart |
 | 6 | **LiDAR / Scan** | LiDAR model and how the scan reaches ROS (serial, UDP, on-board topic) |
 | 7 | **Bringup** | Start/stop the ROS 2 stack; watch the topic rates |
 | 8 | **Teleop** | Drive the robot from the browser |
