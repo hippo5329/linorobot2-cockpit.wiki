@@ -25,12 +25,12 @@ the right are tools you reach when you need them.
 | 2 | **Drive & Motors** | Motor driver type (BTS7960, L298N/TB6612…), PID, motor invert |
 | 3 | **Sensors** | IMU, magnetometer, barometer, battery, sonar — real, fake, or absent |
 | 4 | **Pin Matrix** | Assign GPIOs; validation and the [[wiring chart|Pin-Matrix-and-Wiring]] |
-| 5 | **Hardware Tests** | Flash, monitor the serial console, [[ADC calibration|ADC-Calibration-ESP32]] |
+| 5 | **Hardware Tests** | Switch to a diagnostic application (an env write, not a reflash), monitor the serial console, [[ADC calibration|ADC-Calibration-ESP32]] with the curve drawn as a chart |
 | 6 | **LiDAR / Scan** | LiDAR model and how the scan reaches ROS (serial, UDP, on-board topic) |
 | 7 | **Bringup** | Start/stop the ROS 2 stack; watch the topic rates |
 | 8 | **Teleop** | Drive the robot from the browser |
 | 9 | **SLAM & Nav** | SLAM and Nav2 controls, goal sending |
-| 10 | **Operations** | 1-Click, autostart-on-boot, whole-stack start/stop |
+| 10 | **Operations** | 1-Click, autostart-on-boot, whole-stack start/stop. Its base-controller selector follows the **Robot** selector in the header, so the board it runs is the one the active robot names |
 
 ## The tool tabs
 

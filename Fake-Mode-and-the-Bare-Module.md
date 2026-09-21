@@ -8,11 +8,18 @@
 This is the cockpit's first-run promise. Flash a board with no wiring, and the firmware
 publishes:
 
-- **simulated odometry** — synthetic wheel-encoder ticks (`USE_FAKE_WHEEL`),
-- **a simulated 6-DOF IMU** — quaternion telemetry from the fake wheels
-  (`USE_FAKE_IMU`),
-- **a virtual room's LiDAR scan** — a 10×6 m room raycast from the robot's simulated pose
-  (`USE_FAKE_LD19`).
+- **simulated odometry** — software kinematics with motor inertia, driven by `/cmd_vel`
+  (`use_fake_wheel`),
+- **a simulated 6-DOF IMU** — acceleration and angular rate from the simulated heading, with
+  no I2C traffic at all (`use_fake_imu`, and `use_fake_mag` for the magnetometer),
+- **a virtual room's LiDAR scan** — a 10×6 m room with an interior wall, raycast from the
+  robot's simulated pose (`use_fake_ld19`),
+- optionally **a barometer** (`use_fake_env`) and **an ultrasonic range** (`use_fake_sonar`,
+  which also drives the firmware's forward safety stop).
+
+Every one of those is a key in the [env partition](The-Env-Partition-and-Prebuilt-Images), not
+a build switch: the config value is only the default a board falls back to when its env is
+blank. The same binary is a bench simulator or a real robot depending on a few bytes.
 
 So SLAM Toolbox maps the virtual room, Nav2 plans a path across it, and the map saver writes
 it — all on a board with nothing attached.
@@ -51,6 +58,23 @@ Set only that part's fields on its tab, press **Save robot settings**, and re-de
 half-built robot still flashes and runs — the parts you haven't wired stay simulated. Because
 it is [one image with the facts in the env](The-Env-Partition-and-Prebuilt-Images), most of
 these changes are a 4 KB env write, not a reflash.
+
+## Where the virtual room is raycast
+
+`use_fake_ld19` says the scan is simulated. It does **not** say which side simulates it, and
+the cockpit picks by looking at the wiring rather than at the config:
+
+- **A board whose emulated LD19 goes out a real serial bridge** — the Waveshare General Driver
+  emits it on `LIDAR_RXD` into a USB-serial adapter — is read by the **real LiDAR driver**.
+  That is the point of the bench: routing it to a host node would bypass the driver path under
+  test.
+- **A bare module** has one USB, for micro-ROS, and no second tty. The room is raycast on the
+  **robot computer** instead (`scripts/fake_laser_node.py`), so `/scan` arrives and SLAM and
+  Nav2 run on a board with nothing soldered to it.
+
+Both raycast from `geometry.laser.x`, so the scan and the `base_link → laser` transform agree
+whichever side produced it. You do not configure this; the launcher falls back to the host
+emulator only when the configured LiDAR port is genuinely absent.
 
 > [!NOTE]
 > Real-sensor tests do not want Fake Mode at all — configure only what is actually wired.

@@ -56,9 +56,16 @@ Each release publishes a flashable archive per board profile (`esp32-jazzy`, `pi
 and Docker images for the ROS 2 stack. The cockpit fetches the right one for your board:
 
 ```bash
-python3 scripts/fetch_prebuilt.py pico2            # the current release image for pico2
-python3 scripts/fetch_prebuilt.py esp32 --version rc-YYYYMMDD
+python3 scripts/fetch_prebuilt.py pico2-jazzy       # a profile always names its distro
+python3 scripts/fetch_prebuilt.py pico2             # a PlatformIO env is accepted too (jazzy)
+python3 scripts/fetch_prebuilt.py esp32-lyrical --version rc-YYYYMMDD
 ```
+
+Only the current release is kept published: an `rc-` candidate is superseded as soon as the
+next one is cut, and the old archives and Docker tags are removed so nothing can quietly fetch
+a stale image. The `VERSION` file ending in `-dev` — what a checkout of `main` carries — means
+"the newest published release, prereleases included", so you get the candidate during a freeze
+rather than a 404.
 
 > [!NOTE]
 > The image is fetched fresh on every run when the network allows; the cached copy is an

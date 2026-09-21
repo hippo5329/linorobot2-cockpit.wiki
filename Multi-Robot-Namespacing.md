@@ -49,6 +49,15 @@ On a single ESP32 the prefixed path was checked end to end: `/lino1/odom/unfilte
 lino1/left_wheel_link` and the EKF's `lino1/odom → lino1/base_footprint`. The default
 (no-prefix) layout is unchanged.
 
+Re-checked after the firmware moved its prefix buffer to the heap: with `lino1` in the env the
+board published `/lino1/cmd_vel`, `/lino1/imu/data_raw`, `/lino1/odom/unfiltered`,
+`/lino1/raw_scan` and `/lino1/sonar`, and nothing was dropped.
+
+If the firmware ever runs out of room to build a prefixed name it says so on the console —
+`[topic] no room to prefix "<name>" -- publishing it unprefixed` — rather than dropping the
+prefix quietly, because a silent drop would split one robot's graph across two namespaces. The
+buffer holds twenty names, which is more than the firmware publishes.
+
 > [!NOTE]
 > Running two full robots on one network is the last piece still to be exercised on a
 > two-robot bench; the single-robot prefixed path (board + SLAM + Nav2) is validated.

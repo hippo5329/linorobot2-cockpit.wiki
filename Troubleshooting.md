@@ -37,6 +37,15 @@ The pipeline's rate gate checks `/odom`, `/imu/data` and `/scan` before SLAM. If
   suite: `python3 scripts/drive_suite.py`. Perfect 50 Hz topics on a robot spinning in place
   is a real failure mode the rate gate cannot see.
 
+## `/scan` says NO DATA on a bare module
+
+A bare board has no LiDAR tty. If the run reports `/scan : NO DATA` while `/odom` and
+`/imu/data` are fine, check that your robot config really is a bare-module one: the host
+emulator takes over only when `use_fake_ld19` is set **and** the configured LiDAR port does not
+exist. A config that names a serial LiDAR port which happens to be absent used to leave the
+real driver dying on a missing device and SLAM waiting forever; it now falls back to the
+virtual room. See [[Fake Mode & the Bare Module|Fake-Mode-and-the-Bare-Module]].
+
 ## Nav2 says "Goal failed" but the pipeline passed
 
 The pipeline's Nav2 check passes on *a path planned around the obstacle and the base
