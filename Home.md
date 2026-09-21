@@ -15,6 +15,25 @@ It sits on top of two upstream projects and ties them together:
 - **[linorobot2](https://github.com/linorobot/linorobot2)** — the host-side ROS 2 stack
   (EKF, SLAM Toolbox, Nav2). The cockpit ships it as a Docker image.
 
+### Forks we maintain
+
+Three dependencies are our own forks, and none of them is cosmetic. If you install without
+Docker, take these rather than upstream — the prebuilt images and the Docker image already do.
+
+- **[hippo5329/micro_ros_platformio](https://github.com/hippo5329/micro_ros_platformio)** —
+  builds the micro-ROS library the firmware links against. Its per-distro recipe clones the
+  micro-ROS repositories **by branch** at build time, so an unpinned branch silently changes
+  what you build; ours pins each repository to its own distro's branch. Upstream is not
+  developing this package, so it is on us.
+- **[hippo5329/ldlidar_stl_ros2](https://github.com/hippo5329/ldlidar_stl_ros2)** —
+  the LD19/LD06 driver. ldrobot's node knows only the serial parameters; the fork adds
+  `comm_mode`, `server_ip`/`server_port` and `raw_scan_topic`/`bins`, which every non-serial
+  LiDAR path here needs. With upstream's driver a networked or board-streamed LiDAR publishes
+  **no `/scan` at all**, and the error it prints is about a serial port.
+- **[hippo5329/arduino-pico](https://github.com/hippo5329/arduino-pico)** — the RP2 core,
+  fixing an RP2350 hang on the 1200-baud BOOTSEL touch the cockpit uses to reach the
+  bootloader without anyone pressing the button.
+
 ```mermaid
 flowchart LR
     Plug["Plug board in<br/>USB"]
