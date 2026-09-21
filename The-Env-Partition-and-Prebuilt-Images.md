@@ -39,12 +39,25 @@ or the **ROS 2 distro's message ABI** — never about a particular robot.
   reflash at all.
 - **Reflashing the app never disturbs your keys.** The app slot and the env slot are separate
   regions.
-- **The board says what it runs.** Every boot prints its application, distro, build date and
-  git revision:
+- **The board says what it runs, and which board it is.** Every boot prints its application,
+  distro, build date, git revision and an identity for the board itself:
   ```
-  [fw] linorobot2_hardware app=base distro=jazzy built=2026-09-21 git=8a33eb2
+  [fw] linorobot2_hardware app=base distro=jazzy built=2026-09-21 git=8a33eb2 uid=C3AF89DC55525350
   ```
   The cockpit reads that and only reflashes a board that actually differs.
+
+  The last key says **what was identified**, and the two are never mixed:
+
+  | key | identifies | boards |
+  |---|---|---|
+  | `uid=` | the silicon itself | RP2350 (chip info from ROM), ESP32 (48-bit eFuse MAC) |
+  | `flashid=` | the external flash chip | RP2040 — it has no id of its own |
+
+  An RP2040's value still names that board, which is what you need to tell two of them
+  apart, but it belongs to the flash chip and moves if the flash is replaced. Reporting it
+  as `uid` would look right from two directions at once, because a Pico's **USB serial
+  number is that same flash id**. The cockpit header shows `chip <id>` or `flash <id>` next
+  to the detected MCU — different words, on purpose.
 - **A swiss-army image.** The one image carries the base firmware *and* every diagnostic tool
   ([[ADC Calibration|ADC-Calibration-ESP32]], sensor/motor tests, I2C scan). The `app` env key
   chooses which boots — switching tools is an env write, no rebuild. See

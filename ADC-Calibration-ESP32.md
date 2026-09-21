@@ -8,6 +8,20 @@ This is an **ESP32-only** feature. The RP2040 / RP2350 (Pico, Pico 2) and the ES
 usable on-chip DAC to drive the calibration sweep, so the cockpit hides the calibration panel
 on those boards.
 
+> **On a board with no DAC, selecting it is nearly silent.** `adc_calibrate` is compiled
+> into the image only where there is a hardware DAC — the classic ESP32 and the ESP32-S2.
+> On an RP2040, RP2350, ESP32-S3, C3, C6 or H2 the application is not in the image at all,
+> so the board falls back to the robot firmware and says so once, at boot:
+>
+> ```
+> [app] 'adc_calibrate' is not an application this image carries - starting the robot firmware instead.
+> ```
+>
+> Nobody is watching the serial port during a 4 KB env write, so what you see is a
+> successful write and a board running `base`. The cockpit greys the panel out and
+> `flash_mcu.py` warns before writing. Either way, **the boot banner's `app=` is the only
+> proof a switch took** — a successful write is not.
+
 ## What it does
 
 `adc_calibrate` is one of the applications in the [swiss-army firmware

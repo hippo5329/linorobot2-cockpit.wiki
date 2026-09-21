@@ -80,3 +80,32 @@ overwrites them each leg — copy them aside between legs.
 ---
 
 Back to [[Home]].
+
+## `i2c_detect` says `SDA:-1, SCL:-1` but finds the chip anyway
+
+Fixed 2026-09-21; if you see it, your image predates the fix. The bus was always opened
+from the **env partition** (`envInt("i2c_sda", SDA_PIN)`), but the scan banner printed the
+compile-time macro alone — and a prebuilt release image is built from a generated bare
+config where that macro is `-1`. So the wiring was being read correctly and reported
+wrongly, on every shipped image. It now prints what the bus is actually on, and where the
+value came from:
+
+```
+Scanning I2C bus (SDA:0, SCL:1, from the env)...
+```
+
+The general shape is worth remembering: **when a tool's output disagrees with its own
+behaviour, suspect the macro/env split before you re-check your wiring.**
+
+## A robot config exists but the cockpit does not offer it
+
+Fixed 2026-09-21. The robot list keyed on `robot.name` *inside* the file and silently
+skipped any repeat, so two files declaring the same name cost one of them its place in the
+dropdown — while the CLI, which resolves `--robot <name>` to `<name>_config.yaml` by
+filename, could still see and use it. On one bench box three of nineteen configs were
+invisible this way.
+
+Every file is listed now, named by its content, and a duplicate name is shown as a conflict
+on each file that claims it rather than costing one of them its entry. If you hit this on
+an older image: give the files distinct `robot.name` values, or select by filename from the
+CLI. A dotfile is never offered — `.active_robot` was briefly selectable as a robot.
