@@ -7,9 +7,12 @@
 
 `topic_prefix` in a robot's config is consumed on **both** sides:
 
-- **The board** (firmware) prefixes every topic name it publishes. With `topic_prefix: lino1`
-  a robot publishes `/lino1/odom/unfiltered`, `/lino1/imu/data_raw`, `/lino1/raw_scan`,
-  `/lino1/cmd_vel`, `/lino1/sonar`. Because the prefix lives in the [env
+- **The board** (firmware) prefixes every topic name it publishes *and* every frame_id it
+  stamps inside them. With `topic_prefix: lino1` a robot publishes `/lino1/odom/unfiltered`,
+  `/lino1/imu/data_raw`, `/lino1/raw_scan`, `/lino1/cmd_vel` and `/lino1/sonar`, carrying
+  `lino1/odom`, `lino1/base_footprint`, `lino1/imu_link` and `lino1/sonar_link`. Both matter:
+  a prefixed topic holding a bare frame names something absent from the robot's own TF tree,
+  and its EKF will drop the message without a word. Because the prefix lives in the [env
   partition](The-Env-Partition-and-Prebuilt-Images), setting it is a 4 KB write — no rebuild.
 - **The host stack** (bringup, SLAM, Nav2) runs under the matching ROS namespace and prefixes
   its TF frames, so the EKF, SLAM and Nav2 all refer to *this* robot's topics and frames.
@@ -60,20 +63,38 @@ single robot; that driving one leaves the other where it stood cannot.
 
 ## What the second board found
 
-Two robots exposed a bug a single robot hid. Both EKFs came up, advertised `/lino1/odom` and
-`/lino2/odom`, and published nothing — and there was no `odom → base_footprint` transform from
-either. A params file is matched against a node's **fully-qualified** name, so under a
-namespace `/lino1/ekf_filter_node` never matched the `ekf_filter_node:` section the launcher
-wrote, and a section that matches nothing is not an error. The EKF ran on its own defaults and
-said so nowhere — including *no inputs at all*, which is why it was silent.
+Two robots exposed two bugs a single robot hid, and both had the same shape: **a namespace
+mismatch that nothing reports as an error.** Each left the EKF silent — no `/lino1/odom`, no
+`odom → base` transform — while the board's own 50 Hz odometry was perfect all the way to the
+EKF's front door.
 
-Fixed by re-keying every section to its full path (the same thing nav2's `RewrittenYaml` does),
-in all three launchers. If you are debugging something similar, the tell is asking the node
-what it thinks it was configured with:
+**1. A params file is matched by the node's fully-qualified name.** Under a namespace the node
+is `/lino1/ekf_filter_node`, and the launcher wrote a file keyed `ekf_filter_node:`. Nothing
+matched — and a section that matches nothing is not an error. The EKF started on its own
+defaults and reported them as its configuration, *including no inputs at all*, which is why it
+had nothing to publish. Fixed by re-keying every section to its full path, the same thing
+nav2's `RewrittenYaml` does. If you are debugging something similar, the tell is asking the
+node what it thinks it was configured with:
 
 ```bash
 ros2 param get /lino1/ekf_filter_node frequency   # the config's value, or the package default?
 ```
+
+**2. The board prefixed its topic names but not the frame_ids inside them.** So
+`/lino1/odom/unfiltered` arrived stamped `frame_id: odom` — naming a frame that does not exist
+in this robot's TF tree, where `robot_state_publisher` publishes `lino1/odom`. The EKF could
+not relate the message to its own frames and dropped every one, silently, because an
+unrelatable input is not a failure. The firmware now puts the namespace on every frame it
+stamps (`odom`, `base_footprint`, `imu_link`, `sonar_link`, `base_link`) as well as every topic
+name. Check it with:
+
+```bash
+ros2 topic echo /lino1/odom/unfiltered --once | grep frame_id   # expect lino1/odom
+```
+
+The audit for that one also turned up an older bug with nothing to do with namespaces: the
+**simulated** sonar filled its message field by field and never set a frame at all, so every
+fake-mode board published `/sonar` with an empty `frame_id`.
 
 Re-checked after the firmware moved its prefix buffer to the heap: with `lino1` in the env the
 board published `/lino1/cmd_vel`, `/lino1/imu/data_raw`, `/lino1/odom/unfiltered`,
