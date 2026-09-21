@@ -1,0 +1,92 @@
+# The One-Click Pipeline
+
+**Start 1-Click** — in the header, or `scripts/one_click_pipeline.py` from a shell — takes a
+board from plugged-in to a saved map without any further clicks. It is six stages, each
+gated on the last, and it stops at the first one that fails rather than pressing on.
+
+```mermaid
+flowchart LR
+    C["1 Config<br/>generate header + URDF"]
+    F["2 Firmware<br/>image for this MCU"]
+    P["3 Probe + Flash<br/>only if the board differs"]
+    B["4 Bringup + Topics<br/>agent, EKF, rate gate"]
+    S["5 SLAM<br/>/map publishing"]
+    N["6 Nav2<br/>goal + saved map"]
+    C ==> F ==> P ==> B ==> S ==> N
+    classDef s fill:#0b3b8c,stroke:#7db8ff,stroke-width:2px,color:#fff,font-weight:bold;
+    class C,F,P,B,S,N s;
+```
+
+## The six stages
+
+1. **Config.** Generates the C fallback header and the URDF (`generated/` next to your
+   config) from the robot's YAML. Nothing is written to the board yet.
+2. **Firmware.** Chooses the image for this MCU: the release image for the board
+   (`prebuilt`), a local `pio run` (`build`), or build-if-PlatformIO-is-here (`auto`, the
+   default). On a robot computer this is almost always the prebuilt release image — no
+   toolchain required.
+3. **Probe + Flash.** Reads what silicon is actually on the USB bus and refuses to flash a
+   mismatched image (`MCU MISMATCH`). Then it asks the board what it is running; if the build
+   already matches, **nothing is flashed**. If the config changed, only the 4 KB env block is
+   rewritten. See [[The Env Partition & Prebuilt Images|The-Env-Partition-and-Prebuilt-Images]].
+4. **Bringup + Topics.** Starts `micro_ros_agent`, the bringup launch (EKF, LiDAR, TF), and
+   then a **rate gate**: `/odom`, `/imu/data` and `/scan` must publish at their expected rates
+   with valid payloads before the run continues. This is the check that catches a board that
+   connected but is not really producing data.
+5. **SLAM.** Launches SLAM Toolbox and waits for `/map`.
+6. **Nav2.** Brings up Nav2, sends a goal behind a virtual obstacle, confirms a path was
+   planned around it and the base responded, then saves the map under `maps/`.
+
+## Running it from a shell
+
+```bash
+python3 scripts/one_click_pipeline.py --controller pico2 --distro jazzy
+python3 scripts/one_click_pipeline.py --controller gendrv --firmware prebuilt --no-nav2
+python3 scripts/one_click_pipeline.py --robot my_robot  --shutdown-when-done
+```
+
+Useful flags:
+
+| Flag | Effect |
+|---|---|
+| `--robot NAME` | use `<config>/NAME_config.yaml` (default `pico2_mecanum`) |
+| `--controller ENV` | override the base controller / `pio_env` (`pico2`, `esp32`, `gendrv`, …) |
+| `--distro {jazzy,lyrical}` | ROS 2 distribution |
+| `--firmware {auto,build,prebuilt}` | where the image comes from |
+| `--flash` | write the app even if the probe says the board is up to date |
+| `--no-auto-update` | never reflash on a stale verdict (`--flash` still overrides) |
+| `--skip-flash` | don't touch the board at all |
+| `--no-nav2` | SLAM only, then an exploration spin |
+| `--shutdown-when-done` | tear the stack down when finished (default: leave it running) |
+
+Logs land in `logs/{build,flash,bringup,slam,nav2,drive}.log`.
+
+## After it finishes
+
+By default the robot **stays running** — bringup, SLAM and Nav2 keep going so you can drive
+it, view the map, or send more goals. `scripts/robot_stack.py` remembers the process groups,
+so the **Stop** buttons in the UI (Bringup / SLAM / Nav2) still work, or:
+
+```bash
+python3 scripts/robot_stack.py --stop
+```
+
+Pass `--shutdown-when-done` (or the UI's shutdown control) to have the pipeline tear
+everything down itself instead.
+
+## Proving the base actually moves
+
+Rates prove the board *talks*; only driving proves it *moves*, and moves the way it was told.
+`scripts/drive_suite.py` runs six manoeuvres — forward, backward, both turns, both spins —
+and checks each for the right sign and a plausible magnitude against `/odom/unfiltered`:
+
+```bash
+python3 scripts/drive_suite.py                              # plain Twist
+python3 scripts/drive_suite.py geometry_msgs/msg/TwistStamped
+```
+
+Run it after bringup on any real board.
+
+---
+
+Next: [[Web UI Guide|Web-UI-Guide]], or [[Fake Mode & the Bare Module|Fake-Mode-and-the-Bare-Module]] to try it with nothing wired.

@@ -1,0 +1,77 @@
+# The Env Partition & Prebuilt Images
+
+> **One firmware image per board. Everything about *your* robot lives in a 4 KB flash
+> partition you can rewrite without a compiler.**
+
+This is the idea the whole cockpit is built on, and what makes prebuilt firmware worth
+shipping.
+
+## The problem with compiling a robot's facts in
+
+A firmware image with your Wi-Fi SSID, your pin map and your wheel size compiled into it only
+ever works on *your* robot, on *your* LAN. Anyone else — or you, on the next robot — has to
+recompile. A "prebuilt" image that still needs a toolchain is no prebuilt image at all.
+
+## The env partition
+
+So nothing about a robot is compiled in. Pins, sensors, transport, baud, the fake-sensor
+flags, the LiDAR sink, the sonar, the motor brake mode, the topic prefix — all of it lives in
+a **4 KB `env` partition** at the top of flash, in a U-Boot-style NUL-separated block with a
+CRC32. The application image reads it at boot.
+
+```mermaid
+flowchart TB
+    subgraph flash["Board flash"]
+        app["Application image<br/>(base + every diagnostic tool)"]
+        env["env partition (4 KB)<br/>pins · sensors · baud · wifi · app · topic_prefix"]
+    end
+    cfg["your robot's YAML<br/>~/linorobot2-config/"] -->|scripts/mcu_env.py| env
+    env -->|read at boot| app
+```
+
+The firmware's only remaining compile-time `#if`s are about the **silicon** (RP2040 vs ESP32)
+or the **ROS 2 distro's message ABI** — never about a particular robot.
+
+## What this buys you
+
+- **Re-keying a robot is a 4 KB write.** Change a pin or the Wi-Fi and the cockpit writes just
+  the env; the application is not rebuilt, restaged or even rewritten. On ESP32 there is no
+  reflash at all.
+- **Reflashing the app never disturbs your keys.** The app slot and the env slot are separate
+  regions.
+- **The board says what it runs.** Every boot prints its application, distro, build date and
+  git revision:
+  ```
+  [fw] linorobot2_hardware app=base distro=jazzy built=2026-09-21 git=8a33eb2
+  ```
+  The cockpit reads that and only reflashes a board that actually differs.
+- **A swiss-army image.** The one image carries the base firmware *and* every diagnostic tool
+  ([[ADC Calibration|ADC-Calibration-ESP32]], sensor/motor tests, I2C scan). The `app` env key
+  chooses which boots — switching tools is an env write, no rebuild. See
+  [[Hardware Tests|Web-UI-Guide]].
+
+## Prebuilt images
+
+Each release publishes a flashable archive per board profile (`esp32-jazzy`, `pico2-jazzy`, …)
+and Docker images for the ROS 2 stack. The cockpit fetches the right one for your board:
+
+```bash
+python3 scripts/fetch_prebuilt.py pico2            # the current release image for pico2
+python3 scripts/fetch_prebuilt.py esp32 --version rc-YYYYMMDD
+```
+
+> [!NOTE]
+> The image is fetched fresh on every run when the network allows; the cached copy is an
+> offline fallback, not a fast path. This is deliberate — it removes the "flashed last week's
+> firmware and was told nothing" failure. Both **Jazzy** and **Lyrical** are built for every
+> profile.
+
+## Where your config lives
+
+`~/linorobot2-config/` — one `<robot>_config.yaml` per robot, in a git repository the cockpit
+creates and you own. That YAML is the single source of truth: the header, the URDF and the env
+block are all generated from it. It is never inside this repo.
+
+---
+
+Next: [[Multi-Robot Namespacing|Multi-Robot-Namespacing]], or [[Troubleshooting|Troubleshooting]].
