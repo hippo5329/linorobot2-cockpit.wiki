@@ -37,7 +37,16 @@ That offset matters because the magnetometer is what **anchors the heading**: it
 `imu_filter_madgwick`, whose absolute yaw the EKF fuses. Left uncorrected it is worth about 7.4°
 of heading error at rest, and nothing prints it — the error is absorbed into the `map -> odom`
 transform and shows up only as a map view whose live scan sits at an angle to the walls it has
-just built.
+just built. [[Heading & Magnetometer Calibration|Heading-and-Magnetometer-Calibration]] is the
+whole chain, and what `magnetometer_calibration` recovers from this simulated offset.
+
+### Fake mode covers all three drivetrains
+
+`kinematics.base_type` is an **env key**, read at boot, so one flashed board is a differential,
+a skid-steer or a mecanum robot depending on a few bytes — no rebuild, no second image. The
+simulated kinematics follow: `2wd` and `skid_steer` hard-zero lateral velocity, `mecanum`
+publishes it, and a mecanum board answers a strafe command that the other two correctly refuse.
+The project's own release gate runs every case on all three.
 
 Every one of those is a key in the [env partition](The-Env-Partition-and-Prebuilt-Images), not
 a build switch: the config value is only the default a board falls back to when its env is

@@ -153,13 +153,40 @@ now derived from the same `robot_radius` Nav2 uses, plus 5 cm.
 
 **Its heading.** The simulated magnetometer exists to anchor Madgwick to the room, but it was
 neither fused (`bringup.launch.py`) nor published (`pub_mag`). Madgwick integrated the gyro alone,
-the fake gyro bias sat on its clamp at 13.7°/min, and the EKF — which trusts Madgwick's yaw as
-absolute — drifted 52° from the wheels in an hour. The body follows the wheels; Nav2 steers by the
+the fake gyro bias sat on its clamp at 13.7°/min, and the EKF drifted 52° from the wheels in an
+hour. (This paragraph said "the EKF — which trusts Madgwick's yaw as absolute". That was the
+intent, not the configuration: `imu0_config` fused only the yaw *rate* until 2026-09-23. See
+[[Heading & Magnetometer Calibration|Heading-and-Magnetometer-Calibration]].) The body follows the wheels; Nav2 steers by the
 EKF; every goal veers. Both halves now agree: a fake mag is fused *and* published.
 
 If you see it on an older image: reboot the board (the pose zeroes at boot) and expect it again
 after tens of goals. Check `/odom/unfiltered` yaw against `/odom` yaw at rest — if they differ by
 tens of degrees, it is this.
+
+## The map view draws the live scan at an angle to the walls it just mapped
+
+Fixed 2026-09-23. The angle grows all run, and nothing anywhere prints it — the error lives in
+`map -> odom`, which no page displays. One symptom, **five** independent causes, and each one
+produces it alone:
+
+1. **The viewer drew in the wrong frame.** `rosviz.js` plotted the robot at its `/odom` pose on a
+   map published in `map`. Whatever `map -> odom` correction SLAM had applied was exactly the
+   amount by which the drawing was wrong. It now subscribes `/tf` and composes the two.
+2. **The EKF was not told to use absolute yaw.** `imu0_config` index 5 was false in every shipped
+   config, so the filter fused only rates and had no absolute reference at all.
+3. **The wheels did not contribute `vy`.** On a differential base that zero is the non-holonomic
+   constraint, and withholding it is withholding information.
+4. **Madgwick's `world_frame` was inherited rather than set.** The package default is `enu` today
+   and used to be `nwu` — a quarter turn, silently, on an upgrade.
+5. **The simulated magnetometer was permanently uncalibrated.** Worth 7.4° at rest.
+
+If you are on an older image, the quickest confirmation is to compare the fused heading with the
+wheels' at rest: `ros2 topic echo /odom/unfiltered` against `/odom`. A steady several-degree gap
+that does not integrate away is causes 2–5; a gap that appears only in the *drawing*, with the two
+topics agreeing, is cause 1.
+
+The whole chain, and how to calibrate, is on
+[[Heading & Magnetometer Calibration|Heading-and-Magnetometer-Calibration]].
 
 ## The bringup health card shows red rows on a robot that is clearly publishing
 

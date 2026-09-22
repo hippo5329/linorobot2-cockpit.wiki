@@ -1,0 +1,172 @@
+# Heading & Magnetometer Calibration
+
+A wheeled robot's EKF fuses **velocities**: how fast each wheel turned, how fast the gyro
+said the body rotated. Velocities integrate, and integration drifts. Nothing in that chain
+knows which way is north, so the heading error only ever grows — unless one measurement
+anchors it.
+
+That anchor is the magnetometer, and getting it to the filter takes four settings in four
+different files. Miss any one and **nothing looks broken**: the robot drives, the map
+builds, the pipeline passes green. The error goes into `map -> odom`, a transform nothing
+prints.
+
+---
+
+## How you find out it is wrong
+
+You open the map view and the live scan sits at a visible angle to the walls the robot has
+just finished mapping — and the angle grows the longer the run goes.
+
+That is the entire visible symptom. On 2026-09-23 it decomposed into **five independent
+defects**, any one of which produces it on its own.
+
+---
+
+## The chain, link by link
+
+| Link | Where it is set | What it must be |
+|---|---|---|
+| The field is measured | firmware | `/imu/mag`, published whether the chip is real or simulated |
+| The hard iron is removed | `tuning.mag_bias` -> the `mag_bias` env key | see [calibration](#calibrating-the-magnetometer) below |
+| Field becomes an orientation | `imu_filter_madgwick` | `use_mag: true`, `world_frame: enu` |
+| The EKF is told to believe it | `ekf.imu0_config` in your robot config | index **5** — absolute yaw — true |
+
+### `world_frame` is pinned, not inherited
+
+`enu` is x east, **y north**, z up — the frame the simulated field points along and the
+convention every modern ROS 2 driver uses. It is the package's default *today*; it used to
+be `nwu`. A silent change of that default would turn every fused heading a quarter turn
+with nothing in any log to say why, so the cockpit sets it explicitly.
+
+### Absolute yaw is index 5
+
+`imu0_config` is a 15-element vector, and it is easy to miscount:
+
+```
+[ x,  y,  z,  roll, pitch, yaw,  vx, vy, vz,  vroll, vpitch, vyaw,  ax, ay, az ]
+  0   1   2    3      4     5     6   7   8     9      10      11    12  13  14
+```
+
+Index 5 is absolute yaw. Index 11 is *rate* of yaw — fusing only that is the drifting
+configuration described at the top. Every shipped config now fuses `yaw, vyaw, ax, ay`
+from the IMU and `vx, vy, vyaw` from the wheels, matching what the
+[linorobot2_hardware wiki](https://github.com/hippo5329/linorobot2_hardware/wiki)
+specifies.
+
+Two sources must not *both* claim absolute yaw — two headings that disagree make the
+filter split the difference. `linorobot2-config check` warns on both mistakes: an IMU
+fitted with index 5 false, and two sources each claiming yaw.
+
+### Why the wheels contribute `vy`
+
+`odom0_config` fuses **vy** as well as `vx`. On a differential or skid-steer base the
+firmware publishes `vy` as an exact zero *with a real covariance* — that is the
+non-holonomic constraint stated as a measurement, which is information, not missing data.
+On a mecanum base it is a velocity in its own right.
+
+### Gravity is removed once
+
+Madgwick runs with `remove_gravity_vector: true`, because the EKF fuses `ax` and `ay` and
+`two_d_mode` forces the filter level. On any real slope gravity would otherwise leak into
+the horizontal axes and be read as acceleration. It is removed at the filter that already
+holds the orientation; `robot_localization`'s own
+`imu0_remove_gravitational_acceleration` stays at its default of `false`, so nothing
+subtracts it twice.
+
+---
+
+## Calibrating the magnetometer
+
+Any magnetometer bolted into a robot reads the Earth's field **plus** a constant offset
+from the motors, battery and the steel around it. That offset is *hard iron*, it is fixed
+in the body frame, and it does not average out — it rotates with the robot, so it becomes
+a heading error that changes with heading. A few µT of it is worth several degrees.
+
+The cockpit does not ship its own routine; use the standard one:
+
+```bash
+ros2 run robot_calibration magnetometer_calibration
+```
+
+It turns the robot in place, fits an ellipsoid to the field it sees, and prints the centre
+of that ellipsoid. Put the three numbers into your robot config:
+
+```yaml
+tuning:
+  mag_bias: [6.0e-06, -4.0e-06, 2.5e-06]   # tesla, x y z
+```
+
+Three axes or nothing — a partial list is rejected rather than silently zeroing the axes
+it leaves out. Then write the env (`linorobot2-config write`, or the one-click pipeline).
+No reflash is needed: `mag_bias` lives in the 4 KB env partition like every other robot
+setting.
+
+One asymmetry worth knowing: an **all-zero** `mag_bias` is not written to the env at all,
+because all-zero is not a calibration — it is the absence of one, and the 4 KB budget is
+not spent saying nothing. That is also why the *only* way to force a simulated robot back
+to uncalibrated is to write the env key by hand (`mag_bias 0,0,0`); the config file cannot
+express it.
+
+### Calibrate once per chassis, not once per project
+
+The offset is a property of *this* body: these motors, this battery position, this frame.
+A 2wd, a skid-steer and a mecanum build of the same electronics are three different
+magnetic environments. Run it on each.
+
+### Two traps that make it print nonsense rather than fail
+
+Both of these produce output that looks like a result:
+
+- **It publishes an unstamped `geometry_msgs/Twist` on `/cmd_vel`.** A **Lyrical** stack
+  subscribes `TwistStamped`, so the robot never turns, and the node cheerfully fits an
+  ellipsoid to sixty seconds of a single orientation. Run it with `rotation_manual:=true`
+  and turn the robot yourself.
+- **It subscribes RELIABLE to `/imu/mag`, which is published BEST_EFFORT** — as a sensor
+  stream should be. The two QoS profiles never match, it collects **zero** samples, and it
+  reports `Initial estimate for hard iron offsets: [-nan, -nan, -nan]` rather than saying
+  it received nothing. Relay the topic to a reliable one and remap:
+  `-r /imu/mag:=/imu/mag_reliable`.
+
+### Turn whole circles, and distrust the z column
+
+The node's initial estimate is the **sample mean**, so a part-turn leaves some of the true
+field in the answer. Five whole turns (157 s at 0.2 rad/s) is a good target; a 2.23-turn
+run left 2–6 µT of real field in x and y.
+
+The **z** value from a flat spin is not trustworthy, and it is worth understanding why: a
+rotation about z never changes the z component, so the fit has no leverage on that axis
+and wanders. Measured on the simulated robot against a known injected offset of
+(6.0, −4.0, 2.5) µT, across all three drivetrains:
+
+| drivetrain | samples | `mag_bias_x` | `mag_bias_y` | `mag_bias_z` |
+|---|---|---|---|---|
+| 2wd | 7995 | 5.994 µT | −3.999 µT | 2.133 µT |
+| skid steer | 7929 | 6.000 µT | −4.002 µT | 2.678 µT |
+| mecanum | 7980 | 6.004 µT | −3.997 µT | 3.614 µT |
+
+x and y land within **6 nT** — 0.1 % — every time. z scatters by ±1.1 µT. For a robot
+that stays on the floor this does not matter: `two_d_mode` uses the heading, and heading
+comes from x and y. Take z from the node's *initial* estimate if you want a number, or
+leave it at zero.
+
+---
+
+## The simulated robot is already calibrated
+
+A bare module in [[fake mode|Fake-Mode-and-the-Bare-Module]] simulates the magnetometer
+**with a hard-iron offset**, so the calibration routine has something real to find. The
+firmware then removes that offset by default — the simulated robot starts where a real one
+does *after* the routine has been run, rather than in a state no shipped robot should be
+in.
+
+Uncorrected, that built-in offset is worth about **7.4°** of heading at rest. If you want
+to see the symptom at the top of this page for yourself, write `mag_bias 0,0,0` into the env
+and drive a mapping run.
+
+---
+
+## See also
+
+- [[Fake Mode & the Bare Module|Fake-Mode-and-the-Bare-Module]] — what the simulated sensors are
+- [[Troubleshooting|Troubleshooting]]
+- [linorobot2_hardware wiki](https://github.com/hippo5329/linorobot2_hardware/wiki) — the upstream EKF settings

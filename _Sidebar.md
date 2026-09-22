@@ -12,6 +12,7 @@
   * [[Multi-Robot Namespacing|Multi-Robot-Namespacing]]
 * **How it works**
   * [[The Env Partition & Prebuilt Images|The-Env-Partition-and-Prebuilt-Images]]
+  * [[Heading & Magnetometer Calibration|Heading-and-Magnetometer-Calibration]]
 * **When something breaks**
   * [[Troubleshooting|Troubleshooting]]
 

@@ -76,6 +76,7 @@ flowchart LR
 | Try it with no robot wired | [[Fake Mode & the Bare Module\|Fake-Mode-and-the-Bare-Module]] |
 | Wire a real board safely | [[Pin Matrix & Wiring\|Pin-Matrix-and-Wiring]] |
 | Know how config reaches the board | [[The Env Partition & Prebuilt Images\|The-Env-Partition-and-Prebuilt-Images]] |
+| Stop the heading drifting, and calibrate the magnetometer | [[Heading & Magnetometer Calibration\|Heading-and-Magnetometer-Calibration]] |
 | Calibrate an ESP32's battery ADC | [[ADC Calibration (ESP32)\|ADC-Calibration-ESP32]] |
 | Run two robots on one network | [[Multi-Robot Namespacing\|Multi-Robot-Namespacing]] |
 | Fix something that went wrong | [[Troubleshooting\|Troubleshooting]] |

@@ -34,7 +34,12 @@ the right are tools you reach when you need them.
 
 ## The tool tabs
 
-- **Map Viewer** — the live map and robot pose over rosbridge; no RViz needed.
+- **Map Viewer** — the live map and robot pose over rosbridge; no RViz needed. It draws in the
+  **`map`** frame: the pose comes from `/odom` composed with the `map -> odom` correction SLAM
+  publishes on `/tf`, not from `/odom` alone. That distinction is visible — a viewer that skips
+  it draws the live scan rotated off the walls it has just mapped (see
+  [[Troubleshooting|Troubleshooting]]). The counter line shows how many `map -> odom` updates
+  have arrived; if it stays at 0 the map is there but nothing is localising on it.
 - **Secrets** — Wi-Fi credentials for Wi-Fi boards, written to `secrets.yaml` (never committed).
 - **Config Studio** — the raw config, the generated header and URDF, and the reference builds.
 - **Install** — one-time setup helpers (boot autostart, Docker).
