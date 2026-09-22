@@ -74,6 +74,41 @@ re-wire — not a rebuild.
 Motors number 1 = front-left, 2 = front-right, 3 = rear-left, 4 = rear-right; the right side is
 inverted. The wiring chart and the config comments carry this so you don't have to remember it.
 
+## The IMU interrupt row
+
+`pins.imu.int` names the GPIO the IMU's DATA_RDY line is on (`-1`, the default, polls). The
+wiring chart lists it as **IMU interrupt / DATA_RDY**, and the boot log says which path the
+board took:
+
+```
+[imu] data-ready interrupt on GPIO 41 (driver enabled DATA_RDY)
+[imu] data-ready pin 41 never fired in 1 s - polling instead   <- the wire is on the wrong pin
+[imu] polling (set imu_int to use a DATA_RDY pin)             <- nothing configured
+```
+
+## Reference: Yahboom microROS control board (YB-EET01 V2.0, ESP32-S3)
+
+Shipped as `yahboom_esp32s3_config.yaml`; load it from the **Reference Build** dropdown. The
+motor drivers are dual-input (`BTS7960` scheme with the enable tied high, so `pwm` is `-1`),
+the IMU is a QST QMI8658 at 0x6B with its INT broken out, and the battery input expects a 2S
+pack through the board's own divider.
+
+| function | GPIO | note |
+|---|---|---|
+| M1 A / B | 4 / 5 | right, `invert: true` as in Yahboom's own firmware |
+| M2 A / B | 15 / 16 | left |
+| M3 A / B, M4 A / B | 9 / 10, 13 / 14 | 4WD only; `-1` in the 2WD reference |
+| encoder 1 A / B | 6 / 7 | |
+| encoder 2 A / B | 47 / 48 | |
+| encoder 3, 4 | 11 / 12, 1 / 2 | 4WD only |
+| I2C SDA / SCL | 40 / 39 | 400 kHz, the onboard IMU's bus |
+| IMU INT | 41 | `pins.imu.int` |
+| battery ADC | 3 | ADC1 ch2; measure the divider before trusting the percentage |
+| LED | 45 | a strapping pin -- the inspector's one warning on this board |
+| UART1 TX / RX | 17 / 18 | the LiDAR header (MS200 on Yahboom's own stack) |
+| KEY1 / BOOT / buzzer | 42 / 0 / 46 | not used by the base |
+| servos | 8, 21 | not used by the base |
+
 ---
 
 Next: wire and calibrate the ESP32 battery ADC — [[ADC Calibration (ESP32)|ADC-Calibration-ESP32]].
