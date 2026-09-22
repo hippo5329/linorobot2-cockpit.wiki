@@ -105,6 +105,7 @@ pack through the board's own divider.
 | IMU INT | 41 | `pins.imu.int` |
 | battery ADC | 3 | ADC1 ch2; measure the divider before trusting the percentage |
 | LED | 45 | a strapping pin -- the inspector's one warning on this board |
+| USB (UART0 TX / RX) | 43 / 44 | a CP2102 bridge, so the board is `ttyUSBn`; the config says `console: uart0` to put the console and micro-ROS there |
 | UART1 TX / RX | 17 / 18 | the LiDAR header (MS200 on Yahboom's own stack) |
 | KEY1 / BOOT / buzzer | 42 / 0 / 46 | not used by the base |
 | servos | 8, 21 | not used by the base |
