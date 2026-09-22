@@ -10,12 +10,34 @@ publishes:
 
 - **simulated odometry** — software kinematics with motor inertia, driven by `/cmd_vel`
   (`use_fake_wheel`),
-- **a simulated 6-DOF IMU** — acceleration and angular rate from the simulated heading, with
-  no I2C traffic at all (`use_fake_imu`, and `use_fake_mag` for the magnetometer),
+- **a simulated 6-DOF IMU and magnetometer** — acceleration and angular rate from the simulated
+  heading, with no I2C traffic at all (`use_fake_imu`, `use_fake_mag`),
 - **a virtual room's LiDAR scan** — a 10×6 m room with an interior wall, raycast from the
   robot's simulated pose (`use_fake_ld19`),
 - optionally **a barometer** (`use_fake_env`) and **an ultrasonic range** (`use_fake_sonar`,
   which also drives the firmware's forward safety stop).
+
+### The simulated sensors are a typical real one
+
+A perfect simulated IMU would make the whole estimation stack look better than it is on hardware,
+so these are not perfect. Bias, slow drift, scale-factor error and white noise are all modelled,
+and the noise is sized to the **median of the datasheet variances** of the parts this project
+supports — in each case an actual shipping chip rather than an average of things nobody makes. The
+covariance each topic publishes is *derived* from that noise, so a simulated sensor cannot claim to
+be quieter than it is.
+
+The magnetometer carries a **hard-iron offset** on purpose, so that
+[`robot_calibration`](https://github.com/mikeferguson/robot_calibration)'s
+`magnetometer_calibration` has a real offset to discover instead of converging on zero and proving
+nothing. The firmware removes it by default: a simulated robot starts where a real one does *after*
+the calibration routine has been run. Write `mag_bias 0,0,0` in the env to put it back to
+uncalibrated and exercise the routine.
+
+That offset matters because the magnetometer is what **anchors the heading**: it feeds
+`imu_filter_madgwick`, whose absolute yaw the EKF fuses. Left uncorrected it is worth about 7.4°
+of heading error at rest, and nothing prints it — the error is absorbed into the `map -> odom`
+transform and shows up only as a map view whose live scan sits at an angle to the walls it has
+just built.
 
 Every one of those is a key in the [env partition](The-Env-Partition-and-Prebuilt-Images), not
 a build switch: the config value is only the default a board falls back to when its env is

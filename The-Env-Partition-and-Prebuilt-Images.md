@@ -81,10 +81,23 @@ a stale image. The `VERSION` file ending in `-dev` — what a checkout of `main`
 rather than a 404.
 
 > [!NOTE]
-> The image is fetched fresh on every run when the network allows; the cached copy is an
-> offline fallback, not a fast path. This is deliberate — it removes the "flashed last week's
+> The pipeline fetches the image fresh on every run when the network allows; the cached copy is
+> an offline fallback, not a fast path. This is deliberate — it removes the "flashed last week's
 > firmware and was told nothing" failure. Both **Jazzy** and **Lyrical** are built for every
 > profile.
+
+> [!WARNING]
+> **`flash_mcu.py --prebuilt <profile>` does not fetch.** It flashes whatever is already in
+> `firmware/prebuilt/<profile>/`, and in the Docker deployment that directory is a named volume
+> (`cockpit-firmware`) that outlives `docker compose up --force-recreate`. Call it directly in a
+> script of your own and you can flash an image downloaded several releases ago — on an ESP32
+> that can mean a bootloader built for a larger flash than the module has, which boot-loops in
+> the ROM before any banner appears. Run `python3 scripts/fetch_prebuilt.py <profile> --force`
+> first, or go through the pipeline, which already does.
+>
+> `flash_mcu` prints the image's provenance immediately before writing:
+> `built 2026-09-22T03:53:16Z from commit 420c8bf`. Keep that line — don't pipe the flasher
+> through `tail`, because esptool's progress bar is long enough to push it out of view.
 
 ## Where your config lives
 

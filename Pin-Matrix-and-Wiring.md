@@ -86,6 +86,22 @@ board took:
 [imu] polling (set imu_int to use a DATA_RDY pin)             <- nothing configured
 ```
 
+A few seconds later, once the board is publishing, it reports what the line actually did:
+
+```
+[imu] data-ready line GPIO 41 fired 2734 times in 13.7 s = 199.8 Hz (interrupt path live)
+```
+
+**Read the Hz, not the count.** The rate should be the IMU's configured output data rate — 200 Hz
+for the ICM-42670-P and the QMI8658 as this firmware sets them up. A rate at some other value
+means the chip is driving the pin for something you did not ask for; `0` means the wire is on a
+pin the chip is not driving, and the board falls back to polling and says so.
+
+The window is measured rather than fixed because this line rides in the publish path, which does
+not start until the micro-ROS agent connects. A serial board whose agent is already waiting
+reports about 5 s; a Wi-Fi board that has to join an AP first reports however long that took. The
+quotient is the same either way, which is the point of printing it.
+
 ## Reference: Yahboom microROS control board (YB-EET01 V2.0, ESP32-S3)
 
 Shipped as `yahboom_esp32s3_config.yaml`; load it from the **Reference Build** dropdown. The

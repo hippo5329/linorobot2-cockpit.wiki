@@ -46,6 +46,36 @@ exist. A config that names a serial LiDAR port which happens to be absent used t
 real driver dying on a missing device and SLAM waiting forever; it now falls back to the
 virtual room. See [[Fake Mode & the Bare Module|Fake-Mode-and-the-Bare-Module]].
 
+The fallback keys on the port being **absent**, so the other way to lose `/scan` on a bare
+module is to have something else occupy that port. The LiDAR port defaults to `/dev/ttyUSB1`;
+plug in any second USB-serial device — another board, a debug bridge, a USB-to-TTL cable — and
+it takes that node, the real driver starts against it, and you get:
+
+```
+[ld19]: ldlidar communication is abnormal.
+[ldlidar_stl_ros2_node-8]: process has died ... exit code 1
+```
+
+on repeat, with `/odom` and `/imu/data` both healthy. The tell is `ld19` in `ros2 node list`
+where you expected `fake_laser_node`. Unplug the other device, or give the LiDAR an explicit
+`base_controller.lidar.serial_port` that cannot collide with it.
+
+## The board reboots forever after a flash and never prints a banner
+
+If the ROM output (which the flasher shows at 115200 when no application banner arrives) reads
+
+```
+E (211) spi_flash: Detected size(4096k) smaller than the size in the binary image header(8192k).
+                   Probe failed.
+assert failed: do_core_init startup.c:328 (flash_ret == ESP_OK)
+```
+
+the image was built for a bigger flash than the module has. The board is not damaged — the ROM
+loader still answers, so just flash a correct image over it. The usual cause is a stale prebuilt:
+see the warning under
+[[Prebuilt images|The-Env-Partition-and-Prebuilt-Images#prebuilt-images]], and check the
+`built … from commit …` line the flasher prints before it writes.
+
 ## Nav2 says "Goal failed" but the pipeline passed
 
 The pipeline's Nav2 check passes on *a path planned around the obstacle and the base
