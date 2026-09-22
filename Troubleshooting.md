@@ -109,3 +109,37 @@ Every file is listed now, named by its content, and a duplicate name is shown as
 on each file that claims it rather than costing one of them its entry. If you hit this on
 an older image: give the files distinct `robot.name` values, or select by filename from the
 CLI. A dotfile is never offered — `.active_robot` was briefly selectable as a robot.
+
+## In fake mode the robot slowly veers, then parks against the wall and never leaves
+
+Fixed 2026-09-22. Two independent settings described one simulated robot and disagreed.
+
+**Its footprint.** The simulation holds the robot `FAKE_ROBOT_RADIUS` from a wall — it has always
+collided — but that radius was 0.20 m while Nav2 plans with a `robot_radius` of 0.22–0.26 m. So the
+robot stopped *inside its own footprint* of the wall: a lethal cell the planner will not plan out of.
+The planner keeps emitting correct escape paths and the controller executes none of them, and
+`Spin` cannot help because turning does not change which cell you occupy. The simulated radius is
+now derived from the same `robot_radius` Nav2 uses, plus 5 cm.
+
+**Its heading.** The simulated magnetometer exists to anchor Madgwick to the room, but it was
+neither fused (`bringup.launch.py`) nor published (`pub_mag`). Madgwick integrated the gyro alone,
+the fake gyro bias sat on its clamp at 13.7°/min, and the EKF — which trusts Madgwick's yaw as
+absolute — drifted 52° from the wheels in an hour. The body follows the wheels; Nav2 steers by the
+EKF; every goal veers. Both halves now agree: a fake mag is fused *and* published.
+
+If you see it on an older image: reboot the board (the pose zeroes at boot) and expect it again
+after tens of goals. Check `/odom/unfiltered` yaw against `/odom` yaw at rest — if they differ by
+tens of degrees, it is this.
+
+## The bringup health card shows red rows on a robot that is clearly publishing
+
+Fixed 2026-09-22. `/odom/unfiltered` and `/imu/data` read "no messages" while the 1-Click gate had
+just measured both at 50 Hz. The card shelled out to `ros2 topic hz`, whose graph lookup does not
+find the micro-ROS agent's publishers under the cockpit's Fast DDS profile; it now subscribes
+directly, the way the gate always did, and waits long enough for the agent's endpoints to match.
+
+Two things that produce the same picture and are **not** the cockpit: a stack you launched as root
+(`docker exec` without `-u`) leaves shared-memory segments the cockpit's user cannot read — every
+row goes red; and a terminal reader without `FASTDDS_DEFAULT_PROFILES_FILE` exported cannot see the
+cockpit's stack at all. Start the stack from the page, or read from inside its environment.
+
