@@ -90,7 +90,7 @@ board took:
 
 Shipped as `yahboom_esp32s3_config.yaml`; load it from the **Reference Build** dropdown. The
 motor drivers are dual-input (`BTS7960` scheme with the enable tied high, so `pwm` is `-1`),
-the IMU is a QST QMI8658 at 0x6B with its INT broken out, and the battery input expects a 2S
+the IMU is a TDK ICM-42670-P at 0x68 (Yahboom's docs say QMI8658; the V2.0 board answers WHO_AM_I 0x67) with its INT broken out, the module's flash is 4 MB, and the battery input expects a 2S
 pack through the board's own divider.
 
 | function | GPIO | note |
@@ -102,7 +102,7 @@ pack through the board's own divider.
 | encoder 2 A / B | 47 / 48 | |
 | encoder 3, 4 | 11 / 12, 1 / 2 | 4WD only |
 | I2C SDA / SCL | 40 / 39 | 400 kHz, the onboard IMU's bus |
-| IMU INT | 41 | `pins.imu.int` |
+| IMU INT | 41 | `pins.imu.int`; the boot log counts its edges |
 | battery ADC | 3 | ADC1 ch2; measure the divider before trusting the percentage |
 | LED | 45 | a strapping pin -- the inspector's one warning on this board |
 | USB (UART0 TX / RX) | 43 / 44 | a CP2102 bridge, so the board is `ttyUSBn`; the config says `console: uart0` to put the console and micro-ROS there |
