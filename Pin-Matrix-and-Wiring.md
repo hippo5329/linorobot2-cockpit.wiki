@@ -4,6 +4,48 @@ The **Pin Matrix** tab (workflow step 4) is where you assign GPIOs for motors, e
 I2C bus, the battery divider and sonar — and where the cockpit checks the pinout against what
 the chip can actually do.
 
+
+## Two optional lines worth wiring
+
+Neither is required — the cockpit runs without both — and each removes an error that
+nothing in the system prints.
+
+### The IMU's DATA_RDY / INT line → `pins.imu.int`
+
+**Recommended wherever the chip breaks it out.** A polled IMU is sampled on the control
+loop's schedule rather than the sensor's, so every reading carries an unknown age, and
+that age **jitters with loop load**. The filter fuses each sample as though it were
+current, and the jitter becomes heading noise that no topic reports.
+
+Wiring it badly costs nothing: a driver that cannot configure DATA_RDY says so, a line
+that never fires falls back to polling and logs it, and a line that dies mid-run is caught
+by a staleness ceiling. [[#the-imu-interrupt-row|The IMU interrupt row]] below has the
+boot log and how to read the measured rate.
+
+**Support is per driver**, not per project: the generic path lives in `IMUInterface`, and
+each chip needs its own `enableDataReadyInterrupt()`.
+
+| driver | interrupt | proven on hardware |
+|---|---|---|
+| ICM-42670-P | yes | yes — Yahboom YB-EET01, INT on GPIO 41, 200 Hz measured |
+| MPU6050 | yes | not yet |
+| others | not yet | — |
+
+The rest are being worked through as boards with the line broken out reach the bench. If
+yours is not listed, set the pin anyway — an unsupported driver polls and says so, which
+is the behaviour you already had.
+
+### A magnetometer
+
+**Recommended on any robot that maps.** A wheeled robot's EKF fuses velocities, and
+velocities integrate: with no absolute reference the heading error only grows. It grows
+into `map -> odom`, which nothing displays, and reaches you as a map view whose live scan
+sits at an angle to the walls it has just built.
+
+Fitting one is half the job — **calibrate it**. An uncorrected hard iron is worth several
+degrees by itself. See [[Heading & Magnetometer Calibration|Heading-and-Magnetometer-Calibration]].
+
+
 ## Per-MCU validation
 
 Every pin you assign is checked against a per-MCU catalogue (`scripts/pin_catalog.py`) that

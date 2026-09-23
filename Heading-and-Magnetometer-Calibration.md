@@ -165,6 +165,23 @@ and drive a mapping run.
 
 ---
 
+## The IMU's interrupt belongs in this story too
+
+Heading error has two sources and the magnetometer only fixes one of them.
+
+* **Shift** — the slow, one-way growth of heading with no absolute reference. That is what
+  the magnetometer removes, and why an uncalibrated one still leaves several degrees.
+* **Jitter** — a polled IMU is sampled on the control loop's schedule, not the sensor's, so
+  every reading carries an unknown age that varies with loop load. The filter treats each
+  as current. This does not bias the heading in one direction; it makes it noisy, and it
+  gets worse exactly when the robot is busiest.
+
+Wiring the chip's DATA_RDY line (`pins.imu.int`) makes the sample time known. Support is
+per driver — see [[Pin Matrix & Wiring|Pin-Matrix-and-Wiring]] for which chips have it and
+which are still to come.
+
+**Recommended: do both.** The magnetometer for the shift, the interrupt for the jitter.
+
 ## See also
 
 - [[Fake Mode & the Bare Module|Fake-Mode-and-the-Bare-Module]] — what the simulated sensors are
