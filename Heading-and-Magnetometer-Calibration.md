@@ -182,14 +182,6 @@ each reading with the time the *chip* took it. Measured on a bench Pico 2: stamp
 5.65 ms, spread 9.25 ms, which is one sample period at 104 Hz, and zero negative ages in
 1246 samples. `[imu] sample age ... (chip timestamp)` in the boot log says it is live.
 
-**The DATA_RDY interrupt was tried and dropped (2026-09-24).** It is worth knowing why, so
-nobody wires it expecting something: an ISR that only *sets a flag* leaves the age unknown,
-because the read still happens on the loop's schedule — and an ISR that *reads* cannot exist
-on ESP32, whose Arduino I2C driver takes a FreeRTOS mutex with `portMAX_DELAY`, which is
-illegal from interrupt context. That is an architectural stop, not a bug to fix. The FIFO
-answers the same question with no pin, no ISR and no env key. `pins.imu.int` and `imu_int`
-no longer exist.
-
 **Recommended: the magnetometer for the shift, a timestamped FIFO for the jitter** — and on
 a chip without one, the age is simply reported as unknown rather than guessed at.
 

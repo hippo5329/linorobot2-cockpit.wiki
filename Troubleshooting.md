@@ -37,6 +37,29 @@ The pipeline's rate gate checks `/odom`, `/imu/data` and `/scan` before SLAM. If
   suite: `python3 scripts/drive_suite.py`. Perfect 50 Hz topics on a robot spinning in place
   is a real failure mode the rate gate cannot see.
 
+## `SLAM: no map was published`, and `/scan` is fine
+
+Three different faults produce that one line, and they are three different repairs:
+
+- **`slam_toolbox` is stuck in `inactive`.** It is a lifecycle node and its own launch file
+  drives the transitions from an event handler; when the configure result event is missed it
+  logs `Configuring`, picks its solver, and then says nothing. The pipeline asks for the
+  transition directly (`ros2 lifecycle set --no-daemon /slam_toolbox activate`) and tells you
+  if that was what it took.
+- **A solver plugin would not load.**
+- **Every scan is being dropped** because `odom`→`laser` was not in the TF buffer yet. This is
+  the confusing one: `/scan` publishes at its full rate throughout, so the rate gate is green
+  and nothing looks wrong from outside.
+
+Nav2 fails about half a minute later with `planner_server` unable to transform `base_link` to
+`map`, and prints `Invalid frame ID "map" ... frame does not exist` — often a hundred times.
+**That is the symptom, not the fault.** A `map` frame only exists once something publishes a map.
+
+The pipeline prints which of the three it was: the last lifecycle transition reached (no
+`Activating` is the stuck case by itself) and the distinct complaints, counted. It reads
+`logs/slam.log` for you rather than telling you to, because on a bench that file lives inside a
+container the next run destroys.
+
 ## `/scan` says NO DATA on a bare module
 
 A bare board has no LiDAR tty. If the run reports `/scan : NO DATA` while `/odom` and

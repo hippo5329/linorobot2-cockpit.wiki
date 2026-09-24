@@ -5,46 +5,10 @@ I2C bus, the battery divider and sonar — and where the cockpit checks the pino
 the chip can actually do.
 
 
-## Two optional lines worth wiring
+## One optional line worth wiring
 
-Neither is required — the cockpit runs without both — and each removes an error that
-nothing in the system prints. (The IMU's INT line used to be one of them; it is not any
-more, and the section below says why.)
-
-### The IMU's DATA_RDY / INT line — **no longer used, do not wire it**
-
-Removed on 2026-09-24. `pins.imu.int` and the `imu_int` env key are gone, and no driver
-configures DATA_RDY any more. A board with the line already soldered is fine; the firmware
-simply ignores it.
-
-**Why, since the reasoning is the useful part.** The point of the interrupt was to make the
-sample TIME known — a polled IMU is read on the control loop's schedule rather than the
-sensor's, so every reading carries an unknown age that jitters with loop load. But an ISR
-that only *sets a flag* does not fix that: the read still happens on the loop's schedule.
-And an ISR that *reads* cannot exist on ESP32, because the Arduino I2C driver takes a
-FreeRTOS mutex with `portMAX_DELAY`, which is illegal from interrupt context. That is an
-architectural stop, not a bug.
-
-**What replaced it: the chip's own timestamped FIFO.** Where a sensor stamps its samples in
-hardware, the firmware drains the FIFO and pairs each reading with the time the chip took
-it — no pin, no ISR, no env key. The boot log reports the measured age and its source:
-
-```
-[imu] sample age median 5.65 ms spread 9.25 ms (chip timestamp)
-[imu] sample age ... (none - stamped at publish)     <- chip has no timestamped FIFO
-```
-
-**Read the spread, not the median.** A constant age is a constant offset and harms nothing;
-a varying one is the jitter the filter cannot see. One sample period of spread is what a
-correct implementation looks like — 9.25 ms at 104 Hz on a bench Pico 2, with zero negative
-ages in 1246 samples.
-
-| driver | timestamped FIFO | proven on hardware |
-|---|---|---|
-| LSM6DSOX | yes | yes — bench Pico 2, 2026-09-24, median 5.65 ms, 0 negatives in 1246 |
-| ICM-20948 | has one | not done |
-| ICM-42670-P | has one | not done |
-| MPU6050, QMI8658 | no | — stamped at publish, and the log says so |
+It is not required — the cockpit runs without it — and it removes an error that nothing in
+the system prints.
 
 ### A magnetometer
 
@@ -126,17 +90,6 @@ re-wire — not a rebuild.
 
 Motors number 1 = front-left, 2 = front-right, 3 = rear-left, 4 = rear-right; the right side is
 inverted. The wiring chart and the config comments carry this so you don't have to remember it.
-
-## The IMU interrupt row — removed
-
-There is no interrupt row any more. `pins.imu.int` and `imu_int` were removed on 2026-09-24
-and the wiring chart no longer lists DATA_RDY. See the section above for what replaced it
-and why an ISR could not do the job on ESP32.
-
-The window is measured rather than fixed because this line rides in the publish path, which does
-not start until the micro-ROS agent connects. A serial board whose agent is already waiting
-reports about 5 s; a Wi-Fi board that has to join an AP first reports however long that took. The
-quotient is the same either way, which is the point of printing it.
 
 ## Reference: Yahboom microROS control board (YB-EET01 V2.0, ESP32-S3)
 
