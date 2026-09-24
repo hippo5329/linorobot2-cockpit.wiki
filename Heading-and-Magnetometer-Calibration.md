@@ -165,7 +165,7 @@ and drive a mapping run.
 
 ---
 
-## The IMU's interrupt belongs in this story too
+## Sample age belongs in this story too
 
 Heading error has two sources and the magnetometer only fixes one of them.
 
@@ -176,11 +176,22 @@ Heading error has two sources and the magnetometer only fixes one of them.
   as current. This does not bias the heading in one direction; it makes it noisy, and it
   gets worse exactly when the robot is busiest.
 
-Wiring the chip's DATA_RDY line (`pins.imu.int`) makes the sample time known. Support is
-per driver — see [[Pin Matrix & Wiring|Pin-Matrix-and-Wiring]] for which chips have it and
-which are still to come.
+**The fix is the chip's own FIFO, not a wire.** Where a sensor timestamps its samples in
+hardware — the LSM6DSOX does, with a 25 µs tick — the firmware drains that FIFO and pairs
+each reading with the time the *chip* took it. Measured on a bench Pico 2: stamp age median
+5.65 ms, spread 9.25 ms, which is one sample period at 104 Hz, and zero negative ages in
+1246 samples. `[imu] sample age ... (chip timestamp)` in the boot log says it is live.
 
-**Recommended: do both.** The magnetometer for the shift, the interrupt for the jitter.
+**The DATA_RDY interrupt was tried and dropped (2026-09-24).** It is worth knowing why, so
+nobody wires it expecting something: an ISR that only *sets a flag* leaves the age unknown,
+because the read still happens on the loop's schedule — and an ISR that *reads* cannot exist
+on ESP32, whose Arduino I2C driver takes a FreeRTOS mutex with `portMAX_DELAY`, which is
+illegal from interrupt context. That is an architectural stop, not a bug to fix. The FIFO
+answers the same question with no pin, no ISR and no env key. `pins.imu.int` and `imu_int`
+no longer exist.
+
+**Recommended: the magnetometer for the shift, a timestamped FIFO for the jitter** — and on
+a chip without one, the age is simply reported as unknown rather than guessed at.
 
 ## See also
 

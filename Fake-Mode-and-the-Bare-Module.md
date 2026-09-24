@@ -55,6 +55,63 @@ blank. The same binary is a bench simulator or a real robot depending on a few b
 So SLAM Toolbox maps the virtual room, Nav2 plans a path across it, and the map saver writes
 it — all on a board with nothing attached.
 
+### The simulated wheels are a real motor, not a ramp
+
+`use_fake_wheel` does not glide toward the commanded speed. It is a brushed DC gear motor:
+
+| term | key | what it is |
+|---|---|---|
+| torque–speed | — | torque falls linearly from stall to no-load, so acceleration is greatest from rest and dies as the wheel approaches its target |
+| gearbox | `gear_efficiency` | a spur reduction returns 70–80% of the torque put in |
+| gear drag | `gear_drag_rpm` | roughly **constant**, not speed-proportional — why an unpowered gear motor stops instead of coasting |
+| pack sag | `battery_sag`, `battery_sag_tau_ms` | one battery, four wheels — the only coupling between them — and the sag **lags**, so a held load sags deeper than a brief one |
+| driver loss | `driver_drop`, `driver_resistance` | the bridge keeps a fixed share plus a current-proportional one |
+| current limiter | `motor_stall_amps`, `driver_current_limit` | many small drivers chop at a fixed current; it caps **torque**, so a limited robot is sluggish, not slow. `0` = none fitted |
+| mass | `robot_mass` | a 12 kg robot does not accelerate like a 3.5 kg one |
+
+All of them live under `base_controller.simulation` and are therefore env keys: sweeping one
+costs a 4 KB write, not a firmware build. The generated configs write the block out in full at
+the firmware's own defaults, so a config you read describes the whole simulated robot rather
+than only what somebody overrode.
+
+**This is why fake mode can fail a robot that a ramp would have passed.** Four driven wheels
+load the pack harder than two; a motor rated above its pack never reaches its rated speed; and
+a Nav2 limit that a real base could not meet shows up on the bench instead of in October.
+
+### Ask what the motors can do, without flashing anything
+
+```bash
+python3 scripts/drivetrain_report.py --params config/reference/gendrv_config.yaml
+```
+
+gives the top speed, the acceleration from rest and once the pack has sagged, the rotation
+radius **with the rule that produced it**, and whether the Nav2 limits in that same config are
+asking for more than the robot has. It also prints what `test_acc` *would* measure, by running
+the model on that tool's own 20 ms sampling — so the numbers you would have flashed a board for
+are available from the config alone. On a fake-wheel board `test_acc` now refuses and points
+here, because a table of simulator numbers is what people tune a velocity smoother from.
+
+Nav2's velocity limits and `max_rpm_ratio` are **derived** from this on save; set
+`kinematics.auto_nav2_limits: false` to tune by hand. A 2.5% rise in one yaw ceiling once took
+a drivetrain from ten green legs to seven, twice — the shipped tuning had no margin, and now
+the margin is measured rather than assumed.
+
+### The whole stack, with no board at all
+
+```bash
+ros2 launch linorobot2_cockpit bringup.launch.py fake_base:=true
+```
+
+`scripts/fake_base_node.py` puts the same wheel model on the robot computer and publishes
+`odom/unfiltered` and `imu/data`, so EKF, SLAM, Nav2 and the goal test come up unaware — no
+agent, no serial port, no microcontroller. It simulates the board's sensor noise and gyro bias
+too, because a perfect IMU is a different robot to fuse.
+
+**It is not a substitute for a board.** It removes micro-ROS, both transports, the board's loop
+timing, the env partition and the flash — much of what a hardware run exists to test. Use it
+for config questions, sweeps and CI; a green boardless run beside a red hardware leg tells you
+the fault is in the transport or the board.
+
 ## Why it matters
 
 You can prove the entire host stack (micro-ROS agent, EKF, SLAM, Nav2, rosbridge, the map

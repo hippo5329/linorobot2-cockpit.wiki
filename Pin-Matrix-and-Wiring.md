@@ -8,32 +8,43 @@ the chip can actually do.
 ## Two optional lines worth wiring
 
 Neither is required — the cockpit runs without both — and each removes an error that
-nothing in the system prints.
+nothing in the system prints. (The IMU's INT line used to be one of them; it is not any
+more, and the section below says why.)
 
-### The IMU's DATA_RDY / INT line → `pins.imu.int`
+### The IMU's DATA_RDY / INT line — **no longer used, do not wire it**
 
-**Recommended wherever the chip breaks it out.** A polled IMU is sampled on the control
-loop's schedule rather than the sensor's, so every reading carries an unknown age, and
-that age **jitters with loop load**. The filter fuses each sample as though it were
-current, and the jitter becomes heading noise that no topic reports.
+Removed on 2026-09-24. `pins.imu.int` and the `imu_int` env key are gone, and no driver
+configures DATA_RDY any more. A board with the line already soldered is fine; the firmware
+simply ignores it.
 
-Wiring it badly costs nothing: a driver that cannot configure DATA_RDY says so, a line
-that never fires falls back to polling and logs it, and a line that dies mid-run is caught
-by a staleness ceiling. [[#the-imu-interrupt-row|The IMU interrupt row]] below has the
-boot log and how to read the measured rate.
+**Why, since the reasoning is the useful part.** The point of the interrupt was to make the
+sample TIME known — a polled IMU is read on the control loop's schedule rather than the
+sensor's, so every reading carries an unknown age that jitters with loop load. But an ISR
+that only *sets a flag* does not fix that: the read still happens on the loop's schedule.
+And an ISR that *reads* cannot exist on ESP32, because the Arduino I2C driver takes a
+FreeRTOS mutex with `portMAX_DELAY`, which is illegal from interrupt context. That is an
+architectural stop, not a bug.
 
-**Support is per driver**, not per project: the generic path lives in `IMUInterface`, and
-each chip needs its own `enableDataReadyInterrupt()`.
+**What replaced it: the chip's own timestamped FIFO.** Where a sensor stamps its samples in
+hardware, the firmware drains the FIFO and pairs each reading with the time the chip took
+it — no pin, no ISR, no env key. The boot log reports the measured age and its source:
 
-| driver | interrupt | proven on hardware |
+```
+[imu] sample age median 5.65 ms spread 9.25 ms (chip timestamp)
+[imu] sample age ... (none - stamped at publish)     <- chip has no timestamped FIFO
+```
+
+**Read the spread, not the median.** A constant age is a constant offset and harms nothing;
+a varying one is the jitter the filter cannot see. One sample period of spread is what a
+correct implementation looks like — 9.25 ms at 104 Hz on a bench Pico 2, with zero negative
+ages in 1246 samples.
+
+| driver | timestamped FIFO | proven on hardware |
 |---|---|---|
-| ICM-42670-P | yes | yes — Yahboom YB-EET01, INT on GPIO 41, 200 Hz measured |
-| MPU6050 | yes | not yet |
-| others | not yet | — |
-
-The rest are being worked through as boards with the line broken out reach the bench. If
-yours is not listed, set the pin anyway — an unsupported driver polls and says so, which
-is the behaviour you already had.
+| LSM6DSOX | yes | yes — bench Pico 2, 2026-09-24, median 5.65 ms, 0 negatives in 1246 |
+| ICM-20948 | has one | not done |
+| ICM-42670-P | has one | not done |
+| MPU6050, QMI8658 | no | — stamped at publish, and the log says so |
 
 ### A magnetometer
 
@@ -116,28 +127,11 @@ re-wire — not a rebuild.
 Motors number 1 = front-left, 2 = front-right, 3 = rear-left, 4 = rear-right; the right side is
 inverted. The wiring chart and the config comments carry this so you don't have to remember it.
 
-## The IMU interrupt row
+## The IMU interrupt row — removed
 
-`pins.imu.int` names the GPIO the IMU's DATA_RDY line is on (`-1`, the default, polls). The
-wiring chart lists it as **IMU interrupt / DATA_RDY**, and the boot log says which path the
-board took:
-
-```
-[imu] data-ready interrupt on GPIO 41 (driver enabled DATA_RDY)
-[imu] data-ready pin 41 never fired in 1 s - polling instead   <- the wire is on the wrong pin
-[imu] polling (set imu_int to use a DATA_RDY pin)             <- nothing configured
-```
-
-A few seconds later, once the board is publishing, it reports what the line actually did:
-
-```
-[imu] data-ready line GPIO 41 fired 2734 times in 13.7 s = 199.8 Hz (interrupt path live)
-```
-
-**Read the Hz, not the count.** The rate should be the IMU's configured output data rate — 200 Hz
-for the ICM-42670-P and the QMI8658 as this firmware sets them up. A rate at some other value
-means the chip is driving the pin for something you did not ask for; `0` means the wire is on a
-pin the chip is not driving, and the board falls back to polling and says so.
+There is no interrupt row any more. `pins.imu.int` and `imu_int` were removed on 2026-09-24
+and the wiring chart no longer lists DATA_RDY. See the section above for what replaced it
+and why an ISR could not do the job on ESP32.
 
 The window is measured rather than fixed because this line rides in the publish path, which does
 not start until the micro-ROS agent connects. A serial board whose agent is already waiting
@@ -160,7 +154,6 @@ pack through the board's own divider.
 | encoder 2 A / B | 47 / 48 | |
 | encoder 3, 4 | 11 / 12, 1 / 2 | 4WD only |
 | I2C SDA / SCL | 40 / 39 | 400 kHz, the onboard IMU's bus |
-| IMU INT | 41 | `pins.imu.int`; the boot log counts its edges |
 | battery ADC | 3 | ADC1 ch2; measure the divider before trusting the percentage |
 | LED | 45 | a strapping pin -- the inspector's one warning on this board |
 | USB (UART0 TX / RX) | 43 / 44 | a CP2102 bridge, so the board is `ttyUSBn`; the config says `console: uart0` to put the console and micro-ROS there |
