@@ -4,7 +4,7 @@
 * **Getting started**
   * [[Installation & Docker|Installation-and-Docker]]
   * [[The One-Click Pipeline|The-One-Click-Pipeline]]
-  * [[Fake Mode & the Bare Module|Fake-Mode-and-the-Bare-Module]]
+  * [[Simulation Mode & the Bare Module|Simulation-Mode-and-the-Bare-Module]]
 * **Using the cockpit**
   * [[Web UI Guide|Web-UI-Guide]]
   * [[Pin Matrix & Wiring|Pin-Matrix-and-Wiring]]

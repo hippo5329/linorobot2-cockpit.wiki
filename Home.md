@@ -52,11 +52,11 @@ flowchart LR
 
 - **Zero-wiring first run.** A bare Pico 2 or ESP32 with nothing soldered to it publishes
   simulated odometry, IMU and a virtual room's LiDAR scan, so the whole pipeline runs before
-  you build anything. See [[Fake Mode & the Bare Module|Fake-Mode-and-the-Bare-Module]].
+  you build anything. See [[Simulation Mode & the Bare Module|Simulation-Mode-and-the-Bare-Module]].
 - **Prebuilt everything.** Releases ship flashable firmware for every board and Docker images
   for the ROS 2 stack. Nothing is compiled on your side unless you ask for it. See
   [[The Env Partition & Prebuilt Images|The-Env-Partition-and-Prebuilt-Images]].
-- **Nothing about a robot is compiled in.** Pins, sensors, transport, baud, the fake-sensor
+- **Nothing about a robot is compiled in.** Pins, sensors, transport, baud, the simulated-sensor
   flags, the LiDAR sink, the sonar, the motor brake mode — all of it lives in a 4 KB `env`
   flash partition and can be changed on a flashed board without a compiler.
 - **The board says what it runs.** Every boot prints its application, distro, build date and
@@ -73,7 +73,7 @@ flowchart LR
 | Install it and open the UI | [[Installation & Docker\|Installation-and-Docker]] |
 | Understand the one-click flow | [[The One-Click Pipeline\|The-One-Click-Pipeline]] |
 | Learn the Web UI, tab by tab | [[Web UI Guide\|Web-UI-Guide]] |
-| Try it with no robot wired | [[Fake Mode & the Bare Module\|Fake-Mode-and-the-Bare-Module]] |
+| Try it with no robot wired | [[Simulation Mode & the Bare Module\|Simulation-Mode-and-the-Bare-Module]] |
 | Wire a real board safely | [[Pin Matrix & Wiring\|Pin-Matrix-and-Wiring]] |
 | Know how config reaches the board | [[The Env Partition & Prebuilt Images\|The-Env-Partition-and-Prebuilt-Images]] |
 | Stop the heading drifting, and calibrate the magnetometer | [[Heading & Magnetometer Calibration\|Heading-and-Magnetometer-Calibration]] |

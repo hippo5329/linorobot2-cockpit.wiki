@@ -28,15 +28,26 @@ defects**, any one of which produces it on its own.
 |---|---|---|
 | The field is measured | firmware | `/imu/mag`, published whether the chip is real or simulated |
 | The hard iron is removed | `tuning.mag_bias` -> the `mag_bias` env key | see [calibration](#calibrating-the-magnetometer) below |
-| Field becomes an orientation | `imu_filter_madgwick` | `use_mag: true`, `world_frame: enu` |
+| Field becomes an orientation | the board's own AHRS (`firmware/common/lib/imu/ahrs.h`) | on whenever a magnetometer is fitted *or* simulated; ENU, fixed in the firmware |
 | The EKF is told to believe it | `ekf.imu0_config` in your robot config | index **5** — absolute yaw — true |
 
-### `world_frame` is pinned, not inherited
+### The board fuses the orientation, in ENU
 
-`enu` is x east, **y north**, z up — the frame the simulated field points along and the
-convention every modern ROS 2 driver uses. It is the package's default *today*; it used to
-be `nwu`. A silent change of that default would turn every fused heading a quarter turn
-with nothing in any log to say why, so the cockpit sets it explicitly.
+Until 2026-09-25 this link was `imu_filter_madgwick` on the robot computer, pairing
+`imu/data_raw` with `imu/mag`. That pairing made `/imu/data` the rate of *matched pairs* across
+a best-effort link: on slowed bench legs `/odom` held 33 Hz while `/imu/data` fell to 10. The
+same filter now runs on the board, which holds gyro, accel and field in one cycle with nothing
+to synchronise, and publishes `/imu/data` with its orientation. There is no `/imu/data_raw` and
+no filter node any more. `/imu/mag` is still published, because the calibration below needs it.
+A BNO085 keeps its own on-chip fusion.
+
+The frame is **ENU**: x east, **y north**, z up. That is the frame the simulated field points
+along, and it is fixed in the firmware, not a parameter, so no upstream default can turn every
+heading a quarter turn (the madgwick package's default used to be `nwu`).
+
+Without a magnetometer the board fuses gyro and accel alone. Its yaw is then the gyro's own
+integral, so the launcher clears `imu0_config[5]` and the EKF does not take that drift as
+absolute. A real robot may have no magnetometer; that is the path it takes.
 
 ### Absolute yaw is index 5
 
@@ -66,12 +77,12 @@ On a mecanum base it is a velocity in its own right.
 
 ### Gravity is removed once
 
-Madgwick runs with `remove_gravity_vector: true`, because the EKF fuses `ax` and `ay` and
-`two_d_mode` forces the filter level. On any real slope gravity would otherwise leak into
-the horizontal axes and be read as acceleration. It is removed at the filter that already
-holds the orientation; `robot_localization`'s own
-`imu0_remove_gravitational_acceleration` stays at its default of `false`, so nothing
-subtracts it twice.
+The board removes gravity before publishing, because the EKF fuses `ax` and `ay` and
+`two_d_mode` forces the filter level: on any real slope gravity would otherwise leak into the
+horizontal axes and be read as acceleration. It is removed once, from whatever quaternion the
+message carries (the AHRS's, or a BNO085's own). The launcher keeps `robot_localization`'s
+`imu0_remove_gravitational_acceleration` false, so nothing subtracts it twice. A config that
+sets it true is refused: the second subtraction invents 9.81 m/s² of acceleration.
 
 ---
 
@@ -153,7 +164,7 @@ leave it at zero.
 
 ## The simulated robot is already calibrated
 
-A bare module in [[fake mode|Fake-Mode-and-the-Bare-Module]] simulates the magnetometer
+A bare module in [[simulation mode|Simulation-Mode-and-the-Bare-Module]] simulates the magnetometer
 **with a hard-iron offset**, so the calibration routine has something real to find. The
 firmware then removes that offset by default — the simulated robot starts where a real one
 does *after* the routine has been run, rather than in a state no shipped robot should be
@@ -187,6 +198,6 @@ a chip without one, the age is simply reported as unknown rather than guessed at
 
 ## See also
 
-- [[Fake Mode & the Bare Module|Fake-Mode-and-the-Bare-Module]] — what the simulated sensors are
+- [[Simulation Mode & the Bare Module|Simulation-Mode-and-the-Bare-Module]] — what the simulated sensors are
 - [[Troubleshooting|Troubleshooting]]
 - [linorobot2_hardware wiki](https://github.com/hippo5329/linorobot2_hardware/wiki) — the upstream EKF settings

@@ -20,22 +20,32 @@ flowchart LR
 ## The six stages
 
 1. **Config.** Generates the C fallback header and the URDF (`generated/` next to your
-   config) from the robot's YAML. Nothing is written to the board yet.
+   config) from the robot's YAML. Nothing is written to the board yet. A config carrying values
+   that would fail a run silently is refused here, with one line per fault: the pre-rename
+   `use_fake_*` keys or `FAKE` sensors, an EKF publishing to a frame other than `base_link`, or
+   gravity removed a second time. Replace such a config rather than patching it: select a
+   `bare_<board>` robot, or copy one from `config/reference/` over it and re-apply your own
+   pins and kinematics.
 2. **Firmware.** Chooses the image for this MCU: the release image for the board
    (`prebuilt`), a local `pio run` (`build`), or build-if-PlatformIO-is-here (`auto`, the
    default). On a robot computer this is almost always the prebuilt release image — no
    toolchain required.
 3. **Probe + Flash.** Reads what silicon is actually on the USB bus and refuses to flash a
    mismatched image (`MCU MISMATCH`). Then it asks the board what it is running; if the build
-   already matches, **nothing is flashed**. If the config changed, only the 4 KB env block is
-   rewritten. See [[The Env Partition & Prebuilt Images|The-Env-Partition-and-Prebuilt-Images]].
+   already matches, the application is **not** rewritten. The 4 KB env block is written fresh on
+   every run that touches the board, so a board never inherits the previous run's settings. See [[The Env Partition & Prebuilt Images|The-Env-Partition-and-Prebuilt-Images]].
 4. **Bringup + Topics.** Starts `micro_ros_agent`, the bringup launch (EKF, LiDAR, TF), and
    then a **rate gate**: `/odom`, `/imu/data` and `/scan` must publish at their expected rates
    with valid payloads before the run continues. This is the check that catches a board that
-   connected but is not really producing data.
+   connected but is not really producing data. Then the **drive suite** (below) proves the base
+   moves the way it is told.
 5. **SLAM.** Launches SLAM Toolbox and waits for `/map`.
-6. **Nav2.** Brings up Nav2, sends a goal behind a virtual obstacle, confirms a path was
-   planned around it and the base responded, then saves the map under `maps/`.
+6. **Nav2.** Brings up Nav2 and drives **four round trips** to a goal behind the virtual
+   obstacle wall (x = 3.0) and back home. Every leg must plan around the wall and arrive, with
+   180 s per leg. Then it saves the map under `maps/`.
+
+Before stage 1, a new run stops whatever stack the previous run left running (see below), so
+two stacks never fight over one robot.
 
 ## Running it from a shell
 
@@ -50,6 +60,7 @@ Useful flags:
 | Flag | Effect |
 |---|---|
 | `--robot NAME` | use `<config>/NAME_config.yaml` (default `pico2_mecanum`) |
+| `--mode {sim,auto,real}` | `sim` (default) forces every simulated-sensor flag on, `real` forces them off, `auto` lets the config decide |
 | `--controller ENV` | override the base controller / `pio_env` (`pico2`, `esp32`, `gendrv`, …) |
 | `--distro {jazzy,lyrical}` | ROS 2 distribution |
 | `--firmware {auto,build,prebuilt}` | where the image comes from |
@@ -57,6 +68,9 @@ Useful flags:
 | `--no-auto-update` | never reflash on a stale verdict (`--flash` still overrides) |
 | `--skip-flash` | don't touch the board at all |
 | `--no-nav2` | SLAM only, then an exploration spin |
+| `--topics-only` | stop after the topic gate and the drive suite: no SLAM, Nav2 or map (the real-sensor run) |
+| `--goal-round-trips N` | round trips to the goal and back (default 4; `0` = one goal) |
+| `--goal-timeout S` | seconds per goal leg (default 180 when the goal must be reached, else 25) |
 | `--shutdown-when-done` | tear the stack down when finished (default: leave it running) |
 
 Logs land in `logs/{build,flash,bringup,slam,nav2,drive}.log`.
@@ -74,19 +88,27 @@ python3 scripts/robot_stack.py --stop
 Pass `--shutdown-when-done` (or the UI's shutdown control) to have the pipeline tear
 everything down itself instead.
 
+The next run stops the kept stack before it starts, and prints what it stopped. The record is
+only trusted inside the container that wrote it (it notes the PID namespace and each process's
+start time), so a restarted container never signals someone else's processes by a recycled PID.
+A stack another user started cannot be stopped from here; the run warns and names it.
+
 ## Proving the base actually moves
 
 Rates prove the board *talks*; only driving proves it *moves*, and moves the way it was told.
-`scripts/drive_suite.py` runs six manoeuvres — forward, backward, both turns, both spins —
-and checks each for the right sign and a plausible magnitude against `/odom/unfiltered`:
+`scripts/drive_suite.py` runs eight manoeuvres (forward, backward, both turns, both spins,
+and a strafe each way) and checks each for the right sign and a plausible magnitude against
+`/odom/unfiltered`. The strafe pair runs on every drivetrain: a mecanum base must strafe
+without turning, and a 2wd or skid-steer base must not move at all.
 
 ```bash
 python3 scripts/drive_suite.py                              # plain Twist
 python3 scripts/drive_suite.py geometry_msgs/msg/TwistStamped
 ```
 
-Run it after bringup on any real board.
+The pipeline runs it after the topic gate (`--no-drive-test` skips it). Run it by hand after
+bringup on any real board.
 
 ---
 
-Next: [[Web UI Guide|Web-UI-Guide]], or [[Fake Mode & the Bare Module|Fake-Mode-and-the-Bare-Module]] to try it with nothing wired.
+Next: [[Web UI Guide|Web-UI-Guide]], or [[Simulation Mode & the Bare Module|Simulation-Mode-and-the-Bare-Module]] to try it with nothing wired.

@@ -14,7 +14,7 @@ recompile. A "prebuilt" image that still needs a toolchain is no prebuilt image 
 
 ## The env partition
 
-So nothing about a robot is compiled in. Pins, sensors, transport, baud, the fake-sensor
+So nothing about a robot is compiled in. Pins, sensors, transport, baud, the simulated-sensor
 flags, the LiDAR sink, the sonar, the motor brake mode, the topic prefix — all of it lives in
 a **4 KB `env` partition** at the top of flash, in a U-Boot-style NUL-separated block with a
 CRC32. The application image reads it at boot.

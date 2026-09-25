@@ -21,9 +21,9 @@ the right are tools you reach when you need them.
 
 | # | Tab | What you do here |
 |---|---|---|
-| 1 | **Base & MCU** | Pick kinematics (2WD / 4WD / mecanum), wheel size, gearing, rated RPM; see the [[Fake Mode\|Fake-Mode-and-the-Bare-Module]] preview card |
+| 1 | **Base & MCU** | Pick kinematics (2WD / 4WD / mecanum), wheel size, gearing, rated RPM; see the [[Simulation Mode\|Simulation-Mode-and-the-Bare-Module]] preview card |
 | 2 | **Drive & Motors** | Motor driver type (BTS7960, L298N/TB6612…), PID, motor invert |
-| 3 | **Sensors** | IMU, magnetometer, barometer, battery, sonar — real, fake, or absent |
+| 3 | **Sensors** | IMU, magnetometer, barometer, battery, sonar — real, `SIM`, or absent |
 | 4 | **Pin Matrix** | Assign GPIOs; validation and the [[wiring chart\|Pin-Matrix-and-Wiring]] |
 | 5 | **Hardware Tests** | Switch to a diagnostic application (an env write, not a reflash), monitor the serial console, [[ADC calibration\|ADC-Calibration-ESP32]] with the curve drawn as a chart |
 | 6 | **LiDAR / Scan** | LiDAR model and how the scan reaches ROS (serial, UDP, on-board topic) |
@@ -47,7 +47,7 @@ the right are tools you reach when you need them.
 ## The one habit worth keeping
 
 The workflow is designed for **one subsystem at a time**. A bare board already runs the whole
-pipeline in fake mode, so wire and configure one part — IMU, then battery, then a motor driver,
+pipeline in simulation mode, so wire and configure one part — IMU, then battery, then a motor driver,
 then encoders, then motors, then the LiDAR — set only that part's fields, press **Save &
 Regenerate Header**, and re-deploy. A half-built robot still flashes and runs.
 

@@ -9,7 +9,7 @@
 
 - **The board** (firmware) prefixes every topic name it publishes *and* every frame_id it
   stamps inside them. With `topic_prefix: lino1` a robot publishes `/lino1/odom/unfiltered`,
-  `/lino1/imu/data_raw`, `/lino1/raw_scan`, `/lino1/cmd_vel` and `/lino1/sonar`, carrying
+  `/lino1/imu/data`, `/lino1/imu/mag`, `/lino1/raw_scan`, `/lino1/cmd_vel` and `/lino1/sonar`, carrying
   `lino1/odom`, `lino1/base_footprint`, `lino1/imu_link` and `lino1/sonar_link`. Both matter:
   a prefixed topic holding a bare frame names something absent from the robot's own TF tree,
   and its EKF will drop the message without a word. Because the prefix lives in the [env
@@ -94,9 +94,10 @@ ros2 topic echo /lino1/odom/unfiltered --once | grep frame_id   # expect lino1/o
 
 The audit for that one also turned up an older bug with nothing to do with namespaces: the
 **simulated** sonar filled its message field by field and never set a frame at all, so every
-fake-mode board published `/sonar` with an empty `frame_id`.
+simulation-mode board published `/sonar` with an empty `frame_id`.
 
-Re-checked after the firmware moved its prefix buffer to the heap: with `lino1` in the env the
+Re-checked after the firmware moved its prefix buffer to the heap (before the board fused its own
+IMU, so the raw topic was still `imu/data_raw`): with `lino1` in the env the
 board published `/lino1/cmd_vel`, `/lino1/imu/data_raw`, `/lino1/odom/unfiltered`,
 `/lino1/raw_scan` and `/lino1/sonar`, and nothing was dropped.
 

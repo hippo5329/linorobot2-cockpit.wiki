@@ -64,10 +64,10 @@ container the next run destroys.
 
 A bare board has no LiDAR tty. If the run reports `/scan : NO DATA` while `/odom` and
 `/imu/data` are fine, check that your robot config really is a bare-module one: the host
-emulator takes over only when `use_fake_ld19` is set **and** the configured LiDAR port does not
+emulator takes over only when `use_sim_ld19` is set **and** the configured LiDAR port does not
 exist. A config that names a serial LiDAR port which happens to be absent used to leave the
 real driver dying on a missing device and SLAM waiting forever; it now falls back to the
-virtual room. See [[Fake Mode & the Bare Module|Fake-Mode-and-the-Bare-Module]].
+virtual room. See [[Simulation Mode & the Bare Module|Simulation-Mode-and-the-Bare-Module]].
 
 The fallback keys on the port being **absent**, so the other way to lose `/scan` on a bare
 module is to have something else occupy that port. The LiDAR port defaults to `/dev/ttyUSB1`;
@@ -80,7 +80,7 @@ it takes that node, the real driver starts against it, and you get:
 ```
 
 on repeat, with `/odom` and `/imu/data` both healthy. The tell is `ld19` in `ros2 node list`
-where you expected `fake_laser_node`. Unplug the other device, or give the LiDAR an explicit
+where you expected `sim_laser_node`. Unplug the other device, or give the LiDAR an explicit
 `base_controller.lidar.serial_port` that cannot collide with it.
 
 ## The board reboots forever after a flash and never prints a banner
@@ -99,12 +99,29 @@ see the warning under
 [[Prebuilt images|The-Env-Partition-and-Prebuilt-Images#prebuilt-images]], and check the
 `built … from commit …` line the flasher prints before it writes.
 
-## Nav2 says "Goal failed" but the pipeline passed
+## Nav2 fails a goal leg, or the run ends "goal not reached"
 
-The pipeline's Nav2 check passes on *a path planned around the obstacle and the base
-responding*, not on goal completion — a deliberately loose gate, because a full goal on a fake
-map is not what proves the stack works. A `Goal failed` in `logs/nav2.log` alongside a green
-pipeline is usually a TF-timing transient, not a stack fault.
+The pipeline's Nav2 check requires **arrival**. By default it drives four round trips to a goal
+behind the obstacle wall (x = 3.0) and back home, and every leg must plan around the wall and
+arrive within the goal tolerance. Each leg gets 180 s: the detour is 7–8 m at the ~0.26 m/s the
+configs cap at. (`--goal-round-trips 0` without `--require-goal` is the loose check: one goal,
+25 s, passing on a plan around the wall.) Before 2026-09-25, a run started from the UI inherited
+the 25 s timeout and failed mid-detour; update the image if yours still does.
+
+If a leg fails, `logs/nav2.log` and the pipeline's own verdict line say how far out it stopped
+and what Nav2 reported. On a simulated robot, a leg that starts pressed against the wall usually
+means the pose from an earlier run survived. Only a board reboot zeroes it; the pipeline resets
+it between the drive suite and SLAM unless you pass `--no-pose-reset`.
+
+## Two 1-Click runs fight over one robot
+
+A run leaves its stack running (bringup, SLAM, Nav2) on purpose. Before 2026-09-25, pressing
+Start again launched a second stack beside it. The old launch respawned its micro-ROS agent onto
+the serial port the flasher had just released, two agents shared one port and `/imu/data` went
+silent, and the old Nav2 kept driving the new run's robot. A new run now stops the kept stack
+first and says so (`Stopping what the previous 1-Click run left running: …`). If it warns that
+something `did not stop -- started by another user?`, stop that stack as that user
+(`python3 scripts/robot_stack.py --stop`); the cockpit cannot signal another user's processes.
 
 ## The map viewer / canvas shows nothing
 
@@ -163,11 +180,11 @@ on each file that claims it rather than costing one of them its entry. If you hi
 an older image: give the files distinct `robot.name` values, or select by filename from the
 CLI. A dotfile is never offered — `.active_robot` was briefly selectable as a robot.
 
-## In fake mode the robot slowly veers, then parks against the wall and never leaves
+## In simulation mode the robot slowly veers, then parks against the wall and never leaves
 
 Fixed 2026-09-22. Two independent settings described one simulated robot and disagreed.
 
-**Its footprint.** The simulation holds the robot `FAKE_ROBOT_RADIUS` from a wall — it has always
+**Its footprint.** The simulation holds the robot `SIM_ROBOT_RADIUS` from a wall — it has always
 collided — but that radius was 0.20 m while Nav2 plans with a `robot_radius` of 0.22–0.26 m. So the
 robot stopped *inside its own footprint* of the wall: a lethal cell the planner will not plan out of.
 The planner keeps emitting correct escape paths and the controller executes none of them, and
@@ -176,11 +193,13 @@ now derived from the same `robot_radius` Nav2 uses, plus 5 cm.
 
 **Its heading.** The simulated magnetometer exists to anchor Madgwick to the room, but it was
 neither fused (`bringup.launch.py`) nor published (`pub_mag`). Madgwick integrated the gyro alone,
-the fake gyro bias sat on its clamp at 13.7°/min, and the EKF drifted 52° from the wheels in an
+the simulated gyro bias sat on its clamp at 13.7°/min, and the EKF drifted 52° from the wheels in an
 hour. (This paragraph said "the EKF — which trusts Madgwick's yaw as absolute". That was the
 intent, not the configuration: `imu0_config` fused only the yaw *rate* until 2026-09-23. See
 [[Heading & Magnetometer Calibration|Heading-and-Magnetometer-Calibration]].) The body follows the wheels; Nav2 steers by the
-EKF; every goal veers. Both halves now agree: a fake mag is fused *and* published.
+EKF; every goal veers. Both halves now agree: a simulated mag is fused *and* published.
+(Since 2026-09-25 the fusion is on the board rather than in Madgwick, and a simulated field is
+always fused. See [[Heading & Magnetometer Calibration|Heading-and-Magnetometer-Calibration]].)
 
 If you see it on an older image: reboot the board (the pose zeroes at boot) and expect it again
 after tens of goals. Check `/odom/unfiltered` yaw against `/odom` yaw at rest — if they differ by
@@ -200,7 +219,8 @@ produces it alone:
 3. **The wheels did not contribute `vy`.** On a differential base that zero is the non-holonomic
    constraint, and withholding it is withholding information.
 4. **Madgwick's `world_frame` was inherited rather than set.** The package default is `enu` today
-   and used to be `nwu` — a quarter turn, silently, on an upgrade.
+   and used to be `nwu` — a quarter turn, silently, on an upgrade. (Since 2026-09-25 the board
+   fuses the orientation itself, in ENU fixed in the firmware, and madgwick is gone.)
 5. **The simulated magnetometer was permanently uncalibrated.** Worth 7.4° at rest.
 
 If you are on an older image, the quickest confirmation is to compare the fused heading with the
