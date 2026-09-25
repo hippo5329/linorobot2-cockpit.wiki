@@ -14,8 +14,13 @@ publishes:
   heading, with no I2C traffic at all (`use_sim_imu`, `use_sim_mag`),
 - **a virtual room's LiDAR scan** — a 10×6 m room with an interior wall, raycast from the
   robot's simulated pose (`use_sim_ld19`),
-- optionally **a barometer** (`use_sim_env`) and **an ultrasonic range** (`use_sim_sonar`,
-  which also drives the firmware's forward safety stop).
+- **a barometer** (`use_sim_env`) and **an ultrasonic range** (`use_sim_sonar`, a 30° cone
+  ahead, which also drives the firmware's forward safety stop),
+- **a battery voltage sensor** (`use_sim_battery`): the pack sags when the simulated wheels
+  draw current and drains as the robot drives. Its range and capacity come from the Battery
+  section, or a 3S 9.9–12.6 V, 5 Ah pack when that section is blank. An empty pack is swapped
+  for a full one, so a soak never runs flat. `/battery` is published at 1 Hz and carries the
+  **sag**, the lowest voltage of each second; the percentage comes from the running average.
 
 ### The simulated sensors are a typical real one
 
@@ -96,11 +101,27 @@ Nav2's velocity limits and `max_rpm_ratio` are **derived** from this on save; se
 a drivetrain from ten green legs to seven, twice — the shipped tuning had no margin, and now
 the margin is measured rather than assumed.
 
-### The whole stack, with no board at all
+### The whole stack, with no board at all: the Sim MCU
+
+The Sim MCU is a robot of its own, **`bare_sim`**: every simulated device on, every pin -1,
+and no board, port or baud. Pick **Sim MCU** as the base controller (Base & MCU tab, or
+Operations) and the cockpit switches to it; pick a real MCU again and it returns to the robot
+you had, or to that MCU's bare robot. 1-Click and
+Bringup run with nothing plugged in: no build, no probe, no flash. With **no board detected**
+the cockpit does this for you: a banner says *No MCU board detected* and the controller
+switches to the Sim MCU. It switches back when a board appears, unless you chose the Sim MCU
+yourself; your choice always stands. A 1-Click run that finds no board on the bus falls back to
+it as well, and says so; `--require-board` makes that an error instead. From a shell:
 
 ```bash
 ros2 launch linorobot2_cockpit bringup.launch.py sim_base:=true
+python3 scripts/one_click_pipeline.py --controller sim
 ```
+
+With no board there is no sensor either, so the host raycasts the room for the LiDAR, and for
+the sonar cone too, even for a reference design that names a real LD19. A design whose
+collision monitor watches `sonar` (pico2_mecanum) would otherwise be held stopped by a source
+that never publishes.
 
 `scripts/sim_base_node.py` puts the same wheel model on the robot computer and publishes
 `odom/unfiltered` and `imu/data`, so EKF, SLAM, Nav2 and the goal test come up unaware — no

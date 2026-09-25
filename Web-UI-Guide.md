@@ -21,11 +21,11 @@ the right are tools you reach when you need them.
 
 | # | Tab | What you do here |
 |---|---|---|
-| 1 | **Base & MCU** | Pick kinematics (2WD / 4WD / mecanum), wheel size, gearing, rated RPM; see the [[Simulation Mode\|Simulation-Mode-and-the-Bare-Module]] preview card |
+| 1 | **Base & MCU** | Pick the base controller by its silicon (Pico, Pico 2, Pico W, Pico 2 W, ESP32, ESP32-S3) or the **Sim MCU** (no board). Boards such as the Waveshare GenDrv and the Yahboom YB-EET01 are **Reference Designs**, and the list shows only the designs for the MCU you picked. Also kinematics, wheel size, gearing, rated RPM; see the [[Simulation Mode\|Simulation-Mode-and-the-Bare-Module]] preview card |
 | 2 | **Drive & Motors** | Motor driver type (BTS7960, L298N/TB6612…), PID, motor invert |
-| 3 | **Sensors** | IMU, magnetometer, barometer, battery, sonar — real, `SIM`, or absent |
+| 3 | **Sensors** | IMU, magnetometer and barometer are detected at boot: every driver is in every image. The barometer defaults to **Auto** (publish a BMP280/BME280 if one answers); **Off** saves bandwidth. Battery and sonar are wiring you describe. Simulated IMU, magnetometer, wheels, LD19, barometer, sonar and battery are toggles. The battery's **Sag Dip Threshold** (default 2 %) sets how far below the average a reading counts as a dip, to rule out a noisy divider |
 | 4 | **Pin Matrix** | Assign GPIOs; validation and the [[wiring chart\|Pin-Matrix-and-Wiring]] |
-| 5 | **Hardware Tests** | Switch to a diagnostic application (an env write, not a reflash), monitor the serial console, [[ADC calibration\|ADC-Calibration-ESP32]] with the curve drawn as a chart |
+| 5 | **Hardware Tests** | Switch to a diagnostic application (an env write, not a reflash), watch the board's serial console with **📡 Monitor** (read on the robot computer), [[ADC calibration\|ADC-Calibration-ESP32]] with the curve drawn as a chart. The Serial Debug Monitor card below it opens a port on *your* computer instead, which browsers allow only on `https://` or `http://localhost` |
 | 6 | **LiDAR / Scan** | LiDAR model and how the scan reaches ROS (serial, UDP, on-board topic) |
 | 7 | **Bringup** | Start/stop the ROS 2 stack; watch the topic rates |
 | 8 | **Teleop** | Drive the robot from the browser |

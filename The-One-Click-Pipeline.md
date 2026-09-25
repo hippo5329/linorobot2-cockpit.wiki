@@ -67,6 +67,8 @@ Useful flags:
 | `--flash` | write the app even if the probe says the board is up to date |
 | `--no-auto-update` | never reflash on a stale verdict (`--flash` still overrides) |
 | `--skip-flash` | don't touch the board at all |
+| `--controller sim` | the **Sim MCU**: `sim_base_node` is the base, nothing is built or flashed |
+| `--require-board` | fail when no board is on the bus, instead of falling back to the Sim MCU |
 | `--no-nav2` | SLAM only, then an exploration spin |
 | `--topics-only` | stop after the topic gate and the drive suite: no SLAM, Nav2 or map (the real-sensor run) |
 | `--goal-round-trips N` | round trips to the goal and back (default 4; `0` = one goal) |
