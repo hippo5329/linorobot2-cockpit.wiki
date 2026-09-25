@@ -44,7 +44,8 @@ flowchart LR
 5. **SLAM.** Launches SLAM Toolbox and waits for `/map`. If none comes in 40 s it asks the node
    its lifecycle state: an `inactive` node is activated, and a node that answers nothing (stuck
    in its configure) is restarted once. See [[Troubleshooting|Troubleshooting]].
-6. **Nav2.** Brings up Nav2 and drives **four round trips** to a goal behind the virtual
+6. **Nav2.** Brings up Nav2 (restarting it once if its lifecycle bringup hangs; a failure Nav2
+   itself reports is not retried) and drives **four round trips** to a goal behind the virtual
    obstacle wall (x = 3.0) and back home. Every leg must plan around the wall and arrive, with
    180 s per leg. Then it saves the map under `maps/`.
 
@@ -79,8 +80,8 @@ Useful flags:
 | `--goal-timeout S` | seconds per goal leg (default 180 when the goal must be reached, else 25) |
 | `--shutdown-when-done` | tear the stack down when finished (default: leave it running) |
 
-Logs land in `logs/{build,flash,bringup,slam,nav2,drive}.log` (`bringup2.log` and `slam2.log`
-when the pose reset or the SLAM restart ran).
+Logs land in `logs/{build,flash,bringup,slam,nav2,drive}.log` (`bringup2.log`, `slam2.log` and
+`nav2_retry.log` when the pose reset, the SLAM restart or the Nav2 restart ran).
 
 ## After it finishes
 

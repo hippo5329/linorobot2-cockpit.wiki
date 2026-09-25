@@ -66,6 +66,16 @@ lifecycle answer (`inactive` is the missed event, no answer is the configure tha
 `logs/slam.log` for you rather than telling you to, because on a bench that file lives inside a
 container the next run destroys.
 
+
+## `Nav2 did not activate`
+
+Nav2 is a dozen lifecycle servers that `lifecycle_manager` configures and activates one service call
+at a time. If one server's reply cannot be delivered, `nav2.log` says so in one line,
+`failed to send response to /<node>/change_state (timeout)`, and the manager waits for that reply
+forever. It is a DDS discovery race, about 1.5% of Nav2 starts, and a fresh launch clears it. The
+pipeline notices the line at once, restarts Nav2 once into `logs/nav2_retry.log`, and says so. If
+Nav2 instead reports `Failed to bring up all requested nodes`, a server failed for a real reason (a
+plugin, a parameter): the pipeline names the node and does not retry.
 ## `/scan` says NO DATA on a bare module
 
 A bare board has no LiDAR tty. If the run reports `/scan : NO DATA` while `/odom` and
