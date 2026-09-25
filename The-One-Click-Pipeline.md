@@ -38,8 +38,12 @@ flowchart LR
    then a **rate gate**: `/odom`, `/imu/data` and `/scan` must publish at their expected rates
    with valid payloads before the run continues. This is the check that catches a board that
    connected but is not really producing data. Then the **drive suite** (below) proves the base
-   moves the way it is told.
-5. **SLAM.** Launches SLAM Toolbox and waits for `/map`.
+   moves the way it is told. On a simulated robot the run then checks that the robot is back at
+   the origin, and if it is not, restarts the bringup with the agent down for over 3 s, which the
+   firmware counts as a new run and answers by zeroing the simulated pose.
+5. **SLAM.** Launches SLAM Toolbox and waits for `/map`. If none comes in 40 s it asks the node
+   its lifecycle state: an `inactive` node is activated, and a node that answers nothing (stuck
+   in its configure) is restarted once. See [[Troubleshooting|Troubleshooting]].
 6. **Nav2.** Brings up Nav2 and drives **four round trips** to a goal behind the virtual
    obstacle wall (x = 3.0) and back home. Every leg must plan around the wall and arrive, with
    180 s per leg. Then it saves the map under `maps/`.
@@ -75,7 +79,8 @@ Useful flags:
 | `--goal-timeout S` | seconds per goal leg (default 180 when the goal must be reached, else 25) |
 | `--shutdown-when-done` | tear the stack down when finished (default: leave it running) |
 
-Logs land in `logs/{build,flash,bringup,slam,nav2,drive}.log`.
+Logs land in `logs/{build,flash,bringup,slam,nav2,drive}.log` (`bringup2.log` and `slam2.log`
+when the pose reset or the SLAM restart ran).
 
 ## After it finishes
 

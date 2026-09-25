@@ -29,7 +29,7 @@ the right are tools you reach when you need them.
 | 6 | **LiDAR / Scan** | LiDAR model and how the scan reaches ROS (serial, UDP, on-board topic) |
 | 7 | **Bringup** | Start/stop the ROS 2 stack; watch the topic rates |
 | 8 | **Teleop** | Drive the robot from the browser |
-| 9 | **SLAM & Nav** | SLAM and Nav2 controls, goal sending |
+| 9 | **SLAM & Nav** | SLAM and Nav2 controls, goal sending, and **RViz in the browser**: RViz runs on the robot computer against a virtual display and is served over noVNC (port 6080) with the SLAM or navigation layout preloaded. It is a full Qt/OpenGL app, so it costs real CPU on a small board; the Map Viewer is the cheap view |
 | 10 | **Operations** | 1-Click, autostart-on-boot, whole-stack start/stop. Its base-controller selector follows the **Robot** selector in the header, so the board it runs is the one the active robot names |
 
 ## The tool tabs
@@ -40,6 +40,9 @@ the right are tools you reach when you need them.
   it draws the live scan rotated off the walls it has just mapped (see
   [[Troubleshooting|Troubleshooting]]). The counter line shows how many `map -> odom` updates
   have arrived; if it stays at 0 the map is there but nothing is localising on it.
+- **RViz on another computer** — not a tab: on a machine with a screen on the robot's network,
+  `docker compose --profile rviz run --rm rviz` (add `--config slam` for the SLAM layout) runs
+  RViz from the same image and joins the robot's graph with the same domain and Fast DDS profile.
 - **Secrets** — Wi-Fi credentials for Wi-Fi boards, written to `secrets.yaml` (never committed).
 - **Config Studio** — the raw config, the generated header and URDF, and the reference builds.
 - **Install** — one-time setup helpers (boot autostart, Docker).

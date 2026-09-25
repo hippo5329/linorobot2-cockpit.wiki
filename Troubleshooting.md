@@ -39,13 +39,19 @@ The pipeline's rate gate checks `/odom`, `/imu/data` and `/scan` before SLAM. If
 
 ## `SLAM: no map was published`, and `/scan` is fine
 
-Three different faults produce that one line, and they are three different repairs:
+Four different faults produce that one line, and they are four different repairs:
 
 - **`slam_toolbox` is stuck in `inactive`.** It is a lifecycle node and its own launch file
   drives the transitions from an event handler; when the configure result event is missed it
   logs `Configuring`, picks its solver, and then says nothing. The pipeline asks for the
   transition directly (`ros2 lifecycle set --no-daemon /slam_toolbox activate`) and tells you
   if that was what it took.
+- **`slam_toolbox` is stuck *inside* its configure.** The log looks exactly the same, but the
+  node answers no lifecycle query at all, so an activate cannot reach it. The pipeline asks the
+  node its state first, and when there is no answer it restarts SLAM once (`logs/slam2.log`)
+  and says so: `restarting SLAM once: a new process configures`. Seen on 11 of 1668 SLAM starts
+  on the bench, on every board kind. A node that answers `active` and still publishes no map is
+  reported, not restarted.
 - **A solver plugin would not load.**
 - **Every scan is being dropped** because `odom`→`laser` was not in the TF buffer yet. This is
   the confusing one: `/scan` publishes at its full rate throughout, so the rate gate is green
@@ -55,8 +61,8 @@ Nav2 fails about half a minute later with `planner_server` unable to transform `
 `map`, and prints `Invalid frame ID "map" ... frame does not exist` — often a hundred times.
 **That is the symptom, not the fault.** A `map` frame only exists once something publishes a map.
 
-The pipeline prints which of the three it was: the last lifecycle transition reached (no
-`Activating` is the stuck case by itself) and the distinct complaints, counted. It reads
+The pipeline prints which it was: the last lifecycle transition reached, the node's own
+lifecycle answer (`inactive` is the missed event, no answer is the configure that never finished) and the distinct complaints, counted. It reads
 `logs/slam.log` for you rather than telling you to, because on a bench that file lives inside a
 container the next run destroys.
 
@@ -110,8 +116,13 @@ the 25 s timeout and failed mid-detour; update the image if yours still does.
 
 If a leg fails, `logs/nav2.log` and the pipeline's own verdict line say how far out it stopped
 and what Nav2 reported. On a simulated robot, a leg that starts pressed against the wall usually
-means the pose from an earlier run survived. Only a board reboot zeroes it; the pipeline resets
-it between the drive suite and SLAM unless you pass `--no-pose-reset`.
+means the pose from an earlier run survived. A board reboot zeroes it, and so does a new run: a
+micro-ROS session after the agent was gone for 3 s or more. A session rebuilt after a shorter blip
+is the same run and keeps the pose (since 2026-09-26; before that, every rebuilt session reset it,
+and one reset teleported a robot home in the middle of a goal). The board's syslog says which:
+`simulated pose reset to origin (new run)` or `the same run, simulated pose kept`. The pipeline
+restarts the bringup to get a new run between the drive suite and SLAM unless you pass
+`--no-pose-reset`.
 
 ## Two 1-Click runs fight over one robot
 
