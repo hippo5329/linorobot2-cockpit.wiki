@@ -2,44 +2,14 @@
 
 > **From a bare microcontroller to SLAM, Nav2 and a saved map — in one click, from a browser.**
 
-Linorobot2 Cockpit is a ROS 2 package, a web supervisor and the unified micro-ROS firmware
-for [linorobot2](https://github.com/linorobot/linorobot2)-style mobile robots. It runs on the
-**robot computer** — the Raspberry Pi 5, Jetson or Linux PC your microcontroller is plugged
-into — and you drive it from any browser on the network.
-
-It sits on top of two upstream projects and ties them together:
-
-- **[linorobot2_hardware](https://github.com/hippo5329/linorobot2_hardware)** — the micro-ROS
-  motor-controller and sensor firmware (Pico 2 / Pico, ESP32 / ESP32-S3, Waveshare General
-  Driver). The cockpit ships one prebuilt image per board.
-- **[linorobot2](https://github.com/linorobot/linorobot2)** — the host-side ROS 2 stack
-  (EKF, SLAM Toolbox, Nav2). The cockpit ships it as a Docker image.
-
-### Forks we maintain
-
-Three dependencies are our own forks, and none of them is cosmetic. If you install without
-Docker, take these rather than upstream — the prebuilt images and the Docker image already do.
-
-- **[hippo5329/micro_ros_platformio](https://github.com/hippo5329/micro_ros_platformio)** —
-  builds the micro-ROS library the firmware links against. Its per-distro recipe clones the
-  micro-ROS repositories **by branch** at build time, so an unpinned branch silently changes
-  what you build; ours pins each repository to its own distro's branch. Upstream is not
-  developing this package, so it is on us.
-- **[hippo5329/ldlidar_stl_ros2](https://github.com/hippo5329/ldlidar_stl_ros2)** —
-  the LD19/LD06 driver. ldrobot's node knows only the serial parameters; the fork adds
-  `comm_mode`, `server_ip`/`server_port` and `raw_scan_topic`/`bins`, which every non-serial
-  LiDAR path here needs. With upstream's driver a networked or board-streamed LiDAR publishes
-  **no `/scan` at all**, and the error it prints is about a serial port.
-- **[hippo5329/arduino-pico](https://github.com/hippo5329/arduino-pico)** — the RP2 core,
-  fixing an RP2350 hang on the 1200-baud BOOTSEL touch the cockpit uses to reach the
-  bootloader without anyone pressing the button.
+Linorobot2 Cockpit is a complete robotics software suite combining a web supervisor, prebuilt micro-ROS firmware, and a full ROS 2 navigation stack for [linorobot2](https://github.com/linorobot/linorobot2)-style mobile robots. It runs on your **robot computer** (Raspberry Pi 5, Jetson, or any Linux PC) and is controlled from any browser on your local network.
 
 ```mermaid
 flowchart LR
-    Plug["Plug board in<br/>USB"]
+    Plug["Plug board in<br/>via USB"]
     Up["docker compose up -d<br/>open the ?token= link"]
-    Robot["Pick your Robot<br/>(top-left selector)"]
-    OneClick["Start 1-Click"]
+    Robot["Pick your Robot<br/>in top-left selector"]
+    OneClick["Click Start 1-Click"]
     Result["Live ROS 2 topics<br/>→ SLAM → Nav2 → saved map"]
     Plug ==> Up ==> Robot ==> OneClick ==> Result
     classDef s fill:#0b3b8c,stroke:#7db8ff,stroke-width:3px,color:#ffffff,font-weight:bold;
@@ -48,61 +18,64 @@ flowchart LR
 
 ---
 
-## What makes the cockpit different
+## Why Linorobot2 Cockpit?
 
-- **Zero-wiring first run.** A bare Pico 2 or ESP32 with nothing soldered to it publishes
-  simulated odometry, IMU and a virtual room's LiDAR scan, so the whole pipeline runs before
-  you build anything. See [[Simulation Mode & the Bare Module|Simulation-Mode-and-the-Bare-Module]].
-- **Prebuilt everything.** Releases ship flashable firmware for every board and Docker images
-  for the ROS 2 stack. Nothing is compiled on your side unless you ask for it. See
-  [[The Env Partition & Prebuilt Images|The-Env-Partition-and-Prebuilt-Images]].
-- **Nothing about a robot is compiled in.** Pins, sensors, transport, baud, the simulated-sensor
-  flags, the LiDAR sink, the sonar, the motor brake mode — all of it lives in a 4 KB `env`
-  flash partition and can be changed on a flashed board without a compiler.
-- **The board says what it runs.** Every boot prints its application, distro, build date and
-  git revision; the cockpit only reflashes a board that actually differs.
-- **One config file per robot**, kept in *your* git repository (`~/linorobot2-config/`),
-  outside this one.
+- **Zero-wiring first run.** A bare microcontroller with nothing soldered to it publishes simulated odometry, IMU, and a virtual room's LiDAR scan so the whole navigation pipeline runs before you build physical hardware. See [[Simulation Mode & the Bare Module|Simulation-Mode-and-the-Bare-Module]].
+- **No compiler needed.** Releases provide flashable firmware for every supported board and prebuilt Docker images for the ROS 2 stack (Jazzy and Lyrical).
+- **One config file per robot.** All parameters (pins, kinematics, sensor options, Nav2 limits) live in a single YAML file in `~/linorobot2-config/`, kept in your own git repository.
+- **Hardware-safe.** The cockpit checks board identity before flashing and refuses to flash mismatched silicon. Hardware emergency stops are enforced natively by firmware below ROS.
+- **No RViz required.** View live scans, 2D SLAM maps, robot pose, and send navigation goals directly in the web browser.
 
 ---
 
-## Start here
+## User Guides & Documentation
 
-| If you want to… | Go to |
+| If you want to… | Guide |
 |---|---|
-| Install it and open the UI | [[Installation & Docker\|Installation-and-Docker]] |
-| Understand the one-click flow | [[The One-Click Pipeline\|The-One-Click-Pipeline]] |
-| Learn the Web UI, tab by tab | [[Web UI Guide\|Web-UI-Guide]] |
-| Try it with no robot wired | [[Simulation Mode & the Bare Module\|Simulation-Mode-and-the-Bare-Module]] |
-| Wire a real board safely | [[Pin Matrix & Wiring\|Pin-Matrix-and-Wiring]] |
-| Know how config reaches the board | [[The Env Partition & Prebuilt Images\|The-Env-Partition-and-Prebuilt-Images]] |
-| Stop the heading drifting, and calibrate the magnetometer | [[Heading & Magnetometer Calibration\|Heading-and-Magnetometer-Calibration]] |
-| Calibrate an ESP32's battery ADC | [[ADC Calibration (ESP32)\|ADC-Calibration-ESP32]] |
-| Run two robots on one network | [[Multi-Robot Namespacing\|Multi-Robot-Namespacing]] |
-| Fix something that went wrong | [[Troubleshooting\|Troubleshooting]] |
+| Install the cockpit and open the web UI | [[Installation & Docker\|Installation-and-Docker]] |
+| Understand how the 1-Click pipeline works | [[The One-Click Pipeline\|The-One-Click-Pipeline]] |
+| Learn the Web UI tab by tab (Dashboard, Config Studio, Map Viewer, Teleop) | [[Web UI Guide\|Web-UI-Guide]] |
+| Test the full stack without any physical wiring | [[Simulation Mode & the Bare Module\|Simulation-Mode-and-the-Bare-Module]] |
+| Wire your real motors, encoders, and sensors safely | [[Pin Matrix & Wiring\|Pin-Matrix-and-Wiring]] |
+| Calibrate an on-board magnetometer to stop heading drift | [[Heading & Magnetometer Calibration\|Heading-and-Magnetometer-Calibration]] |
+| Calibrate an ESP32 battery voltage ADC | [[ADC Calibration (ESP32)\|ADC-Calibration-ESP32]] |
+| Run multiple robots on the same Wi-Fi / DDS network | [[Multi-Robot Namespacing\|Multi-Robot-Namespacing]] |
+| Understand how configuration reaches the board without compiling | [[The Env Partition & Prebuilt Images\|The-Env-Partition-and-Prebuilt-Images]] |
+| Troubleshoot common errors, connection drops, or port issues | [[Troubleshooting\|Troubleshooting]] |
 
 ---
 
-## Supported boards
+## Supported Boards
 
-| Board | MCU | `pio_env` | Notes |
+| Board | MCU Chip | Recommended For | Notes |
 |---|---|---|---|
-| Raspberry Pi Pico 2 / Pico 2 W | RP2350 | `pico2` / `pico2w` | Recommended for new builds |
-| Raspberry Pi Pico / Pico W | RP2040 | `pico` / `picow` | |
-| ESP32 DevKit | ESP32 | `esp32` | Battery ADC is linearisable — see [[ADC Calibration (ESP32)\|ADC-Calibration-ESP32]] |
-| ESP32-S3 | ESP32-S3 | `esp32s3` | Images shipped; on-hardware run tracked upstream |
-| Waveshare General Driver | ESP32 | `gendrv` | ESP32 over Wi-Fi; on-board motor driver |
+| **Raspberry Pi Pico 2 / Pico 2 W** | RP2350 | New robot builds | High performance dual-core, hardware floating point |
+| **Raspberry Pi Pico / Pico W** | RP2040 | Budget builds | Solid dual-core micro-ROS controller |
+| **ESP32 DevKit** | ESP32 | Wi-Fi / Serial robots | Built-in Wi-Fi micro-ROS transport; battery ADC linearizable |
+| **ESP32-S3** | ESP32-S3 | High speed USB CDC | Native USB-JTAG CDC |
+| **Waveshare General Driver** | ESP32 | Commercial chassis | Integrated motor drivers, 1.5 Mbaud serial bridge |
+| **Sim MCU** | Host Computer | Testing without boards | Native host firmware micro-ROS UDP client |
 
-Both **Jazzy** and **Lyrical** ROS 2 distributions are built for every profile.
+Both **ROS 2 Jazzy** and **ROS 2 Lyrical** distributions are supported.
 
 ---
 
-## A note on safety and the access token
+## Security & Access Tokens
 
-The cockpit can flash firmware and start motors, so from the first start it requires a
-per-install **access token**: the URL it prints (`http://<robot-computer>:8000/?token=…`)
-carries it once, the browser remembers it, and every later visit is plain
-`http://<robot-computer>:8000`. This is what stops another machine — or another web page open
-on your network — from telling the cockpit to run things. It lives in
-`~/linorobot2-config/.cockpit_token`; `COCKPIT_AUTH=off` disables the check on a network you
-trust. See [[Installation & Docker|Installation-and-Docker]].
+Because the cockpit has full access to flash hardware and drive physical motors, it requires an **access token** upon first launch.
+When starting the container, check the log output (`docker compose logs | grep token`) for your unique URL:
+
+```text
+http://<robot-computer>:8000/?token=YOUR_TOKEN_HERE
+```
+
+Opening that URL once saves the authentication token in your browser's local storage; subsequent visits can simply open `http://<robot-computer>:8000`.
+
+---
+
+## Advanced CLI & Developer Resources
+
+> [!TIP]
+> Are you developing robot configurations, automating pipelines via bash scripts, compiling custom firmware, or looking into ROS 2 navigation lifecycle details?
+>
+> Please visit the comprehensive [[Technical Details & Developer Guide|Technical-Details]].

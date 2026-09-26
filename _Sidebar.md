@@ -16,6 +16,8 @@
   * [[Heading & Magnetometer Calibration|Heading-and-Magnetometer-Calibration]]
 * **When something breaks**
   * [[Troubleshooting|Troubleshooting]]
+* **Advanced CLI & Developers**
+  * [[Technical Details & Developer Guide|Technical-Details]]
 
 ---
 
