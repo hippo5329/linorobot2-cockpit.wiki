@@ -232,9 +232,9 @@ Inside Incus/Docker containers:
 ### Composed Nav2 Lifecycle Management
 Linorobot2 Cockpit runs Nav2 in a single composed container to minimize inter-process communication overhead on embedded computers (Raspberry Pi 5):
 - Composed nodes: `controller_server`, `smoother_server`, `planner_server`, `behavior_server`, `bt_navigator`, `waypoint_follower`, `lifecycle_manager_navigation`.
-- **Bond Heartbeat Timeout Requirement**:
-  Upstream Jazzy `navigation_launch.py` omits passing `configured_params` to `lifecycle_manager_navigation`, hardcoding the bond heartbeat timeout to 4.0s. Under container CPU spikes during dense costmap updates, `smoother_server` can miss this window, causing an unprompted lifecycle teardown.
-  Linorobot2 Cockpit injects `SetParameter("bond_timeout", 60.0)` across all launch actions, ensuring robust lifecycle bonds.
+- **Bond Heartbeat Timeout & Intra-Process Composition**:
+  In a single-threaded composed container (`component_container --isolated --executor-type single-threaded`), all Nav2 servers share a single execution thread. During bursty global costmap inflation or route calculation, the shared thread is occupied, starving periodic bond heartbeat callbacks. In upstream Nav2, this caused `lifecycle_manager_navigation` to falsely assume a server was down (`SERVER velocity_smoother IS DOWN`) and trigger a stack reset—under which `route_server` hit a known upstream cleanup crash (SIGSEGV).
+  Because all servers run within the exact same process space, process-level lifecycle bonds across threads are redundant. Linorobot2 Cockpit configures `bond_timeout: 0.0` and `bond_heartbeat_period: 0.0` (in launch actions and parameters), which instructs `nav2_lifecycle_manager` to skip bond timers entirely, ensuring stable long-term continuous navigation.
 
 ### SLAM & Sensor Fusion Architecture
 - **`robot_localization` (EKF)**: Fuses wheel odometry (`/odom/unfiltered`) and IMU orientation/rates (`/imu/data`) on frame `base_link`, publishing continuous `/odom` and the `odom -> base_link` transform.
@@ -251,13 +251,27 @@ Linorobot2 Cockpit runs Nav2 in a single composed container to minimize inter-pr
 The firmware wheel simulator (`use_sim_wheel`) and host CLI simulator (`scripts/drivetrain_report.py`) implement a high-fidelity electromechanical model of brushed DC gear motors:
 
 ### Physics Equations
+
 1. **Motor Torque**:
-   $$\tau_{\text{motor}} = \tau_{\text{stall}} \cdot \left(1 - \frac{\omega_{\text{motor}}}{\omega_{\text{no\_load}}}\right)$$
+
+   $$
+   \tau_{\text{motor}} = \tau_{\text{stall}} \cdot \left(1 - \frac{\omega_{\text{motor}}}{\omega_{\text{no-load}}}\right)
+   $$
+
 2. **Drive Force**:
-   $$F_{\text{drive}} = \frac{\tau_{\text{motor}} \cdot G \cdot \eta - \tau_{\text{drag}}}{r_{\text{wheel}}}$$
+
+   $$
+   F_{\text{drive}} = \frac{\tau_{\text{motor}} \cdot G \cdot \eta - \tau_{\text{drag}}}{r_{\text{wheel}}}
+   $$
+
    Where $G$ is gear ratio, $\eta$ is gearbox mechanical efficiency (70–80%), $\tau_{\text{drag}}$ is viscous friction, and $r_{\text{wheel}}$ is wheel radius.
+
 3. **Battery Voltage Sag**:
-   $$V_{\text{actual}}(t) = V_{\text{nominal}} - I_{\text{total}}(t) \cdot R_{\text{internal}}$$
+
+   $$
+   V_{\text{actual}}(t) = V_{\text{nominal}} - I_{\text{total}}(t) \cdot R_{\text{internal}}
+   $$
+
    Battery sag lags motor current demands, causing realistic acceleration drop under sustained loads.
 
 ### Automated Nav2 Limits Tuning

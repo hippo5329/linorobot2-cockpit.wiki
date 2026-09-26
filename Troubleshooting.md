@@ -168,9 +168,6 @@ Without it, both publish `/odom`, `/scan`, `/map` and the same TF frames, and th
 `logs/{build,flash,bringup,slam,nav2,drive}.log` next to the repo. A sweep over several boards
 overwrites them each leg — copy them aside between legs.
 
----
-
-Back to [[Home]].
 
 ## `i2c_detect` says `SDA:-1, SCL:-1` but finds the chip anyway
 
@@ -263,4 +260,14 @@ Two things that produce the same picture and are **not** the cockpit: a stack yo
 (`docker exec` without `-u`) leaves shared-memory segments the cockpit's user cannot read — every
 row goes red; and a terminal reader without `FASTDDS_DEFAULT_PROFILES_FILE` exported cannot see the
 cockpit's stack at all. Start the stack from the page, or read from inside its environment.
+
+## `SERVER velocity_smoother IS DOWN` or Nav2 Lifecycle Reset During Long Runs
+
+In single-threaded composed containers (`component_container --isolated --executor-type single-threaded`), all Nav2 nodes run on one thread. During heavy costmap updates or long path calculations, the single thread is occupied with planning, causing nodes to miss their periodic lifecycle bond heartbeat. Upstream `nav2_lifecycle_manager` interpreted this as a dead server, resetting the navigation nodes and sometimes crashing `route_server`.
+
+Linorobot2 Cockpit disables lifecycle bonds across intra-process nodes by setting `bond_timeout: 0.0` and `bond_heartbeat_period: 0.0` in `launchers/nav2.launch.py`. If you see this on an older release image, update to the latest image (`docker compose pull && docker compose up -d`).
+
+---
+
+Back to [[Home]].
 

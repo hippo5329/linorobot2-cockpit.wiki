@@ -53,8 +53,7 @@ writes into `~/linorobot2-config/`:
   the container runs as real root; the entrypoint detects this and drops privileges to match
   the owner of the mounted config directory, so ownership still comes out right.
 
-You do not have to choose; both are handled. The full explanation is in the repo's
-[`docs/docker.md`](https://github.com/hippo5329/linorobot2-cockpit/blob/main/docs/docker.md).
+You do not have to choose; both are handled. The full engineering details and UID/GID mapping explanation are in [[Technical Details & Developer Guide|Technical-Details#9-docker-platform-engineering--permissions]].
 
 ## Without Docker
 

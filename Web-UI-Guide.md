@@ -4,18 +4,76 @@ The cockpit is one page in your browser at `http://<robot-computer>:8000`. The h
 put; the numbered tabs below it are the build workflow, in order, and the un-numbered tabs on
 the right are tools you reach when you need them.
 
+## 🚀 Quick Start Web UI Walkthrough (Beginners)
+
+Follow this 5-minute walkthrough to get your robot running from zero to a mapped space:
+
+```mermaid
+flowchart LR
+    A["1. Connect<br/>Open Web UI"] --> B["2. One-Click<br/>Click Start 1-Click"]
+    B --> C["3. Monitor<br/>Watch Green Chips"]
+    C --> D["4. Map Viewer<br/>Watch Live SLAM"]
+    D --> E["5. Teleop & Nav<br/>Drive & Send Goals"]
+    E --> F["6. Save Map<br/>Store YAML / PGM"]
+    classDef s fill:#0b3b8c,stroke:#7db8ff,stroke-width:2px,color:#fff,font-weight:bold;
+    class A,B,C,D,E,F s;
+```
+
+### Step 1: Open the Cockpit
+Open your browser to:
+```text
+http://<robot-computer>:8000/?token=YOUR_TOKEN_HERE
+```
+*(The token link is printed when you run `docker compose logs | grep token`. Opening it once saves the token in your browser.)*
+
+### Step 2: Automatic Board Detection
+Look at the top header:
+- The **Detected MCU** chip displays your plugged-in board (e.g., `RP2350`, `RP2040`, `ESP32`, `ESP32-S3`).
+- If no microcontroller is plugged in, the cockpit automatically activates **Sim MCU** (simulated odometry and sensors on the host CPU). No manual board selection is required for your first run!
+
+### Step 3: Launch with "Start 1-Click"
+Click the green **Start 1-Click** button in the top bar.
+The cockpit executes the entire bringup sequence automatically:
+1. Validates your robot configuration.
+2. Flashes matching release firmware (if needed) and writes the 4 KB runtime `env` partition.
+3. Starts `micro_ros_agent` and verifies topic rates (`/odom`, `/imu/data`, `/scan`).
+4. Executes the automated drive qualification suite (8 manoeuvres verifying motor responses).
+5. Boots SLAM Toolbox and Nav2.
+
+### Step 4: Watch Live Telemetry & Status
+- The status chips in the header turn green: **MCU: connected**, **Agent: up**, **Bringup: up**, **WS: active**.
+- The **Output dock** at the bottom of the screen expands to stream real-time logs and test progress.
+
+### Step 5: View the Live Map
+Switch to the **Map Viewer** tab:
+- You will see the 2D occupancy grid map being generated live as the LiDAR scans the environment.
+- The robot's position and orientation update in real time in the global `map` frame.
+
+### Step 6: Drive with Teleoperation
+Switch to the **Teleop** tab:
+- Use the virtual on-screen joystick or keyboard keys (**W/A/S/D** or arrow keys) to drive the robot around.
+- As you navigate through the room, SLAM Toolbox expands the map boundaries and fills in obstacles.
+
+### Step 7: Send Autonomous Navigation Goals
+In the **Map Viewer** or **SLAM & Nav** tab:
+- Click anywhere on the map to set a 2D navigation goal.
+- Nav2 computes an obstacle-free trajectory (shown as a colored path line) and autonomously drives the robot to the target pose.
+
+### Step 8: Save Your Map
+Once you have mapped your room:
+- In the **SLAM & Nav** tab (or Map Viewer), click **Save Map**.
+- The map files (`<name>.yaml` and `<name>.pgm`) are saved directly into `~/linorobot2-config/maps/` on your robot computer for future autonomous navigation.
+
+---
+
 ## The header
 
-- **Robot** (top-left) — the config that 1-Click runs. **This is the selector that matters:**
-  it names the base controller, so it must match the board you plugged in.
-- **Reference Build** — loads a shipped example config's fields into the form. It changes
-  nothing on the board until you press **Save & Regenerate Header**.
+- **Robot** (top-left) — the active robot configuration. The cockpit automatically detects your connected MCU (or selects **Sim MCU** if none is connected). You can also select a different reference build to view or edit.
+- **Reference Build** — loads a shipped example config's fields into the form. It changes nothing on the board until you press **Save & Regenerate Header**.
 - **Start 1-Click** — runs [[the pipeline|The-One-Click-Pipeline]].
-- **Status chips** — Detected MCU, Agent, Bringup, WS (workspace). At rest Agent and Bringup
-  read *down*; that is normal before a run.
+- **Status chips** — Detected MCU, Agent, Bringup, WS (workspace). At rest Agent and Bringup read *down*; that is normal before a run.
 - **Settings ▾** — ROS distro, build and registry options you set once.
-- **Output** dock (bottom) — the live console. It stays collapsed to one line and expands on
-  activity; open it to watch a run or read a flash error.
+- **Output** dock (bottom) — the live console. It stays collapsed to one line and expands on activity; open it to watch a run or read a flash error.
 
 ## The workflow tabs
 

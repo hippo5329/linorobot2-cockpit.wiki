@@ -33,6 +33,7 @@ flowchart LR
 |---|---|
 | Install the cockpit and open the web UI | [[Installation & Docker\|Installation-and-Docker]] |
 | Understand how the 1-Click pipeline works | [[The One-Click Pipeline\|The-One-Click-Pipeline]] |
+| Follow the beginner 5-minute Web UI walkthrough | [[Web UI Guide (Quick Start Walkthrough)\|Web-UI-Guide#quick-start-web-ui-walkthrough-beginners]] |
 | Learn the Web UI tab by tab (Dashboard, Config Studio, Map Viewer, Teleop) | [[Web UI Guide\|Web-UI-Guide]] |
 | Test the full stack without any physical wiring | [[Simulation Mode & the Bare Module\|Simulation-Mode-and-the-Bare-Module]] |
 | Wire your real motors, encoders, and sensors safely | [[Pin Matrix & Wiring\|Pin-Matrix-and-Wiring]] |
