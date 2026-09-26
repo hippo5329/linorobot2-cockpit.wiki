@@ -253,22 +253,20 @@ The firmware wheel simulator (`use_sim_wheel`) and host CLI simulator (`scripts/
 ### Physics Equations
 
 **1. Motor Torque**:
-$$
+```math
 \tau_{\text{motor}} = \tau_{\text{stall}} \cdot \left(1 - \frac{\omega_{\text{motor}}}{\omega_{\text{no-load}}}\right)
-$$
+```
 
 **2. Drive Force**:
-$$
+```math
 F_{\text{drive}} = \frac{\tau_{\text{motor}} \cdot G \cdot \eta - \tau_{\text{drag}}}{r_{\text{wheel}}}
-$$
-
+```
 Where $G$ is gear ratio, $\eta$ is gearbox mechanical efficiency (70–80%), $\tau_{\text{drag}}$ is viscous friction, and $r_{\text{wheel}}$ is wheel radius.
 
 **3. Battery Voltage Sag**:
-$$
+```math
 V_{\text{actual}}(t) = V_{\text{nominal}} - I_{\text{total}}(t) \cdot R_{\text{internal}}
-$$
-
+```
 Battery sag lags motor current demands, causing realistic acceleration drop under sustained loads.
 
 ### Automated Nav2 Limits Tuning
