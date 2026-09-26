@@ -54,20 +54,20 @@ The top header is fixed above all tabs and provides global status and controls:
 
 ```text
 +---------------------------------------------------------------------------------------------------------------------------------------+
-| [LOGO] Linorobot2 Cockpit [v20260925-dev]  |  Robot: [linorobot2  v]  Branch: [main] [= name] [Commit] [Start 1-Click]                |
-|                                            |  MCU: [RP2350]  Agent: [online (o)]  Bringup: [ok (o)]  WS: [ready]  [Settings v]        |
+| [LOGO] Linorobot2 Cockpit [v20260927.2] [Commit]  |  Robot: [linorobot2  v]  Branch: [main] [= name] [Start 1-Click]                  |
+|                                                   |  MCU: [RP2350]  Agent: [online (o)]  Bringup: [ok (o)]  WS: [ready]  [Settings v]  |
 +---------------------------------------------------------------------------------------------------------------------------------------+
 ```
 
-### Brand & Build Badge
-* **Logo & Title**: Linorobot2 Cockpit branding.
-* **Build Version Badge** (`#header-build-version`): Dynamically shows the release or developer build version (e.g. `v20260925-dev`).
+### Brand, Logo & Version Badges
+* **Cockpit HUD Insignia & Title**: Modern vector logo featuring an avionics telemetry reticle, dual forward LiDAR sweeps, flight attitude horizon wings with pitch ticks, and an autonomous rover heading vector.
+* **Build Version Badge** (`#header-build-version`): Dynamically shows the release or developer build version (e.g. `v20260927.2` or `v20260925-dev`).
+* **Git Version Badge** (`#git-version-badge`): Positioned immediately adjacent to the build version badge, displaying the short commit hash (`⎇ abc1234`) and dirty status. Clicking opens an interactive popover detailing active git branch, tracking remotes, and recent commits.
 
-### Robot Configuration & Git Controls
+### Robot Configuration & Bringup Controls
 * **🤖 Robot Selector** (`#hdr-robot-name`): The active robot profile. Editing this switches between configuration YAML files in `~/linorobot2-config/<robot>_config.yaml`. The dropdown caret (`#btn-robot-menu`) lists all existing robot configurations in the workspace.
 * **⎇ Branch** (`#hdr-git-branch`): The active git branch of your configuration workspace. Pressing Enter switches branches; the caret menu (`#btn-branch-menu`) lists local git branches.
 * **`= name` Button** (`#btn-branch-to-name`): Quick shortcut that creates/checks out a branch matching the active robot name.
-* **Git Version Badge** (`#git-version-badge`): Shows current git commit hash and dirty state. Clicking opens a popover detailing git branch, remotes, and recent commit history.
 * **🚀 Start 1-Click Button** (`#btn-header-start-pipeline`): Prominent primary call-to-action button that triggers the full autonomous 1-click bringup pipeline directly from any tab.
 
 ### Live System Status Chips
