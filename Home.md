@@ -53,6 +53,7 @@ flowchart LR
 | **ESP32 DevKit** | ESP32 | Wi-Fi / Serial robots | Built-in Wi-Fi micro-ROS transport; battery ADC linearizable |
 | **ESP32-S3** | ESP32-S3 | High speed USB CDC | Native USB-JTAG CDC |
 | **Waveshare General Driver** | ESP32 | Commercial chassis | Integrated motor drivers, 1.5 Mbaud serial bridge |
+| **Yahboom ESP32-S3 (YB-EET01)** | ESP32-S3 | Integrated chassis | Dual-core S3 controller with motor drivers & Wi-Fi |
 | **Sim MCU** | Host Computer | Testing without boards | Native host firmware micro-ROS UDP client |
 
 Both **ROS 2 Jazzy** and **ROS 2 Lyrical** distributions are supported.
