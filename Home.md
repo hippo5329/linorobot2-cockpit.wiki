@@ -89,14 +89,23 @@ flowchart LR
 
 ---
 
-## Reference Designs & Virtual Simulation
+## Reference Designs
 
-- **Commercial & Reference Robot Designs**: Shipped pre-tuned configurations for integrated motor driver boards and reference platforms:
-  - **Yahboom ESP32-S3 (YB-EET01 V2.0)**: Onboard ICM-42670-P IMU, AT8236 dual-PWM motor drivers, battery divider.
-  - **Waveshare General Driver Board**: ESP32 base, 1.5 Mbaud CP2102N serial bridge, dual TB6612 drivers, and LD19 header.
-  - **Raspberry Pi Pico 2 Mecanum**: RP2350 4WD omnidirectional base with AT8236 dual H-bridges, ICM-20948 9-DOF IMU, and sonar safety stop.
-  - *Full details and pinouts: see [[Reference Designs\|Reference-Designs]].*
-- **Sim MCU (Virtual Simulation)**: Pure-software virtual microcontroller running on the host computer for testing the full estimation, SLAM, and Nav2 pipeline with zero hardware. See [[Built-In Simulator & Simulation Mode|Built-in-Simulator]].
+Shipped pre-tuned configurations for integrated motor driver boards and reference platforms:
+- **Yahboom ESP32-S3 (YB-EET01 V2.0)**: Onboard ICM-42670-P IMU, AT8236 dual-PWM motor drivers, battery divider.
+- **Waveshare General Driver Board**: ESP32 base, 1.5 Mbaud CP2102N serial bridge, dual TB6612 drivers, and LD19 header.
+- **Raspberry Pi Pico 2 Mecanum**: RP2350 4WD omnidirectional base with AT8236 dual H-bridges, ICM-20948 9-DOF IMU, and sonar safety stop.
+
+*Full details, bill of materials, and wiring pinouts: see [[Reference Designs|Reference-Designs]].*
+
+---
+
+## Virtual Simulation (Built-In Simulator)
+
+- **Sim MCU (Zero-Hardware Simulation)**: Pure-software virtual microcontroller running on the host computer for testing the full estimation, SLAM, and Nav2 pipeline with zero hardware.
+- **Embedded Sim Mode**: Runs on real hardware modules (e.g. bare Pico 2 W) with synthetic wheel ticks (`USE_SIM_WHEEL`), simulated 6-DOF IMU quaternion telemetry (`USE_SIM_IMU`), and simulated planar LiDAR scans (`USE_SIM_LD19`).
+
+*Full architecture and configuration: see [[Built-In Simulator & Simulation Mode|Built-in-Simulator]].*
 
 Both **ROS 2 Jazzy** and **ROS 2 Lyrical** distributions are fully supported.
 
