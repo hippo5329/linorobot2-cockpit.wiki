@@ -46,6 +46,7 @@ flowchart LR
 | Install the cockpit and launch the Docker container | [[Installation & Docker\|Installation-and-Docker]] |
 | 5-minute beginner walkthrough (first run to saved map) | [[Quick Start Web UI Walkthrough\|Web-UI-Guide#quick-start-web-ui-walkthrough-beginners]] |
 | Complete Web UI guide: Dashboard, Teleop, Map Viewer, Config Studio | [[Web UI Complete Guide\|Web-UI-Guide]] |
+| Full interface breakdown, 11 workflow tabs, and header/dock controls | [[Web UI Layout & Architecture\|Web-UI-Layout]] |
 | Run the entire navigation pipeline with zero wiring (bare board or Sim MCU) | [[Built-In Simulator & Simulation Mode\|Built-in-Simulator]] |
 
 ### ⚙️ 2. Operations & Navigation Stack

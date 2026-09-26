@@ -5,6 +5,7 @@
 * [[Installation & Docker|Installation-and-Docker]]
 * [[Quick Start Walkthrough (5 Min)|Web-UI-Guide#quick-start-web-ui-walkthrough-beginners]]
 * [[Web UI Complete Guide|Web-UI-Guide]]
+* [[Web UI Layout & Architecture|Web-UI-Layout]]
 * [[Built-In Simulator & Simulation Mode|Built-in-Simulator]]
 
 ### ⚙️ Operations & Pipeline
