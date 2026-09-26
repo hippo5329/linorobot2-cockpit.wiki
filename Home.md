@@ -78,19 +78,26 @@ flowchart LR
 
 ---
 
-## Supported Boards
+## Supported Microcontrollers
 
-| Board | MCU Chip | Recommended For | Notes |
+| Microcontroller | Architecture | Recommended For | Notes |
 |---|---|---|---|
-| **Raspberry Pi Pico 2 / Pico 2 W** | RP2350 | New robot builds | High performance dual-core, hardware floating point |
-| **Raspberry Pi Pico / Pico W** | RP2040 | Budget builds | Solid dual-core micro-ROS controller |
-| **ESP32 DevKit** | ESP32 | Wi-Fi / Serial robots | Built-in Wi-Fi micro-ROS transport; battery ADC linearizable |
-| **ESP32-S3** | ESP32-S3 | High speed USB CDC | Native USB-JTAG CDC |
-| **Waveshare General Driver** | ESP32 | Commercial chassis | Integrated motor drivers, 1.5 Mbaud serial bridge |
-| **Yahboom ESP32-S3 (YB-EET01)** | ESP32-S3 | Integrated chassis | Dual-core S3 controller with motor drivers & Wi-Fi |
-| **Sim MCU** | Host Computer | Testing without boards | Native host firmware micro-ROS UDP client |
+| **Raspberry Pi Pico 2 / Pico 2 W** | RP2350 (ARM Cortex-M33) | New robot builds | High performance dual-core, hardware floating point |
+| **Raspberry Pi Pico / Pico W** | RP2040 (ARM Cortex-M0+) | Budget builds | Solid dual-core micro-ROS controller |
+| **ESP32 DevKit** | ESP32 (Xtensa Dual-Core) | Wi-Fi / Serial robots | Built-in Wi-Fi micro-ROS transport; battery ADC linearizable |
+| **ESP32-S3** | ESP32-S3 (Xtensa Dual-Core) | High speed USB CDC | Native USB-JTAG CDC |
 
-Both **ROS 2 Jazzy** and **ROS 2 Lyrical** distributions are supported.
+---
+
+## Reference Designs & Virtual Simulation
+
+- **Commercial Reference Designs**: Shipped pre-tuned configurations for integrated motor driver boards:
+  - **Yahboom ESP32-S3 (YB-EET01 V2.0)**: Onboard ICM-42670-P IMU, dual BTS7960 drivers, battery divider.
+  - **Waveshare General Driver Board**: ESP32 base, 1.5 Mbaud CP2102N serial bridge, dual TB6612 drivers, and LD19 header.
+  - *Full specs and pinout tables: see [[Reference Designs & Virtual Simulation|Reference-Designs]].*
+- **Sim MCU (Virtual Simulation)**: Pure-software virtual microcontroller running on the host computer for testing the full estimation, SLAM, and Nav2 pipeline with zero hardware. See [[Simulation Mode & the Bare Module|Simulation-Mode-and-the-Bare-Module]].
+
+Both **ROS 2 Jazzy** and **ROS 2 Lyrical** distributions are fully supported.
 
 ---
 
