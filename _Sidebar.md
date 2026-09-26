@@ -8,6 +8,7 @@
 * **Using the cockpit**
   * [[Web UI Guide|Web-UI-Guide]]
   * [[Pin Matrix & Wiring|Pin-Matrix-and-Wiring]]
+  * [[Sensors & Maps|Sensors-and-Maps]]
   * [[ADC Calibration (ESP32)|ADC-Calibration-ESP32]]
   * [[Multi-Robot Namespacing|Multi-Robot-Namespacing]]
 * **How it works**
