@@ -3,6 +3,8 @@
 What makes `/scan`, what keeps the robot's own body out of it, and how to navigate on a map
 you already have. All of it is set in the robot's config file, under `base_controller`.
 
+> **In This Guide:** [Supported LiDAR Models & Drivers](#which-lidar) · [Scan Masking (Robot Body & Masts)](#masking-the-robot-out-of-its-own-scan) · [Depth Cameras (RealSense & OAK-D)](#depth-camera) · [Navigating on a Saved Map](#navigating-on-a-saved-map) · [Autonomous Frontier Exploration](#exploring-a-space-you-have-never-mapped)
+
 ## Which LiDAR
 
 `lidar.model` picks the driver. Each vendor's own ROS 2 package reads its own LiDAR, with the

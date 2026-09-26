@@ -5,6 +5,8 @@ Any Linux works (Raspberry Pi OS, Debian, Ubuntu, Fedora, Arch); ROS 2 and every
 inside the container, so the machine only has to provide a 64-bit kernel, the USB bus and a
 container engine.
 
+> **In This Guide:** [Docker Quick Start](#quick-start-docker) · [Web UI Access Tokens](#the-access-token) · [Rootless vs Rootful Docker](#rootless-vs-rootful) · [Running Without Docker (Native ROS 2)](#without-docker) · [Updating](#updating)
+
 ## Quick start (Docker)
 
 > [!TIP]

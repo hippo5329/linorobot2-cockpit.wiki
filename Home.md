@@ -29,21 +29,52 @@ flowchart LR
 
 ---
 
-## User Guides & Documentation
+---
 
-| If you want to… | Guide |
+## 📚 Topic Directory & Documentation Map
+
+> [!TIP]
+> **Finding What You Need Quickly:**
+> - **Hit an error?** Open [[Troubleshooting & Error Index|Troubleshooting]] and press <kbd>Ctrl</kbd> + <kbd>F</kbd> to search your exact error message.
+> - **Wiring hardware?** See [[Pin Matrix & Wiring Tables|Pin-Matrix-and-Wiring]] for board-specific pinouts and validation rules.
+> - **Developer CLI or physics math?** Visit the comprehensive [[Technical Details & Developer Guide|Technical-Details]].
+> - The **Sidebar** on the right is accessible across every wiki page for one-click navigation.
+
+### 🚀 1. Getting Started & Web UI
+| What you want to do | Guide |
 |---|---|
-| Install the cockpit and open the web UI | [[Installation & Docker\|Installation-and-Docker]] |
-| Understand how the 1-Click pipeline works | [[The One-Click Pipeline\|The-One-Click-Pipeline]] |
-| Follow the beginner 5-minute Web UI walkthrough | [[Web UI Guide (Quick Start Walkthrough)\|Web-UI-Guide#quick-start-web-ui-walkthrough-beginners]] |
-| Learn the Web UI tab by tab (Dashboard, Config Studio, Map Viewer, Teleop) | [[Web UI Guide\|Web-UI-Guide]] |
-| Test the full stack without any physical wiring | [[Simulation Mode & the Bare Module\|Simulation-Mode-and-the-Bare-Module]] |
-| Wire your real motors, encoders, and sensors safely | [[Pin Matrix & Wiring\|Pin-Matrix-and-Wiring]] |
-| Calibrate an on-board magnetometer to stop heading drift | [[Heading & Magnetometer Calibration\|Heading-and-Magnetometer-Calibration]] |
-| Calibrate an ESP32 battery voltage ADC | [[ADC Calibration (ESP32)\|ADC-Calibration-ESP32]] |
-| Run multiple robots on the same Wi-Fi / DDS network | [[Multi-Robot Namespacing\|Multi-Robot-Namespacing]] |
-| Understand how configuration reaches the board without compiling | [[The Env Partition & Prebuilt Images\|The-Env-Partition-and-Prebuilt-Images]] |
-| Troubleshoot common errors, connection drops, or port issues | [[Troubleshooting\|Troubleshooting]] |
+| Install the cockpit and launch the Docker container | [[Installation & Docker\|Installation-and-Docker]] |
+| 5-minute beginner walkthrough (first run to saved map) | [[Quick Start Web UI Walkthrough\|Web-UI-Guide#quick-start-web-ui-walkthrough-beginners]] |
+| Complete Web UI guide: Dashboard, Teleop, Map Viewer, Config Studio | [[Web UI Complete Guide\|Web-UI-Guide]] |
+| Run the entire navigation pipeline with zero wiring (bare board or Sim MCU) | [[Simulation Mode & the Bare Module\|Simulation-Mode-and-the-Bare-Module]] |
+
+### ⚙️ 2. Operations & Navigation Stack
+| What you want to do | Guide |
+|---|---|
+| Learn the 6-stage automated bringup pipeline & CLI options | [[The One-Click Pipeline\|The-One-Click-Pipeline]] |
+| Configure LiDARs, scan filters, masking robot bodies, and depth cameras | [[Sensors, LiDAR & Maps\|Sensors-and-Maps]] |
+| Navigate on an existing map or run autonomous frontier exploration | [[Autonomous Exploration & Saved Maps\|Sensors-and-Maps#navigating-on-a-saved-map]] |
+
+### 🔌 3. Hardware, Wiring & Motor Schemes
+| What you want to do | Guide |
+|---|---|
+| Assign GPIOs, validate against MCU restrictions, and view wiring tables | [[Pin Matrix & Wiring Tables\|Pin-Matrix-and-Wiring]] |
+| Reference pinout & specs for Yahboom ESP32-S3 (YB-EET01) | [[Reference Pinout (Yahboom ESP32-S3)\|Pin-Matrix-and-Wiring#reference-yahboom-microros-control-board-yb-eet01-v20-esp32-s3]] |
+| Motor driver schemes (BTS7960 2-PWM vs L298N/TB6612 3-pin) | [[Motor Driver Schemes\|Pin-Matrix-and-Wiring#motor-driver-schemes]] |
+
+### 🎯 4. Calibration & Sensor Fusion
+| What you want to do | Guide |
+|---|---|
+| Calibrate magnetometer hard-iron offsets to stop heading drift | [[Heading & Magnetometer Calibration\|Heading-and-Magnetometer-Calibration]] |
+| Linearize ESP32 battery ADC voltage readings via hardware DAC sweep | [[ADC Calibration (ESP32)\|ADC-Calibration-ESP32]] |
+
+### 🌐 5. Architecture, Fleets & Diagnostics
+| What you want to do | Guide |
+|---|---|
+| Understand zero-compile 4 KB flash env partitions and prebuilt images | [[The Env Partition & Prebuilt Firmware\|The-Env-Partition-and-Prebuilt-Images]] |
+| Run multiple robots on a single Wi-Fi / DDS network without collisions | [[Multi-Robot Namespacing\|Multi-Robot-Namespacing]] |
+| Instant error lookup & diagnosis (searchable catalog of symptoms) | [[Troubleshooting & Error Index\|Troubleshooting]] |
+| Full system architecture, container UID/GID, physics math & CLI guide | [[Technical Details & Developer Guide\|Technical-Details]] |
 
 ---
 

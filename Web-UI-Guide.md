@@ -4,6 +4,8 @@ The cockpit is one page in your browser at `http://<robot-computer>:8000`. The h
 put; the numbered tabs below it are the build workflow, in order, and the un-numbered tabs on
 the right are tools you reach when you need them.
 
+> **In This Guide:** [5-Minute Quick Start Walkthrough](#quick-start-web-ui-walkthrough-beginners) · [Header & Status Chips](#the-header) · [Workflow Tabs (1–10)](#the-workflow-tabs) · [Tool Tabs (Map Viewer, RViz, Config Studio)](#the-tool-tabs) · [Workflow Habits](#the-one-habit-worth-keeping)
+
 ## 🚀 Quick Start Web UI Walkthrough (Beginners)
 
 Follow this 5-minute walkthrough to get your robot running from zero to a mapped space:

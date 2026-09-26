@@ -4,6 +4,38 @@ The cockpit's own rule: **a failure should tell you the one thing to do next.** 
 fails at the bench, look for a banner at the top of the page (it outlives the collapsed Output
 console) and open the Output console for the full text.
 
+> [!TIP]
+> **Instant Search:** Press <kbd>Ctrl</kbd> + <kbd>F</kbd> (or <kbd>Cmd</kbd> + <kbd>F</kbd>) on this page and paste your exact terminal log or error message to jump directly to its cause and solution.
+
+---
+
+## 🔍 Quick-Reference Symptom Directory
+
+| Observed Symptom / Error Message | Root Cause Area | Direct Link |
+|---|---|---|
+| **The page asks for a token** | Web UI authentication | [Jump to Fix](#the-page-asks-for-a-token) |
+| **`MCU MISMATCH — it won't flash`** | Board silicon vs selected robot config | [Jump to Fix](#mcu-mismatch--it-wont-flash) |
+| **A flash failed (`NEXT ACTION:`)** | Bootloader state / USB port permission | [Jump to Fix](#a-flash-failed) |
+| **The board connected but there are no topics / SLAM sees nothing** | Micro-ROS transport / baud / boot banner | [Jump to Fix](#the-board-connected-but-there-are-no-topics--slam-sees-nothing) |
+| **`SLAM: no map was published`, and `/scan` is fine** | SLAM lifecycle node state or TF lookup | [Jump to Fix](#slam-no-map-was-published-and-scan-is-fine) |
+| **`Nav2 did not activate`** | Lifecycle manager service timeout race | [Jump to Fix](#nav2-did-not-activate) |
+| **`/scan` says NO DATA on a bare module** | Absent LiDAR port vs simulated LD19 | [Jump to Fix](#scan-says-no-data-on-a-bare-module) |
+| **The board reboots forever after a flash (SPI flash size assert)** | Binary header built for larger flash than chip | [Jump to Fix](#the-board-reboots-forever-after-a-flash-and-never-prints-a-banner) |
+| **Nav2 fails a goal leg, or ends "goal not reached"** | Goal tolerance, path detours, or residual pose | [Jump to Fix](#nav2-fails-a-goal-leg-or-the-run-ends-goal-not-reached) |
+| **Two 1-Click runs fight over one robot** | Stale processes from previous run | [Jump to Fix](#two-1-click-runs-fight-over-one-robot) |
+| **The map viewer / canvas shows nothing** | QoS mismatch (`SensorDataQoS` best-effort) | [Jump to Fix](#the-map-viewer--canvas-shows-nothing) |
+| **A diagnostic tool "worked" but showed nothing** | Firmware version mismatch in swiss-army image | [Jump to Fix](#a-diagnostic-tool-worked-but-showed-nothing) |
+| **Two robots interfere on one network** | Missing topic and TF prefix | [Jump to Fix](#two-robots-interfere-on-one-network) |
+| **`i2c_detect` says `SDA:-1, SCL:-1` but finds chip** | Displaying compile-time macro vs runtime env | [Jump to Fix](#i2c_detect-says-sda-1-scl-1-but-finds-the-chip-anyway) |
+| **A robot config exists but the cockpit does not offer it** | Duplicate `robot.name` in YAML | [Jump to Fix](#a-robot-config-exists-but-the-cockpit-does-not-offer-it) |
+| **In simulation mode the robot veers into the wall** | Footprint mismatch or unanchored gyro yaw | [Jump to Fix](#in-simulation-mode-the-robot-slowly-veers-then-parks-against-the-wall-and-never-leaves) |
+| **Map view draws live scan at an angle to walls** | Hard iron offset or unanchored EKF yaw | [Jump to Fix](#the-map-view-draws-the-live-scan-at-an-angle-to-the-walls-it-just-mapped) |
+| **Bringup health card shows red rows on active robot** | `ros2 topic hz` graph lookup under Fast DDS | [Jump to Fix](#the-bringup-health-card-shows-red-rows-on-a-robot-that-is-clearly-publishing) |
+| **`SERVER velocity_smoother IS DOWN` or Nav2 reset** | Composed single-threaded lifecycle bond starvation | [Jump to Fix](#server-velocity_smoother-is-down-or-nav2-lifecycle-reset-during-long-runs) |
+| **Where the logs are** | File locations on host and container | [Jump to Fix](#where-the-logs-are) |
+
+---
+
 ## The page asks for a token
 
 You opened `http://<robot-computer>:8000` without the key. Open the `?token=…` link the

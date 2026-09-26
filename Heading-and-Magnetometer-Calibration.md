@@ -10,6 +10,8 @@ different files. Miss any one and **nothing looks broken**: the robot drives, th
 builds, the pipeline passes green. The error goes into `map -> odom`, a transform nothing
 prints.
 
+> **In This Guide:** [Visible Symptoms & Heading Drift](#how-you-find-out-it-is-wrong) · [The 4-Link Architecture Chain](#the-chain-link-by-link) · [Calibrating Hard Iron (robot_calibration)](#calibrating-the-magnetometer) · [Simulation Mode Magnetometer Offset](#the-simulated-robot-is-already-calibrated) · [Sample Age Jitter vs FIFO Timestamps](#sample-age-belongs-in-this-story-too)
+
 ---
 
 ## How you find out it is wrong

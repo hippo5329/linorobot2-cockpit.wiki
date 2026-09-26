@@ -6,6 +6,8 @@
 This is the idea the whole cockpit is built on, and what makes prebuilt firmware worth
 shipping.
 
+> **In This Guide:** [The 4 KB Env Flash Partition](#the-env-partition) · [Why Env Partitions Matter](#what-this-buys-you) · [Silicon vs Flash ID Checking](#what-this-buys-you) · [Prebuilt Firmware Images & Fetching](#prebuilt-images) · [Where Config YAML Lives](#where-your-config-lives)
+
 ## The problem with compiling a robot's facts in
 
 A firmware image with your Wi-Fi SSID, your pin map and your wheel size compiled into it only

@@ -4,6 +4,8 @@ The **Pin Matrix** tab (workflow step 4) is where you assign GPIOs for motors, e
 I2C bus, the battery divider and sonar — and where the cockpit checks the pinout against what
 the chip can actually do.
 
+> **Quick Jump:** [Per-MCU Validation](#per-mcu-validation) · [Wiring Table View](#the-wiring-chart) · [Motor Driver Schemes](#motor-driver-schemes) · [Wheel-Order Convention](#wheel-order-convention) · [Yahboom ESP32-S3 Reference Board](#reference-yahboom-microros-control-board-yb-eet01-v20-esp32-s3)
+
 
 ## One optional line worth wiring
 

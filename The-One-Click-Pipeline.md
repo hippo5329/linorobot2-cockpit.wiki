@@ -4,6 +4,8 @@
 board from plugged-in to a saved map without any further clicks. It is six stages, each
 gated on the last, and it stops at the first one that fails rather than pressing on.
 
+> **In This Guide:** [The 6 Pipeline Stages](#the-six-stages) · [Running from Shell / CLI Flags](#running-it-from-a-shell) · [Post-Run Process Management](#after-it-finishes) · [Drive Qualification Suite](#proving-the-base-actually-moves)
+
 ```mermaid
 flowchart LR
     C["1 Config<br/>generate header + URDF"]

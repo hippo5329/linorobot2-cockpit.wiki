@@ -1,26 +1,34 @@
-# Navigation
+# 🧭 Navigation
 
+### 🚀 Getting Started
 * [[Home]]
-* **Getting started**
-  * [[Installation & Docker|Installation-and-Docker]]
-  * [[The One-Click Pipeline|The-One-Click-Pipeline]]
-  * [[Simulation Mode & the Bare Module|Simulation-Mode-and-the-Bare-Module]]
-* **Using the cockpit**
-  * [[Web UI Guide|Web-UI-Guide]]
-  * [[Pin Matrix & Wiring|Pin-Matrix-and-Wiring]]
-  * [[Sensors & Maps|Sensors-and-Maps]]
-  * [[ADC Calibration (ESP32)|ADC-Calibration-ESP32]]
-  * [[Multi-Robot Namespacing|Multi-Robot-Namespacing]]
-* **How it works**
-  * [[The Env Partition & Prebuilt Images|The-Env-Partition-and-Prebuilt-Images]]
-  * [[Heading & Magnetometer Calibration|Heading-and-Magnetometer-Calibration]]
-* **When something breaks**
-  * [[Troubleshooting|Troubleshooting]]
-* **Advanced CLI & Developers**
-  * [[Technical Details & Developer Guide|Technical-Details]]
+* [[Installation & Docker|Installation-and-Docker]]
+* [[Quick Start Walkthrough (5 Min)|Web-UI-Guide#quick-start-web-ui-walkthrough-beginners]]
+* [[Web UI Complete Guide|Web-UI-Guide]]
+* [[Simulation Mode & Sim MCU|Simulation-Mode-and-the-Bare-Module]]
+
+### ⚙️ Operations & Pipeline
+* [[The One-Click Pipeline|The-One-Click-Pipeline]]
+* [[Sensors, LiDAR & Depth Cameras|Sensors-and-Maps]]
+* [[Autonomous Exploration & Saved Maps|Sensors-and-Maps#navigating-on-a-saved-map]]
+
+### 🔌 Hardware & Calibration
+* [[Pin Matrix & Wiring Tables|Pin-Matrix-and-Wiring]]
+* [[Reference Pinout (Yahboom ESP32-S3)|Pin-Matrix-and-Wiring#reference-yahboom-microros-control-board-yb-eet01-v20-esp32-s3]]
+* [[Magnetometer Calibration (Stop Drift)|Heading-and-Magnetometer-Calibration]]
+* [[ADC Calibration (ESP32 Battery)|ADC-Calibration-ESP32]]
+
+### 🌐 Architecture & Fleets
+* [[The Env Partition & Prebuilt Firmware|The-Env-Partition-and-Prebuilt-Images]]
+* [[Multi-Robot Namespacing|Multi-Robot-Namespacing]]
+
+### 🛠️ Help & Technical Reference
+* [[Troubleshooting & Error Index|Troubleshooting]]
+* [[Technical Details & Developer Guide|Technical-Details]]
 
 ---
 
-Upstream:
-* [linorobot2_hardware wiki](https://github.com/hippo5329/linorobot2_hardware/wiki)
+**Upstream Projects:**
+* [linorobot2_hardware](https://github.com/hippo5329/linorobot2_hardware/wiki)
 * [linorobot2](https://github.com/linorobot/linorobot2)
+

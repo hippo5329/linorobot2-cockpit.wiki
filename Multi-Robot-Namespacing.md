@@ -3,6 +3,8 @@
 > **Set `topic_prefix` and a robot's topics and TF frames move under `/<prefix>/`, so two
 > robots can share one ROS 2 network without colliding.**
 
+> **In This Guide:** [How Namespacing Works](#how-it-works) · [Configuring topic_prefix](#setting-it) · [Hardware Verification on Two Boards](#verified-on-two-boards) · [Silent Traps & Debugging](#what-the-second-board-found)
+
 ## How it works
 
 `topic_prefix` in a robot's config is consumed on **both** sides:
