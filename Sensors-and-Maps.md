@@ -102,3 +102,39 @@ Nav2's own `localization_launch.py` starts them. AMCL's parameters are Nav2's, a
 three changes: this robot's base frame, the omni motion model on a mecanum base, and a start
 pose at the map's origin. If the robot did not start there, set its pose with the Map Viewer's
 **2D Pose Estimate**.
+
+## Exploring a space you have never mapped
+
+Nav2 itself has no exploration: its SLAM tutorial maps by sending goals by hand. For a new space,
+several rooms included, use frontier exploration:
+
+```bash
+python3 scripts/one_click_pipeline.py --controller pico2 --explore
+```
+
+`explore_lite` (m-explore-ros2, in the robot image) repeatedly sends Nav2 to the nearest edge
+between mapped and unmapped space, a *frontier*, until none is left, then returns to the start.
+The run prints the mapped area as it grows and saves the map when done.
+
+**A limited field of view** is the usual case, not the exception: a depth camera sees about 87°,
+and a mower or a vacuum often has part of its LiDAR's circle blocked by its own body. SLAM's first
+map then covers only what the robot faces, and may not contain the robot, so Nav2 cannot plan
+from where it stands. The 1-Click run checks the map before Nav2 starts. If the map doesn't reach
+past the robot on every side, it first drives a short out-and-back with a turn at each end, then
+starts Nav2.
+
+**Rooms in the simulation.** Interior walls go in the robot config:
+
+```yaml
+base_controller:
+  simulation:
+    wall_obstacle: false          # the rooms replace the single test wall
+    walls:                        # [x1, y1, x2, y2] in metres, up to 12
+      - [-1.5, -3.0, -1.5, -0.6]
+      - [-1.5,  0.6, -1.5,  3.0]  # a 1.2 m door at y = 0
+      - [ 1.5, -3.0,  1.5,  1.8]  # a door at the north end
+      - [ 1.5,  0.0,  3.8,  0.0]  # splits the east room
+```
+
+The simulated LiDAR, sonar and depth camera all see these walls, and the simulated robot can't
+drive through them.
