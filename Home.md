@@ -6,14 +6,13 @@ Linorobot2 Cockpit is a complete robotics software suite combining a web supervi
 
 ```mermaid
 flowchart LR
-    Plug["Plug board in<br/>via USB"]
-    Up["docker compose up -d<br/>open the ?token= link"]
-    Robot["Pick your Robot<br/>in top-left selector"]
-    OneClick["Click Start 1-Click"]
+    Plug["Plug board in<br/>(or none for Sim MCU)"]
+    Up["docker compose up -d<br/>open ?token= link"]
+    OneClick["Click Start 1-Click<br/>(auto-detects board)"]
     Result["Live ROS 2 topics<br/>→ SLAM → Nav2 → saved map"]
-    Plug ==> Up ==> Robot ==> OneClick ==> Result
+    Plug ==> Up ==> OneClick ==> Result
     classDef s fill:#0b3b8c,stroke:#7db8ff,stroke-width:3px,color:#ffffff,font-weight:bold;
-    class Plug,Up,Robot,OneClick,Result s;
+    class Plug,Up,OneClick,Result s;
 ```
 
 ---
