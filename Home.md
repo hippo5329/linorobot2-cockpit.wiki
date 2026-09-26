@@ -60,7 +60,7 @@ flowchart LR
 |---|---|
 | Assign GPIOs, validate against MCU restrictions, and view wiring tables | [[Pin Matrix & Wiring Tables\|Pin-Matrix-and-Wiring]] |
 | Reference builds: Yahboom ESP32-S3, Waveshare GenDrv, and Pico 2 Mecanum | [[Reference Designs\|Reference-Designs]] |
-| Motor driver schemes (BTS7960 2-PWM vs L298N/TB6612 3-pin) | [[Motor Driver Schemes\|Pin-Matrix-and-Wiring#motor-driver-schemes]] |
+| Motor driver schemes (AT8236/BTS7960 2-PWM vs L298N/TB6612 3-pin) | [[Motor Driver Schemes\|Pin-Matrix-and-Wiring#motor-driver-schemes]] |
 
 ### 🎯 4. Calibration & Sensor Fusion
 | What you want to do | Guide |
@@ -91,9 +91,11 @@ flowchart LR
 
 ## Reference Designs & Virtual Simulation
 
-- **Commercial Reference Designs**: Shipped pre-tuned configurations for integrated motor driver boards:
-  - **Yahboom ESP32-S3 (YB-EET01 V2.0)**: Onboard ICM-42670-P IMU, dual BTS7960 drivers, battery divider.
+- **Commercial & Reference Robot Designs**: Shipped pre-tuned configurations for integrated motor driver boards and reference platforms:
+  - **Yahboom ESP32-S3 (YB-EET01 V2.0)**: Onboard ICM-42670-P IMU, AT8236 dual-PWM motor drivers, battery divider.
   - **Waveshare General Driver Board**: ESP32 base, 1.5 Mbaud CP2102N serial bridge, dual TB6612 drivers, and LD19 header.
+  - **Raspberry Pi Pico 2 Mecanum**: RP2350 4WD omnidirectional base with AT8236 dual H-bridges, ICM-20948 9-DOF IMU, and sonar safety stop.
+  - *Full details and pinouts: see [[Reference Designs\|Reference-Designs]].*
 - **Sim MCU (Virtual Simulation)**: Pure-software virtual microcontroller running on the host computer for testing the full estimation, SLAM, and Nav2 pipeline with zero hardware. See [[Built-In Simulator & Simulation Mode|Built-in-Simulator]].
 
 Both **ROS 2 Jazzy** and **ROS 2 Lyrical** distributions are fully supported.

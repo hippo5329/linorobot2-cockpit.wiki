@@ -47,9 +47,13 @@ The frame is **ENU**: x east, **y north**, z up. That is the frame the simulated
 along, and it is fixed in the firmware, not a parameter, so no upstream default can turn every
 heading a quarter turn (the madgwick package's default used to be `nwu`).
 
-Without a magnetometer the board fuses gyro and accel alone. Its yaw is then the gyro's own
+Without a magnetometer the board fuses gyro and accel alone (6-DOF, such as MPU-6050 or LSM6DSOX). Its yaw is then the gyro's own
 integral, so the launcher clears `imu0_config[5]` and the EKF does not take that drift as
 absolute. A real robot may have no magnetometer; that is the path it takes.
+
+> [!TIP]
+> **Recommended Hardware: ICM-20948 (9-DOF)**  
+> To permanently eliminate yaw drift, we recommend 9-DOF IMUs like the **InvenSense ICM-20948** (featured on the [[Pico 2 Mecanum reference platform|Reference-Designs#raspberry-pi-pico-2-mecanum-reference-robot-rp2350]]). Its integrated AK09916 3-axis magnetometer allows the on-board AHRS to establish an absolute magnetic heading in the ENU world frame, which anchors EKF index 5 (`imu0_config[5] = true`).
 
 ### Absolute yaw is index 5
 

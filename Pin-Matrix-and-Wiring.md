@@ -4,7 +4,7 @@ The **Pin Matrix** tab (workflow step 4) is where you assign GPIOs for motors, e
 I2C bus, the battery divider and sonar — and where the cockpit checks the pinout against what
 the chip can actually do.
 
-> **Quick Jump:** [Per-MCU Validation](#per-mcu-validation) · [Wiring Table View](#the-wiring-chart) · [Motor Driver Schemes](#motor-driver-schemes) · [Wheel-Order Convention](#wheel-order-convention) · [Yahboom ESP32-S3 Reference Board](#reference-yahboom-microros-control-board-yb-eet01-v20-esp32-s3)
+> **Quick Jump:** [Per-MCU Validation](#per-mcu-validation) · [Wiring Table View](#the-wiring-chart) · [Motor Driver Schemes](#motor-driver-schemes) · [Why AT8236 & ICM-20948?](#why-at8236-is-recommended-over-tb6612--l298n) · [Wheel-Order Convention](#wheel-order-convention) · [Yahboom ESP32-S3 Reference Board](#reference-yahboom-microros-control-board-yb-eet01-v20-esp32-s3)
 
 
 ## One optional line worth wiring
@@ -12,15 +12,17 @@ the chip can actually do.
 It is not required — the cockpit runs without it — and it removes an error that nothing in
 the system prints.
 
-### A magnetometer
+### A magnetometer (Prefer 9-DOF ICM-20948 over 6-DOF MPU-6050)
 
 **Recommended on any robot that maps.** A wheeled robot's EKF fuses velocities, and
 velocities integrate: with no absolute reference the heading error only grows. It grows
 into `map -> odom`, which nothing displays, and reaches you as a map view whose live scan
 sits at an angle to the walls it has just built.
 
-Fitting one is half the job — **calibrate it**. An uncorrected hard iron is worth several
-degrees by itself. See [[Heading & Magnetometer Calibration|Heading-and-Magnetometer-Calibration]].
+Fitting one is half the job — **calibrate it**. Using an integrated 9-axis IMU like the
+**ICM-20948** (which includes an onboard AK09916 magnetometer) provides absolute ENU orientation
+and permanently anchors yaw, eliminating the heading drift inherent in 6-DOF sensors like the MPU-6050.
+See [[Heading & Magnetometer Calibration|Heading-and-Magnetometer-Calibration]].
 
 
 ## Per-MCU validation
@@ -66,27 +68,38 @@ on a microcontroller, pins are the budget that runs out first.
 
 | Driver | Pins per motor | How it steers |
 |---|---|---|
-| **BTS7960** (also DRV8833 and the Waveshare board's TB6612) — **recommended** | **2** | IN A and IN B carry the **complementary PWM**: one side drives, the other rests, and swapping them reverses the motor |
+| **AT8236 / BTS7960** (also DRV8833) — **recommended** | **2** | IN A and IN B carry the **complementary PWM**: one side drives, the other rests, and swapping them reverses the motor |
 | **GENERIC_2_IN** (L298N, TB6612 with STBY, VNH5019) | **3** | IN A and IN B are plain direction lines and a third pin carries the PWM |
-| **GENERIC_1_IN** | 2 | one direction line and one PWM |
+| **GENERIC_1_IN** (Cytron MD10C / MD30C) | 2 | one direction line and one PWM |
 | **ESC** | 1 | a servo-style pulse; brushless controllers |
 
-**Prefer BTS7960: it is two pins per motor instead of three.** On a 4-wheel robot that is
+**Prefer AT8236 or BTS7960: two pins per motor instead of three.** On a 4-wheel robot that is
 **8 GPIOs instead of 12**, and the four you save are usually the four you need for the I2C bus,
 the LiDAR UART or the sonar pair. On a Pico or an ESP32 DevKit that difference decides whether
 a mecanum build fits at all.
 
+### Why AT8236 is Recommended Over TB6612 & L298N
+- **Low $R_{DS(on)}$ MOSFET H-Bridge:** The AT8236 features ultra-low internal resistance (~0.28 Ω total) compared to TB6612 (~0.50 Ω) and obsolete bipolar L298N (massive 1.5–2.0 V drop). Nearly 100% of battery voltage reaches the motor, producing minimal heat without bulky heatsinks.
+- **Integrated Overcurrent & Thermal Protection:** Built-in cycle-by-cycle current limiting protects the driver from burning out when a wheel is stalled against an obstacle.
+- **Native Dual PWM:** Direct complementary drive via `IN1` and `IN2` without requiring awkward `STBY` logic pins. Used in both Yahboom YB-EET01 and the Pico 2 Mecanum reference design.
+
 > [!NOTE]
 > In the two-PWM scheme the config's **`pwm` pin is not a PWM pin**. If you give one, the
 > firmware treats it as the driver's **enable** — a BTS7960 module's R_EN/L_EN, or the
-> Waveshare TB6612's PWMA/PWMB — and simply holds it HIGH for as long as the motor exists.
-> Because it is one level rather than a signal, **several motors may share one enable GPIO**,
+> Waveshare TB6612's PWMA/PWMB, or the AT8236 enable pin — and simply holds it HIGH for as long as the motor exists.
+> Because it is one level rather than a signal, **several motors may share one enable GPIO** (e.g. GP22 on the Pico 2 Mecanum),
 > and the pin checker allows that deliberately: a shared enable is one ⚠ row on the wiring
 > chart, not four collisions. Leave it at `-1` on a module whose enable is already tied high
-> in hardware.
+> in hardware (such as Yahboom YB-EET01).
 
 Whichever you pick, it is an env key (`motor_driver`), so changing driver is a 4 KB write and a
 re-wire — not a rebuild.
+
+## IMU Selection: Recommend ICM-20948 (9-DOF) over MPU-6050 (6-DOF)
+
+When choosing an IMU for your robot:
+- **MPU-6050 is 6-DOF only (gyro + accel):** Without an absolute magnetic reference, the yaw angle is calculated strictly by integrating gyroscope angular velocity. Inevitable sensor bias causes yaw to drift continuously over time, resulting in rotational mapping errors and distorted costmaps in Nav2.
+- **ICM-20948 is 9-DOF (gyro + accel + internal AK09916 magnetometer):** The on-board AHRS fuses the magnetic field into absolute ENU heading on `/imu/data`. In your robot config, setting `ekf.imu0_config[5] = true` anchors the robot's heading to geographic north, permanently eliminating heading drift.
 
 ## Wheel-order convention
 
@@ -95,16 +108,16 @@ inverted. The wiring chart and the config comments carry this so you don't have 
 
 ## Reference: Yahboom microROS control board (YB-EET01 V2.0, ESP32-S3)
 
-Shipped as `yahboom_esp32s3_config.yaml`; load it from the **Reference Build** dropdown. The
-motor drivers are dual-input (`BTS7960` scheme with the enable tied high, so `pwm` is `-1`),
+Shipped as `yb_eet01_config.yaml`; load it from the **Reference Build** dropdown. The
+motor drivers are onboard **AT8236** dual H-bridges (`AT8236` scheme with the enable tied high in hardware, so `pwm` is `-1`),
 the IMU is a TDK ICM-42670-P at 0x68 (Yahboom's docs say QMI8658; the V2.0 board answers WHO_AM_I 0x67) with its INT broken out, the module's flash is 4 MB, and the battery input expects a 2S
 pack through the board's own divider.
 
 | function | GPIO | note |
 |---|---|---|
-| M1 A / B | 4 / 5 | right, `invert: true` as in Yahboom's own firmware |
-| M2 A / B | 15 / 16 | left |
-| M3 A / B, M4 A / B | 9 / 10, 13 / 14 | 4WD only; `-1` in the 2WD reference |
+| M1 A / B | 4 / 5 | right (AT8236), `invert: true` as in Yahboom's own firmware |
+| M2 A / B | 15 / 16 | left (AT8236) |
+| M3 A / B, M4 A / B | 9 / 10, 13 / 14 | 4WD only (AT8236); `-1` in the 2WD reference |
 | encoder 1 A / B | 6 / 7 | |
 | encoder 2 A / B | 47 / 48 | |
 | encoder 3, 4 | 11 / 12, 1 / 2 | 4WD only |
