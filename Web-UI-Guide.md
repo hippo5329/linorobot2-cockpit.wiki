@@ -4,7 +4,7 @@ The cockpit is one page in your browser at `http://<robot-computer>:8000`. The h
 put; the numbered tabs below it are the build workflow, in order, and the un-numbered tabs on
 the right are tools you reach when you need them.
 
-> **In This Guide:** [5-Minute Quick Start Walkthrough](#quick-start-web-ui-walkthrough-beginners) · [Header & Status Chips](#the-header) · [Workflow Tabs (1–10)](#the-workflow-tabs) · [Tool Tabs (Map Viewer, RViz, Config Studio)](#the-tool-tabs) · [Workflow Habits](#the-one-habit-worth-keeping)
+> **In This Guide:** [5-Minute Quick Start Walkthrough](#quick-start-web-ui-walkthrough-beginners) · [Header & Status Chips](#the-header) · [Workflow Tabs (1–11)](#the-workflow-tabs) · [Tool Tabs (Map Viewer, RViz, Config Studio)](#the-tool-tabs) · [Workflow Habits](#the-one-habit-worth-keeping)
 
 ## 🚀 Quick Start Web UI Walkthrough (Beginners)
 
@@ -71,6 +71,7 @@ Once you have mapped your room:
 ## The header
 
 - **Robot** (top-left) — the active robot configuration. The cockpit automatically detects your connected MCU (or selects **Sim MCU** if none is connected). You can also select a different reference build to view or edit.
+- **Build Version** (`v...`) — displays the active cockpit deployment build version badge.
 - **Reference Build** — loads a shipped example config's fields into the form. It changes nothing on the board until you press **Save & Regenerate Header**.
 - **Start 1-Click** — runs [[the pipeline|The-One-Click-Pipeline]].
 - **Status chips** — Detected MCU, Agent, Bringup, WS (workspace). At rest Agent and Bringup read *down*; that is normal before a run.
@@ -81,16 +82,17 @@ Once you have mapped your room:
 
 | # | Tab | What you do here |
 |---|---|---|
-| 1 | **Base & MCU** | Pick the base controller by its silicon (Pico, Pico 2, Pico W, Pico 2 W, ESP32, ESP32-S3) or the **Sim MCU** (no board). Boards such as the Waveshare GenDrv and the Yahboom YB-EET01 are **Reference Designs**. Every design is offered, grouped by MCU, whatever board is plugged in, so you can start a new design before the board arrives; picking one moves the MCU to that design's silicon. Only actions that write a board (Flash, 1-Click, an app switch) need the plugged board to match. They check the bus at the moment you press them and are blocked with a warning if it does not. Also kinematics, wheel size, gearing, rated RPM; see the [[Simulation Mode\|Simulation-Mode-and-the-Bare-Module]] preview card |
-| 2 | **Drive & Motors** | Motor driver type (AT8236, BTS7960, L298N/TB6612…), PID, motor invert |
-| 3 | **Sensors** | IMU, magnetometer and barometer are detected at boot: every driver is in every image. The barometer defaults to **Auto** (publish a BMP280/BME280 if one answers); **Off** saves bandwidth. Battery and sonar are wiring you describe. Simulated IMU, magnetometer, wheels, LD19, barometer, sonar and battery are toggles. The battery's **Sag Dip Threshold** (default 2 %) sets how far below the average a reading counts as a dip, to rule out a noisy divider |
-| 4 | **Pin Matrix** | Assign GPIOs; validation and the [[wiring chart\|Pin-Matrix-and-Wiring]] |
-| 5 | **Hardware Tests** | Switch to a diagnostic application (an env write, not a reflash), watch the board's serial console with **📡 Monitor** (read on the robot computer), [[ADC calibration\|ADC-Calibration-ESP32]] with the curve drawn as a chart. The Serial Debug Monitor card below it opens a port on *your* computer instead, which browsers allow only on `https://` or `http://localhost` |
-| 6 | **LiDAR / Scan** | LiDAR model and how the scan reaches ROS (serial, UDP, on-board topic) |
-| 7 | **Bringup** | Start/stop the ROS 2 stack; watch the topic rates |
-| 8 | **Teleop** | Drive the robot from the browser |
-| 9 | **SLAM & Nav** | SLAM and Nav2 controls, goal sending, and **RViz in the browser**: RViz runs on the robot computer against a virtual display and is served over noVNC (port 6080) with the SLAM or navigation layout preloaded. It is a full Qt/OpenGL app, so it costs real CPU on a small board; the Map Viewer is the cheap view |
-| 10 | **Operations** | 1-Click, autostart-on-boot, whole-stack start/stop. Its base-controller selector follows the **Robot** selector in the header, so the board it runs is the one the active robot names |
+| 1 | **MCU & Sim** | **Software Configuration**: Pick or auto-detect the base microcontroller (RP2350 Pico 2, RP2040 Pico, ESP32, ESP32-S3) or run in pure software via **Sim MCU**. Load pre-tuned **Reference Builds** (Yahboom, Waveshare, Pico 2 Mecanum), configure serial or Wi-Fi (UDP) transport, baud rates, and serial console debug output. Toggle firmware simulation mode flags and select the simulated world environment map. |
+| 2 | **Base** | **Mechanical Settings**: Select base kinematics (differential drive 2WD/4WD, mecanum, omnidirectional). View live Kinematics Physics HUD, configure robot physical dimensions, wheel diameters, track width, wheelbase, and URDF mounting offsets. Set motor rated RPM, encoder CPR, battery operating voltage limits, drivetrain friction losses, and Nav2 auto-tuning velocity limits. |
+| 3 | **Drive & Motors** | Motor driver type (AT8236, BTS7960, L298N/TB6612…), PID, motor invert |
+| 4 | **Sensors** | IMU, magnetometer and barometer are detected at boot: every driver is in every image. The barometer defaults to **Auto** (publish a BMP280/BME280 if one answers); **Off** saves bandwidth. Battery and sonar are wiring you describe. Simulated IMU, magnetometer, wheels, LD19, barometer, sonar and battery are toggles. The battery's **Sag Dip Threshold** (default 2 %) sets how far below the average a reading counts as a dip, to rule out a noisy divider |
+| 5 | **Pin Matrix** | Assign GPIOs; validation and the [[wiring chart\|Pin-Matrix-and-Wiring]] |
+| 6 | **Hardware Tests** | Switch to a diagnostic application (an env write, not a reflash), watch the board's serial console with **📡 Monitor** (read on the robot computer), [[ADC calibration\|ADC-Calibration-ESP32]] with the curve drawn as a chart. The Serial Debug Monitor card below it opens a port on *your* computer instead, which browsers allow only on `https://` or `http://localhost` |
+| 7 | **LiDAR / Scan** | LiDAR model and how the scan reaches ROS (serial, UDP, on-board topic) |
+| 8 | **Bringup** | Start/stop the ROS 2 stack; watch the topic rates |
+| 9 | **Teleop** | Drive the robot from the browser |
+| 10 | **SLAM & Nav** | SLAM and Nav2 controls, goal sending, and **RViz in the browser**: RViz runs on the robot computer against a virtual display and is served over noVNC (port 6080) with the SLAM or navigation layout preloaded. It is a full Qt/OpenGL app, so it costs real CPU on a small board; the Map Viewer is the cheap view |
+| 11 | **Operations** | 1-Click, autostart-on-boot, whole-stack start/stop. Its base-controller selector follows the **Robot** selector in the header, so the board it runs is the one the active robot names |
 
 ## The tool tabs
 
