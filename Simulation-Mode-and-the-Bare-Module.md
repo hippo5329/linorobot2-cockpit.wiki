@@ -2,6 +2,9 @@
 
 > **From a bare microcontroller to SLAM, Nav2 and a saved map — in one click, from a browser.**
 
+> [!TIP]
+> This guide covers bare-module workflow. For full physics equations and architecture details, see the dedicated [[Built-In Simulator & Simulation Mode|Built-in-Simulator]] guide.
+
 > **In This Guide:** [Simulated Sensor Suite](#the-simulated-sensors-are-a-typical-real-one) · [Drivetrains (2WD / 4WD / Mecanum)](#simulation-mode-covers-all-three-drivetrains) · [DC Motor Physics Model](#the-simulated-wheels-are-a-real-motor-not-a-ramp) · [The Sim MCU (No Hardware Required)](#the-whole-stack-with-no-board-at-all-the-sim-mcu) · [Building Up Step-by-Step](#building-up-from-a-bare-board)
 
 ![Base & MCU tab with the Simulation Mode preview](images/base_mcu_fake_mode.jpg)

@@ -5,7 +5,7 @@
 * [[Installation & Docker|Installation-and-Docker]]
 * [[Quick Start Walkthrough (5 Min)|Web-UI-Guide#quick-start-web-ui-walkthrough-beginners]]
 * [[Web UI Complete Guide|Web-UI-Guide]]
-* [[Simulation Mode & Sim MCU|Simulation-Mode-and-the-Bare-Module]]
+* [[Built-In Simulator & Simulation Mode|Built-in-Simulator]]
 
 ### ⚙️ Operations & Pipeline
 * [[The One-Click Pipeline|The-One-Click-Pipeline]]
@@ -14,7 +14,7 @@
 
 ### 🔌 Hardware & Calibration
 * [[Pin Matrix & Wiring Tables|Pin-Matrix-and-Wiring]]
-* [[Reference Designs & Commercial Boards|Reference-Designs]]
+* [[Reference Designs (Yahboom, Waveshare, Pico 2)|Reference-Designs]]
 * [[Reference Pinout (Yahboom ESP32-S3)|Pin-Matrix-and-Wiring#reference-yahboom-microros-control-board-yb-eet01-v20-esp32-s3]]
 * [[Magnetometer Calibration (Stop Drift)|Heading-and-Magnetometer-Calibration]]
 * [[ADC Calibration (ESP32 Battery)|ADC-Calibration-ESP32]]

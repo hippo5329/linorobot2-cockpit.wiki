@@ -46,7 +46,7 @@ flowchart LR
 | Install the cockpit and launch the Docker container | [[Installation & Docker\|Installation-and-Docker]] |
 | 5-minute beginner walkthrough (first run to saved map) | [[Quick Start Web UI Walkthrough\|Web-UI-Guide#quick-start-web-ui-walkthrough-beginners]] |
 | Complete Web UI guide: Dashboard, Teleop, Map Viewer, Config Studio | [[Web UI Complete Guide\|Web-UI-Guide]] |
-| Run the entire navigation pipeline with zero wiring (bare board or Sim MCU) | [[Simulation Mode & the Bare Module\|Simulation-Mode-and-the-Bare-Module]] |
+| Run the entire navigation pipeline with zero wiring (bare board or Sim MCU) | [[Built-In Simulator & Simulation Mode\|Built-in-Simulator]] |
 
 ### ⚙️ 2. Operations & Navigation Stack
 | What you want to do | Guide |
@@ -59,7 +59,7 @@ flowchart LR
 | What you want to do | Guide |
 |---|---|
 | Assign GPIOs, validate against MCU restrictions, and view wiring tables | [[Pin Matrix & Wiring Tables\|Pin-Matrix-and-Wiring]] |
-| Reference pinout & specs for Yahboom ESP32-S3 (YB-EET01) | [[Reference Pinout (Yahboom ESP32-S3)\|Pin-Matrix-and-Wiring#reference-yahboom-microros-control-board-yb-eet01-v20-esp32-s3]] |
+| Reference builds: Yahboom ESP32-S3, Waveshare GenDrv, and Pico 2 Mecanum | [[Reference Designs\|Reference-Designs]] |
 | Motor driver schemes (BTS7960 2-PWM vs L298N/TB6612 3-pin) | [[Motor Driver Schemes\|Pin-Matrix-and-Wiring#motor-driver-schemes]] |
 
 ### 🎯 4. Calibration & Sensor Fusion
@@ -94,8 +94,7 @@ flowchart LR
 - **Commercial Reference Designs**: Shipped pre-tuned configurations for integrated motor driver boards:
   - **Yahboom ESP32-S3 (YB-EET01 V2.0)**: Onboard ICM-42670-P IMU, dual BTS7960 drivers, battery divider.
   - **Waveshare General Driver Board**: ESP32 base, 1.5 Mbaud CP2102N serial bridge, dual TB6612 drivers, and LD19 header.
-  - *Full specs and pinout tables: see [[Reference Designs & Virtual Simulation|Reference-Designs]].*
-- **Sim MCU (Virtual Simulation)**: Pure-software virtual microcontroller running on the host computer for testing the full estimation, SLAM, and Nav2 pipeline with zero hardware. See [[Simulation Mode & the Bare Module|Simulation-Mode-and-the-Bare-Module]].
+- **Sim MCU (Virtual Simulation)**: Pure-software virtual microcontroller running on the host computer for testing the full estimation, SLAM, and Nav2 pipeline with zero hardware. See [[Built-In Simulator & Simulation Mode|Built-in-Simulator]].
 
 Both **ROS 2 Jazzy** and **ROS 2 Lyrical** distributions are fully supported.
 
