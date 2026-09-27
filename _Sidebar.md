@@ -1,3 +1,8 @@
+<div align="center">
+  <img src="images/cockpit_logo.png" width="72" alt="Linorobot2 Cockpit Logo" />
+  <h3 style="margin: 6px 0 12px 0;">Linorobot2 Cockpit</h3>
+</div>
+
 # 🧭 Navigation
 
 ### 🚀 Getting Started

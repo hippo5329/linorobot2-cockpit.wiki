@@ -60,6 +60,8 @@ The top header is fixed above all tabs and provides global status and controls:
 ```
 
 ### Brand, Logo & Version Badges
+<img src="images/cockpit_logo.png" width="48" align="right" alt="Cockpit Logo" />
+
 * **Cockpit HUD Insignia & Title**: Modern vector logo featuring an avionics telemetry reticle, dual forward LiDAR sweeps, flight attitude horizon wings with pitch ticks, and an autonomous rover heading vector.
 * **Build Version Badge** (`#header-build-version`): Dynamically shows the release or developer build version (e.g. `v20260927.2` or `v20260925-dev`).
 * **Git Version Badge** (`#git-version-badge`): Positioned immediately adjacent to the build version badge, displaying the short commit hash (`⎇ abc1234`) and dirty status. Clicking opens an interactive popover detailing active git branch, tracking remotes, and recent commits.

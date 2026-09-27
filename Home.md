@@ -1,5 +1,9 @@
 # Linorobot2 Cockpit
 
+<p align="center">
+  <img src="images/cockpit_logo.png" width="128" alt="Linorobot2 Cockpit Logo" />
+</p>
+
 > **From a bare microcontroller to SLAM, Nav2 and a saved map — in one click, from a browser.**
 
 Linorobot2 Cockpit is a complete robotics software suite combining a web supervisor, prebuilt micro-ROS firmware, and a full ROS 2 navigation stack for [linorobot2](https://github.com/linorobot/linorobot2)-style mobile robots. It runs on your **robot computer** (Raspberry Pi 5, Jetson, or any Linux PC) and is controlled from any browser on your local network.
