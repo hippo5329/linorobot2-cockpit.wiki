@@ -32,10 +32,10 @@ http://<robot-computer>:8000/?token=YOUR_TOKEN_HERE
 ![Cockpit Header & Overview](images/01_cockpit_overview_header.png)
 
 > [!TIP]
-> **🚀 First thing to do: Click "Start 1-Click", switch to "Map Viewer", and press "Connect"!**
+> **🚀 First thing to do: Click "Start 1-Click", switch to [Map Viewer (Step 11)](#step-11), and press "Connect"!**
 > You do not need to configure pins, tune PID gains, or solder any wires before testing:
 > 1. Click the prominent blue **🚀 Start 1-Click** button in the header right away. Whether you have a physical board plugged in (RP2350, RP2040, ESP32, ESP32-S3) or are running zero-wiring **Sim MCU** mode, Cockpit automatically identifies the silicon, writes the configuration, boots `micro_ros_agent`, verifies 50 Hz topic rates, executes a 6-manoeuvre drive qualification suite, and starts SLAM Toolbox & Nav2.
-> 2. Immediately switch to the **Map Viewer** tool tab (top right) and click **Connect**.
+> 2. Immediately switch to the **Map Viewer** tool tab (top right) — jump directly to [**Step 11: Live Map Viewer**](#step-11) — and click **Connect**.
 > 3. **Watch the robot moving live on the canvas!** You will see the robot footprint drive in real-time, raycast laser scans against obstacle walls, construct the occupancy grid map, and return home autonomously.
 > 
 > Once you've experienced the automated live autonomy run, explore the numbered workflow tabs (1–11) below to customize your specific hardware configuration.
@@ -161,6 +161,7 @@ Click **10. SLAM & Nav** to configure mapping and autonomous navigation:
 
 ---
 
+<a id="step-11"></a>
 ### Step 11: Live Map Viewer & Navigation Goal Sending
 Click **Map Viewer** (top right tool tab) for real-time 2D occupancy grid visualization:
 
