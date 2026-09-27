@@ -108,7 +108,7 @@ inverted. The wiring chart and the config comments carry this so you don't have 
 
 ## Reference: Yahboom microROS control board (YB-EET01 V2.0, ESP32-S3)
 
-Shipped as `yb_eet01_config.yaml`; load it from the **Reference Build** dropdown. The
+Shipped as `yb_eet01_config.yaml`; load it from the **Reference Build** dropdown on **Tab 1 (MCU & Sim)**. The
 motor drivers are onboard **AT8236** dual H-bridges (`AT8236` scheme with the enable tied high in hardware, so `pwm` is `-1`),
 the IMU is a TDK ICM-42670-P at 0x68 (Yahboom's docs say QMI8658; the V2.0 board answers WHO_AM_I 0x67) with its INT broken out, the module's flash is 4 MB, and the battery input expects a 2S
 pack through the board's own divider.

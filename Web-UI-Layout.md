@@ -70,7 +70,7 @@ The top header is fixed above all tabs and provides global status and controls:
 * **🤖 Robot Selector** (`#hdr-robot-name`): The active robot profile. Editing this switches between configuration YAML files in `~/linorobot2-config/<robot>_config.yaml`. The dropdown caret (`#btn-robot-menu`) lists all existing robot configurations in the workspace.
 * **⎇ Branch** (`#hdr-git-branch`): The active git branch of your configuration workspace. Pressing Enter switches branches; the caret menu (`#btn-branch-menu`) lists local git branches.
 * **`= name` Button** (`#btn-branch-to-name`): Quick shortcut that creates/checks out a branch matching the active robot name.
-* **🚀 Start 1-Click Button** (`#btn-header-start-pipeline`): Prominent primary call-to-action button that triggers the full autonomous 1-click bringup pipeline directly from any tab.
+* **🚀 Start 1-Click Button** (`#btn-header-start-pipeline`): Prominent primary call-to-action button featuring an indigo-to-cyan gradient (`#4f46e5` to `#06b6d4`) and glowing indigo shadow that triggers the full autonomous 1-click bringup pipeline directly from any tab.
 
 ### Live System Status Chips
 * **🔌 Detected MCU** (`#hdr-detected-mcu-badge`): Real-time hardware USB scan result (e.g. `Raspberry Pi Pico 2 (RP2350)`, `ESP32`, or `No Board (Sim MCU)`). An adjacent pill displays the exact silicon/flash chip ID.

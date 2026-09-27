@@ -34,7 +34,7 @@ Look at the top header:
 - If no microcontroller is plugged in, the cockpit automatically activates **Sim MCU** (simulated odometry and sensors on the host CPU). No manual board selection is required for your first run!
 
 ### Step 3: Launch with "Start 1-Click"
-Click the green **Start 1-Click** button in the top bar.
+Click the **Start 1-Click** button (indigo-to-cyan gradient) in the top bar.
 The cockpit executes the entire bringup sequence automatically:
 1. Validates your robot configuration.
 2. Flashes matching release firmware (if needed) and writes the 4 KB runtime `env` partition.
@@ -70,13 +70,15 @@ Once you have mapped your room:
 
 ## The header
 
-- **Robot** (top-left) — the active robot configuration. The cockpit automatically detects your connected MCU (or selects **Sim MCU** if none is connected). You can also select a different reference build to view or edit.
-- **Build Version** (`v...`) — displays the active cockpit deployment build version badge.
-- **Reference Build** — loads a shipped example config's fields into the form. It changes nothing on the board until you press **Save & Regenerate Header**.
-- **Start 1-Click** — runs [[the pipeline|The-One-Click-Pipeline]].
+- **Robot** (top-left) — the active robot configuration. The cockpit automatically detects your connected MCU (or selects **Sim MCU** if none is connected).
+- **Build & Git Badges** (`v...` and `⎇ ...`) — displays the active deployment build version badge and live git revision popover.
+- **Git Branch Selector** — switch or create git branches directly from the header, with the `= name` shortcut button.
+- **Start 1-Click** (indigo-to-cyan gradient button) — runs [[the full autonomous pipeline|The-One-Click-Pipeline]] directly from any tab.
 - **Status chips** — Detected MCU, Agent, Bringup, WS (workspace). At rest Agent and Bringup read *down*; that is normal before a run.
 - **Settings ▾** — ROS distro, build and registry options you set once.
 - **Output** dock (bottom) — the live console. It stays collapsed to one line and expands on activity; open it to watch a run or read a flash error.
+
+*(Note: Turnkey **Reference Build** presets are located on **Tab 1: MCU & Sim**, providing unified hardware and simulation setup).*
 
 ## The workflow tabs
 
