@@ -12,13 +12,12 @@ Follow this visual step-by-step walkthrough to configure, qualify, and navigate 
 
 ```mermaid
 flowchart LR
-    A["1. Connect<br/>Open Web UI"] --> B["2. Configure<br/>Tabs 1 & 2"]
-    B --> C["3. 1-Click<br/>Click Start 1-Click"]
-    C --> D["4. Bringup<br/>Verify 50 Hz Rates"]
-    D --> E["5. Map Viewer<br/>Watch Live SLAM"]
-    E --> F["6. Navigate<br/>Send 2D Goal Poses"]
+    A["1. Connect<br/>Open Web UI"] --> B["2. 1-Click<br/>Click Start 1-Click"]
+    B --> C["3. Map Viewer<br/>Switch Tab & Connect"]
+    C --> D["4. Watch Live<br/>Robot Moving & SLAM"]
+    D --> E["5. Explore Tabs<br/>Tabs 1–11 Hardware Tuning"]
     classDef s fill:#0b3b8c,stroke:#7db8ff,stroke-width:2px,color:#fff,font-weight:bold;
-    class A,B,C,D,E,F s;
+    class A,B,C,D,E s;
 ```
 
 ---
@@ -33,12 +32,13 @@ http://<robot-computer>:8000/?token=YOUR_TOKEN_HERE
 ![Cockpit Header & Overview](images/01_cockpit_overview_header.png)
 
 > [!TIP]
-> **🚀 First thing to do: Click "Start 1-Click" immediately!**
-> You don't need to configure pins, tune PID gains, or solder any wires before testing. Click the prominent blue **🚀 Start 1-Click** button in the header right away:
-> - If a supported microcontroller is plugged in, Cockpit automatically identifies the silicon (RP2350, RP2040, ESP32, ESP32-S3), flashes matching prebuilt firmware, writes configuration to the 4 KB runtime `env` partition, boots the micro-ROS agent, validates 50 Hz topic rates, runs a 6-manoeuvre drive qualification suite, starts SLAM Toolbox and Nav2, and saves your first map.
-> - If no board is plugged in, Cockpit seamlessly boots in **Sim MCU** mode using built-in motor electro-mechanical physics and virtual room LiDAR raycasting.
+> **🚀 First thing to do: Click "Start 1-Click", switch to "Map Viewer", and press "Connect"!**
+> You do not need to configure pins, tune PID gains, or solder any wires before testing:
+> 1. Click the prominent blue **🚀 Start 1-Click** button in the header right away. Whether you have a physical board plugged in (RP2350, RP2040, ESP32, ESP32-S3) or are running zero-wiring **Sim MCU** mode, Cockpit automatically identifies the silicon, writes the configuration, boots `micro_ros_agent`, verifies 50 Hz topic rates, executes a 6-manoeuvre drive qualification suite, and starts SLAM Toolbox & Nav2.
+> 2. Immediately switch to the **Map Viewer** tool tab (top right) and click **Connect**.
+> 3. **Watch the robot moving live on the canvas!** You will see the robot footprint drive in real-time, raycast laser scans against obstacle walls, construct the occupancy grid map, and return home autonomously.
 > 
-> Once you've experienced the automated 1-Click flow, explore the tabs below to customize and fine-tune your specific robot design.
+> Once you've experienced the automated live autonomy run, explore the numbered workflow tabs (1–11) below to customize your specific hardware configuration.
 
 * **Cockpit HUD Insignia & Version Badge**: Displays the telemetry reticle, radar arcs, and active build version badge (e.g. `v2026.09 (rc-20260927.3)`).
 * **Robot & Branch Selector**: Switch between active robot profiles and git branches.
