@@ -1,123 +1,206 @@
 # Web UI Guide
 
-The cockpit is one page in your browser at `http://<robot-computer>:8000`. The header stays
-put; the numbered tabs below it are the build workflow, in order, and the un-numbered tabs on
-the right are tools you reach when you need them.
+The Cockpit is a unified robotics supervisor in your web browser at `http://<robot-computer>:8000`. The top header stays pinned with live system status and 1-Click controls; the numbered tabs below guide you through the robot creation sequence from bare silicon to autonomous navigation.
 
-> **In This Guide:** [5-Minute Quick Start Walkthrough](#quick-start-web-ui-walkthrough-beginners) · [Header & Status Chips](#the-header) · [Workflow Tabs (1–11)](#the-workflow-tabs) · [Tool Tabs (Map Viewer, RViz, Config Studio)](#the-tool-tabs) · [[Detailed Layout & Component Map|Web-UI-Layout]] · [Workflow Habits](#the-one-habit-worth-keeping)
+> **In This Guide:** [Visual Beginner Walkthrough](#-visual-beginner-walkthrough-from-zero-to-autonomous-navigation) · [Header & System HUD](#the-header--system-hud) · [Detailed Tab Walkthrough (1–11)](#detailed-tab-walkthrough) · [Stand-Alone Visualization Tools](#standalone-visualization-tools) · [Best Practices](#best-practices--habits) · [[Interface Layout Map|Web-UI-Layout]]
 
-## 🚀 Quick Start Web UI Walkthrough (Beginners)
+---
 
-Follow this 5-minute walkthrough to get your robot running from zero to a mapped space:
+## 🚀 Visual Beginner Walkthrough (From Zero to Autonomous Navigation)
+
+Follow this visual step-by-step walkthrough to configure, qualify, and navigate your robot:
 
 ```mermaid
 flowchart LR
-    A["1. Connect<br/>Open Web UI"] --> B["2. One-Click<br/>Click Start 1-Click"]
-    B --> C["3. Monitor<br/>Watch Green Chips"]
-    C --> D["4. Map Viewer<br/>Watch Live SLAM"]
-    D --> E["5. Teleop & Nav<br/>Drive & Send Goals"]
-    E --> F["6. Save Map<br/>Store YAML / PGM"]
+    A["1. Connect<br/>Open Web UI"] --> B["2. Configure<br/>Tabs 1 & 2"]
+    B --> C["3. 1-Click<br/>Click Start 1-Click"]
+    C --> D["4. Bringup<br/>Verify 50 Hz Rates"]
+    D --> E["5. Map Viewer<br/>Watch Live SLAM"]
+    E --> F["6. Navigate<br/>Send 2D Goal Poses"]
     classDef s fill:#0b3b8c,stroke:#7db8ff,stroke-width:2px,color:#fff,font-weight:bold;
     class A,B,C,D,E,F s;
 ```
 
-### Step 1: Open the Cockpit
+---
+
+### Step 1: Open the Cockpit & Inspect the Header HUD
 Open your browser to:
 ```text
 http://<robot-computer>:8000/?token=YOUR_TOKEN_HERE
 ```
-*(The token link is printed when you run `docker compose logs | grep token`. Opening it once saves the token in your browser.)*
+*(The token is printed when running `docker compose logs | grep token`. Entering it once authenticates your browser).*
 
-### Step 2: Automatic Board Detection
-Look at the top header:
-- The **Detected MCU** chip displays your plugged-in board (e.g., `RP2350`, `RP2040`, `ESP32`, `ESP32-S3`).
-- If no microcontroller is plugged in, the cockpit automatically activates **Sim MCU** (simulated odometry and sensors on the host CPU). No manual board selection is required for your first run!
+![Cockpit Header & Overview](images/01_cockpit_overview_header.png)
 
-### Step 3: Launch with "Start 1-Click"
-Click the **Start 1-Click** button (indigo-to-cyan gradient) in the top bar.
-The cockpit executes the entire bringup sequence automatically:
-1. Validates your robot configuration.
-2. Flashes matching release firmware (if needed) and writes the 4 KB runtime `env` partition.
-3. Starts `micro_ros_agent` and verifies topic rates (`/odom`, `/imu/data`, `/scan`).
-4. Executes the automated drive qualification suite (8 manoeuvres verifying motor responses).
-5. Boots SLAM Toolbox and Nav2.
-
-### Step 4: Watch Live Telemetry & Status
-- The status chips in the header turn green: **MCU: connected**, **Agent: up**, **Bringup: up**, **WS: active**.
-- The **Output dock** at the bottom of the screen expands to stream real-time logs and test progress.
-
-### Step 5: View the Live Map
-Switch to the **Map Viewer** tab:
-- You will see the 2D occupancy grid map being generated live as the LiDAR scans the environment.
-- The robot's position and orientation update in real time in the global `map` frame.
-
-### Step 6: Drive with Teleoperation
-Switch to the **Teleop** tab:
-- Use the virtual on-screen joystick or keyboard keys (**W/A/S/D** or arrow keys) to drive the robot around.
-- As you navigate through the room, SLAM Toolbox expands the map boundaries and fills in obstacles.
-
-### Step 7: Send Autonomous Navigation Goals
-In the **Map Viewer** or **SLAM & Nav** tab:
-- Click anywhere on the map to set a 2D navigation goal.
-- Nav2 computes an obstacle-free trajectory (shown as a colored path line) and autonomously drives the robot to the target pose.
-
-### Step 8: Save Your Map
-Once you have mapped your room:
-- In the **SLAM & Nav** tab (or Map Viewer), click **Save Map**.
-- The map files (`<name>.yaml` and `<name>.pgm`) are saved directly into `~/linorobot2-config/maps/` on your robot computer for future autonomous navigation.
+* **Cockpit HUD Insignia & Version Badge**: Displays the telemetry reticle, radar arcs, and active build version badge (e.g. `v2026.09 (rc-20260927.3)`).
+* **Robot & Branch Selector**: Switch between active robot profiles and git branches.
+* **🚀 Start 1-Click Button**: Triggers the entire automated bringup and qualification pipeline.
+* **Live Status Chips**: Real-time indicators for **Detected MCU**, **Micro-ROS Agent**, **Bringup**, and **Workspace**.
 
 ---
 
-## The header
+### Step 2: Tab 1 — MCU Architecture, Presets & Simulation Mode
+Click **1. MCU & Sim** to configure your controller hardware:
 
-- **Robot** (top-left) — the active robot configuration. The cockpit automatically detects your connected MCU (or selects **Sim MCU** if none is connected).
-- **Build & Git Badges** (`v...` and `⎇ ...`) — displays the active deployment build version badge and live git revision popover.
-- **Git Branch Selector** — switch or create git branches directly from the header, with the `= name` shortcut button.
-- **Start 1-Click** (indigo-to-cyan gradient button) — runs [[the full autonomous pipeline|The-One-Click-Pipeline]] directly from any tab.
-- **Status chips** — Detected MCU, Agent, Bringup, WS (workspace). At rest Agent and Bringup read *down*; that is normal before a run.
-- **Settings ▾** — ROS distro, build and registry options you set once.
-- **Output** dock (bottom) — the live console. It stays collapsed to one line and expands on activity; open it to watch a run or read a flash error.
+![Tab 1: MCU Architecture & Sim Mode](images/02_tab1_mcu_sim.png)
 
-*(Note: Turnkey **Reference Build** presets are located on **Tab 1: MCU & Sim**, providing unified hardware and simulation setup).*
-
-## The workflow tabs
-
-| # | Tab | What you do here |
-|---|---|---|
-| 1 | **MCU & Sim** | **Software Configuration**: Pick or auto-detect the base microcontroller (RP2350 Pico 2, RP2040 Pico, ESP32, ESP32-S3) or run in pure software via **Sim MCU**. Load pre-tuned **Reference Builds** (Yahboom, Waveshare, Pico 2 Mecanum), configure serial or Wi-Fi (UDP) transport, baud rates, and serial console debug output. Toggle firmware simulation mode flags and select the simulated world environment map. |
-| 2 | **Base** | **Mechanical Settings**: Select base kinematics (differential drive 2WD, 4WD skid steer, or omnidirectional 4WD mecanum). View live Kinematics Physics HUD, configure robot physical dimensions, wheel diameters, track width, wheelbase, and URDF mounting offsets. Set motor rated RPM, encoder CPR, battery operating voltage limits, drivetrain friction losses, and Nav2 auto-tuning velocity limits. |
-| 3 | **Drive & Motors** | Motor driver type (AT8236, BTS7960, L298N/TB6612…), PID, motor invert |
-| 4 | **Sensors** | IMU, magnetometer and barometer are detected at boot: every driver is in every image. The barometer defaults to **Auto** (publish a BMP280/BME280 if one answers); **Off** saves bandwidth. Battery and sonar are wiring you describe. Simulated IMU, magnetometer, wheels, LD19, barometer, sonar and battery are toggles. The battery's **Sag Dip Threshold** (default 2 %) sets how far below the average a reading counts as a dip, to rule out a noisy divider |
-| 5 | **Pin Matrix** | Assign GPIOs; validation and the [[wiring chart\|Pin-Matrix-and-Wiring]] |
-| 6 | **Hardware Tests** | Switch to a diagnostic application (an env write, not a reflash), watch the board's serial console with **📡 Monitor** (read on the robot computer), [[ADC calibration\|ADC-Calibration-ESP32]] with the curve drawn as a chart. The Serial Debug Monitor card below it opens a port on *your* computer instead, which browsers allow only on `https://` or `http://localhost` |
-| 7 | **LiDAR / Scan** | LiDAR model and how the scan reaches ROS (serial, UDP, on-board topic) |
-| 8 | **Bringup** | Start/stop the ROS 2 stack; watch the topic rates |
-| 9 | **Teleop** | Drive the robot from the browser |
-| 10 | **SLAM & Nav** | SLAM and Nav2 controls, goal sending, and **RViz in the browser**: RViz runs on the robot computer against a virtual display and is served over noVNC (port 6080) with the SLAM or navigation layout preloaded. It is a full Qt/OpenGL app, so it costs real CPU on a small board; the Map Viewer is the cheap view |
-| 11 | **Operations** | 1-Click, autostart-on-boot, whole-stack start/stop. Its base-controller selector follows the **Robot** selector in the header, so the board it runs is the one the active robot names |
-
-## The tool tabs
-
-- **Map Viewer** — the live map and robot pose over rosbridge; no RViz needed. It draws in the
-  **`map`** frame: the pose comes from `/odom` composed with the `map -> odom` correction SLAM
-  publishes on `/tf`, not from `/odom` alone. That distinction is visible — a viewer that skips
-  it draws the live scan rotated off the walls it has just mapped (see
-  [[Troubleshooting|Troubleshooting]]). The counter line shows how many `map -> odom` updates
-  have arrived; if it stays at 0 the map is there but nothing is localising on it.
-- **RViz on another computer** — not a tab: on a machine with a screen on the robot's network,
-  `docker compose --profile rviz run --rm rviz` (add `--config slam` for the SLAM layout) runs
-  RViz from the same image and joins the robot's graph with the same domain and Fast DDS profile.
-- **Secrets** — Wi-Fi credentials for Wi-Fi boards, written to `secrets.yaml` (never committed).
-- **Config Studio** — the raw config, the generated header and URDF, and the reference builds.
-- **Install** — one-time setup helpers (boot autostart, Docker).
-
-## The one habit worth keeping
-
-The workflow is designed for **one subsystem at a time**. A bare board already runs the whole
-pipeline in simulation mode, so wire and configure one part — IMU, then battery, then a motor driver,
-then encoders, then motors, then the LiDAR — set only that part's fields, press **Save &
-Regenerate Header**, and re-deploy. A half-built robot still flashes and runs.
+1. **Automatic MCU Discovery**: Cockpit probes your USB ports and highlights the connected microcontroller (e.g., Raspberry Pi Pico 2 W RP2350, Pico W RP2040, ESP32, or ESP32-S3).
+2. **Zero-Wiring Sim MCU**: If no microcontroller is plugged in, Cockpit activates **Sim MCU** mode automatically. You can explore the complete SLAM and navigation stack without any physical hardware!
+3. **Reference Builds Dropdown**: Load turnkey factory presets for popular robot platforms (Yahboom ESP32-S3, Waveshare General Driver Board, or Raspberry Pi Pico 2 Mecanum).
+4. **Transport & Serial Console**: Select Micro-ROS serial baud rates (e.g., 921,600 baud) or Wi-Fi UDP networking.
 
 ---
 
-Next: [[Pin Matrix & Wiring|Pin-Matrix-and-Wiring]].
+### Step 3: Tab 2 — Mechanical Chassis, Kinematics & Physics HUD
+Click **2. Base** to specify robot geometry and mechanical properties:
+
+![Tab 2: Base Kinematics & Physics HUD](images/03_tab2_base_kinematics.png)
+
+1. **Drive Kinematics**: Choose between **Differential Drive (2WD)**, **4WD Skid Steer**, or **4WD Mecanum**.
+2. **⚡ Live Kinematics Physics HUD**: The real-time physics calculator computes achievable top speed, linear acceleration, gear drag, and stopping distance based on motor electrical models, gearbox efficiency, and battery voltage sag.
+3. **Dimensions & URDF Offsets**: Enter wheel diameter, track width (wheel separation), wheelbase, and LiDAR mounting offsets ($X, Y, Z$).
+4. **Auto-Tune Nav2 Limits**: Checking this automatically optimizes Nav2 controller velocity and acceleration limits to match your hardware's safe operating envelope.
+
+---
+
+### Step 4: Tab 3 — Drive Motors, Inversion Switches & Velocity PID
+Click **3. Drive & Motors** to configure motor driver hardware:
+
+![Tab 3: Drive Motors & PID Tuning](images/04_tab3_drive_motors.png)
+
+1. **Driver Architecture**: Select your H-bridge architecture:
+   - `AT8236 / BTS7960`: 2 pins per motor (Dual PWM / IN_A + IN_B, recommended).
+   - `GENERIC_2_IN`: 3 pins per motor (PWM enable + IN_A + IN_B) — L298N, TB6612FNG.
+   - `GENERIC_1_IN`: 2 pins per motor (PWM speed + direction pin) — Cytron MD10C.
+2. **Direction Inversion Switches**: Reverse individual motor directions or encoder counting polarities directly from the UI without swapping physical wires.
+3. **Closed-Loop Velocity PID**: Adjust $K_P, K_I, K_D$ velocity gains with interactive sliders.
+
+---
+
+### Step 5: Tab 4 — Perception Sensors, I2C Bus & Battery Protection
+Click **4. Sensors** to set up environmental sensors and power management:
+
+![Tab 4: Sensors & Power Management](images/05_tab4_sensors_power.png)
+
+1. **⚡ Auto-Detect Sensors**: Scans the physical I2C bus (`WHO_AM_I` register) to identify connected IMUs (MPU6050, ICM-20948, ICM-42670-P) and barometers (BMP280).
+2. **LiDAR Model**: Choose your LiDAR model (LD19 / D300 / STL27L, RPLiDAR A1/A2/A3, YDLidar) and transport (Serial direct or UDP network bridge).
+3. **Battery Monitor & Sag Guard**: Configure voltage divider resistors ($R_1, R_2$) and the **Sag Dip Threshold** (default 2%) to filter out transient motor startup dips from genuine low-battery warnings.
+4. **Sonar Distance Safety**: Assign ultrasonic trigger/echo pins and configure emergency obstacle braking distances.
+
+---
+
+### Step 6: Tab 5 — Interactive Pin Matrix & Conflict Guard
+Click **5. Pin Matrix** to assign and validate microcontroller GPIOs:
+
+![Tab 5: Interactive Pin Matrix & Wiring Table](images/06_tab5_pin_matrix.png)
+
+1. **Hardware Conflict Validation**: Dynamically detects pin collisions, invalid ADC pins, or reserved bootloader pins (e.g. flash pins on ESP32 or crystal pins on RP2040/RP2350).
+2. **Smart Auto-Assign**: Automatically maps pins to valid hardware PWM and timer channels for your selected board.
+3. **🔌 Wiring Table**: Generates a clear, printable connection table mapping MCU pin numbers to motor drivers, encoders, and sensors.
+
+---
+
+### Step 7: Tab 6 — Zero-Flash Diagnostics & Hardware Tests
+Click **6. Hardware Tests** to test subsystems before launching ROS:
+
+![Tab 6: Step-by-Step Hardware Validation](images/07_tab6_hardware_tests.png)
+
+1. **Zero-Flash Diagnostic Switcher**: Changes application modes via a 4 KB flash `env` partition write without compiling or reflashing:
+   - `test_motors`: Spins each wheel sequentially to confirm wiring and direction.
+   - `test_encoders`: Live quadrature tick counter to verify encoder counts.
+   - `test_sensors`: I2C bus scan and live accelerometer/gyroscope readings.
+   - `test_acc`: Dynamic acceleration profiler measuring physical motor response.
+2. **📡 Robot Serial Monitor**: View real-time diagnostic output from the microcontroller's serial port.
+3. **🔋 ESP32 ADC Calibration**: Automated DAC-to-ADC calibration curve generator for accurate battery monitoring.
+
+---
+
+### Step 8: Tab 7 — LiDAR Radar Visualizer & Scan Filtering
+Click **7. LiDAR / Scan** to verify laser range data:
+
+![Tab 7: LiDAR / Scan Telemetry](images/08_tab7_lidar_scan.png)
+
+1. **Polar Radar Visualizer**: High-refresh HTML5 Canvas showing 360° laser return points.
+2. **Filtering & Footprint Exclusion**: Set minimum/maximum range limits and configure body footprint bounding boxes to exclude the robot's own chassis and wheels from laser returns.
+
+---
+
+### Step 9: Tab 8 — ROS 2 Bringup Lifecycle & Live Topic Rates
+Click **8. Bringup** to launch the ROS 2 autonomy stack:
+
+![Tab 8: Bringup & Live ROS 2 Rates](images/09_tab8_bringup_telemetry.png)
+
+1. **Stack Lifecycle Controls**: Launch or stop `micro_ros_agent`, `robot_state_publisher`, and EKF sensor fusion with one click.
+2. **Real-Time Topic Rate Monitor**: Inspect live message frequencies:
+   - `/odom`: Wheel odometry (**Target: 50.0 Hz**).
+   - `/imu/data_raw`: Inertial telemetry (**Target: 50.0 Hz**).
+   - `/scan`: Laser distance scans (**Target: 10.0 Hz**).
+   - `/battery`: Voltage & state (**Target: 1.0 Hz**).
+3. **Health Check Indicators**: Green chips confirm your hardware satisfies all minimum rate requirements for SLAM and Nav2.
+
+---
+
+### Step 10: Tab 10 — SLAM, Nav2 Autonomy & AI Tuning
+Click **10. SLAM & Nav** to configure mapping and autonomous navigation:
+
+![Tab 10: SLAM, Nav2 & AI Tuning](images/10_tab10_slam_nav.png)
+
+1. **SLAM Toolbox Lifecycle**: Start online asynchronous SLAM mapping with real-time loop closure.
+2. **Autonomous Exploration**: Enable automated frontier exploration (`--explore`) to let the robot discover and map unknown rooms independently.
+3. **AI Navigation Tuning Presets**: One-click solutions for common robotics challenges (e.g. *80cm Doorway Hesitation*, *Stop Goal Oscillation*, *Mecanum Strafe Tuning*, *Ghost Obstacle Clearing*).
+4. **Map Management**: Save generated SLAM maps directly to disk (`.yaml` + `.pgm`) or load existing maps for pure localization.
+5. **🖥️ In-Browser RViz**: Embedded noVNC display running full RViz with preloaded SLAM/Nav2 layouts inside the browser.
+
+---
+
+### Step 11: Live Map Viewer & Navigation Goal Sending
+Click **Map Viewer** (top right) for high-performance 2D map visualization:
+
+![Live Map Viewer & LaserScan Overlay](images/11_map_viewer_fullscreen.png)
+
+1. **High-Performance Canvas**: Connects over WebSocket (`rosbridge`) to render occupancy grid maps, laser scan points, and robot footprint.
+2. **True Map-Frame Coordinate Composition**: Renders robot pose strictly in the global `map` frame using `/odom` composed with the `map -> odom` transform, preventing rotational drift.
+3. **Interactive Navigation Goals**: Click anywhere on the map to set a 2D Nav2 goal pose with heading. The path planner calculates obstacle-free trajectories and drives the robot to the goal.
+
+---
+
+## The Header & System HUD
+
+The header is fixed above all tabs and provides global status and controls:
+- **Robot Profile**: Switch active robot YAML configurations in `~/linorobot2-config/`.
+- **Branch Selector**: Switch or create git branches for your robot configurations.
+- **🚀 Start 1-Click Button**: Runs the complete end-to-end qualification and bringup pipeline.
+- **Status Chips**:
+  - **Detected MCU**: Green when microcontroller is detected over USB (or amber in Sim MCU mode).
+  - **Agent**: Shows `micro_ros_agent` process health.
+  - **Bringup**: Shows ROS 2 robot stack lifecycle state.
+  - **WS (Workspace)**: Configuration and ROS workspace readiness.
+- **Settings ▾ Drawer**: Configures ROS distro (Jazzy / Lyrical), build mode (Docker / Podman / Native), and image registries.
+- **Output Dock**: Slides up from the bottom of the screen to stream live command execution and serial logs.
+
+---
+
+## Standalone Visualization Tools
+
+- **Map Viewer**: Lightweight 2D canvas over `rosbridge` for fast, responsive map viewing and goal dispatch without GPU overhead.
+- **In-Browser RViz (Tab 10)**: Virtual X11 display streamed via noVNC (port 6080) for 3D costmap and TF tree debugging.
+- **Config Studio**: Inspect generated C++ firmware headers (`linorobot2_hardware_config.h`), URDF robot models, and raw YAML configurations.
+- **Secrets**: Secure entry for Wi-Fi SSID and passphrases stored in uncommitted `~/linorobot2-config/secrets.yaml`.
+- **Install**: System-level utilities for configuring rootless Docker, systemd boot autostart, and USB udev rules.
+
+---
+
+## Best Practices & Habits
+
+1. **Configure One Subsystem at a Time**: Use the numbered workflow order (MCU ➔ Base ➔ Motors ➔ Sensors ➔ Pins ➔ Tests).
+2. **Validate in Sim Mode First**: Use Sim MCU or bare module simulation mode to verify that odometry, transforms, and Nav2 work before connecting motors.
+3. **Watch the Bringup Topic Rates**: Always ensure `/odom` and `/imu/data_raw` publish at **50.0 Hz** and `/scan` at **10.0 Hz** on Tab 8 before enabling autonomous navigation.
+4. **Save Maps When Finished**: Remember to click **Save Map** in Tab 10 once your room boundary is cleanly enclosed.
+
+---
+
+*Related Documentation:*
+* [[Web UI Layout & Interface Architecture|Web-UI-Layout]]
+* [[The One-Click Pipeline|The-One-Click-Pipeline]]
+* [[Built-In Simulator & Simulation Mode|Built-in-Simulator]]
+* [[Pin Matrix & Wiring Tables|Pin-Matrix-and-Wiring]]

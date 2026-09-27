@@ -52,9 +52,11 @@ flowchart TD
 
 The top header is fixed above all tabs and provides global status and controls:
 
+![Cockpit Overview & Header](images/01_cockpit_overview_header.png)
+
 ```text
 +---------------------------------------------------------------------------------------------------------------------------------------+
-| [LOGO] Linorobot2 Cockpit [v20260927.2] [Commit]  |  Robot: [linorobot2  v]  Branch: [main] [= name] [Start 1-Click]                  |
+| [LOGO] Linorobot2 Cockpit [v2026.09] [Commit]      |  Robot: [linorobot2  v]  Branch: [main] [= name] [Start 1-Click]                  |
 |                                                   |  MCU: [RP2350]  Agent: [online (o)]  Bringup: [ok (o)]  WS: [ready]  [Settings v]  |
 +---------------------------------------------------------------------------------------------------------------------------------------+
 ```
@@ -63,7 +65,7 @@ The top header is fixed above all tabs and provides global status and controls:
 <img src="images/cockpit_logo.png" width="48" align="right" alt="Cockpit Logo" />
 
 * **Cockpit HUD Insignia & Title**: Modern vector logo featuring an avionics telemetry reticle, dual forward LiDAR sweeps, flight attitude horizon wings with pitch ticks, and an autonomous rover heading vector.
-* **Build Version Badge** (`#header-build-version`): Dynamically shows the release or developer build version (e.g. `v20260927.2` or `v20260925-dev`).
+* **Build Version Badge** (`#header-build-version`): Dynamically shows the release or developer build version (e.g. `v2026.09 (rc-20260927.3)`).
 * **Git Version Badge** (`#git-version-badge`): Positioned immediately adjacent to the build version badge, displaying the short commit hash (`⎇ abc1234`) and dirty status. Clicking opens an interactive popover detailing active git branch, tracking remotes, and recent commits.
 
 ### Robot Configuration & Bringup Controls
@@ -111,6 +113,9 @@ Tabs are ordered in the logical robot creation sequence (1 through 11), followed
 ## 4. The 11 Workflow Tabs
 
 ### Tab 1: MCU & Sim (`#tab-mcu-sim`) — Software Configuration
+
+![Tab 1: MCU & Sim](images/02_tab1_mcu_sim.png)
+
 * **Microcontroller Discovery Card**: Displays auto-detected hardware silicon (`RP2350`, `RP2040`, `ESP32`, `ESP32-S3`), host USB device node (`/dev/ttyACM0`), and a **🔄 Re-scan Hardware** button.
 * **Reference Build Presets Selector** (`#preset-select`): 1-click loading of validated hardware presets:
   - *Bare Module* (all pins unassigned, safe Sim Mode).
@@ -130,6 +135,9 @@ Tabs are ordered in the logical robot creation sequence (1 through 11), followed
 ---
 
 ### Tab 2: Base (`#tab-base`) — Mechanical Chassis & Kinematics
+
+![Tab 2: Base](images/03_tab2_base_kinematics.png)
+
 * **⚡ Live Kinematics Physics HUD**:
   - Dynamic headroom safety badge (e.g. `85% Headroom Safe`).
   - Primary kinematics metrics: Max linear speed, max angular rate ($\omega$), wheel circumference, ticks per meter.
@@ -147,6 +155,9 @@ Tabs are ordered in the logical robot creation sequence (1 through 11), followed
 ---
 
 ### Tab 3: Drive & Motors (`#tab-drive-motors`) — Motor Driver Architecture
+
+![Tab 3: Drive & Motors](images/04_tab3_drive_motors.png)
+
 * **H-Bridge Architecture Selector**:
   - `AT8236 / BTS7960`: 2 pins per motor (Dual PWM / IN_A + IN_B, recommended).
   - `GENERIC_2_IN`: 3 pins per motor (PWM enable + IN_A + IN_B) — L298N, TB6612FNG.
@@ -159,6 +170,9 @@ Tabs are ordered in the logical robot creation sequence (1 through 11), followed
 ---
 
 ### Tab 4: Sensors (`#tab-sensors`) — Perception & Peripheral Sensors
+
+![Tab 4: Sensors](images/05_tab4_sensors_power.png)
+
 * **I2C Bus Probe Card**: Scans the physical I2C bus (`WHO_AM_I` register read) and displays answering hardware (MPU6050, ICM-20948, ICM-42670-P, BMP280, AK09918, etc.).
 * **LiDAR & Depth Camera Model Selectors**: Dropdown configuration for RPLiDAR, YDLidar, LD19/LD06, and Intel RealSense / Astra depth cameras.
 * **Magnetometer & Heading Calibration**: Hard-iron offset entries ($X, Y, Z$), heading inversion toggle, and live compass orientation view.
@@ -168,6 +182,9 @@ Tabs are ordered in the logical robot creation sequence (1 through 11), followed
 ---
 
 ### Tab 5: Pin Matrix (`#tab-pin-matrix`) — GPIO Assignment & Validation
+
+![Tab 5: Pin Matrix](images/06_tab5_pin_matrix.png)
+
 * **Interactive Pin Matrix**: Form fields for every MCU pin:
   - Motors: PWM, Direction A, Direction B, Invert.
   - Encoders: Channel A, Channel B, Invert.
@@ -179,11 +196,14 @@ Tabs are ordered in the logical robot creation sequence (1 through 11), followed
 ---
 
 ### Tab 6: Hardware Tests (`#tab-hw-tests`) — Flash-Free Hardware Diagnostics
+
+![Tab 6: Hardware Tests](images/07_tab6_hardware_tests.png)
+
 * **Diagnostic App Switcher**: Switches firmware application mode via a 4 KB `env` partition write without reflashing:
   - `robot`: Normal micro-ROS robot application.
   - `test_motors`: Sequentially spins each wheel forward and reverse.
   - `test_encoders`: Prints live quadrature tick counts to verify wiring and polarity.
-  - `test_imu`: Streams raw accelerometer and gyroscope data.
+  - `test_sensors`: Streams raw accelerometer and gyroscope data.
   - `test_acc`: Evaluates real physical acceleration and stopping distance.
 * **📡 Robot Serial Monitor**: Streams the board's serial console directly on the robot computer.
 * **🔌 WebSerial Debug Monitor**: Connects the browser directly to a USB board via the WebSerial API (supported on Chrome/Edge on `localhost` or `https://`).
@@ -192,6 +212,9 @@ Tabs are ordered in the logical robot creation sequence (1 through 11), followed
 ---
 
 ### Tab 7: LiDAR / Scan (`#tab-lidar`) — Laser Radar Visualizer
+
+![Tab 7: LiDAR / Scan](images/08_tab7_lidar_scan.png)
+
 * **Polar Radar Visualizer**: HTML5 Canvas rendering of live 360° laser scan points (`/scan` topic).
 * **Transport Mode**: Serial direct driver, UDP network bridge, or simulated scan generator.
 * **Scan Filter Configuration**: Angle minimum/maximum clipping, range minimum/maximum boundaries, and robot body footprint exclusion bounding box.
@@ -199,6 +222,9 @@ Tabs are ordered in the logical robot creation sequence (1 through 11), followed
 ---
 
 ### Tab 8: Bringup (`#tab-bringup`) — ROS 2 Lifecycle Supervisor
+
+![Tab 8: Bringup](images/09_tab8_bringup_telemetry.png)
+
 * **ROS 2 Stack Controls**: Buttons to Start/Stop the micro-ROS agent, robot state publisher, EKF robot localization, and LiDAR drivers.
 * **Topic Echo & Rate Monitor**: Real-time rate meters (Hz) and message counters for critical ROS 2 topics:
   - `/odom`: Wheel odometry (Target: 50.0 Hz).
@@ -211,6 +237,7 @@ Tabs are ordered in the logical robot creation sequence (1 through 11), followed
 ---
 
 ### Tab 9: Teleop (`#tab-teleop`) — Remote Driving Controls
+
 * **Virtual Touch Joystick**: On-screen dual-axis joystick for touchscreens and mouse control.
 * **Keyboard Driving Controls**: On-screen keyboard legend supporting Arrow Keys and <kbd>W</kbd> / <kbd>A</kbd> / <kbd>S</kbd> / <kbd>D</kbd> driving.
 * **Speed Sliders**: Real-time linear speed cap ($m/s$) and angular rotation speed cap ($rad/s$).
@@ -220,6 +247,9 @@ Tabs are ordered in the logical robot creation sequence (1 through 11), followed
 ---
 
 ### Tab 10: SLAM & Nav (`#tab-slam-nav`) — Mapping & Nav2 Autonomy
+
+![Tab 10: SLAM & Nav](images/10_tab10_slam_nav.png)
+
 * **SLAM Toolbox Controls**: Launch online asynchronous SLAM, pause mapping, or serialize map state.
 * **Nav2 Navigation Controls**: Activate Nav2 lifecycle, select global planners and local trajectory controllers.
 * **Autonomous Exploration**: Start/stop automated frontier exploration (`--explore`).
@@ -229,6 +259,7 @@ Tabs are ordered in the logical robot creation sequence (1 through 11), followed
 ---
 
 ### Tab 11: Operations (`#tab-cockpit`) — 1-Click Autonomous Pipeline
+
 * **Autonomous Pipeline Controls**: Run, pause, or abort the end-to-end mission pipeline (Detect MCU ➔ Flash ➔ Env Write ➔ Agent ➔ Topic Verification ➔ Qualification Drive ➔ SLAM ➔ Map Save ➔ Nav2).
 * **Stage Checklist**: Live status indicators for all 6 automated bringup stages.
 * **Systemd Autostart Service**: One-click installer to configure the cockpit and robot stack to boot automatically on computer power-up.
@@ -239,6 +270,9 @@ Tabs are ordered in the logical robot creation sequence (1 through 11), followed
 ## 5. The 4 Tool Tabs
 
 ### Map Viewer (`#tab-rosviz`)
+
+![Map Viewer](images/11_map_viewer_fullscreen.png)
+
 * **High-Performance 2D Canvas**: Connects over WebSocket (`rosbridge`) to render occupancy grid maps (`/map`), laser scan points, and robot pose.
 * **True TF Composition**: Renders robot pose strictly in the `map` frame using the combined `/odom` + `map -> odom` TF tree correction, avoiding rotational drift.
 * **Interactive Navigation**: Click anywhere on the map to set a 2D Nav2 goal pose with orientation.
