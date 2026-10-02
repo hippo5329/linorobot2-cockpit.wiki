@@ -1,0 +1,66 @@
+# Change Log
+
+What changed between releases. Every other page of this wiki describes the cockpit as it is;
+this page is the only one that records how it got there. Newest first.
+
+## Unreleased (on `main`)
+
+**Hardware**
+- **SparkFun XRP robot kit** reference design (`xrp_config.yaml`): the XRP Controller (RP2350B)
+  on the kit's 2WD chassis, with its own wheel, motor and weight numbers and Nav2 limits derived
+  from its motors. New firmware env `xrp` / `xrp_lyrical` and release profiles `xrp-jazzy`,
+  `xrp-lyrical`. See [[Reference Designs|Reference-Designs#sparkfun-xrp-robot-kit-rp2350b]].
+- The cockpit flashes an XRP with picotool and recognises it over USB (`1b4f:0046`).
+- The pin check rejects an I2C pair on the RP2 block the firmware's `Wire` is not bound to. Such
+  a pair used to pass the check and then hang the bus at boot.
+
+**Sensors**
+- **BNO085:** `/imu/data` publishes the chip's own fused orientation, gyro and acceleration at
+  50 Hz. Before this fix the BNO085 never reached `/imu/data`. The driver also re-arms its
+  reports when the chip resets and restarts it after 3 s of silence.
+
+**Wireless**
+- `ota_password` for ArduinoOTA: config engine, env partition, firmware and the Config Studio.
+
+**Documentation**
+- [[Sensors and Maps|Sensors-and-Maps#supported-sensors]] lists every supported IMU,
+  magnetometer and other sensor in tables.
+- [[Technical Details|Technical-Details]] states that RP2 boards run micro-ROS over USB serial
+  and use Wi-Fi for syslog and OTA only.
+
+## rc-20260927.3 — 2026-09-27
+
+**Navigation and mapping**
+- Nav2 follows upstream's own defaults: composition on both distros, 0.70 m inflation, MPPI's
+  omni model on mecanum. Lifecycle bond timers are disabled in the composed container.
+- Frontier exploration (`--explore`, `explore_lite`) is the default for a new space: it searches
+  through doorways, waits for the map to reach the robot, and returns home when done.
+- Navigating on a saved map (`--map`) localises with AMCL, started the way Nav2's
+  `localization_launch.py` starts it.
+- A depth camera (RealSense, OAK-D, ZED) can be the scan source, or a second obstacle source
+  beside a LiDAR.
+- RPLIDAR, YDLIDAR and XV-11 are read by their vendors' drivers. An unknown `lidar.model` stops
+  bringup and names the valid ones; it used to be read as an LD19 at the wrong baud rate.
+- A LiDAR scan mask removes the robot's own body and masts from `/scan`.
+
+**Simulation**
+- The **Sim MCU**: the real firmware running on the robot computer over micro-ROS, no board needed.
+- Simulated worlds by name (the wall room, or rooms to explore), and a saved map as a simulated
+  world. Simulated rooms are never applied to a real robot.
+- A simulated battery with a 1 Hz `/battery` that sags under load.
+
+**Firmware**
+- No robot feature is a build macro any more: sonar, INA219 and BMP280 are compiled into every
+  image and enabled at boot from the env partition.
+- The DDS domain comes from the env partition.
+- A Pico W's LED is arduino-pico pin 64.
+
+**Web UI**
+- MCU & Sim and Base are separate tabs; the header shows the build and git versions.
+- Any reference design can be chosen whatever board is plugged in; actions that write to a board
+  check the plugged MCU first.
+- New Cockpit HUD logo.
+
+**Pipeline**
+- A 1-Click run stops the stack the previous run kept, restarts a SLAM or Nav2 that hung in its
+  lifecycle once, and measures the exploring drive by odometry.

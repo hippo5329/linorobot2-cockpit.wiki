@@ -32,6 +32,7 @@
 ### 🛠️ Help & Technical Reference
 * [[Troubleshooting & Error Index|Troubleshooting]]
 * [[Technical Details & Developer Guide|Technical-Details]]
+* [[Change Log|Change-Log]]
 
 ---
 
