@@ -1,9 +1,64 @@
 # Sensors and Maps
 
-What makes `/scan`, what keeps the robot's own body out of it, and how to navigate on a map
-you already have. All of it is set in the robot's config file, under `base_controller`.
+Which sensors the cockpit supports, what makes `/scan`, what keeps the robot's own body out of
+it, and how to navigate on a map you already have. All of it is set in the robot's config file,
+under `base_controller`.
 
-> **In This Guide:** [Supported LiDAR Models & Drivers](#which-lidar) · [Scan Masking (Robot Body & Masts)](#masking-the-robot-out-of-its-own-scan) · [Depth Cameras (RealSense & OAK-D)](#depth-camera) · [Navigating on a Saved Map](#navigating-on-a-saved-map) · [Autonomous Frontier Exploration](#exploring-a-space-you-have-never-mapped)
+> **In This Guide:** [Supported Sensors](#supported-sensors) · [Supported LiDAR Models & Drivers](#which-lidar) · [Scan Masking (Robot Body & Masts)](#masking-the-robot-out-of-its-own-scan) · [Depth Cameras (RealSense & OAK-D)](#depth-camera) · [Navigating on a Saved Map](#navigating-on-a-saved-map) · [Autonomous Frontier Exploration](#exploring-a-space-you-have-never-mapped)
+
+## Supported sensors
+
+Every driver below is in every firmware image. At boot the firmware scans the I2C bus, names
+what it finds over serial (`[i2c] IMU: the bus says MPU6050 at 0x68 …`) and starts that
+driver, so `sensors.imu` and `sensors.mag` are a fallback: **the bus wins**. A part with no
+I2C address (sonar, battery divider) is enabled by giving it pins.
+
+### IMUs: `sensors.imu`
+
+| `sensors.imu` | axes | I2C address | orientation in `imu/data` | notes |
+|---|---|---|---|---|
+| `MPU6050` | 6 (accel + gyro) | 0x68 / 0x69 | on-board AHRS | the MPU6500 is detected and runs on this driver |
+| `MPU9150` | 9 | 0x68 / 0x69 | on-board AHRS | MPU6050 silicon; its magnetometer is `AK8975` |
+| `MPU9250` | 9 | 0x68 / 0x69 | on-board AHRS | its magnetometer is `AK8963` |
+| `GY85` | 9 | 0x68 + 0x53 + 0x1E | on-board AHRS | ITG3200 gyro, ADXL345 accel, HMC5883L compass |
+| `QMI8658` | 6 | 0x6A / 0x6B | on-board AHRS | the Waveshare General Driver Board's IMU |
+| `LSM6DSOX` | 6 | 0x6A / 0x6B | on-board AHRS | |
+| `ICM20948` | 9 | 0x68 / 0x69 | on-board AHRS | its AK09916 magnetometer is reached through the IMU's aux bus |
+| `ICM42670` | 6 | 0x68 / 0x69 | on-board AHRS | ICM-42670-P; the Yahboom YB-EET01 V2.0's IMU |
+| `BNO085` | 9 | 0x4A / 0x4B | **on-chip fusion** (game rotation vector) | BNO080 too; the on-board AHRS stands aside |
+| `SIM` | 6 | — | on-board AHRS | simulated, a typical real part's noise; see [[Simulation Mode\|Simulation-Mode-and-the-Bare-Module]] |
+| `NONE` | — | — | — | no `imu/data` |
+
+The on-board AHRS fuses gyro and accelerometer (and the magnetometer, when there is one) on the
+microcontroller at 50 Hz, so `imu/data` arrives with an orientation. A BNO055 (0x28 / 0x29) is
+recognised on the bus and reported, but has no driver: the configured IMU is kept.
+
+### Magnetometers: `sensors.mag`
+
+| `sensors.mag` | I2C address | notes |
+|---|---|---|
+| `HMC5883L` | 0x1E | also the compass on a GY-85 |
+| `QMC5883L` | 0x0D | the common "HMC5883L" clone |
+| `AK8963` | 0x0C | inside an MPU9250 |
+| `AK8975` | 0x0C | inside an MPU9150 |
+| `AK09918` | 0x0C | |
+| `ICM20948` | through the IMU | the AK09916 inside an ICM-20948 |
+| `SIM` | — | simulated field |
+| `NONE` | — | no `imu/mag`, and no absolute heading |
+
+A magnetometer is what anchors the heading; calibrate it before trusting it:
+[[Heading and Magnetometer Calibration|Heading-and-Magnetometer-Calibration]].
+
+### Other sensors
+
+| sensor | how it connects | topic | enabled by |
+|---|---|---|---|
+| HC-SR04 ultrasonic sonar | trigger + echo GPIO | `sonar` (`sensor_msgs/Range`, 2 cm – 5 m, 15° cone) | `pins.sonar.trigger` and `pins.sonar.echo`; also feeds Nav2's collision monitor |
+| Battery voltage divider | ADC pin | `battery` (`sensor_msgs/BatteryState`) | `pins.battery.pin` with the divider's `r1` / `r2` |
+| INA219 current/power monitor | I2C 0x42 | `battery` | detected at boot, no pins needed |
+| BMP280 / BME280 barometer | I2C 0x76 / 0x77 | `temperature`, `pressure` (+ `humidity` on a BME280) | detected at boot |
+| LiDAR | serial or UDP, to the robot computer | `scan` | `lidar.model`: see [Which LiDAR](#which-lidar) |
+| Depth camera | USB, to the robot computer | `scan` or `camera/scan` | `depth_camera.model`: see [Depth camera](#depth-camera) |
 
 ## Which LiDAR
 
@@ -21,8 +76,7 @@ installed on the robot.
 
 - `lidar.serial_port` is the device (default `/dev/ttyUSB1`).
 - `lidar.baudrate` overrides the model's rate.
-- A model not in the table **stops bringup** and names the valid ones. Before 2026-09, any
-  unknown name was quietly read as an LD19, at the wrong baud rate.
+- A model not in the table **stops bringup** and names the valid ones.
 - The LD14 and LD14P need `ldlidar_sl_ros2`, which the image does not carry, so they are
   refused by name.
 
