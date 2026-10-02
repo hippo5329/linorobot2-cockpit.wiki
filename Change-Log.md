@@ -25,6 +25,8 @@ this page is the only one that records how it got there. Newest first.
 **Web UI**
 - The Config Studio's parameter headings, the AI Tuning Assistant title and the system-runtime
   card's tab links are drawn in the accent colour, and that card has its accent bar.
+- Save and import results in Config Studio and Setup are green on success and red on failure,
+  and the Syslog panel's packet count and last sender are coloured.
 
 **Documentation**
 - [[Sensors and Maps|Sensors-and-Maps#supported-sensors]] lists every supported IMU,
