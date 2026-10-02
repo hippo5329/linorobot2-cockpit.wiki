@@ -89,6 +89,7 @@ flowchart LR
 |---|---|---|---|
 | **Raspberry Pi Pico 2 / Pico 2 W** | RP2350 (ARM Cortex-M33) | New robot builds | High performance dual-core, hardware floating point |
 | **Raspberry Pi Pico / Pico W** | RP2040 (ARM Cortex-M0+) | Budget builds | Solid dual-core micro-ROS controller |
+| **SparkFun XRP Controller** | RP2350B (ARM Cortex-M33) | The SparkFun XRP robot kit | 48 GPIOs, on-board DRV8411A drivers and LSM6DSOX IMU |
 | **ESP32 DevKit** | ESP32 (Xtensa Dual-Core) | Wi-Fi / Serial robots | Built-in Wi-Fi micro-ROS transport; battery ADC linearizable |
 | **ESP32-S3** | ESP32-S3 (Xtensa Dual-Core) | High speed USB CDC | Native USB-JTAG CDC |
 
@@ -100,6 +101,7 @@ Shipped pre-tuned configurations for integrated motor driver boards and referenc
 - **Yahboom ESP32-S3 (YB-EET01 V2.0)**: Onboard ICM-42670-P IMU, AT8236 dual-PWM motor drivers, battery divider.
 - **Waveshare General Driver Board**: ESP32 base, 1.5 Mbaud CP2102N serial bridge, dual TB6612 drivers, and LD19 header.
 - **Raspberry Pi Pico 2 Mecanum**: RP2350 4WD omnidirectional base with AT8236 dual H-bridges, ICM-20948 9-DOF IMU, and sonar safety stop.
+- **SparkFun XRP Robot Kit**: XRP Controller (RP2350B) on the kit's 2WD chassis, DRV8411A drivers, LSM6DSOX IMU, sonar, and the kit's own wheel and motor numbers.
 
 *Full details, bill of materials, and wiring pinouts: see [[Reference Designs|Reference-Designs]].*
 

@@ -1,10 +1,10 @@
 # Reference Designs
 
-> **Turnkey reference builds for commercial boards and reference robots: Yahboom ESP32-S3, Waveshare General Driver, and Raspberry Pi Pico 2 Mecanum.**
+> **Turnkey reference builds for commercial boards and reference robots: Yahboom ESP32-S3, Waveshare General Driver, Raspberry Pi Pico 2 Mecanum, and the SparkFun XRP robot kit.**
 
 Linorobot2 Cockpit provides tested reference configurations with complete pin assignments, motor driver mappings, and validated sensor stacks.
 
-> **In This Guide:** [Yahboom ESP32-S3 (YB-EET01)](#yahboom-esp32-s3-yb-eet01-v20) · [Waveshare General Driver Board](#waveshare-general-driver-board-esp32) · [Raspberry Pi Pico 2 Mecanum](#raspberry-pi-pico-2-mecanum-reference-robot-rp2350) · [Component Recommendations (AT8236 & ICM-20948)](#component-recommendations-why-at8236--icm-20948) · [Virtual Simulation (Sim MCU)](#virtual-simulation-sim-mcu)
+> **In This Guide:** [Yahboom ESP32-S3 (YB-EET01)](#yahboom-esp32-s3-yb-eet01-v20) · [Waveshare General Driver Board](#waveshare-general-driver-board-esp32) · [Raspberry Pi Pico 2 Mecanum](#raspberry-pi-pico-2-mecanum-reference-robot-rp2350) · [SparkFun XRP Robot Kit](#sparkfun-xrp-robot-kit-rp2350b) · [Component Recommendations (AT8236 & ICM-20948)](#component-recommendations-why-at8236--icm-20948) · [Virtual Simulation (Sim MCU)](#virtual-simulation-sim-mcu)
 
 ---
 
@@ -89,6 +89,59 @@ Shipped as `pico2_mecanum_config.yaml`, this is the project's 4-wheel omnidirect
 | **Status LED** | 25 | Active indicator |
 | **Debug UART0 (TX / RX)** | 0 / 1 | Reserved for serial debug console |
 | **Debug UART1 (TX / RX)** | 4 / 5 | Reserved for auxiliary serial devices |
+
+---
+
+## SparkFun XRP Robot Kit (RP2350B)
+
+Shipped as `xrp_config.yaml`: SparkFun's **XRP Controller** on the XRP kit's 2WD chassis, with
+the kit's two encoder gearmotors and its 4×AA pack. It is the one reference design that is a
+complete commercial robot, so it carries the kit's own wheels, motors and weight rather than the
+shared default chassis, and its Nav2 speed limits are the ones `drivetrain_report.py` derives for
+those motors.
+
+### Key Hardware Specifications
+
+| Component | Specification | Notes |
+|---|---|---|
+| **MCU** | RP2350B (dual Cortex-M33, 150 MHz) | 48 GPIOs; 16 MB flash, 8 MB PSRAM |
+| **Radio** | Raspberry Pi RM2 (CYW43439) on GP26–29 | Wi-Fi for syslog and OTA; micro-ROS runs over USB serial |
+| **Motor Drivers** | Onboard TI **DRV8411A** | Two PWM inputs per motor, no enable (`pwm: -1`) |
+| **Encoders** | Kit gearmotors | 585 counts per wheel revolution |
+| **IMU** | ST **LSM6DSOX** (6-axis) | 0x6A or 0x6B (board jumper) on I2C1 |
+| **Battery Sense** | VIN → 100 kΩ / 33 kΩ → GP46 | ADC6 |
+| **LiDAR** | LD19 on the robot computer's USB | `/dev/ttyUSB0`, 230400 baud |
+| **USB** | Application `1b4f:0046`, BOOTSEL `2e8a:000f` | Detected as an XRP by the cockpit |
+
+### Kinematics & Nav2 Limits
+
+| Setting | Value |
+|---|---|
+| Base | 2WD differential |
+| Wheel diameter / track | 60 mm / 155 mm |
+| Motor | 140 rpm at 4.5 V, 0.75 A stall |
+| Robot mass | 0.8 kg |
+| Path speed (`desired_linear_vel`) | 0.16 m/s |
+| Velocity smoother ceiling | 0.19 m/s, 1.32 rad/s |
+
+### Complete Pin Assignment Table
+
+| Function | GPIO | Notes |
+|---|---|---|
+| **Motor 1 (Left) IN A / IN B** | 35 / 34 | DRV8411A; forward drives IN1 (GP34) |
+| **Motor 2 (Right) IN A / IN B** | 32 / 33 | DRV8411A; forward drives IN2 (GP33) |
+| **Encoder 1 (Left) A / B** | 30 / 31 | `invert: true`: the left encoder is mounted mirrored |
+| **Encoder 2 (Right) A / B** | 24 / 25 | |
+| **I2C1 SDA / SCL** | 38 / 39 | On-board LSM6DSOX; the firmware's `Wire` is I2C1 on this board |
+| **Battery Sense (ADC)** | 46 | 100k / 33k divider |
+| **Sonar Trigger / Echo** | 0 / 1 | The kit's HC-SR04 header; also a Nav2 collision-monitor source |
+| **Status LED** | 64 | On the RM2 radio |
+| **Wi-Fi radio** | 26–29 | Reserved; the pin check rejects them |
+
+> [!NOTE]
+> The pin map comes from SparkFun's schematic and XRPLib. The motor and encoder directions are
+> confirmed by the drive suite the first time a kit is flashed; the firmware image is built and
+> released for the XRP (`xrp-jazzy`, `xrp-lyrical`).
 
 ---
 

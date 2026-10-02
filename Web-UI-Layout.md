@@ -278,7 +278,7 @@ Tabs are ordered in the logical robot creation sequence (1 through 11), followed
 * **Interactive Navigation**: Click anywhere on the map to set a 2D Nav2 goal pose with orientation.
 
 ### Secrets (`#tab-secrets`)
-* **Wireless Credentials**: Configures Wi-Fi SSID and WPA2/WPA3 passphrase for wireless boards (Pico 2 W, ESP32).
+* **Wireless Credentials**: Configures Wi-Fi SSID and WPA2/WPA3 passphrase for wireless boards (Pico W, Pico 2 W, XRP, ESP32).
 * **Privacy Isolation**: Writes directly to `~/linorobot2-config/secrets.yaml`. Kept completely outside the git repository to prevent accidental credential leakage.
 
 ### Config Studio (`#tab-settings`)

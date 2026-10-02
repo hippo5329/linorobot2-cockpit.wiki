@@ -196,16 +196,19 @@ At every bringup, `scripts/gen_robot_description.py` evaluates the `kinematics:`
 |---|---|---|---|---|
 | **RP2350** | `pico2w` | `pico2-jazzy`, `pico2-lyrical` | 150 MHz | Dual Cortex-M33, hardware floating point, hardware unique silicon UID |
 | **RP2040** | `picow` | `pico-jazzy`, `pico-lyrical` | 133 MHz | Dual Cortex-M0+, flash unique ID |
+| **RP2350B** (SparkFun XRP) | `xrp` | `xrp-jazzy`, `xrp-lyrical` | 150 MHz | Dual Cortex-M33, 48 GPIOs, 16 MB flash, RM2 Wi-Fi |
 | **ESP32** | `esp32` | `esp32-jazzy`, `esp32-lyrical` | 240 MHz | Dual Xtensa LX6, Wi-Fi 802.11 b/g/n, hardware eFuse MAC UID |
 | **ESP32-S3** | `esp32s3` | `esp32s3-jazzy`, `esp32s3-lyrical` | 240 MHz | Dual Xtensa LX7, native USB-JTAG CDC |
 | **Host** | `hostfw` | built into robot image | Host CPU | Sim MCU native micro-ROS UDP4 client |
 
 ### Silicon Quirks & Traps
 1. **RP2350 / RP2040 W Variants & LED Pin 64**:
-   On Pico W and Pico 2 W, the user LED is wired through the Infineon CYW43439 Wi-Fi chip rather than directly to an RP2 GPIO. In the firmware, `PIN_LED` is mapped to virtual pin `64`. When running non-W firmware, pin 64 automatically falls back to GP25.
-2. **ESP32 UART Bandwidth Bottleneck**:
+   On Pico W, Pico 2 W and the XRP, the user LED is wired through the Infineon CYW43439 Wi-Fi chip rather than directly to an RP2 GPIO. In the firmware, `PIN_LED` is mapped to virtual pin `64`. When running non-W firmware, pin 64 automatically falls back to GP25.
+2. **Wi-Fi on RP2 Boards Carries Syslog and OTA, Not micro-ROS**:
+   The CYW43439 is attached over a single-bit SPI link, which cannot carry the 50 Hz micro-ROS stream. On every RP2 board micro-ROS runs over USB serial; the radio, when `wifi.enabled` is on, sends syslog to the robot computer and accepts OTA updates (port 3232). Wi-Fi micro-ROS (`udp4`) is an ESP32 transport.
+3. **ESP32 UART Bandwidth Bottleneck**:
    At 921,600 baud, streaming raw 360° LD19 LiDAR data over UART alongside micro-ROS odometry and IMU saturates the bus, dropping the control loop from 50 Hz to ~33 Hz with high jitter. For real LiDAR data on ESP32, either use 1.5 Mbaud (via CP2102N on GenDrv), stream over Wi-Fi (`udp4`), or connect the LiDAR directly to the robot computer USB.
-3. **Firmware Hazard Safety Stop**:
+4. **Firmware Hazard Safety Stop**:
    When real HC-SR04 sonar pins are defined (`sonar.trigger` and `sonar.echo`), the firmware control loop enforces an autonomous forward emergency brake at 50 Hz. If an obstacle is detected within `safety_stop.range_m` (default 0.25 m), forward linear velocity is zeroed immediately in firmware, preventing collisions even if the robot computer wedged or ROS 2 disconnected. Reverse and rotational commands remain permitted to allow clearing the obstacle.
 
 ---

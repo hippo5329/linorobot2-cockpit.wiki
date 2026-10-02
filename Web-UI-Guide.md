@@ -52,10 +52,10 @@ Click **1. MCU & Sim** to configure your controller hardware:
 
 ![Tab 1: MCU Architecture & Sim Mode](images/02_tab1_mcu_sim.png)
 
-1. **Automatic MCU Discovery**: Cockpit probes your USB ports and highlights the connected microcontroller (e.g., Raspberry Pi Pico 2 W RP2350, Pico W RP2040, ESP32, or ESP32-S3).
+1. **Automatic MCU Discovery**: Cockpit probes your USB ports and highlights the connected microcontroller (e.g., Raspberry Pi Pico 2 W RP2350, Pico W RP2040, SparkFun XRP RP2350B, ESP32, or ESP32-S3).
 2. **Zero-Wiring Sim MCU**: If no microcontroller is plugged in, Cockpit activates **Sim MCU** mode automatically. You can explore the complete SLAM and navigation stack without any physical hardware!
-3. **Reference Builds Dropdown**: Load turnkey factory presets for popular robot platforms (Yahboom ESP32-S3, Waveshare General Driver Board, or Raspberry Pi Pico 2 Mecanum).
-4. **Transport & Serial Console**: Select Micro-ROS serial baud rates (e.g., 921,600 baud) or Wi-Fi UDP networking.
+3. **Reference Builds Dropdown**: Load turnkey factory presets for popular robot platforms (Yahboom ESP32-S3, Waveshare General Driver Board, or Raspberry Pi Pico 2 Mecanum). The SparkFun XRP kit, whose mirrored encoder a preset cannot express, is a ready robot config, `xrp_config.yaml`: a new config folder starts with it in the Robot selector, and an existing one gets it by copying the file from the repository's `config/reference/` into `~/linorobot2-config/`.
+4. **Transport & Serial Console**: Select Micro-ROS serial baud rates (e.g., 921,600 baud) or, on an ESP32, Wi-Fi UDP networking. RP2 boards use serial, with Wi-Fi for syslog and OTA.
 
 ---
 
