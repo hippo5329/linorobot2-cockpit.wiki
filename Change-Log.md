@@ -22,6 +22,10 @@ this page is the only one that records how it got there. Newest first.
 **Wireless**
 - `ota_password` for ArduinoOTA: config engine, env partition, firmware and the Config Studio.
 
+**Web UI**
+- The Config Studio's parameter headings, the AI Tuning Assistant title and the system-runtime
+  card's tab links are drawn in the accent colour, and that card has its accent bar.
+
 **Documentation**
 - [[Sensors and Maps|Sensors-and-Maps#supported-sensors]] lists every supported IMU,
   magnetometer and other sensor in tables.
