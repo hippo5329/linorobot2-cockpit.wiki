@@ -100,18 +100,33 @@ complete commercial robot, so it carries the kit's own wheels, motors and weight
 shared default chassis, and its Nav2 speed limits are the ones `drivetrain_report.py` derives for
 those motors.
 
+### Firmware: the Pico 2 W image with an XRP env block
+
+The XRP has no image of its own. It runs the RP2350 release, **`pico2-jazzy`** or
+**`pico2-lyrical`**, the same image as a Pico 2 and a Pico 2 W. That image numbers all 48 GPIO
+of the RP2350B, and the cockpit writes the XRP's own wiring into its env block when it flashes:
+
+| Env key | XRP value | What it does |
+|---|---|---|
+| `cyw43_pins` | `26,29,28,27` | The RM2 radio's REG_ON, DATA, CLOCK and CS, set before the radio starts |
+| `i2c_sda` / `i2c_scl` | 38 / 39 | The IMU's bus: an I2C1 pair, so the firmware runs `Wire` on I2C1 |
+| `battery_pin` | 46 | The VIN divider, on ADC6 |
+
+Pick **SparkFun XRP Controller** as the base controller and the cockpit does the rest: it
+downloads `pico2-<distro>`, flashes it with picotool, and writes this env.
+
 ### Key Hardware Specifications
 
 | Component | Specification | Notes |
 |---|---|---|
 | **MCU** | RP2350B (dual Cortex-M33, 150 MHz) | 48 GPIOs; 16 MB flash, 8 MB PSRAM |
-| **Radio** | Raspberry Pi RM2 (CYW43439) on GP26–29 | Wi-Fi for syslog and OTA; micro-ROS runs over USB serial |
+| **Radio** | Raspberry Pi RM2 (CYW43439) on GP26–29 | Wi-Fi for syslog and OTA; micro-ROS runs over USB serial. Pins from `cyw43_pins` |
 | **Motor Drivers** | Onboard TI **DRV8411A** | Two PWM inputs per motor, no enable (`pwm: -1`) |
 | **Encoders** | Kit gearmotors | 585 counts per wheel revolution |
-| **IMU** | ST **LSM6DSOX** (6-axis) | 0x6A or 0x6B (board jumper) on I2C1 |
-| **Battery Sense** | VIN → 100 kΩ / 33 kΩ → GP46 | ADC6 |
+| **IMU** | ST **LSM6DSOX** (6-axis) | I2C1; 0x6B with the ADR jumper (JP4) closed as shipped, 0x6A open |
+| **Battery Sense** | VIN → 100 kΩ (R22) / 33 kΩ (R23) → GP46 | ADC6; 13.3 V full scale |
 | **LiDAR** | LD19 on the robot computer's USB | `/dev/ttyUSB0`, 230400 baud |
-| **USB** | Application `1b4f:0046`, BOOTSEL `2e8a:000f` | Detected as an XRP by the cockpit |
+| **USB** | SparkFun firmware `1b4f:0046`; Pico 2 W image `2e8a:f00f`; BOOTSEL `2e8a:000f` | Detected by the cockpit as an RP2350 |
 
 ### Kinematics & Nav2 Limits
 
@@ -132,16 +147,16 @@ those motors.
 | **Motor 2 (Right) IN A / IN B** | 32 / 33 | DRV8411A; forward drives IN2 (GP33) |
 | **Encoder 1 (Left) A / B** | 30 / 31 | `invert: true`: the left encoder is mounted mirrored |
 | **Encoder 2 (Right) A / B** | 24 / 25 | |
-| **I2C1 SDA / SCL** | 38 / 39 | On-board LSM6DSOX; the firmware's `Wire` is I2C1 on this board |
+| **I2C1 SDA / SCL** | 38 / 39 | On-board LSM6DSOX and the Qwiic port J13; the firmware runs `Wire` on I2C1 for this pair |
 | **Battery Sense (ADC)** | 46 | 100k / 33k divider |
 | **Sonar Trigger / Echo** | 0 / 1 | The kit's HC-SR04 header; also a Nav2 collision-monitor source |
 | **Status LED** | 64 | On the RM2 radio |
 | **Wi-Fi radio** | 26–29 | Reserved; the pin check rejects them |
 
 > [!NOTE]
-> The pin map comes from SparkFun's schematic and XRPLib. The motor and encoder directions are
-> confirmed by the drive suite the first time a kit is flashed; the firmware image is built and
-> released for the XRP (`xrp-jazzy`, `xrp-lyrical`).
+> The pin map agrees across SparkFun's KiCad PCB, the pico-sdk board header and XRPLib. The motor
+> and encoder directions are confirmed by the drive suite the first time a kit is flashed. The XRP
+> runs the Pico 2 W release (`pico2-jazzy`, `pico2-lyrical`) with the env block above.
 
 ---
 

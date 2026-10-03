@@ -8,11 +8,15 @@ this page is the only one that records how it got there. Newest first.
 **Hardware**
 - **SparkFun XRP robot kit** reference design (`xrp_config.yaml`): the XRP Controller (RP2350B)
   on the kit's 2WD chassis, with its own wheel, motor and weight numbers and Nav2 limits derived
-  from its motors. New firmware env `xrp` / `xrp_lyrical` and release profiles `xrp-jazzy`,
-  `xrp-lyrical`. See [[Reference Designs|Reference-Designs#sparkfun-xrp-robot-kit-rp2350b]].
-- The cockpit flashes an XRP with picotool and recognises it over USB (`1b4f:0046`).
-- The pin check rejects an I2C pair on the RP2 block the firmware's `Wire` is not bound to. Such
-  a pair used to pass the check and then hang the bus at boot.
+  from its motors. It runs the Pico 2 W release (`pico2-jazzy`, `pico2-lyrical`) with an XRP
+  env block. See [[Reference Designs|Reference-Designs#sparkfun-xrp-robot-kit-rp2350b]].
+- The `pico2` images are built for the RP2350B's 48 GPIO, so one image runs a Pico 2, a Pico 2 W
+  and the XRP. New env key `cyw43_pins` sets the radio's pins on boards wired differently from a
+  Pico 2 W. The battery ADC follows the chip's package.
+- The cockpit flashes an XRP with picotool and recognises it over USB.
+- `Wire` runs on whichever RP2 I2C controller owns the configured SDA/SCL pair. A pair that is
+  not one controller's SDA and SCL is still rejected by the pin check, and the firmware reports
+  it instead of halting.
 
 **Sensors**
 - **BNO085:** `/imu/data` publishes the chip's own fused orientation, gyro and acceleration at
