@@ -20,7 +20,7 @@
 
 ### 🔌 Hardware & Calibration
 * [[Pin Matrix & Wiring Tables|Pin-Matrix-and-Wiring]]
-* [[Reference Designs (Yahboom, Waveshare, Pico 2, XRP)|Reference-Designs]]
+* [[Reference Designs (Yahboom, Waveshare, Pico 2, XRP, Maker's Pet)|Reference-Designs]]
 * [[Reference Pinout (Yahboom ESP32-S3)|Pin-Matrix-and-Wiring#reference-yahboom-microros-control-board-yb-eet01-v20-esp32-s3]]
 * [[Magnetometer Calibration (Stop Drift)|Heading-and-Magnetometer-Calibration]]
 * [[ADC Calibration (ESP32 Battery)|ADC-Calibration-ESP32]]

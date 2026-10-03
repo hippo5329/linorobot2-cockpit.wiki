@@ -1,10 +1,10 @@
 # Reference Designs
 
-> **Turnkey reference builds for commercial boards and reference robots: Yahboom ESP32-S3, Waveshare General Driver, Raspberry Pi Pico 2 Mecanum, and the SparkFun XRP robot kit.**
+> **Turnkey reference builds for commercial boards and reference robots: Yahboom ESP32-S3, Waveshare General Driver, Raspberry Pi Pico 2 Mecanum, the SparkFun XRP robot kit and the Maker's Pet mini.**
 
 Linorobot2 Cockpit provides tested reference configurations with complete pin assignments, motor driver mappings, and validated sensor stacks.
 
-> **In This Guide:** [Yahboom ESP32-S3 (YB-EET01)](#yahboom-esp32-s3-yb-eet01-v20) · [Waveshare General Driver Board](#waveshare-general-driver-board-esp32) · [Raspberry Pi Pico 2 Mecanum](#raspberry-pi-pico-2-mecanum-reference-robot-rp2350) · [SparkFun XRP Robot Kit](#sparkfun-xrp-robot-kit-rp2350b) · [Component Recommendations (AT8236 & ICM-20948)](#component-recommendations-why-at8236--icm-20948) · [Virtual Simulation (Sim MCU)](#virtual-simulation-sim-mcu)
+> **In This Guide:** [Yahboom ESP32-S3 (YB-EET01)](#yahboom-esp32-s3-yb-eet01-v20) · [Waveshare General Driver Board](#waveshare-general-driver-board-esp32) · [Raspberry Pi Pico 2 Mecanum](#raspberry-pi-pico-2-mecanum-reference-robot-rp2350) · [SparkFun XRP Robot Kit](#sparkfun-xrp-robot-kit-rp2350b) · [Maker's Pet Mini Robot Kit](#makers-pet-mini-robot-kit-esp32) · [Component Recommendations (AT8236 & ICM-20948)](#component-recommendations-why-at8236--icm-20948) · [Virtual Simulation (Sim MCU)](#virtual-simulation-sim-mcu)
 
 ---
 
@@ -95,8 +95,7 @@ Shipped as `pico2_mecanum_config.yaml`, this is the project's 4-wheel omnidirect
 ## SparkFun XRP Robot Kit (RP2350B)
 
 Shipped as `xrp_config.yaml`: SparkFun's **XRP Controller** on the XRP kit's 2WD chassis, with
-the kit's two encoder gearmotors and its 4×AA pack. It is the one reference design that is a
-complete commercial robot, so it carries the kit's own wheels, motors and weight rather than the
+the kit's two encoder gearmotors and its 4×AA pack. It is a complete commercial robot, so it carries the kit's own wheels, motors and weight rather than the
 shared default chassis, and its Nav2 speed limits are the ones `drivetrain_report.py` derives for
 those motors.
 
@@ -157,6 +156,74 @@ downloads `pico2-<distro>`, flashes it with picotool, and writes this env.
 > The pin map agrees across SparkFun's KiCad PCB, the pico-sdk board header and XRPLib. The motor
 > and encoder directions are confirmed by the drive suite the first time a kit is flashed. The XRP
 > runs the Pico 2 W release (`pico2-jazzy`, `pico2-lyrical`) with the env block above.
+
+---
+
+## Maker's Pet Mini Robot Kit (ESP32)
+
+Shipped as `makerspet_mini_config.yaml`: the Maker's Pet **120 mm Arduino ROS 2 self-driving
+robot build pack**, which is an ESP32 30-pin DevKit on Maker's Pet's **BDC-30P** motor board, two
+12 V N20 encoder gearmotors, an **LDROBOT LD14P** LiDAR, and 6×AA or 2S 18650 power. Like the XRP,
+it is a complete commercial kit: it uses the kit's own wheels, motors and weight, and its Nav2
+limits are the ones `drivetrain_report.py` derives for those motors. Every pin and constant comes
+from the vendor's own firmware config (`kaiaai/firmware`, `config_mini_bdc_30p.yaml`).
+
+### Firmware: the ESP32 image with a Maker's Pet env block
+
+The kit has no image of its own. It runs the ESP32 release, **`esp32-jazzy`** or
+**`esp32-lyrical`**, and the cockpit writes the kit's wiring into the env block when it flashes.
+micro-ROS runs over Wi-Fi (`udp4`), and the ESP32 forwards the LiDAR's bytes over Wi-Fi beside it,
+the way the kit itself runs.
+
+The LD14P speaks the LD19 packet format, but it needs two things an LD19 does not, and the cockpit
+handles both when `lidar.model` is `ld14p`:
+
+| Need | How the cockpit handles it |
+|---|---|
+| It does not spin until it receives a start command | The env carries `lidar_tx: 27` and `lidar_init: 54A004000000005E`; the firmware sends those bytes on the LiDAR's RX line once its UART opens (three times, a second apart) |
+| It is a triangulation sensor, so each point's angle shifts with its range (about 1.4° at 0.2 m, 4.6° at 0.5 m, 6.2° at 2 m) | The LDROBOT driver in the robot image reads `LDLiDAR_LD14P` with LDROBOT's angle correction and no ToF filter, and sends the start command itself when the LiDAR is on the robot computer's own serial port |
+
+### Key Hardware Specifications
+
+| Component | Specification | Notes |
+|---|---|---|
+| **MCU** | ESP32 30-pin DevKit (dual Xtensa LX6, 240 MHz) | Wi-Fi micro-ROS transport |
+| **Motor Driver** | Maker's Pet **BDC-30P** | IN1/IN2 with PWM on both inputs, no enable (`pwm: -1`) |
+| **Motors** | 12 V 200 rpm N20 gearmotors with encoders | Run to 180 rpm; 1035 counts per wheel revolution |
+| **LiDAR** | LDROBOT **LD14P** on the MCU | 230400 baud, about 6 Hz; power enable on GPIO32 |
+| **IMU** | None | The heading comes from the wheels |
+| **Battery Sense** | GPIO33 through a 7:1 divider | 7.2 V empty, 9.9 V full |
+| **Base** | 120 mm round, 2WD differential | 0.34 kg |
+
+### Kinematics & Nav2 Limits
+
+| Setting | Value |
+|---|---|
+| Base | 2WD differential |
+| Wheel diameter / track | 43 mm / 105 mm |
+| Motor | 180 rpm (12 V N20) |
+| Robot mass | 0.34 kg |
+| Path speed (`desired_linear_vel`) | 0.12 m/s |
+| Velocity smoother ceiling | 0.14 m/s, 1.49 rad/s |
+
+### Complete Pin Assignment Table
+
+| Function | GPIO | Notes |
+|---|---|---|
+| **Motor 1 (Left) IN1 / IN2** | 26 / 25 | BDC-30P, PWM on both |
+| **Motor 2 (Right) IN1 / IN2** | 23 / 22 | BDC-30P, PWM on both |
+| **Encoder 1 (Left) A / B** | 39 / 36 | Input-only pins |
+| **Encoder 2 (Right) A / B** | 17 / 16 | |
+| **LiDAR TX → ESP32** | 35 | `lidar.rx_pin` |
+| **ESP32 → LiDAR RX** | 27 | `lidar.tx_pin`, carries the start command |
+| **LiDAR power enable** | 32 | Driven high at boot (`gpio_out: 32=1`) |
+| **Battery Sense (ADC)** | 33 | 7:1 divider |
+| **Status LED** | 2 | The DevKit's own |
+
+> [!NOTE]
+> The pin map and constants are the vendor's own config. This design has not yet run on a kit:
+> the motor and encoder directions and the LD14P path are confirmed the first time a kit is
+> flashed and driven.
 
 ---
 

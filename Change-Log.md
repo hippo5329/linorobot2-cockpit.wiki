@@ -10,6 +10,16 @@ this page is the only one that records how it got there. Newest first.
   on the kit's 2WD chassis, with its own wheel, motor and weight numbers and Nav2 limits derived
   from its motors. It runs the Pico 2 W release (`pico2-jazzy`, `pico2-lyrical`) with an XRP
   env block. See [[Reference Designs|Reference-Designs#sparkfun-xrp-robot-kit-rp2350b]].
+- **Maker's Pet mini robot kit** reference design (`makerspet_mini_config.yaml`): an ESP32 on
+  the BDC-30P motor board, 120 mm 2WD base, LD14P LiDAR, with the kit's own wheel, motor and
+  weight numbers. It runs the ESP32 release (`esp32-jazzy`, `esp32-lyrical`) over Wi-Fi. See
+  [[Reference Designs|Reference-Designs#makers-pet-mini-robot-kit-esp32]].
+- **LDROBOT LD14P** LiDAR (`lidar.model: ld14p`): read by the robot image's LDROBOT driver with
+  the triangulation angle correction. The firmware sends the start command it needs (new env keys
+  `lidar_tx` and `lidar_init`).
+- New motor driver type `BDC30P` (Maker's Pet BDC-30P): two PWM pins per motor.
+- A robot with a battery divider and no current sensor (`current: NONE`) publishes `/battery`.
+  Before this fix it published nothing: the XRP, the Yahboom and the Maker's Pet.
 - The `pico2` images are built for the RP2350B's 48 GPIO, so one image runs a Pico 2, a Pico 2 W
   and the XRP. New env key `cyw43_pins` sets the radio's pins on boards wired differently from a
   Pico 2 W. The battery ADC follows the chip's package.

@@ -102,6 +102,7 @@ Shipped pre-tuned configurations for integrated motor driver boards and referenc
 - **Waveshare General Driver Board**: ESP32 base, 1.5 Mbaud CP2102N serial bridge, dual TB6612 drivers, and LD19 header.
 - **Raspberry Pi Pico 2 Mecanum**: RP2350 4WD omnidirectional base with AT8236 dual H-bridges, ICM-20948 9-DOF IMU, and sonar safety stop.
 - **SparkFun XRP Robot Kit**: XRP Controller (RP2350B) on the kit's 2WD chassis, DRV8411A drivers, LSM6DSOX IMU, sonar, and the kit's own wheel and motor numbers.
+- **Maker's Pet Mini Robot Kit**: ESP32 on the BDC-30P motor board, 120 mm 2WD base with N20 encoder gearmotors, LDROBOT LD14P LiDAR, and the kit's own wheel and motor numbers.
 
 *Full details, bill of materials, and wiring pinouts: see [[Reference Designs|Reference-Designs]].*
 
