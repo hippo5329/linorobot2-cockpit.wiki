@@ -18,6 +18,11 @@ this page is the only one that records how it got there. Newest first.
 - A prebuilt image **download that times out stops the run** with `DOWNLOAD TIMEOUT`. It no
   longer flashes a cached image of an older release or points you at a local build; with no
   network at all, the cached image is still used and says so.
+- The XRP reference robot is named **`xrp`**, after its file. It was `bare_xrp`, so the kit's
+  firmware node and generated files carried the bare module's name. A copy already in your
+  `~/linorobot2-config/` keeps the old name until you replace it from `config/reference/`.
+- The **Operations** tab card lists the stages in the order the pipeline runs them: SLAM, Nav2
+  (exploration or the goal round trips), the drive manoeuvres, then the map save.
 - Verified: the robot images on a **Raspberry Pi 5** (arm64), and an ESP32-S3 on native USB
   carrying the simulated scan as a micro-ROS topic. See
   [[Installation & Docker|Installation-and-Docker#raspberry-pi-5-and-other-arm64-computers]].
