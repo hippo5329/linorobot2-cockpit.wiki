@@ -63,18 +63,54 @@ the board is mounted on.
 
 ## Waveshare General Driver Board (ESP32)
 
-The Waveshare General Driver Board (`gendrv_config.yaml`) is a popular robotics controller with an onboard ESP32, motor drivers, four I2C sensors and a high-speed USB bridge.
+The Waveshare General Driver Board (`gendrv_config.yaml`) carries an ESP32-WROOM-32, a TB6612FNG dual motor
+driver, four I2C sensors, a LiDAR header and a CP2102N USB bridge fast enough for **1.5 Mbaud** micro-ROS. It
+runs the plain ESP32 release image: what makes it a GenDrv is its pin matrix and LiDAR wiring, written into the
+env block. The reference is 2WD; its kinematics are the default-chassis placeholders, so set the wheel size,
+track, rpm and encoder counts for your chassis.
 
 ### Key Hardware Specifications
 
 | Component | Specification | Notes |
 |---|---|---|
-| **MCU** | ESP32-WROOM-32 | Xtensa dual-core, Wi-Fi & Bluetooth |
-| **USB Bridge** | Silicon Labs CP2102N | Supports **1.5 Mbaud** high-speed serial micro-ROS |
-| **Motor Drivers** | Onboard Toshiba TB6612FNG | Driven the two-PWM way (`driver_type: BTS7960`); `PWMA`/`PWMB` are held high as the enable |
-| **Sensors** | QMI8658 IMU, AK09918 magnetometer, INA219 current, BMP280 | On the board's I2C bus |
-| **micro-ROS link** | USB serial at 1.5 Mbaud | The `esp32_wifi` variant runs the same board over Wi-Fi (`udp4`) |
-| **LiDAR Port** | `LIDAR_RXD` pin (GPIO 4) | In simulation mode the board sends its simulated LD19 out of this pin into a second USB-serial bridge, which the robot computer reads as `/dev/ttyUSB1` with the real LD19 driver. With nothing wired to that pin, set `lidar.comm_mode: topic` to send the scan over micro-ROS instead |
+| **MCU** | ESP32-WROOM-32 (dual Xtensa LX6, 240 MHz) | Wi-Fi stays on for syslog and OTA |
+| **USB Bridge** | Silicon Labs CP2102N, `/dev/ttyUSB0` | micro-ROS at **1.5 Mbaud**: four sensors at 50 Hz need more than the bare DevKit's 921600 |
+| **Motor Driver** | Toshiba TB6612FNG | Driven the two-PWM way (`driver_type: BTS7960`); `PWMA` / `PWMB` are held high as the enable |
+| **IMU** | QMI8658 (6-axis) | I2C, found by probing the bus |
+| **Magnetometer** | AK09918 | Gives the EKF an absolute heading; see [[Heading & Magnetometer Calibration\|Heading-and-Magnetometer-Calibration]] |
+| **Current / Barometer** | INA219 / BMP280 | `/battery`, `/pressure`, `/temperature` |
+| **LiDAR** | LD19 on the `LIDAR_RXD` header (GPIO 4), 230400 baud | The robot computer reads the LiDAR stream on a second USB-serial port, `/dev/ttyUSB1`, with the LD19 driver |
+| **micro-ROS link** | USB serial (`transport: serial`) | Set `transport: udp4` to run the same board over Wi-Fi |
+
+All four sensors are compiled into the image and found by probing the I2C bus; the names in the config are only
+the fallback for a board that cannot be read.
+
+### Complete Pin Assignment Table
+
+| Function | GPIO | Notes |
+|---|---|---|
+| **Motor 1 (Left) PWM / IN A / IN B** | 25 / 21 / 17 | TB6612 `PWMA` held high as the enable; IN A and IN B carry the PWM |
+| **Motor 2 (Right) PWM / IN A / IN B** | 26 / 22 / 23 | TB6612 `PWMB` held high as the enable |
+| **Encoder 1 A / B** | 34 / 35 | Input-only pins |
+| **Encoder 2 A / B** | 16 / 27 | |
+| **I2C SDA / SCL** | 32 / 33 | QMI8658, AK09918, INA219, BMP280 |
+| **LiDAR RX (`LIDAR_RXD`)** | 4 | `lidar.rx_pin` |
+| **Status LED** | 2 | Not connected on this board; a strapping pin, harmless here |
+
+The pinout is the board's copper, from the linorobot2_hardware wiki's Waveshare General Driver page.
+
+### The LiDAR header in simulation mode
+
+In simulation mode the board sends its **simulated** LD19 stream *out* of `LIDAR_RXD`, so whatever reads that pin
+on the robot computer (`/dev/ttyUSB1`) gets a scan exactly as a real LD19 would deliver it, through the real
+driver. On a board where nothing reads that pin back, there is no `/scan`: set `lidar.comm_mode: topic` and the
+simulated scan travels over micro-ROS instead. Topic mode shares the USB link with the control loop: at 1.5 Mbaud
+`/odom` and `/imu/data` measured 46–49 Hz instead of 50, and Nav2 still reached every goal. See
+[[Simulation Mode & the Bare Module|Simulation-Mode-and-the-Bare-Module#where-the-virtual-room-is-raycast]].
+
+> [!NOTE]
+> With `wifi.enabled: true` the firmware ignores `use_dual_core` and says so at boot: the control loop's
+> critical section would block the core that runs the Wi-Fi stack. Turn Wi-Fi off to get the second core.
 
 ---
 
