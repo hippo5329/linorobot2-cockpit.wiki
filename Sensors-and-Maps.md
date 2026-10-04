@@ -57,11 +57,15 @@ EKF, and the 1-Click topic gate and the Bringup health card stop expecting `/imu
 heading comes from the wheels, and SLAM corrects it against the scan. Wheel slip and an
 uncalibrated track width show up as heading error, so measure the wheels well
 ([[Building a Real Robot|Building-a-Real-Robot#step-7-assemble-the-chassis-and-measure-it]]).
-`test_sensors` is refused on such a robot: there is no IMU for it to test.
+`test_sensors` is refused on such a robot: there is no IMU for it to test. A robot without an
+IMU has no magnetometer either (`mag: NONE`): with no orientation, a field has nothing to anchor.
+
+No IMU suits a **2WD** base. Skid-steer and mecanum wheels slip as they turn, so a heading taken
+from the wheels alone grows its error with every turn; give those drivetrains an IMU.
 
 In simulation the IMU and magnetometer are simulated by default. A config with `imu: NONE` and
-the simulated IMU off keeps no IMU in Sim mode too, so a robot without one can be tested in
-simulation as it will run.
+the simulated IMU off keeps no IMU and no magnetometer in Sim mode too, so a robot without them
+can be tested in simulation as it will run.
 
 ### Magnetometers: `sensors.mag`
 
