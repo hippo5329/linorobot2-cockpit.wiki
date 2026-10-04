@@ -199,6 +199,27 @@ Both raycast from `geometry.laser.x`, so the scan and the `base_link → laser` 
 whichever side produced it. You do not configure this; the launcher falls back to the host
 emulator only when the configured LiDAR port is genuinely absent.
 
+There is a third way, and it needs no second tty either: **`lidar.comm_mode: topic`** sends the
+emulated scan over micro-ROS as `raw_scan`, on the same USB link as odometry and the IMU. Whether
+that fits depends on the link, not the MCU family:
+
+| Link | Measured in topic mode | Default for a bare board |
+|---|---|---|
+| RP2040 / RP2350, native USB | `/odom` and `/imu` at 50 Hz, `raw_scan` 85–100 Hz | `topic` |
+| ESP32-S3, **native USB** (USB-Serial/JTAG, `/dev/ttyACM0`) | `/odom` and `/imu` at ~50 Hz with `raw_scan` at ~77 Hz; the eight-leg goal test reached every goal on all three drivetrains, Jazzy and Lyrical | host emulator |
+| ESP32 / ESP32-S3 through a **UART bridge** at 921600 baud | every topic drops to 40–45 Hz | host emulator |
+
+So an ESP32-S3 on its native USB port can carry the scan itself; set `comm_mode: topic` to try
+it. Through a USB-UART bridge it cannot, which is why the bare ESP32 configs leave the scan to
+the robot computer.
+
+> [!NOTE]
+> **An ESP32-S3 DevKit has two USB ports, and the console follows the env, not the port.** The
+> S3 image puts its console and micro-ROS on the **native USB** port (`/dev/ttyACM0`) unless the
+> env key `console` says `uart0`. The generated `bare_esp32s3` config names `/dev/ttyUSB0` —
+> the UART port. Plugged into the native port, set `base_controller.serial_port: /dev/ttyACM0`;
+> on the UART port, set `base_controller.console: uart0`.
+
 > [!NOTE]
 > Real-sensor tests do not want Simulation Mode at all — configure only what is actually wired.
 > Simulated and real can't both own the same subsystem: `use_sim_imu: true` means the firmware is

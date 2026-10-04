@@ -25,7 +25,8 @@ console) and open the Output console for the full text.
 | **Two 1-Click runs fight over one robot** | Stale processes from previous run | [Jump to Fix](#two-1-click-runs-fight-over-one-robot) |
 | **The map viewer / canvas shows nothing** | QoS mismatch (`SensorDataQoS` best-effort) | [Jump to Fix](#the-map-viewer--canvas-shows-nothing) |
 | **A diagnostic tool "worked" but showed nothing** | Firmware version mismatch in swiss-army image | [Jump to Fix](#a-diagnostic-tool-worked-but-showed-nothing) |
-| **Two robots interfere on one network** | Missing topic and TF prefix | [Jump to Fix](#two-robots-interfere-on-one-network) |
+| **An ESP32-S3 on native USB answers nothing after its first flash (`error -71`)** | USB pins still routed to the old firmware's controller | [Jump to Fix](#an-esp32-s3-on-native-usb-answers-nothing-after-its-first-flash) |
+| **Two robots interfere on one network** (or poses jump metres with no error) | Two stacks in one DDS domain on one subnet | [Jump to Fix](#two-robots-interfere-on-one-network) |
 | **`i2c_detect` says `SDA:-1, SCL:-1` but finds chip** | Displaying compile-time macro vs runtime env | [Jump to Fix](#i2c_detect-says-sda-1-scl-1-but-finds-the-chip-anyway) |
 | **A robot config exists but the cockpit does not offer it** | Duplicate `robot.name` in YAML | [Jump to Fix](#a-robot-config-exists-but-the-cockpit-does-not-offer-it) |
 | **In simulation mode the robot veers into the wall** | Footprint mismatch or unanchored gyro yaw | [Jump to Fix](#in-simulation-mode-the-robot-slowly-veers-then-parks-against-the-wall-and-never-leaves) |
@@ -190,10 +191,40 @@ selected by the `app` env key — switching to one is an env write, and the cock
 serial output. If a tool needs current firmware (e.g. the ADC calibrator's `[ADC_JSON]` line),
 flash the **base** image once to update the whole swiss-army knife, then switch tools.
 
+## An ESP32-S3 on native USB answers nothing after its first flash
+
+The flash succeeds, then the board never prints a banner, the cockpit finds nothing on the bus,
+and the kernel log says `can't set config #1, error -71`.
+
+The S3 routes its USB pins to **one of two** controllers: the USB-OTG controller (used by
+TinyUSB firmware — ESPHome, or Arduino in USB-OTG mode, which enumerates as `303a:0009`) or the
+built-in USB-Serial/JTAG controller the cockpit's S3 image uses (`303a:1001`, "USB JTAG/serial
+debug unit"). That routing survives every reset except a power-on. So the first time you flash
+the cockpit image over a TinyUSB firmware, the new application runs behind a controller that
+is not connected to the port.
+
+**Fix:** unplug the board and plug it back in, once. It comes up as `303a:1001` and stays
+there; later flashes need nothing. Expect its `/dev/serial/by-id/` name to change with it, so
+point anything that used the old name at the new one (or at `/dev/serial/by-path/`).
+
 ## Two robots interfere on one network
 
 Give each a distinct `topic_prefix` — see [[Multi-Robot Namespacing|Multi-Robot-Namespacing]].
 Without it, both publish `/odom`, `/scan`, `/map` and the same TF frames, and they will fight.
+
+It does not have to be two robots you know about. **Any** two stacks on the same subnet in the
+same `ROS_DOMAIN_ID` discover each other — a second robot computer, a test box, a container on
+the host network — and the failure is not an error but a wrong answer: the EKF fuses both
+robots' odometry, SLAM matches the other robot's scans, and the map pose jumps by metres while
+the drive commands look correct. Check for it directly:
+
+```bash
+ros2 topic info -v /odom/unfiltered      # Publisher count: 1 is right; 2 is another robot
+```
+
+The `Node name` of the extra publisher names the other robot. Separate them by `topic_prefix`,
+by a different `ROS_DOMAIN_ID` (and `base_controller.domain_id` for the board), or by putting
+one of them on its own network.
 
 ## Where the logs are
 

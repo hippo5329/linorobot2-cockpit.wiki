@@ -5,7 +5,7 @@ Any Linux works (Raspberry Pi OS, Debian, Ubuntu, Fedora, Arch); ROS 2 and every
 inside the container, so the machine only has to provide a 64-bit kernel, the USB bus and a
 container engine.
 
-> **In This Guide:** [Docker Quick Start](#quick-start-docker) · [Web UI Access Tokens](#the-access-token) · [Rootless vs Rootful Docker](#rootless-vs-rootful) · [Running Without Docker (Native ROS 2)](#without-docker) · [Updating](#updating)
+> **In This Guide:** [Docker Quick Start](#quick-start-docker) · [Web UI Access Tokens](#the-access-token) · [Rootless vs Rootful Docker](#rootless-vs-rootful) · [Raspberry Pi 5 / arm64](#raspberry-pi-5-and-other-arm64-computers) · [Running Without Docker (Native ROS 2)](#without-docker) · [Updating](#updating)
 
 ## Quick start (Docker)
 
@@ -56,6 +56,34 @@ writes into `~/linorobot2-config/`:
   the owner of the mounted config directory, so ownership still comes out right.
 
 You do not have to choose; both are handled. The full engineering details and UID/GID mapping explanation are in [[Technical Details & Developer Guide|Technical-Details#9-docker-platform-engineering--permissions]].
+
+## Raspberry Pi 5 and other arm64 computers
+
+The robot images are multi-arch: every `linorobot2-cockpit-robot` tag carries an **arm64**
+image beside the amd64 one, and Docker picks the right one by itself. Nothing in the quick start
+changes.
+
+Verified on a **Raspberry Pi 5 Model B, 4 GB**, Ubuntu 24.04 (aarch64) with Docker Engine 29
+and a Pico (RP2040) on USB: flash, env write, topic rates (`/odom` 50 Hz, `/imu/data` 50 Hz,
+`/scan` 10 Hz), the drive manoeuvres and the eight-leg Nav2 goal test, on all three drivetrains
+and on both Jazzy and Lyrical, in simulation mode.
+
+Memory, measured across those runs with SLAM, Nav2, the EKF and rosbridge all up:
+
+| | |
+|---|---|
+| Peak used (whole Pi) | 1.48 GB of 3.98 GB |
+| Lowest available | 2.5 GB |
+| Cockpit container, peak | 1.13 GiB |
+| Memory pressure (PSI) | ≤ 0.5 % |
+
+Most of the container is Python processes of ~100 MB each (the launchers, rosbridge, rosapi);
+all of Nav2 in its composed container is about 180 MB and `slam_toolbox` about 100 MB. A 4 GB
+Pi 5 runs the full stack with more than half its memory free.
+
+> [!TIP]
+> The images are several GB. The first pull on an SD card takes a while; let it finish before
+> the first 1-Click run.
 
 ## Without Docker
 
