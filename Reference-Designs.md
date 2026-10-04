@@ -6,15 +6,16 @@ Nav2 limit filled in. Each ships as a robot config in `~/linorobot2-config/`: pi
 flashes the matching release image and writes the design's wiring into the
 [[env block|The-Env-Partition-and-Prebuilt-Images]].
 
-| Design | MCU | Motor driver | IMU | LiDAR | micro-ROS link | Firmware image | Config | On real hardware |
-|---|---|---|---|---|---|---|---|---|
-| [Yahboom YB-EET01 V2.0](#yahboom-esp32-s3-yb-eet01-v20) | [ESP32-S3](Home#supported-microcontrollers) | [AT8236](Pin-Matrix-and-Wiring#motor-driver-schemes) | [ICM-42670-P](Sensors-and-Maps#supported-sensors) | [LD19](Sensors-and-Maps#which-lidar) on MCU UART1 (the bundled MS200 is not supported) | USB serial (CP2102, `console: uart0`) or Wi-Fi | `esp32s3-<distro>` | `yb_eet01_config.yaml` | ✅ bench board, serial and Wi-Fi |
-| [Waveshare General Driver](#waveshare-general-driver-board-esp32) | [ESP32](Home#supported-microcontrollers) | [TB6612FNG](Pin-Matrix-and-Wiring#motor-driver-schemes), driven two-PWM | [QMI8658](Sensors-and-Maps#supported-sensors) + AK09918 mag | [LD19](Sensors-and-Maps#which-lidar) via `LIDAR_RXD` | USB serial (CP2102N, 1.5 Mbaud) or Wi-Fi | `esp32-<distro>` | `gendrv_config.yaml` | ✅ bench board, serial and Wi-Fi |
-| [Pico 2 Mecanum](#raspberry-pi-pico-2-mecanum-reference-robot-rp2350) | [Pico 2 (RP2350)](Home#supported-microcontrollers) | 4 × [AT8236](Pin-Matrix-and-Wiring#motor-driver-schemes) | [ICM-20948](Sensors-and-Maps#supported-sensors) (9-axis) | [LD19](Sensors-and-Maps#which-lidar) on the robot computer's USB | USB serial | `pico2-<distro>` | `pico2_mecanum_config.yaml` | ⬜ config builds; no robot yet |
-| [SparkFun XRP Kit](#sparkfun-xrp-robot-kit-rp2350b) | [XRP Controller (RP2350B)](Home#supported-microcontrollers) | [DRV8411A](Pin-Matrix-and-Wiring#motor-driver-schemes) | [LSM6DSOX](Sensors-and-Maps#supported-sensors) | [LD19](Sensors-and-Maps#which-lidar) on the robot computer's USB | USB serial | `pico2-<distro>` + XRP env | `xrp_config.yaml` | ⬜ build-verified; kit not yet run |
-| [Maker's Pet Mini](#makers-pet-mini-robot-kit-esp32) | [ESP32](Home#supported-microcontrollers) | [BDC-30P](Pin-Matrix-and-Wiring#motor-driver-schemes) | none | [LD14P](Sensors-and-Maps#which-lidar) on the MCU, over Wi-Fi | Wi-Fi (`udp4`) | `esp32-<distro>` + kit env | `makerspet_mini_config.yaml` | ⬜ vendor config; kit not yet run |
+| Design | Drivetrain | MCU | Motor driver | IMU | LiDAR | micro-ROS link | Firmware image | Config | On real hardware |
+|---|---|---|---|---|---|---|---|---|---|
+| [Yahboom YB-EET01 V2.0](#yahboom-esp32-s3-yb-eet01-v20) | 4WD skid steer | [ESP32-S3](Home#supported-microcontrollers) | [AT8236](Pin-Matrix-and-Wiring#motor-driver-schemes) | [ICM-42670-P](Sensors-and-Maps#supported-sensors) | [LD19](Sensors-and-Maps#which-lidar) on MCU UART1 (the bundled MS200 is not supported) | USB serial (CP2102, `console: uart0`) or Wi-Fi | `esp32s3-<distro>` | `yb_eet01_config.yaml` | ✅ bench board, serial and Wi-Fi |
+| [Waveshare General Driver](#waveshare-general-driver-board-esp32) | 2WD | [ESP32](Home#supported-microcontrollers) | [TB6612FNG](Pin-Matrix-and-Wiring#motor-driver-schemes), driven two-PWM | [QMI8658](Sensors-and-Maps#supported-sensors) + AK09918 mag | [LD19](Sensors-and-Maps#which-lidar) via `LIDAR_RXD` | USB serial (CP2102N, 1.5 Mbaud) or Wi-Fi | `esp32-<distro>` | `gendrv_config.yaml` | ✅ bench board, serial and Wi-Fi |
+| [Pico 2 Mecanum](#raspberry-pi-pico-2-mecanum-reference-robot-rp2350) | 4WD mecanum | [Pico 2 (RP2350)](Home#supported-microcontrollers) | 4 × [AT8236](Pin-Matrix-and-Wiring#motor-driver-schemes) | [ICM-20948](Sensors-and-Maps#supported-sensors) (9-axis) | [LD19](Sensors-and-Maps#which-lidar) on the robot computer's USB | USB serial | `pico2-<distro>` | `pico2_mecanum_config.yaml` | ⬜ config builds; no robot yet |
+| [SparkFun XRP Kit](#sparkfun-xrp-robot-kit-rp2350b) | 2WD | [XRP Controller (RP2350B)](Home#supported-microcontrollers) | [DRV8411A](Pin-Matrix-and-Wiring#motor-driver-schemes) | [LSM6DSOX](Sensors-and-Maps#supported-sensors) | [LD19](Sensors-and-Maps#which-lidar) on the robot computer's USB | USB serial | `pico2-<distro>` + XRP env | `xrp_config.yaml` | ⬜ build-verified; kit not yet run |
+| [Maker's Pet Mini](#makers-pet-mini-robot-kit-esp32) | 2WD | [ESP32](Home#supported-microcontrollers) | [BDC-30P](Pin-Matrix-and-Wiring#motor-driver-schemes) | none | [LD14P](Sensors-and-Maps#which-lidar) on the MCU, over Wi-Fi | Wi-Fi (`udp4`) | `esp32-<distro>` + kit env | `makerspet_mini_config.yaml` | ⬜ vendor config; kit not yet run |
 
-`<distro>` is `jazzy` or `lyrical`. Every design also runs in
+Between them the designs cover all three drivetrains: change one with the **Base** tab's drivetrain field, and
+**Save robot settings** re-derives the Nav2 limits for it (unless `kinematics.auto_nav2_limits` is `false`). `<distro>` is `jazzy` or `lyrical`. Every design also runs in
 [[simulation mode|Simulation-Mode-and-the-Bare-Module]] on its own board before anything is wired.
 For a board that is not listed, start from the [[bare module|Simulation-Mode-and-the-Bare-Module]] of its
 MCU and fill in the [[pin matrix|Pin-Matrix-and-Wiring]].
@@ -24,10 +25,12 @@ MCU and fill in the [[pin matrix|Pin-Matrix-and-Wiring]].
 ## Yahboom ESP32-S3 (YB-EET01 V2.0)
 
 The Yahboom microROS control board (`yb_eet01_config.yaml`) is an integrated mobile robot controller: an ESP32-S3,
-four **AT8236** dual-PWM H-bridge channels with encoders, and an on-board IMU. The reference is wired as 2WD on
-channels 1 (right) and 2 (left); channels 3 and 4 are listed at `-1`, so a 4WD variant is a copy and four pin edits.
-Its kinematics are the default-chassis placeholders: set the wheel size, track, rpm and encoder counts for the chassis
-the board is mounted on.
+four **AT8236** dual-PWM H-bridge channels with encoders, and an on-board IMU. The reference is a **4WD skid steer**
+using all four channels: channel *n* drives wheel *n* in the cockpit's
+[wheel order](Pin-Matrix-and-Wiring#wheel-order-convention) (1 front-left, 2 front-right, 3 rear-left, 4 rear-right).
+For a 2WD chassis, set the drivetrain to `2wd` on the **Base** tab and set the channel 3 and 4 pins back to `-1`.
+Its kinematics are the default-chassis placeholders: set the wheel size, track, axle distance, rpm and encoder counts
+for the chassis the board is mounted on.
 
 ### Key Hardware Specifications
 
@@ -44,12 +47,12 @@ the board is mounted on.
 
 | Function | GPIO | Inversion / Notes |
 |---|---|---|
-| **Motor 1 IN A / IN B** | 4 / 5 | Right wheel, `invert: false`. Yahboom's own firmware inverts it; check the direction on your chassis |
-| **Motor 2 IN A / IN B** | 15 / 16 | Left wheel |
-| **Motor 3 / Motor 4** | 9 / 10, 13 / 14 | 4WD / Mecanum only (`-1` on 2WD reference) |
-| **Encoder 1 A / B** | 6 / 7 | Right wheel quadrature encoder |
-| **Encoder 2 A / B** | 47 / 48 | Left wheel quadrature encoder |
-| **Encoder 3 / 4** | 11 / 12, 1 / 2 | 4WD / Mecanum only |
+| **Motor 1 (Front-Left) IN A / IN B** | 4 / 5 | `invert: false`. Yahboom's own 2WD firmware inverts channel 1; check every wheel's direction with `test_motors` |
+| **Motor 2 (Front-Right) IN A / IN B** | 15 / 16 | |
+| **Motor 3 (Rear-Left) / Motor 4 (Rear-Right)** | 9 / 10, 13 / 14 | `-1` for a 2WD chassis |
+| **Encoder 1 A / B** | 6 / 7 | Front-left |
+| **Encoder 2 A / B** | 47 / 48 | Front-right |
+| **Encoder 3 / 4 A / B** | 11 / 12, 1 / 2 | Rear-left, rear-right; `-1` for a 2WD chassis |
 | **I2C SDA / SCL** | 40 / 39 | Onboard IMU bus, 400 kHz |
 | **Battery Sense (ADC)** | 3 | ADC1 Ch 2; measure the divider before trusting the percentage |
 | **Status LED** | 45 | A strapping pin: the pin check's one warning on this board |

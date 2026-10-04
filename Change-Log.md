@@ -18,6 +18,9 @@ this page is the only one that records how it got there. Newest first.
 - A prebuilt image **download that times out stops the run** with `DOWNLOAD TIMEOUT`. It no
   longer flashes a cached image of an older release or points you at a local build; with no
   network at all, the cached image is still used and says so.
+- The **Yahboom YB-EET01** reference is a **4WD skid steer** on all four channels, so the reference designs
+  cover the three drivetrains between them (GenDrv 2WD, Yahboom skid steer, Pico 2 mecanum). See
+  [[Reference Designs|Reference-Designs#yahboom-esp32-s3-yb-eet01-v20]].
 - The XRP reference robot is named **`xrp`**, after its file. It was `bare_xrp`, so the kit's
   firmware node and generated files carried the bare module's name. A copy already in your
   `~/linorobot2-config/` keeps the old name until you replace it from `config/reference/`.
