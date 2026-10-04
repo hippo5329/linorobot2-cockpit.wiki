@@ -43,6 +43,25 @@ for the chassis the board is mounted on.
 | **LiDAR Port** | UART1 (`TX: 17, RX: 18`) | The bundled Oradar MS200 (`lidar.model: ms200`, read by the LD driver); an LD19 fits the same header (`ld19`) |
 | **Battery Divider** | GPIO 3 (ADC1 Ch 2) | Factory 10 kΩ / 3.3 kΩ divider scaled for 2S Li-Po |
 
+### The Oradar MS200 LiDAR
+
+The board is sold with an Oradar MS200. Its scan packet is the LD19's: a `0x54` header, 12 points of
+distance (mm) and intensity, start and end angles in 0.01°, a millisecond timestamp, the same CRC-8,
+230400 baud 8N1, clockwise, 4500 points/s at 10 Hz. It is a time-of-flight sensor, so no angle
+correction is needed. With `lidar.model: ms200` the LDROBOT driver in the robot image reads it as its
+own product type, which handles the three ways it differs from an LD19:
+
+| MS200 behaviour | How the cockpit handles it |
+|---|---|
+| The second byte keeps only its low five bits fixed (the point count, 12); the top three are reserved | The driver accepts any byte whose low five bits are 12, where an LD19 must send `0x2C` |
+| Intensities 0-15 are reserved codes (0 invalid, 2 high reflectivity, 3 low signal), not echoes | Those points are published as no return (NaN); the LD19-tuned near filter is not applied |
+| It sends one serial-number frame (`0x55 0xAA ...`) at power-up and when it leaves standby | Skipped: it never matches the `0x54` header |
+
+It starts ranging at power-up; no start command is needed. Its 4-pin 1.5 mm connector is Tx, Rx,
+GND, 5 V: the MS200's Tx goes to the board's LiDAR RX (GPIO 18). Its 0° is the arrow on the top
+cover and its connector points to 90°; set the LiDAR's mounting yaw on the **Base** tab to match how
+it sits on the chassis. Verified against the protocol in the compiled driver; not yet on a real unit.
+
 ### Complete Pin Assignment Table
 
 | Function | GPIO | Inversion / Notes |

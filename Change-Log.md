@@ -10,7 +10,8 @@ this page is the only one that records how it got there. Newest first.
   packet, and the driver now accepts its point-count byte (the top three bits are reserved) and
   treats its reserved intensity codes (0-15) as no return. The **Yahboom YB-EET01** reference, sold
   with one, names it. Verified against the protocol in a compiled driver; not yet on a real unit.
-  See [[Which LiDAR|Sensors-and-Maps#which-lidar]].
+  See [[Which LiDAR|Sensors-and-Maps#which-lidar]] and
+  [[the MS200 on the Yahboom|Reference-Designs#the-oradar-ms200-lidar]].
 - **No IMU is an option.** With `imu: NONE` the board publishes no `/imu/data`, bringup leaves
   the IMU out of the EKF, and the topic gate and the health card stop expecting it; the robot
   maps and navigates on its wheels and LiDAR. Before, `imu: NONE` ran the simulated IMU, on real

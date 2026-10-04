@@ -112,6 +112,8 @@ installed on the robot.
 - A model not in the table **stops bringup** and names the valid ones.
 - The LD14 (without the P) is the SL family and needs `ldlidar_sl_ros2`, which the image does
   not carry, so it is refused by name. The LD14P is supported (above).
+- The Oradar MS200 (the Yahboom YB-EET01's LiDAR) sends the LD19's packet; `ms200` reads it with
+  its own product type. See [[the MS200 on the Yahboom|Reference-Designs#the-oradar-ms200-lidar]].
 
 ## Masking the robot out of its own scan
 
