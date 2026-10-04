@@ -13,6 +13,13 @@ what it finds over serial (`[i2c] IMU: the bus says MPU6050 at 0x68 …`) and st
 driver, so `sensors.imu` and `sensors.mag` are a fallback: **the bus wins**. A part with no
 I2C address (sonar, battery divider) is enabled by giving it pins.
 
+With `AUTO`, the bus is the whole answer, and **nothing found means no IMU and no
+magnetometer**, not an error: the board publishes neither `/imu/data` nor `/imu/mag`, the
+topic check reports the robot as having none, and the EKF runs on the wheels. A real robot
+never gets a simulated IMU in their place. A 9-axis IMU's magnetometer (ICM-20948, MPU-9250)
+sits behind the IMU and is used with it. A chip named explicitly that does not answer is
+still a fault: see [[Building a Real Robot|Building-a-Real-Robot#step-4-i2c-sensors-imu-and-magnetometer]].
+
 ### IMUs: `sensors.imu`
 
 | `sensors.imu` | axes | I2C address | orientation in `imu/data` | notes |

@@ -6,6 +6,11 @@ this page is the only one that records how it got there. Newest first.
 ## Unreleased (on `main`)
 
 **Hardware**
+- **`AUTO` with nothing on the I2C bus is no IMU and no magnetometer.** The env block used to
+  send `AUTO` as `sim`, so a real robot with an empty bus ran a simulated IMU beside its real
+  wheels. The board now probes: a chip found is used, nothing found is none, and the topic check
+  reports the robot as having no IMU instead of failing. See
+  [[the bus wins|Sensors-and-Maps#supported-sensors]].
 - **Oradar MS200 LiDAR.** `lidar.model: ms200`, read by the LD driver: the MS200 sends the LD19's
   packet, and the driver now accepts its point-count byte (the top three bits are reserved) and
   treats its reserved intensity codes (0-15) as no return. The **Yahboom YB-EET01** reference, sold

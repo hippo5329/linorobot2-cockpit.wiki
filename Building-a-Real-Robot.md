@@ -182,7 +182,9 @@ and every check below assumes it.
    (an IMU that fuses on-chip, such as the BNO085, shows `RPY [deg]` in place of `MAG`).
 
 The firmware finds the IMU and magnetometer by probing the bus, so the chip names in the config
-are only a fallback: [[the bus wins|Sensors-and-Maps#supported-sensors]].
+are only a fallback: [[the bus wins|Sensors-and-Maps#supported-sensors]]. With **AUTO**, nothing
+on the bus means no IMU and no magnetometer: the robot runs on its wheels, and nothing is
+simulated in their place.
 
 **Check the orientation** with `test_sensors` running:
 
