@@ -195,7 +195,14 @@ simulated in their place.
 | Left side raised 90° | `ACC Y` ≈ +9.8 |
 | Turned counter-clockwise, seen from above | `GYR Z` positive while it turns |
 
-Hold the board still for the first seconds after a reset: the gyro bias is measured then.
+> [!IMPORTANT]
+> **The robot must not move while the IMU calibrates.** Every time the IMU starts (power-on,
+> reset, or a flash), the firmware averages the gyro for about 2 seconds to measure its bias.
+> During that time, keep the robot (or the board) still and the wheels stopped: don't carry
+> it, push it or drive it. If it moves, the firmware takes the motion for the bias and
+> subtracts it from every reading for the rest of the run, so the heading drifts. The console
+> says so: `[imu] gyro calibration is SUSPECT ... Stand it still and reset.` A good calibration
+> prints `[imu] gyro bias ... (spread ..., still)`.
 
 **If not:**
 - **Nothing answers on the bus, or no IMU or magnetometer is identified:** that is not an error.
@@ -259,7 +266,15 @@ MOTOR2 FWD RPM      0.0    166.9      0.0      0.0
   would drive the robot **forward** during `FWD`, backward during `REV`.
 - Only that motor's column moves, **positive** in `FWD`, negative in `REV`.
 - The RPM is close to the motor's rated no-load RPM at your battery voltage. A reading 2×, 4×
-  or 30× off means `counts_per_rev` is wrong (step 7). A tachometer gives the exact figure.
+  or 30× off means `counts_per_rev` is wrong (step 7).
+
+> [!TIP]
+> **Verify the RPM with a laser tachometer.** It is the recommended check. Stick a small
+> reflective strip on the wheel, aim the tachometer at it while `test_motors` runs that motor,
+> and compare its reading with the `RPM` column. They should agree within a few percent. If
+> they don't, `counts_per_rev` is wrong, and every speed and distance the robot reports is off
+> by the same factor. The tachometer is also the right way to measure **Rated motor max RPM**
+> (step 7): datasheet figures are for a nominal voltage and an unloaded motor, not your pack.
 - `SPEED` is that wheel's top linear speed; `STOP` is how far it coasts to a stop.
 
 **If not:**
@@ -310,7 +325,7 @@ battery.
 | Wheel diameter (`kinematics.wheel_diameter`) | the tyre's outside diameter, metres |
 | Track width (`kinematics.lr_wheels_distance`) | centre to centre of the left and right wheels |
 | Wheelbase (`kinematics.fr_wheels_distance`) | centre to centre of the front and rear axles (4WD and mecanum only) |
-| Rated motor max RPM (`kinematics.max_rpm`) | the motor's no-load RPM at its operating voltage |
+| Rated motor max RPM (`kinematics.max_rpm`) | the motor's no-load RPM at its operating voltage: measure it with a laser tachometer during `test_motors` |
 | Encoder CPR (`kinematics.counts_per_rev`) | counts per **wheel** revolution: encoder PPR × 4 (quadrature) × gear ratio. Or give `encoder_ppr` and `gear_ratio` and the cockpit multiplies |
 | Operating / max power voltage | the voltage the RPM is rated at, and what your pack actually delivers (the top speed is scaled by their ratio) |
 | Total robot mass, body and sensor placement | weigh the robot; measure the LiDAR and IMU positions from the axle midpoint |
@@ -385,6 +400,11 @@ yaw is taken off for you) or boxes in metres. See
 
 This is the first time the whole robot runs, so everything must be wired and tested (steps 4 to
 8). There is no half-way: a part that isn't there yet can't be stood in for by its simulation.
+
+> [!IMPORTANT]
+> **Keep the robot still at every start.** Each power-on, reset and flash calibrates the IMU for
+> about 2 seconds (step 4). Don't push or drive the robot until it has finished, or the heading
+> drifts for the whole run.
 
 **Do:** check the Sensors tab once more: every simulation toggle is off. Set the header's
 **Sim/Real** selector to **Real**. Switch the board back to the robot firmware (pick `base` on the Hardware Tests tab and flash it;
