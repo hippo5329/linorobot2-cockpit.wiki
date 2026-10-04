@@ -8,7 +8,7 @@ flashes the matching release image and writes the design's wiring into the
 
 | Design | Drivetrain | MCU | Motor driver | IMU | LiDAR | micro-ROS link | Firmware image | Config | On real hardware |
 |---|---|---|---|---|---|---|---|---|---|
-| [Yahboom YB-EET01 V2.0](#yahboom-esp32-s3-yb-eet01-v20) | 4WD skid steer | [ESP32-S3](Home#supported-microcontrollers) | [AT8236](Pin-Matrix-and-Wiring#motor-driver-schemes) | [ICM-42670-P](Sensors-and-Maps#supported-sensors) | [LD19](Sensors-and-Maps#which-lidar) on MCU UART1 (the bundled MS200 is not supported) | USB serial (CP2102, `console: uart0`) or Wi-Fi | `esp32s3-<distro>` | `yb_eet01_config.yaml` | ✅ bench board, serial and Wi-Fi |
+| [Yahboom YB-EET01 V2.0](#yahboom-esp32-s3-yb-eet01-v20) | 4WD skid steer | [ESP32-S3](Home#supported-microcontrollers) | [AT8236](Pin-Matrix-and-Wiring#motor-driver-schemes) | [ICM-42670-P](Sensors-and-Maps#supported-sensors) | [MS200](Sensors-and-Maps#which-lidar) (bundled) or LD19 on MCU UART1 | USB serial (CP2102, `console: uart0`) or Wi-Fi | `esp32s3-<distro>` | `yb_eet01_config.yaml` | ✅ bench board, serial and Wi-Fi |
 | [Waveshare General Driver](#waveshare-general-driver-board-esp32) | 2WD | [ESP32](Home#supported-microcontrollers) | [TB6612FNG](Pin-Matrix-and-Wiring#motor-driver-schemes), driven two-PWM | [QMI8658](Sensors-and-Maps#supported-sensors) + AK09918 mag | [LD19](Sensors-and-Maps#which-lidar) via `LIDAR_RXD` | USB serial (CP2102N, 1.5 Mbaud) or Wi-Fi | `esp32-<distro>` | `gendrv_config.yaml` | ✅ bench board, serial and Wi-Fi |
 | [Pico 2 Mecanum](#raspberry-pi-pico-2-mecanum-reference-robot-rp2350) | 4WD mecanum | [Pico 2 (RP2350)](Home#supported-microcontrollers) | 4 × [AT8236](Pin-Matrix-and-Wiring#motor-driver-schemes) | [ICM-20948](Sensors-and-Maps#supported-sensors) (9-axis) | [LD19](Sensors-and-Maps#which-lidar) on the robot computer's USB | USB serial | `pico2-<distro>` | `pico2_mecanum_config.yaml` | ⬜ config builds; no robot yet |
 | [SparkFun XRP Kit](#sparkfun-xrp-robot-kit-rp2350b) | 2WD | [XRP Controller (RP2350B)](Home#supported-microcontrollers) | [DRV8411A](Pin-Matrix-and-Wiring#motor-driver-schemes) | [LSM6DSOX](Sensors-and-Maps#supported-sensors) | [LD19](Sensors-and-Maps#which-lidar) on the robot computer's USB | USB serial | `pico2-<distro>` + XRP env | `xrp_config.yaml` | ⬜ build-verified; kit not yet run |
@@ -40,7 +40,7 @@ for the chassis the board is mounted on.
 | **Flash** | 4 MB Quad-SPI | 4 KB runtime `env` partition at top of flash |
 | **IMU** | TDK InvenSense ICM-42670-P | Address `0x68` (WHO_AM_I `0x67`), I2C at 400 kHz. Yahboom's docs say QMI8658; the V2.0 board answers as an ICM-42670-P |
 | **Motor Drivers** | Onboard **AT8236** Dual H-Bridge | Dual-PWM complementary scheme; enable lines tied HIGH in hardware (`pwm: -1`) |
-| **LiDAR Port** | UART1 (`TX: 17, RX: 18`) | Sold with an MS200, which the LD-series driver does not speak: fit an LD19 |
+| **LiDAR Port** | UART1 (`TX: 17, RX: 18`) | The bundled Oradar MS200 (`lidar.model: ms200`, read by the LD driver); an LD19 fits the same header (`ld19`) |
 | **Battery Divider** | GPIO 3 (ADC1 Ch 2) | Factory 10 kΩ / 3.3 kΩ divider scaled for 2S Li-Po |
 
 ### Complete Pin Assignment Table

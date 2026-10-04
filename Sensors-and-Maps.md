@@ -101,7 +101,7 @@ installed on the robot.
 
 | `lidar.model` | driver | settings from |
 |---|---|---|
-| `ld19`, `ld06`, `stl27l`, `ld14p` | `ldlidar_stl_ros2` | the driver (this project's fork adds UDP and raw-topic input; the LD14P gets its range-dependent angle correction and start command) |
+| `ld19`, `ld06`, `stl27l`, `ld14p`, `ms200` | `ldlidar_stl_ros2` | the driver (this project's fork adds UDP and raw-topic input; the LD14P gets its range-dependent angle correction and start command; the Oradar MS200, which sends the LD19's packet, gets its point-count byte and reserved intensity codes handled) |
 | `a1`, `a2` (= `a2m8`), `a2m7`, `a2m12`, `a3`, `c1`, `s1`, `s2`, `s3` | `sllidar_ros2` | the vendor launch file for that model: baud rate, scan mode |
 | `ydlidar`, `ydlidar_x4`, `ydlidar_x4_pro`, `ydlidar_g4`, `ydlidar_tmini`, … | `ydlidar_ros2_driver` | the vendor's `params/<Model>.yaml` |
 | `xv11` | `xv_11_driver` | the driver's defaults |

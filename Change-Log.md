@@ -6,6 +6,11 @@ this page is the only one that records how it got there. Newest first.
 ## Unreleased (on `main`)
 
 **Hardware**
+- **Oradar MS200 LiDAR.** `lidar.model: ms200`, read by the LD driver: the MS200 sends the LD19's
+  packet, and the driver now accepts its point-count byte (the top three bits are reserved) and
+  treats its reserved intensity codes (0-15) as no return. The **Yahboom YB-EET01** reference, sold
+  with one, names it. Verified against the protocol in a compiled driver; not yet on a real unit.
+  See [[Which LiDAR|Sensors-and-Maps#which-lidar]].
 - **No IMU is an option.** With `imu: NONE` the board publishes no `/imu/data`, bringup leaves
   the IMU out of the EKF, and the topic gate and the health card stop expecting it; the robot
   maps and navigates on its wheels and LiDAR. Before, `imu: NONE` ran the simulated IMU, on real
