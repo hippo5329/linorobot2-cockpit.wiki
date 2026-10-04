@@ -6,6 +6,21 @@ this page is the only one that records how it got there. Newest first.
 ## Unreleased (on `main`)
 
 **Hardware**
+- The bare **ESP32-S3** config defaults to the chip's **native USB** (`/dev/ttyACM0`,
+  `console: usb`), where the S3 image talks; it named `/dev/ttyUSB0`, a bridge port that carried
+  nothing. UART0 stays an option per board (`console: uart0`, as on the Yahboom). See
+  [[Simulation Mode & the Bare Module|Simulation-Mode-and-the-Bare-Module#where-the-virtual-room-is-raycast]].
+- The diagnostic tools run on a **real robot only**, judged per tool: `test_sensors` is refused
+  when the IMU is simulated, `test_motors` and `test_acc` when the wheels are, `adc_calibrate`
+  when the battery is; `i2c_detect` runs anywhere. The flasher stops with `[TOOL REFUSED]`
+  before writing, and the firmware boots the robot application instead. Before this,
+  `test_sensors` on a simulated IMU printed meaningless numbers.
+- A prebuilt image **download that times out stops the run** with `DOWNLOAD TIMEOUT`. It no
+  longer flashes a cached image of an older release or points you at a local build; with no
+  network at all, the cached image is still used and says so.
+- Verified: the robot images on a **Raspberry Pi 5** (arm64), and an ESP32-S3 on native USB
+  carrying the simulated scan as a micro-ROS topic. See
+  [[Installation & Docker|Installation-and-Docker#raspberry-pi-5-and-other-arm64-computers]].
 - **SparkFun XRP robot kit** reference design (`xrp_config.yaml`): the XRP Controller (RP2350B)
   on the kit's 2WD chassis, with its own wheel, motor and weight numbers and Nav2 limits derived
   from its motors. It runs the Pico 2 W release (`pico2-jazzy`, `pico2-lyrical`) with an XRP

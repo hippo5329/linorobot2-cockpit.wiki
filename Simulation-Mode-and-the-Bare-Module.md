@@ -214,11 +214,11 @@ it. Through a USB-UART bridge it cannot, which is why the bare ESP32 configs lea
 the robot computer.
 
 > [!NOTE]
-> **An ESP32-S3 DevKit has two USB ports, and the console follows the env, not the port.** The
-> S3 image puts its console and micro-ROS on the **native USB** port (`/dev/ttyACM0`) unless the
-> env key `console` says `uart0`. The generated `bare_esp32s3` config names `/dev/ttyUSB0` —
-> the UART port. Plugged into the native port, set `base_controller.serial_port: /dev/ttyACM0`;
-> on the UART port, set `base_controller.console: uart0`.
+> **An ESP32-S3 DevKit has two USB ports; the bare config uses the native one.** The S3 image
+> puts its console and micro-ROS on the **native USB** port (`/dev/ttyACM0`), and the generated
+> `bare_esp32s3` config says so (`serial_port: /dev/ttyACM0`, `console: usb`). The UART port is
+> the option, set per board: `console: uart0` with `serial_port: /dev/ttyUSB0`, as the Yahboom
+> YB-EET01 does (its only USB is a CP2102 on UART0).
 
 > [!NOTE]
 > Real-sensor tests do not want Simulation Mode at all — configure only what is actually wired.
