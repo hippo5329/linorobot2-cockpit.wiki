@@ -123,8 +123,8 @@ outputs and pins that do not exist are errors.
 ## Step 4: I2C sensors (IMU and magnetometer)
 
 > [!NOTE]
-> **No IMU?** Set the IMU to **NONE** on the **Sensors** tab, save, and go on to step 5. The robot
-> runs on its wheels and LiDAR: [[No IMU|Sensors-and-Maps#no-imu]].
+> **No IMU, no magnetometer?** Set both to **NONE** on the **Sensors** tab, save, and go on to
+> step 5. The robot runs on its wheels and LiDAR: [[No IMU|Sensors-and-Maps#no-imu]].
 
 ### Wire it
 
@@ -196,14 +196,18 @@ are only a fallback: [[the bus wins|Sensors-and-Maps#supported-sensors]].
 Hold the board still for the first seconds after a reset: the gyro bias is measured then.
 
 **If not:**
-- No address answers: check SDA/SCL are not swapped, the pull-ups, power and ground.
+- **Nothing answers on the bus, or no IMU or magnetometer is identified:** that is not an error.
+  It means this robot has no IMU and no magnetometer. If you fitted none, set **IMU** and
+  **Magnetometer** to **NONE** on the **Sensors** tab and go on to step 5. If you did fit one,
+  check SDA/SCL are not swapped, the pull-ups, power and ground.
 - An axis has the wrong sign or the wrong axis carries gravity: the part is rotated. Remount it,
   or set `geometry.imu` (above).
 - `test_sensors` is refused with `[TOOL REFUSED]`: a simulation toggle is still on in your
   robot's config. Turn them all off (step 3).
-- Don't start the robot firmware (`base`) yet. On a real robot it treats a missing IMU as fatal
-  (the LED flashes **3 times** in a loop; 4 times: the magnetometer), and the rest of the robot
-  isn't wired. It comes in step 9.
+- Don't start the robot firmware (`base`) yet. On a real robot it treats a configured IMU that
+  does not answer as fatal (the LED flashes **3 times** in a loop; 4 times: the magnetometer), so
+  a robot without one must say **NONE** (above). The rest of the robot isn't wired yet either: it
+  comes in step 9.
 
 ---
 
