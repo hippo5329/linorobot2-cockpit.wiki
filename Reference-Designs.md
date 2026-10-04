@@ -221,20 +221,35 @@ downloads `pico2-<distro>`, flashes it with picotool, and writes this env.
 
 | Function | GPIO | Notes |
 |---|---|---|
-| **Motor 1 (Left) IN A / IN B** | 35 / 34 | DRV8411A; forward drives IN1 (GP34) |
-| **Motor 2 (Right) IN A / IN B** | 32 / 33 | DRV8411A; forward drives IN2 (GP33) |
+| **Motor 1 (Left) IN A / IN B** | 35 / 34 | DRV8411A, port **L**; forward drives IN1 (GP34) |
+| **Motor 2 (Right) IN A / IN B** | 32 / 33 | DRV8411A, port **R**; forward drives IN2 (GP33) |
 | **Encoder 1 (Left) A / B** | 30 / 31 | `invert: true`: the left encoder is mounted mirrored |
 | **Encoder 2 (Right) A / B** | 24 / 25 | |
+| **Motor 3 (Rear-Left) IN A / IN B** | 21 / 20 | Port **3** (IN1 GP20, IN2 GP21), wired mirrored like port L; `-1` on the 2WD kit |
+| **Motor 4 (Rear-Right) IN A / IN B** | 10 / 11 | Port **4** (IN1 GP10, IN2 GP11), like port R; `-1` on the 2WD kit |
+| **Encoder 3 (Rear-Left) A / B** | 22 / 23 | `invert: true` if mounted mirrored like the left; `-1` on the 2WD kit |
+| **Encoder 4 (Rear-Right) A / B** | 2 / 3 | `-1` on the 2WD kit |
+| **Motor current sense (ADC)** | 40 / 43 / 41 / 42 | Ports L / R / 3 / 4; not used by the base |
 | **I2C1 SDA / SCL** | 38 / 39 | On-board LSM6DSOX and the Qwiic port J13; the firmware runs `Wire` on I2C1 for this pair |
 | **Battery Sense (ADC)** | 46 | 100k / 33k divider |
 | **Sonar Trigger / Echo** | 0 / 1 | The kit's HC-SR04 header; also a Nav2 collision-monitor source |
 | **Status LED** | 64 | On the RM2 radio |
 | **Wi-Fi radio** | 26–29 | Reserved; the pin check rejects them |
 
+The XRP Controller has four motor ports with encoders, and the kit uses two. For a **4WD skid
+steer** or **mecanum** chassis on it, set the drivetrain on the **Base** tab and fill in the
+motor 3 and 4 rows above. Channel *n* drives wheel *n* in the cockpit's
+[wheel order](Pin-Matrix-and-Wiring#wheel-order-convention) (1 front-left, 2 front-right,
+3 rear-left, 4 rear-right), so plug the rear-left motor into port 3 and the rear-right into port 4.
+Every encoder pair has B = A + 1, which the RP2350's PIO quadrature reader needs. Set the rear
+motors' inversion from `test_motors`, not from this table.
+
 > [!NOTE]
-> The pin map agrees across SparkFun's KiCad PCB, the pico-sdk board header and XRPLib. The motor
-> and encoder directions are confirmed by the drive suite the first time a kit is flashed. The XRP
-> runs the Pico 2 W release (`pico2-jazzy`, `pico2-lyrical`) with the env block above.
+> The pin map agrees across SparkFun's KiCad PCB, the pico-sdk board header, MicroPython's
+> `SPARKFUN_XRP_CONTROLLER` pins and arduino-pico's `sparkfun_xrp_controller` variant, and XRPLib.
+> The motor and encoder directions are confirmed by the drive suite the first time a kit is
+> flashed; the 4WD rows have not been run on hardware. The XRP runs the Pico 2 W release
+> (`pico2-jazzy`, `pico2-lyrical`) with the env block above.
 
 ---
 
