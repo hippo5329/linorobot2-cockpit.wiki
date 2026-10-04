@@ -53,9 +53,8 @@ not a build switch: the config value is only the default a board falls back to w
 blank. The same binary is a bench simulator or a real robot depending on a few bytes.
 
 > [!NOTE]
-> The flags were called `use_fake_*` (and `sensors.imu: FAKE`) before 2026-09-24. The pipeline
-> refuses a config that still carries them, or other values that would fail a run silently, and
-> says which. Don't edit it key by key: select a `bare_<board>` robot, or copy one from
+> The pipeline refuses a config carrying values that would fail a run silently, and says which.
+> Don't edit it key by key: select a `bare_<board>` robot, or copy one from
 > `config/reference/` over it and re-apply your own pins and kinematics.
 
 ## The simulated robot

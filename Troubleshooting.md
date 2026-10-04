@@ -18,7 +18,7 @@ explains the topic.
 | Observed Symptom / Error Message | Root Cause Area | Direct Link |
 |---|---|---|
 | **The page asks for a token** | Web UI authentication | [Jump to Fix](#the-page-asks-for-a-token) |
-| **A robot config exists but the cockpit does not offer it** | Duplicate `robot.name` in YAML (old images) | [Jump to Fix](#a-robot-config-exists-but-the-cockpit-does-not-offer-it) |
+| **A robot config exists but the cockpit does not offer it** | Two files share a `robot.name` | [Jump to Fix](#a-robot-config-exists-but-the-cockpit-does-not-offer-it) |
 | **`MCU MISMATCH — it won't flash`** | Board silicon vs selected robot config | [Jump to Fix](#mcu-mismatch--it-wont-flash) |
 | **A flash failed (`NEXT ACTION:`)** | Bootloader state / USB port | [Jump to Fix](#a-flash-failed) |
 | **`[TOOL REFUSED]`** | A hardware tool selected on simulated hardware | [Jump to Fix](#tool-refused) |
@@ -26,17 +26,14 @@ explains the topic.
 | **The board reboots forever after a flash (SPI flash size assert)** | Image built for a larger flash than the chip | [Jump to Fix](#the-board-reboots-forever-after-a-flash-and-never-prints-a-banner) |
 | **An ESP32-S3 on native USB answers nothing after its first flash (`error -71`)** | USB pins still routed to the old firmware's controller | [Jump to Fix](#an-esp32-s3-on-native-usb-answers-nothing-after-its-first-flash) |
 | **A diagnostic tool "worked" but showed nothing** | Old firmware on the board | [Jump to Fix](#a-diagnostic-tool-worked-but-showed-nothing) |
-| **`i2c_detect` says `SDA:-1, SCL:-1` but finds the chip** | Old image printed the compile-time macro | [Jump to Fix](#i2c_detect-says-sda-1-scl-1-but-finds-the-chip-anyway) |
 | **The board connected but there are no topics / SLAM sees nothing** | micro-ROS transport / baud / boot banner | [Jump to Fix](#the-board-connected-but-there-are-no-topics--slam-sees-nothing) |
 | **`/scan` says NO DATA on a bare module** | Absent LiDAR port vs simulated LD19 | [Jump to Fix](#scan-says-no-data-on-a-bare-module) |
-| **Bringup health card shows red rows on an active robot** | Stack started as another user, or old image | [Jump to Fix](#the-bringup-health-card-shows-red-rows-on-a-robot-that-is-clearly-publishing) |
+| **Bringup health card shows red rows on an active robot** | Stack started as another user | [Jump to Fix](#the-bringup-health-card-shows-red-rows-on-a-robot-that-is-clearly-publishing) |
 | **The map viewer / canvas shows nothing** | QoS mismatch (`SensorDataQoS` best-effort) | [Jump to Fix](#the-map-viewer--canvas-shows-nothing) |
 | **`SLAM: no map was published`, and `/scan` is fine** | SLAM lifecycle state or TF lookup | [Jump to Fix](#slam-no-map-was-published-and-scan-is-fine) |
 | **`Nav2 did not activate`** | Lifecycle manager service timeout race | [Jump to Fix](#nav2-did-not-activate) |
-| **`SERVER velocity_smoother IS DOWN` or Nav2 reset** | Lifecycle bonds in a composed container (old images) | [Jump to Fix](#server-velocity_smoother-is-down-or-nav2-lifecycle-reset-during-long-runs) |
 | **Nav2 fails a goal leg, or ends "goal not reached"** | Goal tolerance, detour time, or a surviving pose | [Jump to Fix](#nav2-fails-a-goal-leg-or-the-run-ends-goal-not-reached) |
 | **Two 1-Click runs fight over one robot** | A kept stack from the previous run | [Jump to Fix](#two-1-click-runs-fight-over-one-robot) |
-| **In simulation mode the robot veers into the wall** | Footprint mismatch or unanchored yaw (old images) | [Jump to Fix](#in-simulation-mode-the-robot-slowly-veers-then-parks-against-the-wall-and-never-leaves) |
 | **Map view draws the live scan at an angle to the walls** | Unanchored or uncalibrated heading | [Jump to Fix](#the-map-view-draws-the-live-scan-at-an-angle-to-the-walls-it-just-mapped) |
 | **Two robots interfere on one network** (or poses jump metres with no error) | Two stacks in one DDS domain on one subnet | [Jump to Fix](#two-robots-interfere-on-one-network) |
 | **Where the logs are** | File locations | [Jump to Fix](#where-the-logs-are) |
@@ -50,11 +47,8 @@ remembers it. Where to find the token: [[Installation & Docker|Installation-and-
 
 ## A robot config exists but the cockpit does not offer it
 
-Fixed 2026-09-21. Older images listed robots by the `robot.name` inside each file and dropped
-any repeat, so two files with the same name cost one of them its place in the dropdown (the CLI,
-which resolves `--robot <name>` by filename, still saw it). Now every file is listed and a
-duplicate name is shown as a conflict. On an older image, give the files distinct `robot.name`
-values, or select by filename from the CLI.
+Every file in the config directory is listed. Two files with the same `robot.name` are shown as
+a conflict: give them distinct names. The CLI resolves `--robot <name>` by filename.
 
 ## `MCU MISMATCH` — it won't flash
 
@@ -134,16 +128,8 @@ at the new one (or at `/dev/serial/by-path/`).
 
 The tools are applications inside the [one firmware image](The-Env-Partition-and-Prebuilt-Images),
 selected by the `app` env key. A tool that needs current firmware (e.g. the ADC calibrator's
-`[ADC_JSON]` line) prints nothing useful on an old image: flash the **base** image once to update
+`[ADC_JSON]` line) prints nothing useful on a board running older firmware: flash the **base** image once to update
 every tool, then switch tools.
-
-## `i2c_detect` says `SDA:-1, SCL:-1` but finds the chip anyway
-
-Fixed 2026-09-21; your image predates the fix. The bus was always opened on the env partition's
-pins, but the banner printed the compile-time macro, which is `-1` in a prebuilt image. The
-wiring was read correctly and reported wrongly. Current images print
-`Scanning I2C bus (SDA:0, SCL:1, from the env)...`. When a tool's output disagrees with its own
-behaviour, suspect the macro/env split before you re-check your wiring.
 
 ## The board connected but there are no topics / SLAM sees nothing
 
@@ -177,8 +163,6 @@ when `use_sim_ld19` is set **and** the configured LiDAR port does not exist
 `/odom/unfiltered` and `/imu/data` read "no messages" while the 1-Click gate measured both at
 50 Hz.
 
-- **An image before 2026-09-22:** the card used `ros2 topic hz`, which does not find the agent's
-  publishers under the cockpit's Fast DDS profile. Update the image.
 - **A stack started as root** (`docker exec` without `-u`) leaves shared-memory segments the
   cockpit's user cannot read: every row goes red. Start the stack from the page.
 - **A terminal without `FASTDDS_DEFAULT_PROFILES_FILE`** cannot see the cockpit's stack at all.
@@ -215,13 +199,6 @@ pipeline restarts Nav2 once into `logs/nav2_retry.log` and says so. If Nav2 inst
 `Failed to bring up all requested nodes`, a server failed for a real reason (a plugin, a
 parameter): the pipeline names the node and does not retry.
 
-## `SERVER velocity_smoother IS DOWN` or Nav2 Lifecycle Reset During Long Runs
-
-On an older image, a busy single-threaded Nav2 container missed its lifecycle bond heartbeats
-and the lifecycle manager reset Nav2. Current images disable the bonds (`bond_timeout: 0.0` in
-`launchers/nav2.launch.py`); update the image (`docker compose pull && docker compose up -d`).
-Why: [[Composed Nav2 lifecycle management|Technical-Details#composed-nav2-lifecycle-management]].
-
 ## Nav2 fails a goal leg, or the run ends "goal not reached"
 
 A default 1-Click run maps by frontier exploration (its log is `logs/explore_lite.log`). The goal
@@ -231,8 +208,6 @@ a goal behind the obstacle wall, each leg required to arrive within 180 s
 
 - `logs/nav2.log` and the pipeline's verdict line say how far out a leg stopped and what Nav2
   reported.
-- **A leg fails mid-detour after 25 s:** an image before 2026-09-25 gave UI runs the 25 s
-  plan-only timeout. Update the image, or pass `--goal-timeout 180`.
 - **On a simulated robot, a leg starts pressed against the wall:** the pose from an earlier run
   survived. The board's syslog says `simulated pose reset to origin (new run)` or
   `the same run, simulated pose kept`. Before SLAM the pipeline checks the start pose
@@ -241,36 +216,23 @@ a goal behind the obstacle wall, each leg required to arrive within 180 s
 
 ## Two 1-Click runs fight over one robot
 
-A run leaves its stack running on purpose. Before 2026-09-25 a second Start launched a second
-stack beside it: two agents on one serial port, `/imu/data` silent, the old Nav2 driving the new
-run's robot. A new run now stops the kept stack first and says so
+A run leaves its stack running on purpose. A second stack beside it would mean two agents on
+one serial port, `/imu/data` silent, and the old Nav2 driving the new run's robot, so a new run
+stops the kept stack first and says so
 (`Stopping what the previous 1-Click run left running: …`). If it warns that something
 `did not stop -- started by another user?`, stop it as that user with
 `python3 scripts/robot_stack.py --stop`. See
 [[After it finishes|The-One-Click-Pipeline#after-it-finishes]].
 
-## In simulation mode the robot slowly veers, then parks against the wall and never leaves
-
-Fixed 2026-09-22. On an older image the simulated robot's collision radius (0.20 m) was smaller
-than Nav2's `robot_radius`, so it stopped inside its own footprint of the wall, a cell the
-planner will not plan out of; and its simulated magnetometer was neither published nor fused,
-so the heading drifted with the gyro bias. The radius now follows Nav2's `robot_radius` + 5 cm,
-and a simulated field is always fused.
-
-On an older image: reboot the board (the pose zeroes at boot). Check `/odom/unfiltered` yaw
-against `/odom` yaw at rest; a difference of tens of degrees is this. See
-[[Simulation Mode & the Bare Module|Simulation-Mode-and-the-Bare-Module]].
-
 ## The map view draws the live scan at an angle to the walls it just mapped
 
 The angle grows all run, and nothing prints it: the error lives in `map -> odom`. It has
-several independent causes (an unanchored or uncalibrated heading, the EKF not fusing absolute
-yaw, an old viewer drawing in the wrong frame), listed under
+several independent causes (no magnetometer, an uncalibrated one, or the EKF not fusing
+absolute yaw), listed under
 [[How you find out it is wrong|Heading-and-Magnetometer-Calibration#how-you-find-out-it-is-wrong]].
 
 Quick check: compare `ros2 topic echo /odom/unfiltered` with `/odom` at rest. A steady gap of
-several degrees is the heading chain; a gap only in the *drawing*, with the two topics agreeing,
-is the viewer (fixed 2026-09-23). Then calibrate:
+several degrees is the heading chain. Then calibrate:
 [[Heading & Magnetometer Calibration|Heading-and-Magnetometer-Calibration]].
 
 ## Two robots interfere on one network

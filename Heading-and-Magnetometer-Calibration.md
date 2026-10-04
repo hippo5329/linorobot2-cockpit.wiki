@@ -19,22 +19,18 @@ prints.
 You open the map view and the live scan sits at a visible angle to the walls the robot has
 just finished mapping — and the angle grows the longer the run goes.
 
-That is the entire visible symptom. On 2026-09-23 it decomposed into **five independent
-defects**, any one of which produces it on its own. All five are fixed:
+That is the entire visible symptom. Any one of these produces it on its own:
 
-1. **The viewer drew in the wrong frame** — the robot at its `/odom` pose on a map published in
-   `map`. It now composes `map -> odom` from `/tf`.
-2. **The EKF was not told to use absolute yaw** — `imu0_config` index 5 was false in every
-   shipped config ([index 5](#absolute-yaw-is-index-5)).
-3. **The wheels did not contribute `vy`** ([why they should](#why-the-wheels-contribute-vy)).
-4. **The orientation filter's world frame was inherited rather than set** — a quarter turn on an
-   upstream default change. The board now fuses in [ENU, fixed in the firmware](#the-board-fuses-the-orientation-in-enu).
-5. **The simulated magnetometer was permanently uncalibrated** — worth 7.4° at rest
-   ([below](#the-simulated-robot-is-already-calibrated)).
+1. **No magnetometer.** Without a field nothing anchors the heading, so the gyro's drift
+   accumulates for the whole run.
+2. **The EKF is not told to use absolute yaw:** `imu0_config` index 5 is false in your robot
+   config ([index 5](#absolute-yaw-is-index-5)).
+3. **The hard iron is not removed:** the magnetometer is fitted but not
+   [calibrated](#calibrating-the-magnetometer). An uncorrected hard iron is several degrees that
+   nothing prints.
 
-On a robot that still shows it, compare `ros2 topic echo /odom/unfiltered` with `/odom` at rest.
-A steady several-degree gap is the chain below; a gap only in the *drawing*, with the two topics
-agreeing, is the viewer.
+To tell which, compare `ros2 topic echo /odom/unfiltered` with `/odom` at rest. A steady
+several-degree gap is one of the links in the chain below.
 
 ---
 
@@ -49,17 +45,14 @@ agreeing, is the viewer.
 
 ### The board fuses the orientation, in ENU
 
-Until 2026-09-25 this link was `imu_filter_madgwick` on the robot computer, pairing
-`imu/data_raw` with `imu/mag`. That pairing made `/imu/data` the rate of *matched pairs* across
-a best-effort link: on slowed bench legs `/odom` held 33 Hz while `/imu/data` fell to 10. The
-same filter now runs on the board, which holds gyro, accel and field in one cycle with nothing
-to synchronise, and publishes `/imu/data` with its orientation. There is no `/imu/data_raw` and
-no filter node any more. `/imu/mag` is still published, because the calibration below needs it.
+The board runs the orientation filter itself: it holds gyro, accel and field in one cycle, with
+nothing to synchronise, and publishes `/imu/data` with its orientation. There is no `/imu/data_raw` and
+no filter node on the robot computer. `/imu/mag` is still published, because the calibration below needs it.
 A BNO085 keeps its own on-chip fusion.
 
 The frame is **ENU**: x east, **y north**, z up. That is the frame the simulated field points
 along, and it is fixed in the firmware, not a parameter, so no upstream default can turn every
-heading a quarter turn (the madgwick package's default used to be `nwu`).
+heading a quarter turn.
 
 Without a magnetometer the board fuses gyro and accel alone (6-DOF, such as MPU-6050 or LSM6DSOX). Its yaw is then the gyro's own
 integral, so the launcher clears `imu0_config[5]` and the EKF does not take that drift as

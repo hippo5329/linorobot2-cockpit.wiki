@@ -304,7 +304,7 @@ Frontier exploration is not started here; it is a checkbox on the Operations tab
 * **ROS 2 Distribution & Automation**.
 
 ### Install (`#tab-install`)
-* **Import or export a robot profile**: one `<robot>_config.yaml`; a legacy `custom_config.h` can be imported and converted.
+* **Import or export a robot profile**: one `<robot>_config.yaml`.
 * **Install mode**: Native, Docker or Podman.
 * **Native**: base install of linorobot2 into the workspace, then optional laser and depth camera drivers with their udev rules.
 * **Docker / Podman**: build an image (hardware, gazebo, gazebo-cuda) with the chosen sensors, install host udev rules, and run a service (kasmvnc, bringup, slam, navigate, save-map, rviz, gazebo, dev).

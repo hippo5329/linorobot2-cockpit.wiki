@@ -38,7 +38,7 @@ flowchart TB
     env -->|read at boot| app
 ```
 
-The firmware's only remaining compile-time `#if`s are about the **silicon** (RP2040 vs ESP32)
+The firmware's only compile-time `#if`s are about the **silicon** (RP2040 vs ESP32)
 or the **ROS 2 distro's message ABI** — never about a particular robot.
 
 ## What this buys you

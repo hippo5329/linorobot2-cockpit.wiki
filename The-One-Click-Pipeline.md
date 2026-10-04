@@ -26,9 +26,8 @@ flowchart LR
 
 Before stage 1, a new run stops whatever stack the previous run left running (see
 [below](#after-it-finishes)), so two stacks never fight over one robot. It also refuses a
-config carrying values that would fail a run silently, with one line per fault: the
-pre-rename `use_fake_*` keys or `FAKE` sensors, an EKF publishing to a frame other than
-`base_link`, or gravity removed a second time. Replace such a config rather than patching it:
+config carrying values that would fail a run silently, with one line per fault: an EKF
+publishing to a frame other than `base_link`, or gravity removed a second time. Replace such a config rather than patching it:
 select a `bare_<board>` robot, or copy one from `config/reference/` over it and re-apply your
 own pins and kinematics. A `bare_<board>` config is regenerated from its rule on every run
 (`[0/6]`).
