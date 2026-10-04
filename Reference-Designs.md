@@ -1,50 +1,69 @@
 # Reference Designs
 
-> **Turnkey reference builds for commercial boards and reference robots: Yahboom ESP32-S3, Waveshare General Driver, Raspberry Pi Pico 2 Mecanum, the SparkFun XRP robot kit and the Maker's Pet mini.**
+Tested starting points for commercial boards and kits: every pin, motor constant, sensor and
+Nav2 limit filled in. Each ships as a robot config in `~/linorobot2-config/`: pick it in the web UI header's
+[[Robot selector|Web-UI-Layout#1-application-header]] (or pass `--robot <name>` to the pipeline), and the cockpit
+flashes the matching release image and writes the design's wiring into the
+[[env block|The-Env-Partition-and-Prebuilt-Images]].
 
-Linorobot2 Cockpit provides tested reference configurations with complete pin assignments, motor driver mappings, and validated sensor stacks.
+| Design | MCU | Motor driver | IMU | LiDAR | micro-ROS link | Firmware image | Config | On real hardware |
+|---|---|---|---|---|---|---|---|---|
+| [Yahboom YB-EET01 V2.0](#yahboom-esp32-s3-yb-eet01-v20) | [ESP32-S3](Home#supported-microcontrollers) | [AT8236](Pin-Matrix-and-Wiring#motor-driver-schemes) | [ICM-42670-P](Sensors-and-Maps#supported-sensors) | [LD19](Sensors-and-Maps#which-lidar) on MCU UART1 (the bundled MS200 is not supported) | USB serial (CP2102, `console: uart0`) or Wi-Fi | `esp32s3-<distro>` | `yb_eet01_config.yaml` | ✅ bench board, serial and Wi-Fi |
+| [Waveshare General Driver](#waveshare-general-driver-board-esp32) | [ESP32](Home#supported-microcontrollers) | [TB6612FNG](Pin-Matrix-and-Wiring#motor-driver-schemes), driven two-PWM | [QMI8658](Sensors-and-Maps#supported-sensors) + AK09918 mag | [LD19](Sensors-and-Maps#which-lidar) via `LIDAR_RXD` | USB serial (CP2102N, 1.5 Mbaud) or Wi-Fi | `esp32-<distro>` | `gendrv_config.yaml` | ✅ bench board, serial and Wi-Fi |
+| [Pico 2 Mecanum](#raspberry-pi-pico-2-mecanum-reference-robot-rp2350) | [Pico 2 (RP2350)](Home#supported-microcontrollers) | 4 × [AT8236](Pin-Matrix-and-Wiring#motor-driver-schemes) | [ICM-20948](Sensors-and-Maps#supported-sensors) (9-axis) | [LD19](Sensors-and-Maps#which-lidar) on the robot computer's USB | USB serial | `pico2-<distro>` | `pico2_mecanum_config.yaml` | ⬜ config builds; no robot yet |
+| [SparkFun XRP Kit](#sparkfun-xrp-robot-kit-rp2350b) | [XRP Controller (RP2350B)](Home#supported-microcontrollers) | [DRV8411A](Pin-Matrix-and-Wiring#motor-driver-schemes) | [LSM6DSOX](Sensors-and-Maps#supported-sensors) | [LD19](Sensors-and-Maps#which-lidar) on the robot computer's USB | USB serial | `pico2-<distro>` + XRP env | `xrp_config.yaml` | ⬜ build-verified; kit not yet run |
+| [Maker's Pet Mini](#makers-pet-mini-robot-kit-esp32) | [ESP32](Home#supported-microcontrollers) | [BDC-30P](Pin-Matrix-and-Wiring#motor-driver-schemes) | none | [LD14P](Sensors-and-Maps#which-lidar) on the MCU, over Wi-Fi | Wi-Fi (`udp4`) | `esp32-<distro>` + kit env | `makerspet_mini_config.yaml` | ⬜ vendor config; kit not yet run |
 
-> **In This Guide:** [Yahboom ESP32-S3 (YB-EET01)](#yahboom-esp32-s3-yb-eet01-v20) · [Waveshare General Driver Board](#waveshare-general-driver-board-esp32) · [Raspberry Pi Pico 2 Mecanum](#raspberry-pi-pico-2-mecanum-reference-robot-rp2350) · [SparkFun XRP Robot Kit](#sparkfun-xrp-robot-kit-rp2350b) · [Maker's Pet Mini Robot Kit](#makers-pet-mini-robot-kit-esp32) · [Component Recommendations (AT8236 & ICM-20948)](#component-recommendations-why-at8236--icm-20948) · [Virtual Simulation (Sim MCU)](#virtual-simulation-sim-mcu)
+`<distro>` is `jazzy` or `lyrical`. Every design also runs in
+[[simulation mode|Simulation-Mode-and-the-Bare-Module]] on its own board before anything is wired.
+For a board that is not listed, start from the [[bare module|Simulation-Mode-and-the-Bare-Module]] of its
+MCU and fill in the [[pin matrix|Pin-Matrix-and-Wiring]].
 
 ---
 
 ## Yahboom ESP32-S3 (YB-EET01 V2.0)
 
-The Yahboom microROS control board (`yb_eet01_config.yaml`) is an integrated mobile robot controller featuring an ESP32-S3 microcontroller, **AT8236** dual-channel H-bridge motor drivers, and an on-board IMU.
+The Yahboom microROS control board (`yb_eet01_config.yaml`) is an integrated mobile robot controller: an ESP32-S3,
+four **AT8236** dual-PWM H-bridge channels with encoders, and an on-board IMU. The reference is wired as 2WD on
+channels 1 (right) and 2 (left); channels 3 and 4 are listed at `-1`, so a 4WD variant is a copy and four pin edits.
+Its kinematics are the default-chassis placeholders: set the wheel size, track, rpm and encoder counts for the chassis
+the board is mounted on.
 
 ### Key Hardware Specifications
 
 | Component | Specification | Notes |
 |---|---|---|
-| **MCU** | ESP32-S3 (Xtensa Dual-Core 240 MHz) | Native USB CDC and CP2102 USB-to-UART bridge |
+| **MCU** | ESP32-S3 (Xtensa Dual-Core 240 MHz) | Its only USB is a CP2102 bridge on UART0, so the board is `/dev/ttyUSBn` and the config says `console: uart0` |
 | **Flash** | 4 MB Quad-SPI | 4 KB runtime `env` partition at top of flash |
-| **IMU** | TDK InvenSense ICM-42670-P | Address `0x68` (WHO_AM_I `0x67`), I2C bus at 400 kHz |
+| **IMU** | TDK InvenSense ICM-42670-P | Address `0x68` (WHO_AM_I `0x67`), I2C at 400 kHz. Yahboom's docs say QMI8658; the V2.0 board answers as an ICM-42670-P |
 | **Motor Drivers** | Onboard **AT8236** Dual H-Bridge | Dual-PWM complementary scheme; enable lines tied HIGH in hardware (`pwm: -1`) |
-| **LiDAR Port** | UART1 (`TX: 17, RX: 18`) | MS200 / LD19 connector |
-| **Console Port** | UART0 (`TX: 43, RX: 44`) | CP2102 bridge on `ttyUSBn` |
+| **LiDAR Port** | UART1 (`TX: 17, RX: 18`) | Sold with an MS200, which the LD-series driver does not speak; the config uses the simulated scan until an LD19 is attached |
 | **Battery Divider** | GPIO 3 (ADC1 Ch 2) | Factory 10 kΩ / 3.3 kΩ divider scaled for 2S Li-Po |
 
 ### Complete Pin Assignment Table
 
 | Function | GPIO | Inversion / Notes |
 |---|---|---|
-| **Motor 1 IN A / IN B** | 4 / 5 | Right wheel, `invert: true` |
+| **Motor 1 IN A / IN B** | 4 / 5 | Right wheel, `invert: false`. Yahboom's own firmware inverts it; check the direction on your chassis |
 | **Motor 2 IN A / IN B** | 15 / 16 | Left wheel |
 | **Motor 3 / Motor 4** | 9 / 10, 13 / 14 | 4WD / Mecanum only (`-1` on 2WD reference) |
 | **Encoder 1 A / B** | 6 / 7 | Right wheel quadrature encoder |
 | **Encoder 2 A / B** | 47 / 48 | Left wheel quadrature encoder |
 | **Encoder 3 / 4** | 11 / 12, 1 / 2 | 4WD / Mecanum only |
-| **I2C SDA / SCL** | 40 / 39 | Onboard IMU bus |
-| **Battery Sense (ADC)** | 3 | ADC1 Ch 2 |
-| **Status LED** | 45 | Strapping pin (warning emitted during validation) |
+| **I2C SDA / SCL** | 40 / 39 | Onboard IMU bus, 400 kHz |
+| **Battery Sense (ADC)** | 3 | ADC1 Ch 2; measure the divider before trusting the percentage |
+| **Status LED** | 45 | A strapping pin: the pin check's one warning on this board |
 | **USB Serial (UART0)** | 43 / 44 | CP2102 bridge (`console: uart0`) |
 | **LiDAR Port (UART1)** | 17 / 18 | Dedicated LiDAR header |
+| **KEY1 / BOOT / buzzer** | 42 / 0 / 46 | Not used by the base |
+| **Servos S1 / S2** | 8 / 21 | Not used by the base |
+| **Expansion I2C** | 35 / 36 | PSRAM pins on octal-PSRAM modules; the pin check says so if you use them |
 
 ---
 
 ## Waveshare General Driver Board (ESP32)
 
-The Waveshare General Driver Board (`gendrv_config.yaml`) is a popular robotics controller with an onboard ESP32 and high-speed USB bridge.
+The Waveshare General Driver Board (`gendrv_config.yaml`) is a popular robotics controller with an onboard ESP32, motor drivers, four I2C sensors and a high-speed USB bridge.
 
 ### Key Hardware Specifications
 
@@ -52,8 +71,10 @@ The Waveshare General Driver Board (`gendrv_config.yaml`) is a popular robotics 
 |---|---|---|
 | **MCU** | ESP32-WROOM-32 | Xtensa dual-core, Wi-Fi & Bluetooth |
 | **USB Bridge** | Silicon Labs CP2102N | Supports **1.5 Mbaud** high-speed serial micro-ROS |
-| **Motor Drivers** | Onboard Toshiba TB6612FNG | Two-PWM scheme with shared bridge enable (`PWMA/PWMB`) |
-| **LiDAR Port** | `LIDAR_RXD` pin | Wired to serial bridge for direct `/scan` reception |
+| **Motor Drivers** | Onboard Toshiba TB6612FNG | Driven the two-PWM way (`driver_type: BTS7960`); `PWMA`/`PWMB` are held high as the enable |
+| **Sensors** | QMI8658 IMU, AK09918 magnetometer, INA219 current, BMP280 | On the board's I2C bus |
+| **micro-ROS link** | USB serial at 1.5 Mbaud | The `esp32_wifi` variant runs the same board over Wi-Fi (`udp4`) |
+| **LiDAR Port** | `LIDAR_RXD` pin (GPIO 4) | In simulation mode the board sends its simulated LD19 out of this pin into a second USB-serial bridge, which the robot computer reads as `/dev/ttyUSB1` with the real LD19 driver. With nothing wired to that pin, set `lidar.comm_mode: topic` to send the scan over micro-ROS instead |
 
 ---
 
@@ -227,45 +248,12 @@ handles both when `lidar.model` is `ld14p`:
 
 ---
 
-## Component Recommendations: Why AT8236 & ICM-20948?
+## Choosing parts for your own build
 
-### 1. Motor Drivers: AT8236 vs TB6612 & L298N
-
-For new robot builds, **AT8236** is strongly recommended over older bipolar (L298N) and early DMOS (TB6612FNG) drivers:
-
-| Feature | AT8236 (Recommended) | TB6612FNG | L298N (Obsolete) |
-|---|---|---|---|
-| **H-Bridge Architecture** | Modern Low-$R_{DS(on)}$ Power MOSFET | Dual DMOS H-Bridge | Bipolar BJT Transistors |
-| **Internal Resistance / Drop** | **~0.28 Ω total** (<0.05 V drop) | ~0.50 Ω total (~0.3–0.5 V drop) | **1.5 V – 2.0 V** drop (massive loss) |
-| **Thermal Dissipation** | Runs cool at 2A without heatsink | Gets warm under load | Requires large aluminum heatsink |
-| **Control Scheme** | **2-PWM complementary** (`IN1/IN2`) | 3-pin (`PWMA + AIN1 + AIN2` + `STBY`) | 3-pin (`ENA + IN1 + IN2`) |
-| **Pin Efficiency (4WD)** | **8 GPIOs** (or 8 PWM + 1 shared enable) | **12 GPIOs** | **12 GPIOs** |
-| **Protection** | Built-in cycle current limit & OTP | Thermal shutdown only | None (burns easily on stall) |
-| **Typical Usage** | Yahboom YB-EET01, Pico 2 Mecanum | Waveshare General Driver Board | Legacy hobby kits |
-
-> [!TIP]
-> **Saving 4 GPIOs matters:** By switching from a 3-pin driver (TB6612/L298N) to the 2-PWM AT8236 scheme on a 4WD or mecanum robot, you save 4 full GPIO lines. On a microcontroller like the RP2350 or ESP32, those 4 saved lines allow wiring a 9-axis I2C IMU bus, a LiDAR UART, and an ultrasonic sensor without running out of pins.
-
-### 2. Inertial Measurement: ICM-20948 (9-DOF) vs MPU-6050 (6-DOF)
-
-For mobile robot localization, SLAM, and Nav2, **ICM-20948** is strongly recommended over 6-DOF units like the MPU-6050:
-
-| Capability | ICM-20948 (Recommended) | MPU-6050 / LSM6DSOX (6-DOF) |
-|---|---|---|
-| **Degrees of Freedom** | **9-DOF** (3-axis Accel + 3-axis Gyro + 3-axis Mag) | 6-DOF (3-axis Accel + 3-axis Gyro) |
-| **Magnetometer** | **Internal AK09916** on auxiliary bus | None |
-| **Yaw Drift Over Time** | **Zero accumulated drift** (anchored to Earth's magnetic field) | **Continuous unbounded drift** (integrates gyro bias) |
-| **EKF Fusion Mode** | Fuses absolute yaw (`imu0_config[5] = true`) | Velocity only (`imu0_config[11] = vyaw`) |
-| **Long-duration SLAM** | Maps retain precise orthogonality over hours | Maps visibly shear or warp as heading drifts |
-| **Onboard AHRS** | Firmware Madgwick fuses orientation into ENU `/imu/data` | Firmware fuses roll/pitch only; yaw is relative |
-
----
-
-## Virtual Simulation (Sim MCU)
-
-Looking for zero-hardware testing? The **Sim MCU** runs pure-software kinematics, sensor noise models, and room raycasting directly on the host CPU without any physical board or wiring.
-
-See [[Built-in Simulator & Simulation Mode|Built-in-Simulator]].
+- **Motor driver:** a two-PWM driver (AT8236, BTS7960, DRV8411A, BDC-30P) needs two pins per motor instead of three.
+  The comparison is in [[Pin Matrix & Wiring|Pin-Matrix-and-Wiring#motor-driver-schemes]].
+- **IMU:** a 9-axis IMU with a magnetometer (ICM-20948) holds its heading; a 6-axis one drifts in yaw.
+  See [[Sensors & Maps|Sensors-and-Maps#supported-sensors]].
 
 ---
 

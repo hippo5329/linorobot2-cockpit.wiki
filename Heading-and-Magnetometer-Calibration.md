@@ -20,7 +20,21 @@ You open the map view and the live scan sits at a visible angle to the walls the
 just finished mapping — and the angle grows the longer the run goes.
 
 That is the entire visible symptom. On 2026-09-23 it decomposed into **five independent
-defects**, any one of which produces it on its own.
+defects**, any one of which produces it on its own. All five are fixed:
+
+1. **The viewer drew in the wrong frame** — the robot at its `/odom` pose on a map published in
+   `map`. It now composes `map -> odom` from `/tf`.
+2. **The EKF was not told to use absolute yaw** — `imu0_config` index 5 was false in every
+   shipped config ([index 5](#absolute-yaw-is-index-5)).
+3. **The wheels did not contribute `vy`** ([why they should](#why-the-wheels-contribute-vy)).
+4. **The orientation filter's world frame was inherited rather than set** — a quarter turn on an
+   upstream default change. The board now fuses in [ENU, fixed in the firmware](#the-board-fuses-the-orientation-in-enu).
+5. **The simulated magnetometer was permanently uncalibrated** — worth 7.4° at rest
+   ([below](#the-simulated-robot-is-already-calibrated)).
+
+On a robot that still shows it, compare `ros2 topic echo /odom/unfiltered` with `/odom` at rest.
+A steady several-degree gap is the chain below; a gap only in the *drawing*, with the two topics
+agreeing, is the viewer.
 
 ---
 
@@ -29,7 +43,7 @@ defects**, any one of which produces it on its own.
 | Link | Where it is set | What it must be |
 |---|---|---|
 | The field is measured | firmware | `/imu/mag`, published whether the chip is real or simulated |
-| The hard iron is removed | `tuning.mag_bias` -> the `mag_bias` env key | see [calibration](#calibrating-the-magnetometer) below |
+| The hard iron is removed | `base_controller.imu_tuning.mag_bias` -> the `mag_bias` env key | see [calibration](#calibrating-the-magnetometer) below |
 | Field becomes an orientation | the board's own AHRS (`firmware/common/lib/imu/ahrs.h`) | on whenever a magnetometer is fitted *or* simulated; ENU, fixed in the firmware |
 | The EKF is told to believe it | `ekf.imu0_config` in your robot config | index **5** — absolute yaw — true |
 
@@ -51,9 +65,8 @@ Without a magnetometer the board fuses gyro and accel alone (6-DOF, such as MPU-
 integral, so the launcher clears `imu0_config[5]` and the EKF does not take that drift as
 absolute. A real robot may have no magnetometer; that is the path it takes.
 
-> [!TIP]
-> **Recommended Hardware: ICM-20948 (9-DOF)**  
-> To permanently eliminate yaw drift, we recommend 9-DOF IMUs like the **InvenSense ICM-20948** (featured on the [[Pico 2 Mecanum reference platform|Reference-Designs#raspberry-pi-pico-2-mecanum-reference-robot-rp2350]]). Its integrated AK09916 3-axis magnetometer allows the on-board AHRS to establish an absolute magnetic heading in the ENU world frame, which anchors EKF index 5 (`imu0_config[5] = true`).
+Which IMUs carry a magnetometer, and which one to pick, is in
+[[Sensors & Maps|Sensors-and-Maps#supported-sensors]].
 
 ### Absolute yaw is index 5
 
@@ -71,7 +84,8 @@ from the IMU and `vx, vy, vyaw` from the wheels, matching what the
 specifies.
 
 Two sources must not *both* claim absolute yaw — two headings that disagree make the
-filter split the difference. `linorobot2-config check` warns on both mistakes: an IMU
+filter split the difference. The firmware header generator (`gen_firmware_header.py`, which the
+cockpit's save and the one-click pipeline run) prints a `[config] warn:` line for both mistakes: an IMU
 fitted with index 5 false, and two sources each claiming yaw.
 
 ### Why the wheels contribute `vy`
@@ -109,12 +123,14 @@ It turns the robot in place, fits an ellipsoid to the field it sees, and prints 
 of that ellipsoid. Put the three numbers into your robot config:
 
 ```yaml
-tuning:
-  mag_bias: [6.0e-06, -4.0e-06, 2.5e-06]   # tesla, x y z
+base_controller:
+  imu_tuning:
+    mag_bias: [6.0e-06, -4.0e-06, 2.5e-06]   # tesla, x y z
 ```
 
-Three axes or nothing — a partial list is rejected rather than silently zeroing the axes
-it leaves out. Then write the env (`linorobot2-config write`, or the one-click pipeline).
+Three axes or nothing — a partial list is not written at all, rather than silently zeroing
+the axes it leaves out. Then write the env: **Save robot settings** and re-deploy in the cockpit,
+`scripts/flash_mcu.py --params <robot>_config.yaml --env-only`, or the one-click pipeline.
 No reflash is needed: `mag_bias` lives in the 4 KB env partition like every other robot
 setting.
 

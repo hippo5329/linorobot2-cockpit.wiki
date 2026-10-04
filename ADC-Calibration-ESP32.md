@@ -2,11 +2,13 @@
 
 > **The ESP32's ADC is not linear. Calibrating it turns a battery reading that can be off by a
 > few hundred millivolts into a trustworthy voltage — and makes features that depend on it, like
-> [live-voltage RPM scaling](Web-UI-Guide), worth enabling.**
+> tracking the speed ceiling against the live pack voltage (`rpm_track_voltage`, off by
+> default), worth enabling.**
 
-This is an **ESP32-only** feature. The RP2040 / RP2350 (Pico, Pico 2) and the ESP32-S3 have no
-usable on-chip DAC to drive the calibration sweep, so the cockpit hides the calibration panel
-on those boards.
+This is an **ESP32-only** feature (the ESP32-S2 also qualifies, though no cockpit board uses
+it). The RP2040 / RP2350 (Pico, Pico 2, XRP) and the ESP32-S3 have no on-chip DAC to drive the
+calibration sweep, so the cockpit hides the calibration panel on those boards and shows a note
+in its place.
 
 > **On a board with no DAC, selecting it is nearly silent.** `adc_calibrate` is compiled
 > into the image only where there is a hardware DAC — the classic ESP32 and the ESP32-S2.
@@ -18,9 +20,16 @@ on those boards.
 > ```
 >
 > Nobody is watching the serial port during a 4 KB env write, so what you see is a
-> successful write and a board running `base`. The cockpit greys the panel out and
+> successful write and a board running `base`. The cockpit hides the panel and
 > `flash_mcu.py` warns before writing. Either way, **the boot banner's `app=` is the only
 > proof a switch took** — a successful write is not.
+
+> **On a board with a simulated battery it is refused.** `adc_calibrate` measures the real
+> battery-sense pin, so a config with `use_sim_battery: true` has nothing for it to calibrate:
+> `flash_mcu.py` stops with `[TOOL REFUSED]` before writing anything, and a board whose env
+> selects it anyway boots `base` and says why on serial. Describe the real battery divider in
+> the config (`use_sim_battery: false`) first — see
+> [[building up from a bare board|Simulation-Mode-and-the-Bare-Module#building-up-from-a-bare-board]].
 
 ## What it does
 
@@ -49,7 +58,8 @@ jumper afterwards and reconnect the battery divider.
 
 ## Running it
 
-On the **Hardware Tests** tab, choose the ADC calibration action and start it. The cockpit
+On the **Hardware Tests** tab (tab 6), pick `adc_calibrate` and flash it, or press **Run
+Hardware Calibration** in the ESP32 ADC Calibration Studio card. The cockpit
 writes `app=adc_calibrate` to the env, the board reboots into the tool, sweeps, saves the LUT,
 and streams the `[ADC_JSON]` curve — which the cockpit draws as a chart (raw counts vs measured
 millivolts, with R², max deviation and the pins), the same visualisation the upstream config

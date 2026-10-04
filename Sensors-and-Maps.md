@@ -33,6 +33,21 @@ The on-board AHRS fuses gyro and accelerometer (and the magnetometer, when there
 microcontroller at 50 Hz, so `imu/data` arrives with an orientation. A BNO055 (0x28 / 0x29) is
 recognised on the bus and reported, but has no driver: the configured IMU is kept.
 
+### Which IMU: prefer one with a magnetometer
+
+For a robot that maps, prefer a **9-axis IMU with a magnetometer**, such as the **ICM-20948**
+(its AK09916 is read through the IMU), over a 6-axis part such as the MPU-6050. A 6-axis IMU plus
+a separate magnetometer from the table below does the same job.
+
+| | 9-axis, or 6-axis + magnetometer | 6-axis alone (MPU6050, QMI8658, LSM6DSOX, ICM42670) |
+|---|---|---|
+| Yaw in `imu/data` | anchored to the Earth's field (ENU) | the gyro's own integral: drifts with its bias, without bound |
+| What the EKF fuses from the IMU | absolute yaw (`imu0_config[5]`), yaw rate, `ax`, `ay` | yaw rate and `ax`, `ay`: bringup clears `imu0_config[5]` so the drift is not taken as a heading |
+| A long SLAM run | the heading holds | the heading error grows in `map -> odom`, seen as the live scan at an angle to the walls |
+
+A robot without one still drives and maps; nothing reports the drift. Calibrate a magnetometer
+before trusting it: [[Heading and Magnetometer Calibration|Heading-and-Magnetometer-Calibration]].
+
 ### Magnetometers: `sensors.mag`
 
 | `sensors.mag` | I2C address | notes |
@@ -46,8 +61,7 @@ recognised on the bus and reported, but has no driver: the configured IMU is kep
 | `SIM` | — | simulated field |
 | `NONE` | — | no `imu/mag`, and no absolute heading |
 
-A magnetometer is what anchors the heading; calibrate it before trusting it:
-[[Heading and Magnetometer Calibration|Heading-and-Magnetometer-Calibration]].
+A magnetometer is what anchors the heading: see [Which IMU](#which-imu-prefer-one-with-a-magnetometer).
 
 ### Other sensors
 
@@ -68,8 +82,8 @@ installed on the robot.
 
 | `lidar.model` | driver | settings from |
 |---|---|---|
-| `ld19`, `ld06`, `stl27l` | `ldlidar_stl_ros2` | the driver (this project's fork adds UDP and raw-topic input) |
-| `a1`, `a2` (= A2M8), `a2m7`, `a2m12`, `a3`, `c1`, `s1`, `s2`, `s3` | `sllidar_ros2` | the vendor launch file for that model: baud rate, scan mode |
+| `ld19`, `ld06`, `stl27l`, `ld14p` | `ldlidar_stl_ros2` | the driver (this project's fork adds UDP and raw-topic input; the LD14P gets its range-dependent angle correction and start command) |
+| `a1`, `a2` (= `a2m8`), `a2m7`, `a2m12`, `a3`, `c1`, `s1`, `s2`, `s3` | `sllidar_ros2` | the vendor launch file for that model: baud rate, scan mode |
 | `ydlidar`, `ydlidar_x4`, `ydlidar_x4_pro`, `ydlidar_g4`, `ydlidar_tmini`, … | `ydlidar_ros2_driver` | the vendor's `params/<Model>.yaml` |
 | `xv11` | `xv_11_driver` | the driver's defaults |
 | `none` | — | a depth camera makes `/scan`, or the robot runs without one |
@@ -77,8 +91,8 @@ installed on the robot.
 - `lidar.serial_port` is the device (default `/dev/ttyUSB1`).
 - `lidar.baudrate` overrides the model's rate.
 - A model not in the table **stops bringup** and names the valid ones.
-- The LD14 and LD14P need `ldlidar_sl_ros2`, which the image does not carry, so they are
-  refused by name.
+- The LD14 (without the P) is the SL family and needs `ldlidar_sl_ros2`, which the image does
+  not carry, so it is refused by name. The LD14P is supported (above).
 
 ## Masking the robot out of its own scan
 
@@ -141,8 +155,8 @@ geometry:
 - **ZED:** needs the ZED SDK and CUDA, built on the robot. Bringup tells you what is missing.
 - **Simulated camera** (`use_sim_depth: true`): a RealSense D435 in its 424×240 mode, raycasting
   the same simulated room as the simulated LiDAR, with a stereo camera's distance-squared
-  noise. On the Sim MCU the LiDAR is on by default. The Hardware tab can switch to the camera
-  alone, or run both.
+  noise. On the Sim MCU the LiDAR is on by default. The **Simulated Depth Camera** box on the
+  Sensors tab (tab 4) adds it; with the simulated LiDAR off, it alone makes `/scan`.
 
 ## Navigating on a saved map
 
@@ -162,10 +176,10 @@ pose at the map's origin. If the robot did not start there, set its pose with th
 ## Exploring a space you have never mapped
 
 Nav2 itself has no exploration: its SLAM tutorial maps by sending goals by hand. For a new space,
-several rooms included, use frontier exploration:
+several rooms included, the 1-Click run uses frontier exploration **by default**:
 
 ```bash
-python3 scripts/one_click_pipeline.py --controller pico2 --explore
+python3 scripts/one_click_pipeline.py --controller pico2   # explores; --no-explore drives the fixed goal instead
 ```
 
 `explore_lite` (m-explore-ros2, in the robot image) repeatedly sends Nav2 to the nearest edge

@@ -22,12 +22,17 @@ docker compose up -d
 docker compose logs | grep token        # prints http://<robot-computer>:8000/?token=... -- open that once
 ```
 
-The first start downloads about 1.2 GB of images (a minute or so) and creates
-`~/linorobot2-config/` with the reference robot configs, turning it into a git repository —
-**that directory is yours** to edit and commit.
+The first start pulls the robot image from Docker Hub (several GB, so give it time on a slow
+link or an SD card) and creates `~/linorobot2-config/` with the reference robot configs,
+turning it into a git repository — **that directory is yours** to edit and commit. Set
+`COCKPIT_CONFIG_DIR` in the environment or a `.env` file to put it elsewhere, and `ROS_DISTRO`
+to `lyrical` for the Lyrical image (Jazzy is the default).
 
 `install_docker.sh` installs Docker Engine (rootless) **only** when the machine has neither
-Docker nor Podman, and never replaces one you already have.
+Docker nor Podman, and never replaces one you already have. It uses Docker's own apt repository
+(`docker-ce` plus `docker-ce-rootless-extras`), not Ubuntu's `docker.io`, which cannot run
+rootless. Run it as your normal user, not as root. With Podman, use `podman compose` or
+`podman-compose`.
 
 ## The access token
 
@@ -37,8 +42,10 @@ The cockpit can flash firmware and start motors, so every write needs a per-inst
   link; the browser stores the token and strips it from the address bar, so later visits are
   plain `http://<robot-computer>:8000`.
 - If you open the plain address on a fresh browser, a banner asks for the token. Find it in
-  `docker compose logs` or in `~/linorobot2-config/.cockpit_token`.
-- `COCKPIT_AUTH=off` in the environment turns the check off on a network you trust.
+  `docker compose logs` or in `~/linorobot2-config/.cockpit_token` (generated on first start,
+  mode 0600).
+- `COCKPIT_TOKEN=…` in the environment or `.env` chooses the token yourself.
+- `COCKPIT_AUTH=off` turns the check off on a network you trust.
 
 > [!WARNING]
 > Don't paste the `?token=…` link into a chat or an issue — it is the key to your robot
@@ -51,11 +58,26 @@ writes into `~/linorobot2-config/`:
 
 - **Rootless Docker / Podman** — the container's root maps to your user, so files it writes
   are yours. This is what `install_docker.sh` sets up.
-- **Rootful Docker** (including Ubuntu's `docker.io` package, which cannot run rootless) —
-  the container runs as real root; the entrypoint detects this and drops privileges to match
-  the owner of the mounted config directory, so ownership still comes out right.
+- **Rootful Docker** (including Ubuntu's `docker.io` package, which has no rootless support) —
+  the container starts as real root; the entrypoint drops privileges to your user, so ownership
+  still comes out right.
 
-You do not have to choose; both are handled. The full engineering details and UID/GID mapping explanation are in [[Technical Details & Developer Guide|Technical-Details#9-docker-platform-engineering--permissions]].
+You do not have to choose; both are handled, with nothing to set. How the entrypoint
+(`docker/entrypoint.sh`) works it out:
+
+- **Whose files.** `docker-compose.yml` mounts itself read-only at `/run/host-anchor`. That file
+  belongs to whoever cloned the repo, so one `stat` gives your uid and gid (its content is
+  never read).
+- **Rootless or rootful.** Under rootless the anchor shows up owned by container uid 0 (that is
+  what the rootless mapping does), so the entrypoint stays root, which *is* you. Under rootful
+  it shows your real uid, so the entrypoint creates a matching user, gives it a writable
+  `HOME`, hands it the directories the stack writes into (never the whole checkout) and runs
+  the cockpit as that user.
+- **Serial ports.** `SERIAL_GID` (default 20, `dialout`) aligns the container's dialout group
+  with the host's, so the unprivileged user can still open `/dev/ttyACM*` and `/dev/ttyUSB*`.
+
+Overrides, for when the detection is wrong: `COCKPIT_UID` / `COCKPIT_GID` (not `UID`/`GID`,
+which compose cannot see), and `COCKPIT_DROP_PRIVS=always|never`.
 
 ## Raspberry Pi 5 and other arm64 computers
 

@@ -56,7 +56,7 @@ Linorobot2 Cockpit splits responsibilities strictly between the **Robot Computer
 │ • 4 KB NUL-delimited `env` flash partition (runtime configuration)    │
 │ • 50 Hz closed-loop PID motor control & kinematics (2WD/4WD/Mecanum)   │
 │ • Sensor drivers (IMU, Magnetometer, Barometer, INA219 / ADC battery)  │
-│ • Autonomous hardware hazard safety stop (HC-SR04 below ROS)           │
+│ • Optional forward hazard stop (HC-SR04, below ROS)                    │
 │ • Diagnostic applications selectable via env without recompilation     │
 └────────────────────────────────────────────────────────────────────────┘
 ```
@@ -64,53 +64,19 @@ Linorobot2 Cockpit splits responsibilities strictly between the **Robot Computer
 ### The Dual Runtime Separation
 - **Microcontroller Firmware (`firmware/`)**: Responsible only for deterministic hardware timing. Subscribes to `/cmd_vel`, computes wheel kinematics with PID, reads encoders, queries IMU/compass over I2C, and publishes `/odom/unfiltered`, `/imu/data`, `/battery`, and optional `/sonar`.
 - **Robot Computer**: Runs the ROS 2 computation graph: `robot_localization` fuses odometry and IMU into `/odom`, `robot_state_publisher` broadcasts the TF tree generated from the robot's configuration, `slam_toolbox` generates the 2D occupancy grid, and Nav2 plans paths.
-- **Sim MCU (`firmware/host/`)**: Compiles the identical C++ firmware source (`main.cpp`, motor models, sensor factories) natively for the robot computer. It links against a hardware abstraction shim, talks micro-ROS over UDP to `micro_ros_agent`, and streams virtual LD19 scan packets to the LiDAR driver.
+- **Sim MCU (`firmware/host/`)**: Compiles the identical C++ firmware source (`main.cpp`, motor models, sensor factories) natively for the robot computer (`firmware/host/app`, run by `scripts/host_firmware.py`; built into the robot image as the `hostfw` stage). It links against a hardware abstraction shim, is a micro-ROS UDP4 client of `micro_ros_agent`, and its LD19 emulator streams scan packets to the LiDAR driver. `sim_base:=true` (or a checkout without the host build) runs `scripts/sim_base_node.py` instead: an rclpy stand-in with no micro-ROS, kept as a CI instrument. User-facing description: [[Simulation Mode|Simulation-Mode-and-the-Bare-Module#the-whole-stack-with-no-board-at-all-the-sim-mcu]].
 
 ---
 
 ## 2. Advanced CLI Reference
 
-While the browser UI provides a 1-click experience, all operations can be driven directly via command-line tools on the host or inside containers.
-
-### One-Click Headless Pipeline (`scripts/one_click_pipeline.py`)
-
-The pipeline automates: process teardown, firmware probe and auto-flash, configuration block writing, micro-ROS agent startup, ROS 2 bringup, topic validation, drive qualification suite, obstacle navigation verification, and map saving.
-
-```bash
-# Standard run with RP2350 Pico 2 on Jazzy
-python3 scripts/one_click_pipeline.py --controller pico2 --distro jazzy
-
-# Headless exploration run using explore_lite (autonomous multi-room mapping)
-python3 scripts/one_click_pipeline.py --controller pico2 --explore --explore-timeout 600
-
-# Navigate against a previously saved map (disables SLAM, launches map_server + AMCL)
-python3 scripts/one_click_pipeline.py --controller pico2 --map ~/maps/warehouse.yaml
-
-# Run on Waveshare General Driver with Wi-Fi micro-ROS transport without Nav2
-python3 scripts/one_click_pipeline.py --controller gendrv --firmware prebuilt --no-nav2
-
-# Enforce physical hardware presence (fails immediately if running under Sim MCU)
-python3 scripts/one_click_pipeline.py --controller pico2 --require-board
-```
-
-### Key CLI Pipeline Arguments
-
-| Argument | Type | Default | Description |
-|---|---|---|---|
-| `--controller` | string | `pico2` | Base controller target (`pico2`, `pico`, `esp32`, `esp32s3`, `gendrv`, `yb_eet01`, `sim`) |
-| `--distro` | string | `jazzy` | ROS 2 distribution (`jazzy` or `lyrical`) |
-| `--firmware` | string | `prebuilt` | Firmware strategy: `prebuilt` (fetch GitHub release), `build` (local compile), `skip` |
-| `--explore` | flag | `false` | Enable autonomous frontier exploration (`explore_lite`) |
-| `--map` | path | `None` | Path to saved map YAML for static localization navigation |
-| `--no-nav2` | flag | `false` | Launch bringup and SLAM only, skipping Nav2 |
-| `--round-trips` | int | `4` | Number of obstacle-avoidance round-trips for Nav2 qualification |
-| `--params` | path | auto | Explicit path to robot configuration YAML |
+The 1-Click pipeline (`scripts/one_click_pipeline.py`) — its stages, every flag and its logs — is documented in [[The One-Click Pipeline|The-One-Click-Pipeline#running-it-from-a-shell]]. The lower-level tools it drives can be run by hand:
 
 ### Manual Firmware Flash & Probe
 
 ```bash
 # Probe board firmware identity, build timestamp, and env partition status
-python3 scripts/mcu_probe.py --port /dev/ttyACM0
+python3 scripts/mcu_probe.py --env pico2 --port /dev/ttyACM0
 
 # Fetch prebuilt release candidate image
 python3 scripts/fetch_prebuilt.py pico2-jazzy
@@ -152,16 +118,17 @@ base_controller:
   pins:
     motor1: {pwm: 2, in_a: 3, in_b: 4}
     motor2: {pwm: 5, in_a: 6, in_b: 7}
-    encoder1: {a: 8, b: 9}
-    encoder2: {a: 10, b: 11}
+    encoder1: {pin_a: 8, pin_b: 9}
+    encoder2: {pin_a: 10, pin_b: 11}
     battery: {pin: 26, r1: 10000, r2: 1000, min_v: 10.5, max_v: 12.6, capacity_ah: 3.0}
     sonar: {trigger: 14, echo: 15}
+  safety_stop: {enabled: false, range_m: 0.25}   # firmware forward hazard stop (default off)
 kinematics:
-  base_type: 2wd                 # 2wd | 4wd | mecanum | omni
+  base_type: 2wd                 # 2wd | 4wd (= skid, skid_steer) | mecanum
   wheel_diameter: 0.065
   lr_wheels_distance: 0.150
   max_rpm: 330
-  auto_nav2_limits: true         # Automatically tunes Nav2 velocity ceilings from physics
+  auto_nav2_limits: true         # default; derive the Nav2 limits from the motor model
 geometry:
   body: {length: 0.20, width: 0.15, height: 0.05, mass: 1.5}
   wheel: {width: 0.026, mass: 0.1, z: 0.0}
@@ -172,12 +139,7 @@ geometry:
 
 ### The 4 KB `env` Flash Partition
 
-Parameters are serialized into a binary flash partition located at a fixed offset:
-- **RP2040 / RP2350**: Last 4 KB sector of external flash (offset `0x1FF000` on 2 MB flash).
-- **ESP32**: Dedicated NVS/custom partition named `env` at `0x3F0000`.
-
-The binary format is NUL-terminated key-value strings (`key=value\0`) terminated by a double NUL (`\0\0`) and verified with a 32-bit CRC.
-Any change in the Web UI or YAML rewrites only this 4 KB block. The firmware does not need to be recompiled or reflashed when changing motor pins, PID coefficients, sensor choices, or Wi-Fi credentials.
+`scripts/mcu_env.py` serialises the config into a 4 KB U-Boot-style environment block (CRC32, then `key=value\0…\0\0`) in the last sector of flash, so a config change rewrites only that block. Layout, per-board offsets and what it buys: [[The Env Partition & Prebuilt Images|The-Env-Partition-and-Prebuilt-Images#the-env-partition]].
 
 ### URDF Auto-Generation
 
@@ -192,13 +154,7 @@ At every bringup, `scripts/gen_robot_description.py` evaluates the `kinematics:`
 
 ### Board Profiles & Compilation Environments
 
-| Silicon | PlatformIO Env | Released Profiles | Clock | Native Features |
-|---|---|---|---|---|
-| **RP2350** | `pico2w` | `pico2-jazzy`, `pico2-lyrical` | 150 MHz | Dual Cortex-M33, hardware floating point, hardware unique silicon UID. Runs a Pico 2, a Pico 2 W and the RP2350B SparkFun XRP |
-| **RP2040** | `picow` | `pico-jazzy`, `pico-lyrical` | 133 MHz | Dual Cortex-M0+, flash unique ID |
-| **ESP32** | `esp32` | `esp32-jazzy`, `esp32-lyrical` | 240 MHz | Dual Xtensa LX6, Wi-Fi 802.11 b/g/n, hardware eFuse MAC UID |
-| **ESP32-S3** | `esp32s3` | `esp32s3-jazzy`, `esp32s3-lyrical` | 240 MHz | Dual Xtensa LX7, native USB-JTAG CDC |
-| **Host** | `hostfw` | built into robot image | Host CPU | Sim MCU native micro-ROS UDP4 client |
+The supported boards and their release images are listed in [[Home|Home#supported-microcontrollers]]. Two build facts are not: the RP2 release images are built from the W envs (`picow`, `pico2w`) and published as `pico-<distro>` and `pico2-<distro>` (`fetch_prebuilt.py` maps the env names onto those assets), and the Sim MCU is the `hostfw` stage of the robot image's Dockerfile, so it ships inside the image rather than as a release archive.
 
 ### Silicon Quirks & Traps
 1. **RP2350 / RP2040 W Variants & LED Pin 64**:
@@ -206,11 +162,11 @@ At every bringup, `scripts/gen_robot_description.py` evaluates the `kinematics:`
 2. **Wi-Fi on RP2 Boards Carries Syslog and OTA, Not micro-ROS**:
    The CYW43439 is attached over a single-bit SPI link, which cannot carry the 50 Hz micro-ROS stream. On every RP2 board micro-ROS runs over USB serial; the radio, when `wifi.enabled` is on, sends syslog to the robot computer and accepts OTA updates (port 3232). Wi-Fi micro-ROS (`udp4`) is an ESP32 transport.
 3. **ESP32 UART Bandwidth Bottleneck**:
-   At 921,600 baud, streaming raw 360° LD19 LiDAR data over UART alongside micro-ROS odometry and IMU saturates the bus, dropping the control loop from 50 Hz to ~33 Hz with high jitter. For real LiDAR data on ESP32, either use 1.5 Mbaud (via CP2102N on GenDrv), stream over Wi-Fi (`udp4`), or connect the LiDAR directly to the robot computer USB.
+   Carrying the scan over micro-ROS (`raw_scan`, the `topic` sink) at 921,600 baud alongside the 50 Hz odometry and IMU drops every topic on an ESP32 to 40–45 Hz (about 33 Hz on a GenDrv that also reads four I2C sensors). An RP2 holds 50 Hz with `/raw_scan` at 85–100 Hz on the same setting. So a bare ESP32's scan defaults to a UART (`serial`: LIDAR_RXD to a USB bridge) or the radio (`udp`), or the LiDAR goes on the robot computer's own USB port, as on the Pico 2 mecanum reference (`gen_bare_config._bare_comm_mode`).
 4. **One RP2350 Image for the A and B Packages**:
-   The `pico2w` image is built with the RP2350B's 48-GPIO numbering, so it also runs an RP2350B board such as the SparkFun XRP. What differs by package is decided at run time: the battery ADC channel follows the chip's package bit (GP26–29 on a Pico 2, GP40–47 on the RP2350B), `Wire` runs on whichever I2C controller owns the configured SDA/SCL pair, and the radio's pins come from the env key `cyw43_pins` when a board wires them differently from a Pico 2 W.
+   The `pico2w` image also runs an RP2350B board such as the SparkFun XRP; what differs by package is decided at run time. Details: [[Reference Designs|Reference-Designs#firmware-the-pico-2-w-image-with-an-xrp-env-block]].
 5. **Firmware Hazard Safety Stop**:
-   When real HC-SR04 sonar pins are defined (`sonar.trigger` and `sonar.echo`), the firmware control loop enforces an autonomous forward emergency brake at 50 Hz. If an obstacle is detected within `safety_stop.range_m` (default 0.25 m), forward linear velocity is zeroed immediately in firmware, preventing collisions even if the robot computer wedged or ROS 2 disconnected. Reverse and rotational commands remain permitted to allow clearing the obstacle.
+   Off by default. When `base_controller.safety_stop.enabled` is true and real HC-SR04 sonar pins are wired (`sonar.trigger` and `sonar.echo`; a simulated range never brakes), the firmware control loop enforces a forward emergency brake every control cycle. If an obstacle is detected within `safety_stop.range_m` (default 0.25 m), forward linear velocity is zeroed immediately in firmware, preventing collisions even if the robot computer wedged or ROS 2 disconnected. Reverse and rotational commands remain permitted to allow clearing the obstacle.
 
 ---
 
@@ -220,8 +176,7 @@ The flashing subsystem in `scripts/flash_mcu.py` wraps `picotool` and `esptool.p
 
 ### 1200-Baud BOOTSEL Touch (RP2)
 To reflash an RP2040 or RP2350 without requiring physical access to the BOOTSEL button, `flash_mcu.py` opens the serial port at 1200 baud and asserts DTR=0.
-- The firmware CDC layer detects this condition and invokes `rom_reset_usb_boot()`.
-- **Trap Fixed in Fork**: Upstream `arduino-pico` had a race condition on RP2350 where core1 activity during the 1200-baud touch caused a watchdog hang. This was resolved in our fork [`hippo5329/arduino-pico`](https://github.com/hippo5329/arduino-pico) (branch `fix/rp2350-bootsel-touch-hang`).
+- The firmware CDC layer detects this condition and invokes `rom_reset_usb_boot()`. On the RP2350 this needs the arduino-pico fork listed in [§11](#11-maintainer-forks--upstream-divergences).
 
 ### Container USB Passthrough & Device Nodes
 Inside Incus/Docker containers:
@@ -242,39 +197,47 @@ Linorobot2 Cockpit runs Nav2 in a single composed container to minimize inter-pr
 
 ### SLAM & Sensor Fusion Architecture
 - **`robot_localization` (EKF)**: Fuses wheel odometry (`/odom/unfiltered`) and IMU orientation/rates (`/imu/data`) on frame `base_link`, publishing continuous `/odom` and the `odom -> base_link` transform.
-- **Why a Magnetometer is Crucial**: Wheel odometry and gyro rates integrate velocity over time; without an absolute global reference, orientation error accumulates monotonically into `map -> odom`. Calibrating an on-board magnetometer anchors yaw and prevents SLAM map skew.
-- **LiDAR Spatial Occlusion Masking (`laser_filters`)**:
-  When robot chassis pillars or masts obstruct parts of the LiDAR sweep, `base_controller.lidar.mask` filters out those angular sectors or Cartesian bounding boxes, replacing invalid readings with NaN (never `range_max`, which would artificially clear costmap obstacles behind the pillar).
-- **Depth Camera Conversion**:
-  `depthimage_to_laserscan` projects depth camera center rows into a 2D scan (`camera/scan`), integrated into Nav2 costmaps as an obstacle layer.
+- **Heading and the magnetometer**: [[Heading & Magnetometer Calibration|Heading-and-Magnetometer-Calibration#the-chain-link-by-link]].
+- **Masking the robot out of its own scan** (`base_controller.lidar.mask`, `laser_filters`): [[Sensors and Maps|Sensors-and-Maps#masking-the-robot-out-of-its-own-scan]].
+- **Depth camera to scan** (`depthimage_to_laserscan`): [[Sensors and Maps|Sensors-and-Maps#depth-camera]].
 
 ---
 
 ## 7. Drivetrain Simulation Physics Model
 
-The firmware wheel simulator (`use_sim_wheel`) and host CLI simulator (`scripts/drivetrain_report.py`) implement a high-fidelity electromechanical model of brushed DC gear motors:
+The firmware wheel simulator (`use_sim_wheel`, `firmware/common/lib/encoder/sim_wheel.h`) models each wheel as a brushed DC gear motor driving a share of the robot's mass. `scripts/drivetrain_report.py` uses the same model, parsing its constants from that header rather than copying them. The `base_controller.simulation` keys named below override the model's defaults per robot, through the env.
 
 ### Physics Equations
 
-**1. Motor Torque**:
-```math
-\tau_{\text{motor}} = \tau_{\text{stall}} \cdot \left(1 - \frac{\omega_{\text{motor}}}{\omega_{\text{no-load}}}\right)
-```
+The model works in wheel RPM. `MOTOR_MAX_RPM` is the output speed, so the gear ratio is already folded in.
 
-**2. Drive Force**:
+**1. No-load speed** — the speed the commanded duty would settle at, derated by the supply:
 ```math
-F_{\text{drive}} = \frac{\tau_{\text{motor}} \cdot G \cdot \eta - \tau_{\text{drag}}}{r_{\text{wheel}}}
+\omega_{\text{nl}} = d \cdot \omega_{\max} \cdot \min\!\left(1, \frac{V_{\text{power}}}{V_{\text{motor}}}\right) \cdot s_{\text{bus}}
 ```
-Where $G$ is gear ratio, $\eta$ is gearbox mechanical efficiency (70–80%), $\tau_{\text{drag}}$ is viscous friction, and $r_{\text{wheel}}$ is wheel radius.
+where $d$ is the PWM duty (treated as zero below the 4 % stall band), $V_{\text{power}}/V_{\text{motor}}$ is the pack's voltage over the motor's rated voltage (a pack above the rating does not make it faster), and $s_{\text{bus}}$ is the bus-voltage scale from battery sag and driver losses (term 3).
 
-**3. Battery Voltage Sag**:
+**2. Wheel acceleration** (explicit Euler, sub-stepped so a long loop interval cannot outrun the model):
 ```math
-V_{\text{actual}}(t) = V_{\text{nominal}} - I_{\text{total}}(t) \cdot R_{\text{internal}}
+\frac{d\omega}{dt} = k_{I}\,\eta\,\frac{\omega_{\text{nl}} - \omega}{\tau_{\text{eff}}} \;-\; k_{v}\,\omega \;-\; c\,\operatorname{sgn}(\omega),
+\qquad \tau_{\text{eff}} = \tau_{0}\,\frac{m}{m_{\text{ref}}}
 ```
-Battery sag lags motor current demands, causing realistic acceleration drop under sustained loads.
+- $\eta$ — gearbox efficiency (`gear_efficiency`, default 0.75).
+- $k_v$ — viscous friction, a fraction of the present RPM per second (0.06).
+- $c$ — the gear train's **constant (Coulomb) drag**, `gear_drag_rpm` (default 12 RPM/s): it does not scale with speed, it only acts while the wheel turns, and it can stop a wheel but never reverse it.
+- $\tau_0$ = 150 ms at $m_{\text{ref}}$ = 3.5 kg, scaled by `robot_mass`.
+- $k_I \le 1$ — the driver's current limit (`driver_current_limit`), which caps torque, not the target speed.
+
+The result is clamped to ±900 RPM/s (traction/current) and to the no-load ceiling, and the reported RPM carries white noise (`wheel_noise_rpm`).
+
+**3. Battery sag and driver losses** — one pack shared by all four wheels; this is the only coupling between them:
+```math
+s_{\text{bus}} = \frac{1 - \text{drop}}{1 + \text{sag}\cdot \bar{I}_{\text{lag}} + R_{\text{drv}}\,\bar{I}}
+```
+$\bar{I}$ is the mean current demand of the four wheels as a fraction of stall current (proportional to $\omega_{\text{nl}} - \omega$, like the torque). The pack term sees it through a first-order lag (`battery_sag_tau_ms`, default 400 ms), so a held load sags deeper than a brief one; the driver's resistance (`driver_resistance`) follows the current instantly, and `driver_drop` is a fixed floor. `battery_sag: 0.25` means a 20 % sag at four-wheel stall.
 
 ### Automated Nav2 Limits Tuning
-Running `scripts/drivetrain_report.py --params <config.yaml>` computes the achievable linear velocity and rotational ceilings under maximum vehicle mass and voltage sag. When `kinematics.auto_nav2_limits: true`, the configuration editor automatically sizes Nav2 speed limits with safety margins.
+The Nav2 velocity and acceleration limits are derived from this model (on by default; `kinematics.auto_nav2_limits: false` hands them back to you) and re-derived whenever the robot's config is saved from the web UI. The fractions used and how to read the report: [[Simulation Mode|Simulation-Mode-and-the-Bare-Module#ask-what-the-motors-can-do-without-flashing-anything]].
 
 ---
 
@@ -296,19 +259,13 @@ Running `scripts/drivetrain_report.py --params <config.yaml>` computes the achie
 - `cmd_vel_unstamped`: Auxiliary teleop topic accepted when running under Lyrical.
 
 ### Multi-Robot Namespacing
-Setting `base_controller.topic_prefix: robot1` relocates all firmware publishers and subscribers under `/robot1/*` and prefixes TF frame names (`robot1/base_link`, `robot1/odom`), allowing multiple robots to operate on a shared DDS domain without collision.
+`base_controller.topic_prefix` moves a robot's topics under `/<prefix>/` and prefixes its frame names: [[Multi-Robot Namespacing|Multi-Robot-Namespacing#how-it-works]].
 
 ---
 
 ## 9. Docker, Platform Engineering & Permissions
 
-### Container Engine Support
-- **Podman**: Runs rootless by default with full user namespace isolation. Recommended for Fedora and RHEL.
-- **Docker Engine (CE)**: Recommended for Raspberry Pi OS, Debian, and Ubuntu.
-- **Ubuntu `docker.io` Trap**: The standard Ubuntu `docker.io` apt package lacks rootless helper utilities (`dockerd-rootless-setuptool.sh`). `scripts/install_docker.sh` installs official Docker CE packages to ensure non-root operation.
-
-### Volume Ownership & Permissions
-To prevent root-owned maps and logs when running under rootful Docker, the container entrypoint inspects the ownership of the mounted checkout and maps internal user IDs via `COCKPIT_UID` and `COCKPIT_GID`.
+Engines, `install_docker.sh`, rootless vs rootful and how the entrypoint maps file ownership: [[Installation & Docker|Installation-and-Docker#rootless-vs-rootful]].
 
 ---
 

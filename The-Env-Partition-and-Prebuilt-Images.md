@@ -18,8 +18,15 @@ recompile. A "prebuilt" image that still needs a toolchain is no prebuilt image 
 
 So nothing about a robot is compiled in. Pins, sensors, transport, baud, the simulated-sensor
 flags, the LiDAR sink, the sonar, the motor brake mode, the topic prefix — all of it lives in
-a **4 KB `env` partition** at the top of flash, in a U-Boot-style NUL-separated block with a
-CRC32. The application image reads it at boot.
+a **4 KB `env` partition** in the last sector of flash, in a U-Boot environment layout: a
+little-endian CRC32, then `key=value\0key=value\0…\0\0`, zero-padded to 4 KB. The
+application image reads it at boot.
+
+| Board | env offset | Notes |
+|---|---|---|
+| ESP32, ESP32-S3 | `0x3FF000` | the `env` row of `firmware/common/partitions_lino.csv` (4 MB layout); the firmware finds it by name |
+| RP2040 (Pico, Pico W) | `0x1FF000` (XIP `0x101FF000`) | last sector of 2 MB, the sector arduino-pico reserves above the sketch |
+| RP2350 (Pico 2, Pico 2 W, XRP) | `0x3FF000` (XIP `0x103FF000`) | last sector of 4 MB; the XRP runs the Pico 2 W image, so its env goes to the same place |
 
 ```mermaid
 flowchart TB
@@ -37,10 +44,11 @@ or the **ROS 2 distro's message ABI** — never about a particular robot.
 ## What this buys you
 
 - **Re-keying a robot is a 4 KB write.** Change a pin or the Wi-Fi and the cockpit writes just
-  the env; the application is not rebuilt, restaged or even rewritten. On ESP32 there is no
-  reflash at all.
+  the env; the application is not rebuilt, restaged or even rewritten. On an RP2 board the
+  write still goes through the 1200-baud touch into BOOTSEL (every RP2 flash write does); on
+  an ESP32 it costs nothing more than the 4 KB.
 - **Reflashing the app never disturbs your keys.** The app slot and the env slot are separate
-  regions.
+  regions; only a full-chip erase clears the env.
 - **The board says what it runs, and which board it is.** Every boot prints its application,
   distro, build date, git revision and an identity for the board itself:
   ```
@@ -62,8 +70,8 @@ or the **ROS 2 distro's message ABI** — never about a particular robot.
   to the detected MCU — different words, on purpose.
 - **A swiss-army image.** The one image carries the base firmware *and* every diagnostic tool
   ([[ADC Calibration|ADC-Calibration-ESP32]], sensor/motor tests, I2C scan). The `app` env key
-  chooses which boots — switching tools is an env write, no rebuild. See
-  [[Hardware Tests|Web-UI-Guide]].
+  chooses which boots — switching tools is an env write, no rebuild. The tools run on real
+  hardware only; see [[Hardware Tests|Web-UI-Layout#tab-6-hardware-tests-tab-hw-tests--flash-free-hardware-diagnostics]].
 
 ## Prebuilt images
 

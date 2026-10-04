@@ -1,35 +1,35 @@
 # Web UI Layout & Interface Architecture
 
-> **Complete structural map of the Linorobot2 Cockpit web supervisor interface.**  
-> Access the interface at **`http://<robot-computer>:8000`** in any web browser.
+> **The reference map of the Linorobot2 Cockpit web interface: header, banners, every tab, the tools and the output dock.**  
+> Open it at **`http://<robot-computer>:8000`**. For a guided first run, see the [[beginner walkthrough|Web-UI-Guide#quick-start-web-ui-walkthrough-beginners]].
 
 ```mermaid
 flowchart TD
     subgraph AppLayout["Linorobot2 Cockpit Web Interface Layout"]
         Header["1. Application Header (Brand, Version, Robot Selector, Git Branch, 1-Click Button, Status Chips, Settings)"]
-        Banners["2. Global Banners (MCU Silicon Mismatch Warning & No-Board Amber Notification)"]
+        Banners["2. Global Banners (Board Mismatch Warning & No-Board Notice)"]
         NavTabs["3. Workflow & Tool Navigation Bar (Tabs 1–11 + 4 Tool Tabs)"]
         
         subgraph MainContent["4. Main Workspace (Active Tab Pane)"]
             direction LR
-            W1["1. MCU & Sim<br/>(Software Config)"]
-            W2["2. Base<br/>(Mechanical & HUD)"]
-            W3["3. Drive & Motors<br/>(H-Bridge & Inv)"]
-            W4["4. Sensors<br/>(I2C Probe & LiDAR)"]
+            W1["1. MCU & Sim<br/>(Controller & Presets)"]
+            W2["2. Base<br/>(Chassis & Physics HUD)"]
+            W3["3. Drive & Motors<br/>(H-Bridge & Inversion)"]
+            W4["4. Sensors<br/>(I2C Probe, LiDAR, Battery)"]
             W5["5. Pin Matrix<br/>(GPIO Validation)"]
-            W6["6. HW Tests<br/>(Diag & Console)"]
-            W7["7. LiDAR / Scan<br/>(Polar Radar)"]
-            W8["8. Bringup<br/>(ROS 2 & Rates)"]
-            W9["9. Teleop<br/>(Virtual Joystick)"]
-            W10["10. SLAM & Nav<br/>(Map & Nav2)"]
+            W6["6. Hardware Tests<br/>(Tools & Serial Monitor)"]
+            W7["7. LiDAR / Scan<br/>(Laser Driver & Viewer)"]
+            W8["8. Bringup<br/>(ROS 2 & Health Check)"]
+            W9["9. Teleop<br/>(Virtual Gamepad)"]
+            W10["10. SLAM & Nav<br/>(RViz, SLAM, Nav2, Tuning)"]
             W11["11. Operations<br/>(1-Click Pipeline)"]
             T1["Map Viewer<br/>(Rosbridge 2D)"]
             T2["Secrets<br/>(Wi-Fi Credentials)"]
-            T3["Config Studio<br/>(YAML / URDF)"]
-            T4["Install<br/>(Docker / Udev)"]
+            T3["Config Studio<br/>(YAML & Runtime)"]
+            T4["Install<br/>(Native / Docker / Udev)"]
         end
         
-        Dock["5. Output Dock (Slide-Up Live Command Console & Log Streamer)"]
+        Dock["5. Output Dock (Collapsible Live Console)"]
         
         Header --> Banners --> NavTabs --> MainContent --> Dock
     end
@@ -50,63 +50,63 @@ flowchart TD
 
 ## 1. Application Header
 
-The top header is fixed above all tabs and provides global status and controls:
+The header is fixed above all tabs and holds the global status and controls.
 
 ![Cockpit Overview & Header](images/01_cockpit_overview_header.png)
 
 ```text
 +---------------------------------------------------------------------------------------------------------------------------------------+
-| [LOGO] Linorobot2 Cockpit [v2026.09] [Commit]      |  Robot: [linorobot2  v]  Branch: [main] [= name] [Start 1-Click]                  |
-|                                                   |  MCU: [RP2350]  Agent: [online (o)]  Bringup: [ok (o)]  WS: [ready]  [Settings v]  |
+| [LOGO] Linorobot2 Cockpit [v2026.09] [Commit] [About] |  Robot: [linorobot2  v]  Branch: [main] [= name] [Start 1-Click]               |
+|                                                      |  MCU: [RP2350]  Agent: [running]  Bringup: [down]  WS: [ready]  [Settings v]   |
 +---------------------------------------------------------------------------------------------------------------------------------------+
 ```
 
 ### Brand, Logo & Version Badges
 <img src="images/cockpit_logo.png" width="48" align="right" alt="Cockpit Logo" />
 
-* **Cockpit HUD Insignia & Title**: Modern vector logo featuring an avionics telemetry reticle, dual forward LiDAR sweeps, flight attitude horizon wings with pitch ticks, and an autonomous rover heading vector.
-* **Build Version Badge** (`#header-build-version`): Dynamically shows the release or developer build version (e.g. `v2026.09 (rc-20260927.3)`).
-* **Git Version Badge** (`#git-version-badge`): Positioned immediately adjacent to the build version badge, displaying the short commit hash (`⎇ abc1234`) and dirty status. Clicking opens an interactive popover detailing active git branch, tracking remotes, and recent commits.
+* **Logo & title**: the Cockpit insignia (telemetry reticle, LiDAR sweeps, attitude horizon, heading vector).
+* **Build version badge** (`#header-build-version`): the release or development build, e.g. `v2026.09 (rc-20260927.3)`.
+* **Git version badge** (`#git-version-badge`): the short commit hash and dirty state. Click it for a popover with the branch, remotes and recent commits.
+* **About** (`#btn-about-cockpit`): version, supported MCUs and ROS 2 distros, licence and links.
 
 ### Robot Configuration & Bringup Controls
-* **🤖 Robot Selector** (`#hdr-robot-name`): The active robot profile. Editing this switches between configuration YAML files in `~/linorobot2-config/<robot>_config.yaml`. The dropdown caret (`#btn-robot-menu`) lists all existing robot configurations in the workspace.
-* **⎇ Branch** (`#hdr-git-branch`): The active git branch of your configuration workspace. Pressing Enter switches branches; the caret menu (`#btn-branch-menu`) lists local git branches.
-* **`= name` Button** (`#btn-branch-to-name`): Quick shortcut that creates/checks out a branch matching the active robot name.
-* **🚀 Start 1-Click Button** (`#btn-header-start-pipeline`): Prominent primary call-to-action button featuring an indigo-to-cyan gradient (`#4f46e5` to `#06b6d4`) and glowing indigo shadow that triggers the full autonomous 1-click bringup pipeline directly from any tab.
+* **🤖 Robot** (`#hdr-robot-name`): the active robot, one `<robot>_config.yaml` in the config directory (`~/linorobot2-config/` by default). The caret (`#btn-robot-menu`) lists the saved robots: the reference robots copied in from `config/reference/` the first time the directory is created (`gendrv`, `makerspet_mini`, `pico2_mecanum`, `xrp`, `yb_eet01`), any robots you made, and the generated `bare_<board>` robots (every pin unconnected, every sensor simulated; `bare_sim` is the Sim MCU robot).
+* **⎇ Branch** (`#hdr-git-branch`): the git branch of the config directory, which is its own git repository. Enter switches branch; the caret (`#btn-branch-menu`) lists local branches.
+* **`= name`** (`#btn-branch-to-name`): sets the branch to the robot name and checks it out.
+* **🚀 Start 1-Click** (`#btn-header-start-pipeline`): runs the [[One-Click Pipeline|The-One-Click-Pipeline]] from any tab.
 
 ### Live System Status Chips
-* **🔌 Detected MCU** (`#hdr-detected-mcu-badge`): Real-time hardware USB scan result (e.g. `Raspberry Pi Pico 2 (RP2350)`, `ESP32`, or `No Board (Sim MCU)`). An adjacent pill displays the exact silicon/flash chip ID.
-* **⚡ Agent Chip** (`#hdr-agent-pill`): Status of the `micro_ros_agent` process (`running`, `down`, `error`). The magnifying glass button (`#hdr-btn-agent-check`) verifies serial device port access and locks.
-* **🚀 Bringup Chip** (`#hdr-bringup-pill`): Status of the ROS 2 robot stack (`running`, `down`).
-* **📁 WS Chip** (`#hdr-workspace-pill`): ROS 2 and configuration workspace build status (`ready`, `building`, `missing`).
-* **⚙ Settings ▾** (`#btn-hdr-settings`): Toggles the collapsible workflow settings drawer.
+* **🔌 Detected MCU** (`#hdr-detected-mcu-badge`): what the USB scan found, e.g. `Raspberry Pi Pico 2 (RP2350)` or `ESP32`. A second pill (`#hdr-board-id-badge`) shows the chip's ID.
+* **⚡ Agent** (`#hdr-agent-pill`): state of `micro_ros_agent`. The 🔍 button (`#hdr-btn-agent-check`) checks whether another process holds the agent's port.
+* **🚀 Bringup** (`#hdr-bringup-pill`): state of the ROS 2 robot stack.
+* **📁 WS** (`#hdr-workspace-pill`): workspace status.
+* **⚙ Settings ▾** (`#btn-hdr-settings`): opens the settings drawer.
 
 ### Collapsible Settings Drawer
-When toggled, reveals global environment parameters:
-* **🌐 ROS 2 Distro**: Jazzy (24.04), Lyrical (26.04), Rolling, or Humble.
-* **🛠️ Build Mode**: Auto, Native (Host), Docker, or Podman.
-* **🚀 Sim/Real Mode**: Sim / Zero-Wiring (Default), Real Hardware, or Auto.
-* **🤖 Agent Engine**: Auto, Docker Rootless, Podman + systemd, Podman Container, or Native.
-* **📦 Container Registry**: Auto, Cluster/Private Cache, Docker Hub, or Custom `host:port`.
+* **🌐 ROS 2**: Jazzy (24.04) or Lyrical (26.04), the two supported distros. Other entries in the list are not supported.
+* **🛠️ Build**: Auto, Native (Host), Docker or Podman.
+* **🚀 Sim/Real**: Sim / Zero-Wiring (default), Real Hardware, or Auto (detect by controller).
+* **🤖 Agent**: Auto (match workflow), Docker (rootless), Podman + systemd, Podman (container) or Native. The ❔ button opens the rootless setup guide; see [[Rootless vs rootful|Installation-and-Docker#rootless-vs-rootful]].
+* **📦 Registry**: Auto, Private registry, Docker Hub, or Custom `host:port`.
 
 ---
 
 ## 2. Global Banners
 
-Positioned immediately below the header across the full width of the screen:
+Full-width, directly under the header:
 
-* **Hardware Mismatch Warning** (`#hdr-mcu-mismatch`, Red): Appears if the active robot configuration targets silicon different from the board plugged into USB (e.g., config expects `pico2` but USB detects `esp32`). Blocks dangerous flashing until resolved.
-* **Sim MCU Active Notification** (`#hdr-no-board`, Amber): Appears when no physical microcontroller is plugged into USB. Informs the user that Cockpit is running in zero-wiring mode with the host-based Sim MCU.
+* **Board mismatch** (`#hdr-mcu-mismatch`, red): the robot's config builds for different silicon than the board on the bus (e.g. the config is a `pico2` and the bus has an `esp32`). Flashing, the 1-Click run and app switches are refused with a warning and nothing is sent; `flash_mcu.py` refuses on its own as well.
+* **No board** (`#hdr-no-board`, amber): no microcontroller is on the bus. Unless you picked a controller yourself, the cockpit switches to the `bare_sim` robot (the Sim MCU). When a board is plugged in it switches back to the previous robot if that is the same silicon, otherwise to the plugged board's `bare_<board>` robot.
 
 ---
 
 ## 3. Workflow & Tool Navigation Bar
 
 ```text
-[ 1 MCU & Sim ] [ 2 Base ] [ 3 Drive & Motors ] [ 4 Sensors ] [ 5 Pin Matrix ] [ 6 HW Tests ] [ 7 LiDAR / Scan ] [ 8 Bringup ] [ 9 Teleop ] [ 10 SLAM & Nav ] [ 11 Operations ] | [ Map Viewer ] [ Secrets ] [ Config Studio ] [ Install ]
+[ 1 MCU & Sim ] [ 2 Base ] [ 3 Drive & Motors ] [ 4 Sensors ] [ 5 Pin Matrix ] [ 6 Hardware Tests ] [ 7 LiDAR / Scan ] [ 8 Bringup ] [ 9 Teleop ] [ 10 SLAM & Nav ] [ 11 Operations ] | [ Map Viewer ] [ Secrets ] [ Config Studio ] [ Install ]
 ```
 
-Tabs are ordered in the logical robot creation sequence (1 through 11), followed by standalone diagnostic and visualization tools on the right.
+The numbered tabs follow the order you build a robot in. The four tool tabs on the right are not numbered.
 
 ---
 
@@ -116,21 +116,26 @@ Tabs are ordered in the logical robot creation sequence (1 through 11), followed
 
 ![Tab 1: MCU & Sim](images/02_tab1_mcu_sim.png)
 
-* **Microcontroller Discovery Card**: Displays auto-detected hardware silicon (`RP2350`, `RP2040`, `ESP32`, `ESP32-S3`), host USB device node (`/dev/ttyACM0`), and a **🔄 Re-scan Hardware** button.
-* **Reference Build Presets Selector** (`#preset-select`): 1-click loading of validated hardware presets:
-  - *Bare Module* (all pins unassigned, safe Sim Mode).
-  - *Yahboom ESP32-S3 (YB-EET01 V2.0)*.
-  - *Waveshare General Driver Board*.
-  - *Raspberry Pi Pico 2 Mecanum*.
-* **Sim Mode Preview Card**: Real-time status cards for simulated odometry (50 Hz), simulated IMU (50 Hz), and simulated LiDAR (10 Hz). Includes buttons to toggle Sim Mode off or jump directly to SLAM/Nav2 preview.
+* **Microcontroller discovery**: the detected silicon (`RP2350`, `RP2040`, `ESP32`, `ESP32-S3`), its device node (e.g. `/dev/ttyACM0`), and **🔄 Re-scan Hardware**.
+* **Reference Build Presets** (`#preset-select`): loads a design's MCU, kinematics, motor driver, pins, sensors and simulation settings into the current robot. Every preset is offered whatever board is plugged in, grouped by MCU with the current MCU's group first. Picking one moves the MCU to that design's silicon unless the current MCU is the same family or the Sim MCU.
+
+  | MCU group | Presets |
+  |---|---|
+  | Pico 2 (RP2350) | 2WD Differential · BTS7960 (simulated IMU); 4WD Mecanum · AT8236 (ICM-20948); 2WD Diff + TB6612 / L298N; 4WD Mecanum + TB6612 |
+  | Pico (RP2040) | 2WD Diff + TB6612 / L298N |
+  | ESP32 | Waveshare General Driver Board (ESP32 + BTS7960 + QMI8658); ESP32 DevKit 4WD Mecanum + Wi-Fi UDP + BNO085 |
+  | ESP32-S3 | Yahboom microROS Control Board (YB-EET01 V2.0); ESP32-S3 4WD Skid + TB6612 + Sonar + ADC |
+
+  A bare module is not a preset: choose a `bare_<board>` robot in the header's Robot selector. The SparkFun XRP and Maker's Pet kits are reference robots (`xrp`, `makerspet_mini`) in the same selector; see [[Reference Designs|Reference-Designs]].
+* **Sim Mode preview card**: simulated `/odom` (50 Hz), `/imu/data` (50 Hz) and `/scan` (10 Hz), with buttons to switch Sim Mode off or jump to the SLAM & Nav tab. See [[Simulation Mode & the Bare Module|Simulation-Mode-and-the-Bare-Module]].
 * **Microcontroller Target & Serial Connection**:
-  - Target MCU selector (`pico2`, `pico2w`, `pico`, `picow`, `esp32`, `esp32s3`, `sim`).
-  - Serial port input (`/dev/ttyACM0`) with USB device node chips.
-  - micro-ROS baud rate (921,600, 1,500,000, 115,200).
-  - ESP32-S3 console output channel (Native USB CDC vs UART0 bridge).
-* **Simulated World Environment**:
-  - World selector (`wall`: obstacle wall navigation test; `rooms`: 4-room exploration map; `map`: custom saved map raycasting).
-  - Saved map YAML file path input.
+  - Base Controller (`#cfg-mcu`): `pico2`, `pico2w`, `pico`, `picow`, `xrp` (SparkFun XRP Controller, RP2350B), `esp32`, `esp32s3`, `sim` (Sim MCU: the firmware runs on the robot computer, nothing to flash).
+  - micro-ROS serial port, e.g. `/dev/ttyACM0`.
+  - micro-ROS baud rate: 921,600 (default), 1,500,000, 115,200 or 57,600.
+  - ESP32-S3 console port: Native USB (`/dev/ttyACM*`, default) or UART0 through a USB bridge (`/dev/ttyUSB*`, e.g. the Yahboom YB-EET01).
+* **Simulated World Environment** (Sim MCU and simulated sensors only):
+  - World: `wall` (one room, one obstacle wall: the Nav2 goal test), `rooms` (four spaces joined by doors: exploration), `map` (a map you saved, raycast by the simulated LiDAR and camera).
+  - Saved map path for `map`. A change takes effect at the next flash or the next Sim MCU start.
 
 ---
 
@@ -139,18 +144,17 @@ Tabs are ordered in the logical robot creation sequence (1 through 11), followed
 ![Tab 2: Base](images/03_tab2_base_kinematics.png)
 
 * **⚡ Live Kinematics Physics HUD**:
-  - Dynamic headroom safety badge (e.g. `85% Headroom Safe`).
-  - Primary kinematics metrics: Max linear speed, max angular rate ($\omega$), wheel circumference, ticks per meter.
-  - **Motor Performance & Nav2 Budget**: True electro-mechanical calculation (torque-speed curve, gearbox efficiency, gear drag, battery voltage sag, bridge resistance) displaying achievable top speed, initial kick acceleration, settled sag acceleration, and stopping distance.
-  - **Simulated `test_acc` Run Metrics**: Virtual acceleration run showing maximum velocity, acceleration time ($t_{90}$), and stopping distance.
-  - **Nav2 Envelope Validator**: Automated checks ensuring Nav2 velocity smoother and controller parameters do not exceed physical motor limits.
-* **Kinematics Base Type**: 2WD Differential Drive, 4WD Skid Steer, or 4WD Mecanum.
-* **Robot Physical Geometry**: Wheel diameter, wheel separation (track width), and wheelbase (front-to-rear axle distance).
-* **Body & Sensor Placement (URDF)**: Body length, width, height, body mass, tyre width, axle Z-offset, LiDAR position ($X, Y, Z, \text{Yaw}$), IMU position ($X, Y, Z$), and caster wheel toggles.
-* **Motor Speed & Closed-Loop PID**: Motor rated RPM, encoder CPR, PID headroom ratio, and $K_P, K_I, K_D$ velocity control gains.
-* **Motor Operating Voltages**: Nominal operating voltage (e.g. 24.0 V) and max power voltage (e.g. 12.0 V).
-* **Load & Drivetrain Losses**: Total robot mass, gearbox efficiency factor ($0\text{–}1$), Coulomb gear drag, battery sag at stall, sag time constant ($\tau$), driver voltage drop, driver internal resistance, motor stall current, and driver current limits.
-* **Nav2 Velocity Limits Auto-Tuning**: Toggle to auto-calculate Nav2 limits directly from the motor physics model upon save.
+  - Headroom badge and the basic numbers: max linear and angular velocity, wheel circumference, ticks per metre.
+  - **Motor performance & Nav2 budget**: achievable top speed, acceleration at the first kick and once the pack has sagged, time to 0.9× max, rotation radius, command budget. It comes from the simulated drivetrain model (gearbox efficiency, gear drag, battery sag, driver losses), so a chassis can be judged before anything is ordered.
+  - **Simulated `test_acc` run**: what the tool would print (max velocity, max acceleration, time to 0.9× max, distance to stop), with no board.
+  - **Nav2 limits vs this drivetrain**.
+* **Kinematics base type**: 2WD Differential, 4WD Skid Steer or 4WD Mecanum.
+* **Robot physical geometry**: wheel diameter, wheel separation (track width), wheelbase.
+* **Body & sensor placement (URDF)**: body length, width, height and mass, tyre width, axle height, LiDAR X/Y/Z/yaw, IMU X/Y/Z, casters (2WD). The TF tree is generated from these at every bringup.
+* **Motor speed & closed-loop PID**: rated RPM, encoder CPR, PID headroom ratio (default 0.85), K_P / K_I / K_D.
+* **Motor operating voltages**: operating voltage and max power voltage.
+* **Load & drivetrain losses**: total robot mass, gearbox efficiency, gear drag (constant, rpm/s), battery sag at stall, sag time constant, driver fixed drop, driver loss at stall, motor stall current, driver current limit. Blank keeps the firmware's default.
+* **Nav2 velocity limits**: *Auto-tune Nav2 limits from this robot's motors when I save* (`kinematics.auto_nav2_limits`). See [[the motor model|Simulation-Mode-and-the-Bare-Module#ask-what-the-motors-can-do-without-flashing-anything]].
 
 ---
 
@@ -158,14 +162,22 @@ Tabs are ordered in the logical robot creation sequence (1 through 11), followed
 
 ![Tab 3: Drive & Motors](images/04_tab3_drive_motors.png)
 
-* **H-Bridge Architecture Selector**:
-  - `AT8236 / BTS7960`: 2 pins per motor (Dual PWM / IN_A + IN_B, recommended).
-  - `GENERIC_2_IN`: 3 pins per motor (PWM enable + IN_A + IN_B) — L298N, TB6612FNG.
-  - `GENERIC_1_IN`: 2 pins per motor (PWM speed + direction pin) — Cytron MD10C.
-  - `ESC`: 1 pin per motor (RC servo PWM).
-* **PWM Configuration**: PWM frequency (default 20,000 Hz for silent motors) and resolution (default 10 bits / 0–1023 duty cycle).
-* **Motor Spin Inversion Toggles**: Individual checkboxes to reverse Motor 1 through Motor 4.
-* **Encoder Counting Inversion Toggles**: Individual checkboxes to reverse Encoder 1 through Encoder 4.
+* **Motor driver type**:
+
+  | Option | Pins per motor | Notes |
+  |---|---|---|
+  | `AT8236` | 2 (dual PWM, IN_A + IN_B) | Default; recommended |
+  | `BTS7960` | 2 (dual PWM, RPWM + LPWM) | Also DRV8833 |
+  | `DRV8411A` | 2 (dual PWM) | SparkFun XRP |
+  | `BDC30P` | 2 (dual PWM, IN1 + IN2) | Maker's Pet BDC-30P |
+  | `GENERIC_2_IN` | 3 (PWM enable + IN_A + IN_B) | L298N, TB6612FNG with STBY, VNH5019 |
+  | `GENERIC_1_IN` | 2 (PWM + one direction pin) | Cytron MD10C / MD30C |
+  | `ESC` | 1 (RC servo pulse) | |
+
+  Which to choose, and how a TB6612 can be driven the two-PWM way: [[Motor driver schemes|Pin-Matrix-and-Wiring#motor-driver-schemes]].
+* **PWM**: frequency (default 20,000 Hz, no audible whine) and resolution (default 10 bits).
+* **Motor inversion**: Motor 1 (front left), 2 (front right), 3 (rear left), 4 (rear right).
+* **Encoder inversion**: Encoder 1 to 4.
 
 ---
 
@@ -173,11 +185,14 @@ Tabs are ordered in the logical robot creation sequence (1 through 11), followed
 
 ![Tab 4: Sensors](images/05_tab4_sensors_power.png)
 
-* **I2C Bus Probe Card**: Scans the physical I2C bus (`WHO_AM_I` register read) and displays answering hardware (MPU6050, ICM-20948, ICM-42670-P, BMP280, AK09918, etc.).
-* **LiDAR & Depth Camera Model Selectors**: Dropdown configuration for RPLiDAR, YDLidar, LD19/LD06, and Intel RealSense / Astra depth cameras.
-* **Magnetometer & Heading Calibration**: Hard-iron offset entries ($X, Y, Z$), heading inversion toggle, and live compass orientation view.
-* **Battery Monitor**: ADC pin, voltage divider resistor values ($R_1, R_2$), ADC reference voltage, and sag dip detection threshold.
-* **Sonar / Ultrasonic Rangefinder**: Trigger and echo pin assignments, sonar count, and emergency obstacle safety distance threshold.
+The firmware detects the IMU, magnetometer and barometer at boot, so swapping one needs no change here. What it cannot discover is your wiring: battery monitor, divider resistors, sonar pins.
+
+* **🤖 I2C Bus Probe** (**⚡ Auto-Detect Sensors**): runs the firmware's boot scan (WHO_AM_I) and shows what answered. It is a read-out, not a setting. The Sim MCU has no bus to probe.
+* **LiDAR & depth camera**: primary LiDAR model and optional depth camera (Intel RealSense D400, Luxonis OAK-D / Lite / Pro, Stereolabs ZED / Mini / 2 / 2i). Supported models: [[Which LiDAR|Sensors-and-Maps#which-lidar]], [[Depth camera|Sensors-and-Maps#depth-camera]].
+* **IMU & magnetometer**: IMU and magnetometer selects, hard-iron bias (X, Y, Z in µT) and **⚡ Run Calibration**. See [[Supported sensors|Sensors-and-Maps#supported-sensors]] and [[Calibrating the magnetometer|Heading-and-Magnetometer-Calibration#calibrating-the-magnetometer]].
+* **Battery**: mode (None, ADC resistor divider, INA219), capacity, nominal / cutoff / full voltage, sag dip threshold, and R1, R2 and filter capacitor for a divider.
+* **Environmental & range sensors**: barometer (Auto, BMP280, BME280, Off), depth camera, HC-SR04 sonar on `/sonar` (disabled by default).
+* **Simulation toggles**: simulated IMU, magnetometer, wheels, LD19, depth camera, barometer, sonar and battery, for a bench board without the real part.
 
 ---
 
@@ -185,13 +200,10 @@ Tabs are ordered in the logical robot creation sequence (1 through 11), followed
 
 ![Tab 5: Pin Matrix](images/06_tab5_pin_matrix.png)
 
-* **Interactive Pin Matrix**: Form fields for every MCU pin:
-  - Motors: PWM, Direction A, Direction B, Invert.
-  - Encoders: Channel A, Channel B, Invert.
-  - Communication: I2C (SDA, SCL), SPI (MOSI, MISO, SCK), Serial UART (TX, RX).
-  - Peripherals: Battery ADC, Sonar Trigger/Echo, Status LED.
-* **Real-Time Pin Conflict Validator**: Dynamic engine that inspects pin numbers against MCU silicon hardware constraints (e.g. ADC-only pins, flash-bound pins, I2C pin mappings) and flags duplicates with clear warnings.
-* **Reference Comparison**: Quick comparison against Yahboom, Waveshare, and Pico 2 Mecanum reference tables.
+* **Pin fields**: status LED, motor driver pins, encoder pins, I2C bus, battery and sensor pins.
+* **Hardware Safety Inspector**: live error and warning count against the selected controller's limits (strapping pins, input-only pins, SPI flash pins, duplicates). See [[Per-MCU validation|Pin-Matrix-and-Wiring#per-mcu-validation]].
+* **⚡ Smart Auto-Assign**: fills in valid pins for the selected board.
+* **🔌 Wiring Table**: the wiring chart from the *saved* config, with **📋 Copy Markdown** and **⬇ Download .md**. See [[The wiring chart|Pin-Matrix-and-Wiring#the-wiring-chart]].
 
 ---
 
@@ -199,15 +211,23 @@ Tabs are ordered in the logical robot creation sequence (1 through 11), followed
 
 ![Tab 6: Hardware Tests](images/07_tab6_hardware_tests.png)
 
-* **Diagnostic App Switcher**: Switches firmware application mode via a 4 KB `env` partition write without reflashing:
-  - `robot`: Normal micro-ROS robot application.
-  - `test_motors`: Sequentially spins each wheel forward and reverse.
-  - `test_encoders`: Prints live quadrature tick counts to verify wiring and polarity.
-  - `test_sensors`: Streams raw accelerometer and gyroscope data.
-  - `test_acc`: Evaluates real physical acceleration and stopping distance.
-* **📡 Robot Serial Monitor**: Streams the board's serial console directly on the robot computer.
-* **🔌 WebSerial Debug Monitor**: Connects the browser directly to a USB board via the WebSerial API (supported on Chrome/Edge on `localhost` or `https://`).
-* **🔋 ESP32 ADC Calibration**: Automated DAC-to-ADC calibration curve generator with an interactive graph.
+The application image carries the base firmware and every tool; the `app` key of the [[env partition|The-Env-Partition-and-Prebuilt-Images#the-env-partition]] picks which one boots, so switching tools rewrites only the 4 KB env block.
+
+* **Application**: one of
+
+  | App | What it does |
+  |---|---|
+  | `test_sensors` | Sensor diagnostics and I2C scan |
+  | `test_motors` | Spins each motor in turn; direction and CPR check |
+  | `i2c_detect` | I2C bus probe with WHO_AM_I identification |
+  | `test_acc` | Measures real acceleration and stopping distance |
+  | `adc_calibrate` | ESP32 ADC DAC sweep and lookup table (boards with a DAC only) |
+  | `base` | The normal micro-ROS base controller |
+
+  **The tools run on real hardware only.** Each is refused when the part it tests is simulated: `test_sensors` when the IMU is, `test_motors` and `test_acc` when the wheels are, `adc_calibrate` when the battery is. `i2c_detect` runs anywhere. The flasher stops with `[TOOL REFUSED]` before writing, and firmware given such an env boots `base` instead.
+* **Base controller env and upload port**, with **⚡ Flash MCU**, **🔨 Build**, **📡 Monitor** (the board's serial console, read on the robot computer) and **⏹️ Stop**, plus a one-click upload button per app. On the Sim MCU there is no board to build, flash or monitor.
+* **🔋 ESP32 ADC Calibration Studio**: DAC sweep into the battery ADC pin and a 4096-point correction table. See [[ADC Calibration|ADC-Calibration-ESP32]].
+* **🔌 Serial Debug Monitor**: opens a board's serial port from the browser (Web Serial; Chrome or Edge, on `localhost` or `https://`). Monitoring only; it never flashes.
 
 ---
 
@@ -215,9 +235,8 @@ Tabs are ordered in the logical robot creation sequence (1 through 11), followed
 
 ![Tab 7: LiDAR / Scan](images/08_tab7_lidar_scan.png)
 
-* **Polar Radar Visualizer**: HTML5 Canvas rendering of live 360° laser scan points (`/scan` topic).
-* **Transport Mode**: Serial direct driver, UDP network bridge, or simulated scan generator.
-* **Scan Filter Configuration**: Angle minimum/maximum clipping, range minimum/maximum boundaries, and robot body footprint exclusion bounding box.
+* **Standalone laser driver**: runs the LiDAR driver with no micro-ROS agent. Model (synchronised with the Sensors tab), serial port (stored as `/dev/serial/by-path/…`, with **↻ detect**), baud rate, and connection: direct serial, LiDAR-over-Wi-Fi-UDP bridge (the MCU relays the UART), driver-native UDP server or client.
+* **Live `/scan` viewer**: plots `sensor_msgs/LaserScan` from the ROS graph; the topic can be changed (e.g. `/robot1/scan`). It needs the laser driver or bringup already running.
 
 ---
 
@@ -225,24 +244,16 @@ Tabs are ordered in the logical robot creation sequence (1 through 11), followed
 
 ![Tab 8: Bringup](images/09_tab8_bringup_telemetry.png)
 
-* **ROS 2 Stack Controls**: Buttons to Start/Stop the micro-ROS agent, robot state publisher, EKF robot localization, and LiDAR drivers.
-* **Topic Echo & Rate Monitor**: Real-time rate meters (Hz) and message counters for critical ROS 2 topics:
-  - `/odom`: Wheel odometry (Target: 50.0 Hz).
-  - `/imu/data_raw` or `/imu/data`: IMU telemetry (Target: 50.0 Hz).
-  - `/scan`: Laser distance scan (Target: 10.0 Hz).
-  - `/battery`: Battery voltage & state (Target: 1.0 Hz).
-  - `/cmd_vel`: Velocity command feedback.
-* **Health Check Badges**: Visual green/red indicators validating whether the hardware satisfies the autonomy stack's minimum rates.
+* **Read from your config**: kinematics, micro-ROS port and baud, LiDAR and depth camera as `bringup.launch.py` will receive them.
+* **Robot bringup**: **Start bringup**, **Stop**, **Stream logs**. `bringup.launch.py` starts its own micro-ROS agent. A checkbox auto-launches bringup when Teleop, SLAM, Nav or calibration starts.
+* **Bringup health check**: probes the ROS graph itself, the publish rates of `/odom/unfiltered` (wheel odometry from the MCU), `/odom` (EKF), `/imu/data` and `/scan`, and the `odom → base_footprint → laser` TF chain that SLAM and Nav2 need.
 
 ---
 
 ### Tab 9: Teleop (`#tab-teleop`) — Remote Driving Controls
 
-* **Virtual Touch Joystick**: On-screen dual-axis joystick for touchscreens and mouse control.
-* **Keyboard Driving Controls**: On-screen keyboard legend supporting Arrow Keys and <kbd>W</kbd> / <kbd>A</kbd> / <kbd>S</kbd> / <kbd>D</kbd> driving.
-* **Speed Sliders**: Real-time linear speed cap ($m/s$) and angular rotation speed cap ($rad/s$).
-* **Gamepad Support**: Real-time indicator for connected USB or Bluetooth gamepads via HTML5 Gamepad API.
-* **🛑 Emergency Stop**: Immediate command zeroing to halt robot motion instantly.
+* **Virtual gamepad** (no hardware needed): drag the stick, or use the arrow keys / WASD while it has focus. Publishes `/cmd_vel` at 20 Hz, with max linear and angular speed and the topic adjustable. Deadman: the robot is commanded to zero if the page stops sending for half a second.
+* **USB gamepad on the robot computer** (needs hardware): runs `joy_linux_node` and `teleop_twist_joy`, with linear/angular axis and scale settings.
 
 ---
 
@@ -250,20 +261,23 @@ Tabs are ordered in the logical robot creation sequence (1 through 11), followed
 
 ![Tab 10: SLAM & Nav](images/10_tab10_slam_nav.png)
 
-* **SLAM Toolbox Controls**: Launch online asynchronous SLAM, pause mapping, or serialize map state.
-* **Nav2 Navigation Controls**: Activate Nav2 lifecycle, select global planners and local trajectory controllers.
-* **Autonomous Exploration**: Start/stop automated frontier exploration (`--explore`).
-* **Map Management**: Save generated SLAM maps directly to disk as `<map_name>.yaml` and `<map_name>.pgm`. Load existing saved maps for localization.
-* **🖥️ In-Browser RViz Stream**: Embedded noVNC container view (port 6080) running native RViz with pre-configured SLAM or Navigation display layouts without installing ROS 2 on the client computer.
+* **🖥️ RViz in the browser**: RViz on a virtual display served over noVNC (default port 6080). Views: Teleop (odom frame), SLAM, Navigation (full Nav2 costmaps), robot model only, empty. Heavy on a small SBC; the Map Viewer and the LiDAR / Scan viewer are cheaper.
+* **SLAM**: Start / Stop SLAM, **Save map**.
+* **Navigation & Mapping**: pick a saved map, Start / Stop Navigation.
+* **AI Navigation, SLAM & EKF Tuning Studio**: an AI tuning assistant with quick-issue buttons (e.g. *80cm Doorway Hesitation*, *Stop Goal Oscillation*, *Costmap Ghost Obstacles*), tuning presets, quick parameter sliders, direct YAML editors for Nav2, EKF and SLAM Toolbox, and export / merge / promote of the tuned parameters.
+* **🛠️ AI Custom Robot Builder Studio**: generates a robot stack from specs or a chassis template.
+
+Frontier exploration is not started here; it is a checkbox on the Operations tab.
 
 ---
 
 ### Tab 11: Operations (`#tab-cockpit`) — 1-Click Autonomous Pipeline
 
-* **Autonomous Pipeline Controls**: Run, pause, or abort the end-to-end mission pipeline (Detect MCU ➔ Flash ➔ Env Write ➔ Agent ➔ Topic Verification ➔ Qualification Drive ➔ SLAM ➔ Map Save ➔ Nav2).
-* **Stage Checklist**: Live status indicators for all 6 automated bringup stages.
-* **Systemd Autostart Service**: One-click installer to configure the cockpit and robot stack to boot automatically on computer power-up.
-* **Whole-Stack Emergency Shutdown**: One-click termination of all ROS 2 nodes, agent containers, and background services.
+* **Pipeline settings**: base controller, bringup mode (Sim / Real / Auto), explore duration, simulated world (From Config, Rooms, Wall, Saved Map, plus the map path), **Autonomous Frontier Exploration** (on by default; unticked passes `--no-explore`, which drives round trips to a fixed Nav2 goal instead), **Skip Nav2** (`--no-nav2`), **Auto-update firmware when stale** (on by default) and **Force firmware update**.
+* **▶ Start 1-Click Pipeline** and **⏹ Abort**. What each stage does, in order: [[The six stages|The-One-Click-Pipeline#the-six-stages]].
+* **ROS 2 Topic Echo & Rate Gate**: audits `/odom` (min 10 Hz), `/imu/data` (min 10 Hz) and `/scan` (min 5 Hz) and their frame IDs, as `scripts/verify_topics.py` does before SLAM and Nav2.
+* **📡 UDP Syslog Server**: collects logs over UDP from Wi-Fi boards (port 5140 by default, `telemetry.syslog_port` in `secrets.yaml`).
+* **🗺️ Saved SLAM Maps Gallery**: the maps in `maps/`.
 
 ---
 
@@ -273,36 +287,43 @@ Tabs are ordered in the logical robot creation sequence (1 through 11), followed
 
 ![Map Viewer](images/11_map_viewer_fullscreen.png)
 
-* **High-Performance 2D Canvas**: Connects over WebSocket (`rosbridge`) to render occupancy grid maps (`/map`), laser scan points, and robot pose.
-* **True TF Composition**: Renders robot pose strictly in the `map` frame using the combined `/odom` + `map -> odom` TF tree correction, avoiding rotational drift.
-* **Interactive Navigation**: Click anywhere on the map to set a 2D Nav2 goal pose with orientation.
+* **2D canvas over rosbridge**: draws `/map`, `/scan` and the robot pose in the browser, with no RViz or X server on the robot. Bringup starts rosbridge on port 9090 (`rosbridge:=false` turns it off).
+* **Map-frame pose**: the robot is drawn from `/odom` composed with the `map → odom` transform from `/tf`, so it sits correctly against the mapped walls. Scan points are projected from the robot pose rather than through TF.
+* **Tools**: **Connect** / **Disconnect**, **📍 2D Pose Estimate** (`/initialpose`), **🎯 Nav Goal** (`/goal_pose`), **Fit map**, **Centre on robot**. Scroll to zoom, drag to pan, Esc cancels an armed tool.
 
 ### Secrets (`#tab-secrets`)
-* **Wireless Credentials**: Configures Wi-Fi SSID and WPA2/WPA3 passphrase for wireless boards (Pico W, Pico 2 W, XRP, ESP32).
-* **Privacy Isolation**: Writes directly to `~/linorobot2-config/secrets.yaml`. Kept completely outside the git repository to prevent accidental credential leakage.
+* **Wi-Fi station credentials** (SSID and password), **IP addressing** (blank = DHCP), **micro-ROS and telemetry endpoints** (agent IP and UDP port, syslog server, ArduinoOTA port and password).
+* Saves to `secrets.yaml` in the config directory, which its git repository ignores, and regenerates the firmware header.
 
 ### Config Studio (`#tab-settings`)
-* **Raw YAML Editor**: Direct syntax-highlighted editor for `<robot>_config.yaml`.
-* **C++ Firmware Header Preview**: Live generator showing the resulting `linorobot2_hardware_config.h` header that compiles into or configures firmware.
-* **URDF & TF Visualizer**: Inspects the generated XML URDF description and coordinate transform hierarchy.
+* **Config Directory**: where the robot configs live (`COCKPIT_CONFIG_DIR` moves it), with **Commit config**.
+* **Robot & Nav2 Configuration Studio**: a raw YAML editor for the active `<robot>_config.yaml`, with reload, save and download.
+* **Workspace Directory**.
+* **Container Engine & Image Registry**: agent engine and registry, with **▶ Start Agent**, **■ Stop Agent** and **🔍 Check Port** for testing the agent on its own.
+* **⚡ Robot Boot Autostart**: a user systemd service that starts the agent, bringup and Nav2 at power-on (full stack, sensors & teleop, or agent only).
+* **ROS 2 Distribution & Automation**.
 
 ### Install (`#tab-install`)
-* **System Setup Wizard**: Helpers to install rootless Docker Engine, configure user groups, and write host `udev` rules for serial devices and LiDAR bridges.
-* **Container Image Management**: Pull, inspect, and update prebuilt Docker images for Jazzy and Lyrical.
+* **Import or export a robot profile**: one `<robot>_config.yaml`; a legacy `custom_config.h` can be imported and converted.
+* **Install mode**: Native, Docker or Podman.
+* **Native**: base install of linorobot2 into the workspace, then optional laser and depth camera drivers with their udev rules.
+* **Docker / Podman**: build an image (hardware, gazebo, gazebo-cuda) with the chosen sensors, install host udev rules, and run a service (kasmvnc, bringup, slam, navigate, save-map, rviz, gazebo, dev).
+
+See [[Installation & Docker|Installation-and-Docker]] for installing the cockpit itself.
 
 ---
 
-## 6. Bottom Output Dock (`#dock-output`)
+## 6. Bottom Output Dock (`#console-wrap`)
 
-The bottom dock is accessible from all tabs:
-* **Collapsible Console**: Collapses to a single-line summary bar showing the last log line; expands into a full terminal upon clicking or activity.
-* **Live Streaming Output**: Streams real-time stdout and stderr from background tasks, flash operations, micro-ROS agent, and launch services.
-* **Toolbar Controls**: Includes **Clear Console**, **Copy Logs to Clipboard**, and **Auto-Scroll** toggle.
+The output console sits below every tab:
+* **Live output**: stdout and stderr of background tasks, flashing, the agent and launch services.
+* **1-Line toggle**: shrinks the console to one line showing the last log line; click the header to expand it again.
+* **Clear**: empties the console.
 
 ---
 
 ## Related Documentation
-* [[Web UI Complete Guide|Web-UI-Guide]] — Step-by-step user manual and beginner walkthrough.
-* [[The One-Click Pipeline|The-One-Click-Pipeline]] — Deep-dive into the autonomous bringup engine.
-* [[Pin Matrix & Wiring Tables|Pin-Matrix-and-Wiring]] — Hardware pinouts and safety rules.
-* [[Built-In Simulator & Simulation Mode|Built-in-Simulator]] — Zero-wiring virtual simulation guide.
+* [[Web UI Guide|Web-UI-Guide]] — the beginner walkthrough.
+* [[The One-Click Pipeline|The-One-Click-Pipeline]] — what the 1-Click run does, stage by stage.
+* [[Pin Matrix & Wiring|Pin-Matrix-and-Wiring]] — pin validation and wiring.
+* [[Simulation Mode & the Bare Module|Simulation-Mode-and-the-Bare-Module]] — running with simulated hardware.

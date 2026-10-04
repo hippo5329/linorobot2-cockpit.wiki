@@ -9,13 +9,15 @@
 
 `topic_prefix` in a robot's config is consumed on **both** sides:
 
-- **The board** (firmware) prefixes every topic name it publishes *and* every frame_id it
-  stamps inside them. With `topic_prefix: lino1` a robot publishes `/lino1/odom/unfiltered`,
-  `/lino1/imu/data`, `/lino1/imu/mag`, `/lino1/raw_scan`, `/lino1/cmd_vel` and `/lino1/sonar`, carrying
-  `lino1/odom`, `lino1/base_footprint`, `lino1/imu_link` and `lino1/sonar_link`. Both matter:
+- **The board** (firmware) prefixes every topic name it uses *and* every frame_id it stamps
+  inside them. With `topic_prefix: lino1` a robot publishes `/lino1/odom/unfiltered`,
+  `/lino1/imu/data`, `/lino1/imu/mag`, `/lino1/raw_scan` and `/lino1/sonar`, and listens on
+  `/lino1/cmd_vel`, with frames `lino1/odom`, `lino1/base_footprint`, `lino1/base_link`,
+  `lino1/imu_link` and `lino1/sonar_link`. Both matter:
   a prefixed topic holding a bare frame names something absent from the robot's own TF tree,
-  and its EKF will drop the message without a word. Because the prefix lives in the [env
-  partition](The-Env-Partition-and-Prebuilt-Images), setting it is a 4 KB write — no rebuild.
+  and its EKF will drop the message without a word. Because the prefix lives in the [[env
+  partition|The-Env-Partition-and-Prebuilt-Images#the-env-partition]], setting it is a 4 KB
+  write — no rebuild.
 - **The host stack** (bringup, SLAM, Nav2) runs under the matching ROS namespace and prefixes
   its TF frames, so the EKF, SLAM and Nav2 all refer to *this* robot's topics and frames.
 
@@ -40,7 +42,7 @@ Add to the robot's config `base_controller`:
 
 ```yaml
 base_controller:
-  topic_prefix: lino1     # letters, digits, underscore, / ; slashes are normalised away
+  topic_prefix: lino1     # letters, digits, underscore and /; `lino1` and `lino1/` mean the same
 ```
 
 Then re-deploy. The board's env is rewritten with the prefix, and bringup/SLAM/Nav2 pick it up
@@ -58,7 +60,7 @@ own robot computer, both on one subnet and one DDS domain:
 | rates, measured from one machine | `/lino1/odom/unfiltered` 50.0 Hz, `/lino2/odom/unfiltered` 49.9 Hz, both `/scan` 10 Hz |
 | TF | one global `/tf`; frames `lino1/base_link`, `lino2/base_link`, scans stamped `lino1/laser` / `lino2/laser` |
 | isolation | driving `/lino1/cmd_vel` moved lino1 0.42 m and lino2 0.0007 m; the reverse, 0.64 m and 0.0012 m |
-| drive suite | 6/6 manoeuvres on each robot |
+| drive suite | 6/6 manoeuvres on each robot (the suite had six then; it has [[eight|The-One-Click-Pipeline#proving-the-base-actually-moves]] now) |
 
 The second board is what made the last one provable. Everything above can be *inferred* from a
 single robot; that driving one leaves the other where it stood cannot.
@@ -98,15 +100,13 @@ The audit for that one also turned up an older bug with nothing to do with names
 **simulated** sonar filled its message field by field and never set a frame at all, so every
 simulation-mode board published `/sonar` with an empty `frame_id`.
 
-Re-checked after the firmware moved its prefix buffer to the heap (before the board fused its own
-IMU, so the raw topic was still `imu/data_raw`): with `lino1` in the env the
-board published `/lino1/cmd_vel`, `/lino1/imu/data_raw`, `/lino1/odom/unfiltered`,
-`/lino1/raw_scan` and `/lino1/sonar`, and nothing was dropped.
+Re-checked after the firmware moved its prefix buffer to the heap: with `lino1` in the env
+every topic came up under `/lino1/` and nothing was dropped.
 
 If the firmware ever runs out of room to build a prefixed name it says so on the console —
 `[topic] no room to prefix "<name>" -- publishing it unprefixed` — rather than dropping the
 prefix quietly, because a silent drop would split one robot's graph across two namespaces. The
-buffer holds twenty-four names, which is more than the firmware publishes.
+buffer holds twenty-four names, which is more than the firmware uses.
 
 ---
 
