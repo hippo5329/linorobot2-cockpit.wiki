@@ -96,7 +96,7 @@ a different robot, so nothing such a run measures or maps means anything. The co
 rather than run it.
 
 **Fix:** a real robot simulates nothing. Turn every simulation toggle off on the **Sensors** tab
-(tab 4), name the real IMU (or `AUTO`), and run in **Real** mode. Or run the whole robot in
+(tab 4), name the real IMU (`AUTO`, or `NONE` for a robot without one), and run in **Real** mode. Or run the whole robot in
 **Sim** mode, which simulates every part. The message names the real and the simulated parts it
 found. The diagnostic tools are not judged by this rule: each tests one real part of a half-built
 robot ([[Building a Real Robot|Building-a-Real-Robot]]).

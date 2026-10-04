@@ -6,9 +6,15 @@ this page is the only one that records how it got there. Newest first.
 ## Unreleased (on `main`)
 
 **Hardware**
+- **No IMU is an option.** With `imu: NONE` the board publishes no `/imu/data`, bringup leaves
+  the IMU out of the EKF, and the topic gate and the health card stop expecting it; the robot
+  maps and navigates on its wheels and LiDAR. Before, `imu: NONE` ran the simulated IMU, on real
+  wheels too. The IMU and magnetometer stay the simulation default, and no IMU can be chosen in
+  Sim mode too. The **Maker's Pet mini** reference (no IMU) uses it. See
+  [[No IMU|Sensors-and-Maps#no-imu]].
 - **Sim and real cannot mix; the result of a mix is useless.** A robot config with some parts
-  real and some simulated (a real IMU on simulated wheels, real wheels with a simulated LiDAR, a
-  real robot with no IMU named) is refused with `[MIXED SIMULATION REFUSED]`, when the env block
+  real and some simulated (a real IMU on simulated wheels, real wheels with a simulated LiDAR) is
+  refused with `[MIXED SIMULATION REFUSED]`, when the env block
   is written (nothing is flashed) and again at bringup. A real robot simulates nothing and runs in
   Real mode; Sim mode simulates the whole robot. The diagnostic tools are not judged by it. The
   **Yahboom YB-EET01** reference simulated its magnetometer, LiDAR and environment sensor; it now

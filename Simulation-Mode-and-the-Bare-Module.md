@@ -14,7 +14,9 @@ publishes a complete robot over micro-ROS:
 - **simulated odometry** on `/odom/unfiltered` — software kinematics with motor inertia, driven
   by `/cmd_vel` (`use_sim_wheel`),
 - **a simulated 6-DOF IMU and magnetometer** on `/imu/data` and `/imu/mag` — acceleration and
-  angular rate from the simulated heading, with no I2C traffic at all (`use_sim_imu`, `use_sim_mag`),
+  angular rate from the simulated heading, with no I2C traffic at all (`use_sim_imu`, `use_sim_mag`).
+  On by default; a robot with `imu: NONE` and the simulated IMU off has no IMU here too
+  ([[No IMU|Sensors-and-Maps#no-imu]]),
 - **a virtual room's LiDAR scan** on `/scan` — raycast from the robot's simulated pose
   (`use_sim_ld19`; see [the simulated world](#the-simulated-world)),
 - **a barometer** (`use_sim_env`, `/pressure` and `/temperature`) and **an ultrasonic range**

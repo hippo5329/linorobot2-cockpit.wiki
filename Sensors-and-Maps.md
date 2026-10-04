@@ -39,14 +39,29 @@ For a robot that maps, prefer a **9-axis IMU with a magnetometer**, such as the 
 (its AK09916 is read through the IMU), over a 6-axis part such as the MPU-6050. A 6-axis IMU plus
 a separate magnetometer from the table below does the same job.
 
-| | 9-axis, or 6-axis + magnetometer | 6-axis alone (MPU6050, QMI8658, LSM6DSOX, ICM42670) |
-|---|---|---|
-| Yaw in `imu/data` | anchored to the Earth's field (ENU) | the gyro's own integral: drifts with its bias, without bound |
-| What the EKF fuses from the IMU | absolute yaw (`imu0_config[5]`), yaw rate, `ax`, `ay` | yaw rate and `ax`, `ay`: bringup clears `imu0_config[5]` so the drift is not taken as a heading |
-| A long SLAM run | the heading holds | the heading error grows in `map -> odom`, seen as the live scan at an angle to the walls |
+| | 9-axis, or 6-axis + magnetometer | 6-axis alone (MPU6050, QMI8658, LSM6DSOX, ICM42670) | No IMU (`imu: NONE`) |
+|---|---|---|---|
+| Yaw in `imu/data` | anchored to the Earth's field (ENU) | the gyro's own integral: drifts with its bias, without bound | no `imu/data` at all |
+| What the EKF fuses from the IMU | absolute yaw (`imu0_config[5]`), yaw rate, `ax`, `ay` | yaw rate and `ax`, `ay`: bringup clears `imu0_config[5]` so the drift is not taken as a heading | nothing: bringup removes the IMU input (`imu0`) and the EKF fuses the wheels alone |
+| A long SLAM run | the heading holds | the heading error grows in `map -> odom`, seen as the live scan at an angle to the walls | the heading is the wheels' own; SLAM's scan matching corrects it against the walls |
 
 A robot without one still drives and maps; nothing reports the drift. Calibrate a magnetometer
 before trusting it: [[Heading and Magnetometer Calibration|Heading-and-Magnetometer-Calibration]].
+
+### No IMU
+
+An IMU is optional. Many ROS 2 robots map and navigate with wheel odometry and a LiDAR alone,
+and so can this one: set `sensors.imu: NONE` (Sensors tab, tab 4) with the simulated IMU off.
+The board then creates, reads and publishes nothing for an IMU, bringup leaves the IMU out of the
+EKF, and the 1-Click topic gate and the Bringup health card stop expecting `/imu/data`. The
+heading comes from the wheels, and SLAM corrects it against the scan. Wheel slip and an
+uncalibrated track width show up as heading error, so measure the wheels well
+([[Building a Real Robot|Building-a-Real-Robot#step-7-assemble-the-chassis-and-measure-it]]).
+`test_sensors` is refused on such a robot: there is no IMU for it to test.
+
+In simulation the IMU and magnetometer are simulated by default. A config with `imu: NONE` and
+the simulated IMU off keeps no IMU in Sim mode too, so a robot without one can be tested in
+simulation as it will run.
 
 ### Magnetometers: `sensors.mag`
 

@@ -46,7 +46,7 @@ own pins and kinematics. A `bare_<board>` config is regenerated from its rule on
    the board, so a board never inherits the previous run's settings. See
    [[The Env Partition & Prebuilt Images|The-Env-Partition-and-Prebuilt-Images]].
 4. **`[4/6] [BRINGUP]`** Starts `micro_ros_agent`, the bringup launch (EKF, LiDAR, TF), and
-   then a **rate gate**: `/odom`, `/imu/data` and `/scan` must publish at their expected rates
+   then a **rate gate**: `/odom`, `/imu/data` (unless the robot has [[no IMU|Sensors-and-Maps#no-imu]]) and `/scan` must publish at their expected rates
    with valid payloads before the run continues. This is the check that catches a board that
    connected but is not really producing data. Then **`[4.7/6] [POSE]`**: on a simulated robot
    the run checks that the robot starts at the origin, and if it does not, restarts the bringup
