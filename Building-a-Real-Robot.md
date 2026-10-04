@@ -15,10 +15,18 @@ flowchart LR
     S["Simulation<br/>(bare board)"] --> B["Board alone<br/>micro-ROS"] --> I["IMU<br/>test_sensors"] --> M["Motors<br/>test_motors"] --> V["Battery<br/>adc_calibrate"] --> C["Chassis<br/>test_acc"] --> L["LiDAR<br/>scan"] --> D["Teleop"] --> N["SLAM + Nav2"]
 ```
 
-The rule behind the order: **a subsystem stays simulated until it is wired and tested.** Each
-part has a simulation toggle on the **Sensors** tab (tab 4); a half-built robot still runs, with
-the missing parts simulated. See
-[[Building up from a bare board|Simulation-Mode-and-the-Bare-Module#building-up-from-a-bare-board]].
+The rule behind the order: **simulation is for the bare board only.** Steps 1 and 2 run the
+whole robot simulated, so you learn the cockpit and prove the board before you wire anything.
+Your robot's own config (step 3) has **every simulation toggle off** from the start and keeps
+them off: a real robot never runs in simulation mode, and real and simulated parts can't be
+mixed. A real IMU with simulated wheels or a simulated LiDAR does not work: the simulated wheels
+drive a pose the real IMU never feels, and a simulated LiDAR scans a virtual room the robot is not
+in, so the odometry, the EKF and SLAM are each told about a different robot.
+
+While you build, each subsystem is proved by its own test tool (steps 4 to 8), which runs on the
+board by itself and needs nothing else wired. The robot firmware, bringup, SLAM and Nav2 wait
+until everything is wired and tested (step 9). See
+[[From the bare board to a real robot|Simulation-Mode-and-the-Bare-Module#from-the-bare-board-to-a-real-robot]].
 
 ---
 
@@ -92,7 +100,10 @@ simulated; what you have proved is the board-to-ROS path.
 3. Fill the tabs in order: **Base** (tab 2: drive type, rough dimensions for now), **Drive &
    Motors** (tab 3: motor driver type), **Sensors** (tab 4), **Pin Matrix** (tab 5: every GPIO).
    The tab-by-tab reference is [[Web UI Layout|Web-UI-Layout#4-the-11-workflow-tabs]].
-4. Leave **every simulation toggle on** for now (tab 4). You turn each off as you wire that part.
+4. Turn **every simulation toggle off** on the **Sensors** tab (tab 4): the simulated IMU,
+   magnetometer, wheels, battery, LiDAR, sonar and depth camera. This config describes the real
+   robot, and it stays all real. Simulation lives in the bare module's own `bare_<board>` config
+   (step 2), not here.
 5. Press **💾 Save robot settings**, then open **🔌 Wiring Table** on the Pin Matrix tab. Wire
    from that chart: [[The wiring chart|Pin-Matrix-and-Wiring#the-wiring-chart]].
 
@@ -144,16 +155,14 @@ and every check below assumes it.
 > mounting corrections. They tilt the *simulated* IMU so the bench can test the code that copes
 > with a tilted part. A real robot ignores them.
 
-### Turn the simulated IMU off, then test
+### Test it
 
 **Do:**
-1. On the **Sensors** tab, turn off the simulated IMU (and the magnetometer, if one is wired):
-   `use_sim_imu: false`, `use_sim_mag: false`. Save.
-2. On **Hardware Tests** (tab 6), run **`i2c_detect`**. It prints the pins it scanned
+1. On **Hardware Tests** (tab 6), run **`i2c_detect`**. It prints the pins it scanned
    (`Scanning I2C bus (SDA:…, SCL:…, from the env)...`), one `[0x68] Device ACK received` line
    per address that answered, and an *Identified Hardware Matrix* naming each chip. The
    **⚡ Auto-Detect Sensors** button on the Sensors tab runs the same probe.
-3. Run **`test_sensors`**. It scans the bus, prints `[+] IMU initialized successfully.`, then
+2. Run **`test_sensors`**. It scans the bus, prints `[+] IMU initialized successfully.`, then
    once a second a line such as
 
    ```text
@@ -181,11 +190,11 @@ Hold the board still for the first seconds after a reset: the gyro bias is measu
 - No address answers: check SDA/SCL are not swapped, the pull-ups, power and ground.
 - An axis has the wrong sign or the wrong axis carries gravity: the part is rotated. Remount it,
   or set `geometry.imu` (above).
-- `test_sensors` is refused with `[TOOL REFUSED]`: the IMU is still simulated in the config
-  (step 1 of this section).
-- The robot firmware (`base`) on a real-wheel robot treats a missing IMU as fatal: the LED
-  flashes **3 times** in a loop (4 times: the magnetometer). Fix the wiring or set the part to
-  `NONE`.
+- `test_sensors` is refused with `[TOOL REFUSED]`: a simulation toggle is still on in your
+  robot's config. Turn them all off (step 3).
+- Don't start the robot firmware (`base`) yet. On a real robot it treats a missing IMU as fatal
+  (the LED flashes **3 times** in a loop; 4 times: the magnetometer), and the rest of the robot
+  isn't wired. It comes in step 9.
 
 ---
 
@@ -218,9 +227,7 @@ Power the motors straight from the battery, not through a regulator.
 
 ### Test
 
-**Do:**
-1. On the **Sensors** tab turn off the simulated wheels (`use_sim_wheel: false`). Save.
-2. On **Hardware Tests**, run **`test_motors`** and open **📡 Monitor**. Each motor in turn runs
+**Do:** on **Hardware Tests**, run **`test_motors`** and open **📡 Monitor**. Each motor in turn runs
    forward for 8 seconds at full PWM, the others stopped; after all of them, the same in reverse.
    A 2WD base runs motors 1 and 2; a 4WD or mecanum base runs all four.
 
@@ -250,7 +257,7 @@ MOTOR2 FWD RPM      0.0    166.9      0.0      0.0
 | The RPM appears in another motor's column | the encoders are swapped between wheels |
 | The column stays at 0 | encoder power, ground or pins |
 | The wheel turns one way only, or invert changes nothing | a missing ground between the microcontroller and the motor driver |
-| `[TOOL REFUSED]` | `use_sim_wheel` is still on |
+| `[TOOL REFUSED]` | a simulation toggle is still on in your robot's config (step 3) |
 
 Each change is an env write, not a rebuild: **Save robot settings** and run the tool again.
 
@@ -259,8 +266,7 @@ Each change is an env write, not a rebuild: **Save robot settings** and run the 
 ## Step 6: Battery sense
 
 **Do:** wire the divider to an ADC pin (or fit an INA219 on the I2C bus), enter the pin and R1 /
-R2 on the **Sensors** tab's Battery section, turn off the simulated battery
-(`use_sim_battery: false`) and save. `test_sensors` now prints a real `BAT:` voltage.
+R2 on the **Sensors** tab's Battery section, and save. `test_sensors` now prints a real `BAT:` voltage.
 
 On a **classic ESP32**, calibrate the ADC: jumper the DAC pin to the battery-sense pin and run
 **`adc_calibrate`** on the Hardware Tests tab (or **Run Hardware Calibration** in the ESP32 ADC
@@ -271,8 +277,8 @@ procedure: [[ADC Calibration (ESP32)|ADC-Calibration-ESP32]].
 **Check:** `BAT:` agrees with a multimeter on the pack.
 
 **If not:** recheck R1 / R2 and the pin. `adc_calibrate` exists only on boards with a DAC (the
-classic ESP32); on others the board starts `base` and says so on serial. It is refused while the
-battery is simulated.
+classic ESP32); on others the board starts `base` and says so on serial. It is refused if the config
+still simulates the battery (step 3).
 
 ---
 
@@ -328,8 +334,8 @@ python3 scripts/drivetrain_report.py --params <robot>_config.yaml --from-test-ac
 
 `--write` writes the derived limits back into the config and records the measurement under
 `kinematics.step_response`. Without a log, the same report (and the **Base** tab's physics HUD)
-estimates the limits from the drivetrain model. `test_acc` is refused while the wheels are
-simulated.
+estimates the limits from the drivetrain model. `test_acc` is refused if the config still
+simulates the wheels (step 3).
 
 ---
 
@@ -341,8 +347,7 @@ simulated.
    from the axle midpoint and enter **LiDAR X / Y / Z** on the **Base** tab. If its zero does not
    face forward, enter the turn as **LiDAR Yaw** (radians, counter-clockwise positive). The scan is
    published in the `laser` frame, placed by these numbers.
-2. Choose the model on the **Sensors** tab ([[Which LiDAR|Sensors-and-Maps#which-lidar]]) and turn
-   off the simulated LD19 (`use_sim_ld19: false`). Save.
+2. Choose the model on the **Sensors** tab ([[Which LiDAR|Sensors-and-Maps#which-lidar]]). Save.
 3. On **LiDAR / Scan** (tab 7), start the standalone laser driver and the live viewer.
 
 **Check:** the viewer draws the scan in the LiDAR's own frame: its zero direction points to the
@@ -363,8 +368,11 @@ yaw is taken off for you) or boxes in metres. See
 
 ## Step 9: First bringup and teleop
 
-**Do:** check the Sensors tab: every part you have wired is real, nothing wired is still simulated.
-Switch the board back to the robot firmware (pick `base` on the Hardware Tests tab and flash it;
+This is the first time the whole robot runs, so everything must be wired and tested (steps 4 to
+8). There is no half-way: a part that isn't there yet can't be stood in for by its simulation.
+
+**Do:** check the Sensors tab once more: every simulation toggle is off. Set the header's
+**Sim/Real** selector to **Real**. Switch the board back to the robot firmware (pick `base` on the Hardware Tests tab and flash it;
 that also writes the env from your saved config). Start the stack on the **Bringup** tab (tab 8), then drive slowly with the virtual gamepad on
 **Teleop** (tab 9), with the Map Viewer connected.
 
@@ -401,8 +409,10 @@ write, not a reflash. The procedure and its traps:
 
 ## Step 11: SLAM and Nav2 on the real robot
 
-**Do:** on the **Operations** tab (tab 11) set the bringup mode to **Real** (every simulation flag
-off for the run) or **Auto** (your config's flags stand), and press **▶ Start 1-Click Pipeline**.
+**Do:** on the **Operations** tab (tab 11) set the bringup mode to **Real**, and press
+**▶ Start 1-Click Pipeline**. Not **Sim**: it switches every simulated part on for the run,
+whatever the config says. Not **Auto** either: it runs whatever the config's toggles say, so a
+toggle left on would mix a simulated part into the real robot.
 The real space replaces the simulated world. Start in a small room with a clear floor and stay
 next to the robot. You can also run SLAM and Navigation by hand on **SLAM & Nav** (tab 10) and
 save the map there. What each stage checks: [[The six stages|The-One-Click-Pipeline#the-six-stages]].
@@ -437,9 +447,10 @@ python3 scripts/flash_mcu.py --env <board> --port <port> --params <robot>_config
 ```
 
 Switch back with `--app base` when you are done: until then the board runs the tool, not the
-robot. The boot banner's `app=` is the only proof a switch took. A tool whose subsystem the config
-still simulates stops the flasher with `❌ [TOOL REFUSED]` before anything is written; an env
-written another way makes the board start `base` and say why on serial.
+robot. The boot banner's `app=` is the only proof a switch took. Your robot's config simulates
+nothing, so no tool is refused. A `❌ [TOOL REFUSED]` from the flasher means a simulation toggle
+is still on (step 3); nothing is written. An env written another way makes the board start `base`
+and say why on serial.
 See [`[TOOL REFUSED]`](Troubleshooting#tool-refused).
 
 ### Where to look

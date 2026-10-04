@@ -28,8 +28,8 @@ in its place.
 > battery-sense pin, so a config with `use_sim_battery: true` has nothing for it to calibrate:
 > `flash_mcu.py` stops with `[TOOL REFUSED]` before writing anything, and a board whose env
 > selects it anyway boots `base` and says why on serial. Describe the real battery divider in
-> the config (`use_sim_battery: false`) first — see
-> [[building up from a bare board|Simulation-Mode-and-the-Bare-Module#building-up-from-a-bare-board]].
+> the config first; a real robot's config simulates nothing — see
+> [[from the bare board to a real robot|Simulation-Mode-and-the-Bare-Module#from-the-bare-board-to-a-real-robot]].
 
 ## What it does
 

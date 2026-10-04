@@ -3,7 +3,7 @@
 > **The simulator is in the firmware.** A bare board with nothing wired to it, or no board at
 > all, runs the whole estimation, SLAM and Nav2 stack before you solder a single wire.
 
-> **In This Guide:** [The Bare Module](#the-bare-module-is-the-default-test-subject) · [Simulated Sensor Suite](#the-simulated-sensors-are-a-typical-real-one) · [Drivetrains (2WD / 4WD / Mecanum)](#simulation-mode-covers-all-three-drivetrains) · [DC Motor Physics Model](#the-simulated-wheels-are-a-real-motor-not-a-ramp) · [The Sim MCU (No Hardware Required)](#the-whole-stack-with-no-board-at-all-the-sim-mcu) · [The Simulated World](#the-simulated-world) · [Building Up Step-by-Step](#building-up-from-a-bare-board) · [Limits](#what-simulation-mode-does-not-test)
+> **In This Guide:** [The Bare Module](#the-bare-module-is-the-default-test-subject) · [Simulated Sensor Suite](#the-simulated-sensors-are-a-typical-real-one) · [Drivetrains (2WD / 4WD / Mecanum)](#simulation-mode-covers-all-three-drivetrains) · [DC Motor Physics Model](#the-simulated-wheels-are-a-real-motor-not-a-ramp) · [The Sim MCU (No Hardware Required)](#the-whole-stack-with-no-board-at-all-the-sim-mcu) · [The Simulated World](#the-simulated-world) · [From Bare Board to Real Robot](#from-the-bare-board-to-a-real-robot) · [Limits](#what-simulation-mode-does-not-test)
 
 ![MCU & Sim tab with the Sim MCU selected and the Sim Mode preview](images/02_tab1_mcu_sim.png)
 
@@ -211,36 +211,40 @@ the robot computer.
 > the option, set per board: `console: uart0` with `serial_port: /dev/ttyUSB0`, as the Yahboom
 > YB-EET01 does (its only USB is a CP2102 on UART0).
 
-## Building up from a bare board
+## From the bare board to a real robot
 
-Turn Simulation Mode off one subsystem at a time, in the order you build the robot:
+Simulation mode is a whole-robot mode: the bare module and the Sim MCU simulate **everything**,
+and a real robot simulates **nothing**. There is no half-way robot.
 
 ```mermaid
 flowchart LR
-    Bare["Bare module<br/>(all simulated)"]
-    IMU["Wire IMU<br/>use_sim_imu: false"]
-    Batt["Wire battery<br/>use_sim_battery: false"]
-    Drv["Motor driver + motors<br/>use_sim_wheel: false"]
-    Enc["Encoders"]
-    Lidar["LiDAR<br/>use_sim_ld19: false"]
-    Bare ==> IMU ==> Batt ==> Drv ==> Enc ==> Lidar
+    Bare["Bare module<br/>all simulated"]
+    Build["Wire and test each part<br/>with its test tool<br/>(config: all real)"]
+    Real["Real robot<br/>bringup, SLAM, Nav2<br/>(mode: Real)"]
+    Bare ==> Build ==> Real
     classDef s fill:#0b3b8c,stroke:#7db8ff,stroke-width:2px,color:#fff;
-    class Bare,IMU,Batt,Drv,Enc,Lidar s;
+    class Bare,Build,Real s;
 ```
 
-Set only that part's fields on its tab, press **Save robot settings**, and re-deploy. A
-half-built robot still flashes and runs — the parts you haven't wired stay simulated. Because
-it is [one image with the facts in the env](The-Env-Partition-and-Prebuilt-Images), most of
-these changes are a 4 KB env write, not a reflash.
+Real and simulated parts can't be mixed. A real IMU with simulated wheels or a simulated LiDAR
+does not work: the simulated wheels drive a pose the real IMU never feels, and a simulated LiDAR
+scans a virtual room the robot is not in, so the odometry, the EKF and SLAM are each told about a
+different robot. The same holds the other way round, for a simulated IMU on a robot with real
+wheels.
 
-The hardware tools follow the same split: each is refused (`[TOOL REFUSED]`) while the subsystem
-it tests is still simulated, so `test_sensors` waits for a real IMU, `test_motors` and `test_acc`
-for real wheels, and `adc_calibrate` for a real battery sense. `i2c_detect` runs anywhere.
+So the robot's own config has every simulation toggle off from the moment it is created, and the
+build-up happens with the hardware test tools, not with the robot firmware. Each tool runs on the
+board by itself and tests one subsystem, so it works on a half-built robot: `test_sensors` for the
+IMU, magnetometer and battery, `test_motors` and `test_acc` for the motors and encoders,
+`adc_calibrate` for an ESP32's battery sense, and `i2c_detect` for the bus. Bringup, SLAM and
+Nav2 run once everything is wired and tested, with the bringup mode set to **Real**. The steps
+are in [[Building a Real Robot|Building-a-Real-Robot]].
 
-> [!NOTE]
-> Real-sensor tests do not want Simulation Mode at all — configure only what is actually wired.
-> Simulated and real can't both own the same subsystem: `use_sim_imu: true` means the firmware is
-> synthesising IMU data, so a real IMU on the bus is ignored until you turn it off.
+Each tool is refused (`[TOOL REFUSED]`) while the config simulates the subsystem it tests: a
+simulated IMU is synthesised by the firmware, so a real one on the bus would be ignored and the
+numbers would mean nothing. On a real robot's config nothing is simulated and no tool is refused.
+Because it is [one image with the facts in the env](The-Env-Partition-and-Prebuilt-Images),
+switching between the tools and the robot firmware is a 4 KB env write, not a reflash.
 
 ## What simulation mode does not test
 
