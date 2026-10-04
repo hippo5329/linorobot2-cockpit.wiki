@@ -16,6 +16,7 @@
 * [[Multi-Robot Namespacing|Multi-Robot-Namespacing]]
 
 ### Hardware & calibration
+* [[Building a Real Robot|Building-a-Real-Robot]]
 * [[Reference Designs|Reference-Designs]]
 * [[Pin Matrix & Wiring|Pin-Matrix-and-Wiring]]
 * [[Heading & Magnetometer Calibration|Heading-and-Magnetometer-Calibration]]

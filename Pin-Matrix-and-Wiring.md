@@ -101,8 +101,12 @@ re-wire — not a rebuild.
 
 ## Wheel-order convention
 
-Motors number 1 = front-left, 2 = front-right, 3 = rear-left, 4 = rear-right; the right side is
-inverted. The wiring chart and the config comments carry this so you don't have to remember it.
+Motors number 1 = front-left, 2 = front-right, 3 = rear-left, 4 = rear-right; a 2WD base uses 1 and 2.
+A positive command means **forward on every wheel**, and the firmware inverts nothing by itself: a motor
+spins the other way only when its own `invert` flag says so (every reference config ships them `false`).
+Right-side motors are mounted mirrored, so they often need `invert: true` or swapped leads; check every
+wheel with `test_motors`, as in [[Building a Real Robot|Building-a-Real-Robot]]. The wiring chart and the
+config comments carry the numbering so you don't have to remember it.
 
 ## Reference boards
 

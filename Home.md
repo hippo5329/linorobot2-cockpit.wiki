@@ -45,6 +45,7 @@ flowchart LR
 | Install it | [[Installation & Docker\|Installation-and-Docker]] |
 | Get from a fresh install to a saved map, step by step | [[Web UI Guide\|Web-UI-Guide#quick-start-web-ui-walkthrough-beginners]] |
 | Use a commercial board or kit | [[Reference Designs\|Reference-Designs]] |
+| Build my own robot, step by step | [[Building a Real Robot\|Building-a-Real-Robot]] |
 | Wire my own robot | [[Pin Matrix & Wiring\|Pin-Matrix-and-Wiring]] |
 | Fix an error | [[Troubleshooting\|Troubleshooting]] (search for the exact message) |
 

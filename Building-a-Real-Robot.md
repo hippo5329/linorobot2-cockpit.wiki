@@ -1,0 +1,456 @@
+# Building a Real Robot
+
+A step-by-step guide for a first real robot, from an empty bench to SLAM and Nav2. It follows the
+order of the [linorobot2_hardware wiki](https://github.com/hippo5329/linorobot2_hardware/wiki)
+workflow: test the board before wiring, add one subsystem at a time, test each with its
+diagnostic tool, then assemble and drive. The difference is how each step is done today:
+nothing is compiled. Every board runs a prebuilt firmware image, and your robot's wiring and
+settings travel in a 4 KB [env block](The-Env-Partition-and-Prebuilt-Images) that the cockpit
+writes from your config.
+
+> **In This Guide:** [0 Parts](#step-0-what-you-need) · [1 Simulation first](#step-1-install-and-run-in-simulation-mode) · [2 Board alone](#step-2-connect-the-board-alone-and-check-micro-ros) · [3 Config](#step-3-create-your-robots-config) · [4 IMU](#step-4-i2c-sensors-imu-and-magnetometer) · [5 Motors](#step-5-motors-and-encoders) · [6 Battery](#step-6-battery-sense) · [7 Chassis](#step-7-assemble-the-chassis-and-measure-it) · [8 LiDAR](#step-8-mount-the-lidar) · [9 First drive](#step-9-first-bringup-and-teleop) · [10 Magnetometer](#step-10-calibrate-the-magnetometer) · [11 SLAM & Nav2](#step-11-slam-and-nav2-on-the-real-robot) · [12 Stuck?](#step-12-when-you-are-stuck)
+
+```mermaid
+flowchart LR
+    S["Simulation<br/>(bare board)"] --> B["Board alone<br/>micro-ROS"] --> I["IMU<br/>test_sensors"] --> M["Motors<br/>test_motors"] --> V["Battery<br/>adc_calibrate"] --> C["Chassis<br/>test_acc"] --> L["LiDAR<br/>scan"] --> D["Teleop"] --> N["SLAM + Nav2"]
+```
+
+The rule behind the order: **a subsystem stays simulated until it is wired and tested.** Each
+part has a simulation toggle on the **Sensors** tab (tab 4); a half-built robot still runs, with
+the missing parts simulated. See
+[[Building up from a bare board|Simulation-Mode-and-the-Bare-Module#building-up-from-a-bare-board]].
+
+---
+
+## Step 0: What you need
+
+Start small: a compact (under 30 cm), light (under 3 kg) 2WD robot teaches everything a bigger
+one needs, with cheaper motors and battery.
+
+| Part | Guidance |
+|---|---|
+| **Microcontroller** | A Raspberry Pi **Pico 2** (USB serial, `/dev/ttyACM*`) for a robot with a robot computer; an **ESP32** if you want Wi-Fi. A [[reference design|Reference-Designs]] board (Waveshare General Driver, Yahboom YB-EET01, SparkFun XRP, Maker's Pet Mini) saves most of the wiring. All supported boards: [[Home|Home#supported-microcontrollers]] |
+| **Motor driver** | A two-PWM driver (AT8236, BTS7960, DRV8833, TB6612 driven two-PWM): two GPIOs per motor instead of three. Avoid the L298N. See [[Motor driver schemes|Pin-Matrix-and-Wiring#motor-driver-schemes]] |
+| **Motors** | Brushed gear motors **with quadrature hall encoders**, e.g. 12 V, 150–200 RPM. Note the encoder PPR and the gear ratio from the datasheet; you need them in step 7 |
+| **IMU** | A 9-axis IMU with a magnetometer (ICM-20948), or a 6-axis IMU plus a separate magnetometer. A 6-axis part alone drifts in yaw. See [[Supported sensors|Sensors-and-Maps#supported-sensors]] |
+| **LiDAR** | An LD19 is the easy choice. See [[Which LiDAR|Sensors-and-Maps#which-lidar]] |
+| **Battery** | A 3S Li-ion pack (12.6 V full) for 12 V motors, plus a resistor divider or an INA219 so the robot can report its voltage |
+| **Robot computer** | A Raspberry Pi 5 or another arm64 / x86 computer that runs the cockpit on the robot. See [[Raspberry Pi 5|Installation-and-Docker#raspberry-pi-5-and-other-arm64-computers]] |
+| **Small parts** | 2 kΩ resistors for the I2C pull-ups, 220–470 µF low-ESR capacitors for the power rails, a 3.3 V regulator for the encoders and drivers' logic |
+
+---
+
+## Step 1: Install and run in simulation mode
+
+**Do:** install the cockpit ([[Installation & Docker|Installation-and-Docker]]), open the web UI,
+and press **🚀 Start 1-Click** with no board plugged in. The cockpit uses the **Sim MCU**: the
+firmware runs on the robot computer and simulates the whole robot. Then open **Map Viewer** and
+press **Connect**. The walkthrough is [[Web UI Guide|Web-UI-Guide]].
+
+**Check:** the run ends with a saved map and the robot back at its start.
+
+**If not:** the fault is in the install, not in hardware you have not wired yet. See
+[[Troubleshooting|Troubleshooting]]. What simulation mode covers:
+[[Simulation Mode & the Bare Module|Simulation-Mode-and-the-Bare-Module]].
+
+---
+
+## Step 2: Connect the board alone and check micro-ROS
+
+Before any wiring, prove the board, its USB link and micro-ROS work. A board with nothing
+attached is a **bare module**: every pin `-1`, every sensor simulated, so nothing can be driven
+or damaged.
+
+**Do:**
+1. Plug the board into the robot computer by USB. The header names the silicon (`RP2350`,
+   `ESP32`, …) and selects that board's `bare_<board>` robot.
+2. Press **🚀 Start 1-Click** (or, on the **Operations** tab, leave the bringup mode at **Sim**).
+   The run flashes the release image if the board needs it, writes the env block, starts the
+   agent and bringup, and checks the topic rates.
+3. For an ESP32 on Wi-Fi, fill in the **Secrets** tool tab first (Wi-Fi and agent address).
+
+**Check:** the flasher prints `Board reports: … app=base`, and the **Bringup** tab's health check
+shows `/odom/unfiltered`, `/imu/data` and `/scan` publishing (near 50, 50 and 10 Hz). The data is
+simulated; what you have proved is the board-to-ROS path.
+
+**If not:** `MCU MISMATCH` means the selected robot is for other silicon
+([[it won't flash|Troubleshooting#mcu-mismatch--it-wont-flash]]); a failed write:
+[[A flash failed|Troubleshooting#a-flash-failed]]; a board that connects but publishes nothing:
+[[no topics|Troubleshooting#the-board-connected-but-there-are-no-topics--slam-sees-nothing]].
+
+---
+
+## Step 3: Create your robot's config
+
+**Do:**
+1. Type your robot's name in the header's **Robot** field (lowercase letters, digits,
+   underscore). Your settings are saved to `<name>_config.yaml`. Do not keep your robot in a
+   `bare_<board>` config: the 1-Click run regenerates those on every run.
+2. Start from the nearest design. With a reference board, pick it in the Robot selector or
+   under **Reference Build Presets** on **MCU & Sim** (tab 1) and change only what differs.
+   Otherwise start from the bare module.
+3. Fill the tabs in order: **Base** (tab 2: drive type, rough dimensions for now), **Drive &
+   Motors** (tab 3: motor driver type), **Sensors** (tab 4), **Pin Matrix** (tab 5: every GPIO).
+   The tab-by-tab reference is [[Web UI Layout|Web-UI-Layout#4-the-11-workflow-tabs]].
+4. Leave **every simulation toggle on** for now (tab 4). You turn each off as you wire that part.
+5. Press **💾 Save robot settings**, then open **🔌 Wiring Table** on the Pin Matrix tab. Wire
+   from that chart: [[The wiring chart|Pin-Matrix-and-Wiring#the-wiring-chart]].
+
+**Check:** the Pin Matrix's safety inspector shows no errors
+([[Per-MCU validation|Pin-Matrix-and-Wiring#per-mcu-validation]]).
+
+**If not:** move the flagged pins. Strapping pins are a warning, input-only pins used as
+outputs and pins that do not exist are errors.
+
+---
+
+## Step 4: I2C sensors (IMU and magnetometer)
+
+### Wire it
+
+- Connect the IMU's VCC, GND, SDA and SCL to the pins in the wiring chart. Check whether the
+  module has its own 3.3 V regulator: with one, feed it 5 V; without one, 3.3 V.
+- **Add pull-ups:** 2 kΩ from SDA to 3.3 V and from SCL to 3.3 V. The Pico and ESP32 modules have
+  none on the I2C pins, and most breakout boards carry weak 10 kΩ ones. Some controller boards
+  fit them already (the SparkFun XRP has 2.2 kΩ on its IMU bus).
+- Power the IMU from the microcontroller's supply, not the motor supply; motor noise reaches its
+  ADCs.
+
+### Mount it the right way round
+
+The firmware publishes `/imu/data` in the frame `imu_link`, and ROS expects
+[REP-103](https://www.ros.org/reps/rep-0103.html) axes: **x forward, y left, z up**. The board's
+orientation filter works in ENU
+([[the board fuses in ENU|Heading-and-Magnetometer-Calibration#the-board-fuses-the-orientation-in-enu]]).
+Mount the IMU flat, with its printed X arrow toward the robot's front and its Y arrow toward the
+left. A separate magnetometer goes the same way, as far from the motors, battery and LiDAR as
+the chassis allows, on a plastic standoff.
+
+If it cannot be mounted that way, describe the rotation in the config's `geometry.imu` block
+(metres and **radians**, base_link to imu_link):
+
+```yaml
+geometry:
+  imu: {x: 0.0, y: 0.0, z: 0.03, roll: 0.0, pitch: 0.0, yaw: 0.0}
+```
+
+The **Base** tab edits only `x`, `y` and `z`; `roll`, `pitch` and `yaw` are set in the YAML
+(Config Studio tool tab). They go into the generated URDF as the `base_link → imu_link`
+transform. Aligned mounting remains the simpler choice: there is no axis remap in the firmware,
+and every check below assumes it.
+
+> [!NOTE]
+> `simulation.imu_mount_roll_deg` and `imu_mount_pitch_deg` (on the reference configs) are **not**
+> mounting corrections. They tilt the *simulated* IMU so the bench can test the code that copes
+> with a tilted part. A real robot ignores them.
+
+### Turn the simulated IMU off, then test
+
+**Do:**
+1. On the **Sensors** tab, turn off the simulated IMU (and the magnetometer, if one is wired):
+   `use_sim_imu: false`, `use_sim_mag: false`. Save.
+2. On **Hardware Tests** (tab 6), run **`i2c_detect`**. It prints the pins it scanned
+   (`Scanning I2C bus (SDA:…, SCL:…, from the env)...`), one `[0x68] Device ACK received` line
+   per address that answered, and an *Identified Hardware Matrix* naming each chip. The
+   **⚡ Auto-Detect Sensors** button on the Sensors tab runs the same probe.
+3. Run **`test_sensors`**. It scans the bus, prints `[+] IMU initialized successfully.`, then
+   once a second a line such as
+
+   ```text
+   ACC [m/s^2] X: 0.12 Y:-0.08 Z: 9.79 | GYR [rad/s] X: 0.00 Y: 0.00 Z: 0.00 | MAG [uT] X:21.40 Y:-3.10 Z:-38.20
+     BAT:  0.00V | RANGE:  0.00m
+   ```
+
+   (an IMU that fuses on-chip, such as the BNO085, shows `RPY [deg]` in place of `MAG`).
+
+The firmware finds the IMU and magnetometer by probing the bus, so the chip names in the config
+are only a fallback: [[the bus wins|Sensors-and-Maps#supported-sensors]].
+
+**Check the orientation** with `test_sensors` running:
+
+| Hold the robot (or the board) | Expect |
+|---|---|
+| Level, still | `ACC Z` ≈ +9.8, `X` and `Y` near 0; `GYR` all 0.00 |
+| Front raised 90° (nose up) | `ACC X` ≈ +9.8 |
+| Left side raised 90° | `ACC Y` ≈ +9.8 |
+| Turned counter-clockwise, seen from above | `GYR Z` positive while it turns |
+
+Hold the board still for the first seconds after a reset: the gyro bias is measured then.
+
+**If not:**
+- No address answers: check SDA/SCL are not swapped, the pull-ups, power and ground.
+- An axis has the wrong sign or the wrong axis carries gravity: the part is rotated. Remount it,
+  or set `geometry.imu` (above).
+- `test_sensors` is refused with `[TOOL REFUSED]`: the IMU is still simulated in the config
+  (step 1 of this section).
+- The robot firmware (`base`) on a real-wheel robot treats a missing IMU as fatal: the LED
+  flashes **3 times** in a loop (4 times: the magnetometer). Fix the wiring or set the part to
+  `NONE`.
+
+---
+
+## Step 5: Motors and encoders
+
+> [!WARNING]
+> **Lift the robot so the wheels spin freely.** `test_motors` drives each motor at full PWM.
+
+### The wheel order
+
+| Motor / encoder | Wheel | Used on |
+|---|---|---|
+| `motor1` / `encoder1` | front-left (the left wheel on a 2WD) | all |
+| `motor2` / `encoder2` | front-right (the right wheel on a 2WD) | all |
+| `motor3` / `encoder3` | rear-left | 4WD skid steer, mecanum |
+| `motor4` / `encoder4` | rear-right | 4WD skid steer, mecanum |
+
+The firmware commands a **positive RPM on a wheel to move the robot forward**, on every wheel,
+and expects a positive encoder reading back. The right-side motors face the other way, so a
+right motor wired the same as its left partner usually turns backwards; that is what the
+`invert` flags are for ([[Wheel-order convention|Pin-Matrix-and-Wiring#wheel-order-convention]]).
+Each encoder must be paired with its own motor: `encoder1` on the wheel `motor1` drives.
+
+### Wire one side at a time
+
+Wire the motor driver and `motor1` with `encoder1` first; when that wheel tests correctly, add
+the next. Check your motor's 6-pin encoder header against its datasheet (the pin order differs
+between makers). Hall encoders usually run on 3.3 V; one with 5 V outputs needs a level shifter.
+Power the motors straight from the battery, not through a regulator.
+
+### Test
+
+**Do:**
+1. On the **Sensors** tab turn off the simulated wheels (`use_sim_wheel: false`). Save.
+2. On **Hardware Tests**, run **`test_motors`** and open **📡 Monitor**. Each motor in turn runs
+   forward for 8 seconds at full PWM, the others stopped; after all of them, the same in reverse.
+   A 2WD base runs motors 1 and 2; a 4WD or mecanum base runs all four.
+
+**Check:** once a second it prints the four encoder readings, in motor order:
+
+```text
+MOTOR1 FWD RPM    160.9      0.0      0.0      0.0
+MOTOR1 FWD RPM    160.6      0.0      0.0      0.0
+MOTOR1 SPEED   0.46 m/s STOP  0.014 m
+MOTOR2 FWD RPM      0.0    166.9      0.0      0.0
+```
+
+- The wheel that turns is the one named (`MOTOR1` = front-left), and it turns the way that
+  would drive the robot **forward** during `FWD`, backward during `REV`.
+- Only that motor's column moves, **positive** in `FWD`, negative in `REV`.
+- The RPM is close to the motor's rated no-load RPM at your battery voltage. A reading 2×, 4×
+  or 30× off means `counts_per_rev` is wrong (step 7). A tachometer gives the exact figure.
+- `SPEED` is that wheel's top linear speed; `STOP` is how far it coasts to a stop.
+
+**If not:**
+
+| Symptom | Fix |
+|---|---|
+| The wheel turns backward in `FWD` | set that motor's **invert** (tab 3, `pins.motorN.invert: true`) or swap its two motor leads |
+| The wheel turns forward but its RPM is negative | set that **encoder's** invert (`pins.encoderN.invert: true`) or swap its A/B pins |
+| A different wheel turns | the motor pins are on the wrong channel: fix the Pin Matrix or the wires |
+| The RPM appears in another motor's column | the encoders are swapped between wheels |
+| The column stays at 0 | encoder power, ground or pins |
+| The wheel turns one way only, or invert changes nothing | a missing ground between the microcontroller and the motor driver |
+| `[TOOL REFUSED]` | `use_sim_wheel` is still on |
+
+Each change is an env write, not a rebuild: **Save robot settings** and run the tool again.
+
+---
+
+## Step 6: Battery sense
+
+**Do:** wire the divider to an ADC pin (or fit an INA219 on the I2C bus), enter the pin and R1 /
+R2 on the **Sensors** tab's Battery section, turn off the simulated battery
+(`use_sim_battery: false`) and save. `test_sensors` now prints a real `BAT:` voltage.
+
+On a **classic ESP32**, calibrate the ADC: jumper the DAC pin to the battery-sense pin and run
+**`adc_calibrate`** on the Hardware Tests tab (or **Run Hardware Calibration** in the ESP32 ADC
+Calibration Studio). It sweeps the DAC, stores a lookup table in its own flash partition and
+prints an `[ADC_JSON]` curve that the cockpit draws. Remove the jumper afterwards. The full
+procedure: [[ADC Calibration (ESP32)|ADC-Calibration-ESP32]].
+
+**Check:** `BAT:` agrees with a multimeter on the pack.
+
+**If not:** recheck R1 / R2 and the pin. `adc_calibrate` exists only on boards with a DAC (the
+classic ESP32); on others the board starts `base` and says so on serial. It is refused while the
+battery is simulated.
+
+---
+
+## Step 7: Assemble the chassis and measure it
+
+Mount everything as it will run. Mount the boards on standoffs, add 220–470 µF capacitors on the
+power lines close to the motor drivers, and keep the magnetometer away from the motors and
+battery.
+
+**Measure and enter** on the **Base** tab (tab 2), then save:
+
+| Field (config key) | What to measure |
+|---|---|
+| Wheel diameter (`kinematics.wheel_diameter`) | the tyre's outside diameter, metres |
+| Track width (`kinematics.lr_wheels_distance`) | centre to centre of the left and right wheels |
+| Wheelbase (`kinematics.fr_wheels_distance`) | centre to centre of the front and rear axles (4WD and mecanum only) |
+| Rated motor max RPM (`kinematics.max_rpm`) | the motor's no-load RPM at its operating voltage |
+| Encoder CPR (`kinematics.counts_per_rev`) | counts per **wheel** revolution: encoder PPR × 4 (quadrature) × gear ratio. Or give `encoder_ppr` and `gear_ratio` and the cockpit multiplies |
+| Operating / max power voltage | the voltage the RPM is rated at, and what your pack actually delivers (the top speed is scaled by their ratio) |
+| Total robot mass, body and sensor placement | weigh the robot; measure the LiDAR and IMU positions from the axle midpoint |
+
+Run `test_motors` again: with the right CPR, `SPEED` matches the wheel's real top speed.
+
+### Find the real limits: `test_acc`
+
+`test_motors` measures free-spinning wheels. **`test_acc`** measures the loaded robot on the
+floor. **Give it a clear space of a few metres**, put it on the ground with its full load, and run
+it from the Hardware Tests tab.
+
+It first identifies each wheel (`IDENT deadzone …`, `IDENT plant …`, `IDENT loop …` lines: the
+smallest PWM that turns it, its step response, and whether the PID settles), then drives forward
+and back, and spins counter-clockwise and clockwise, for one second each, at full, half and
+quarter power. Each run prints:
+
+```text
+MAX PWM 1023.0 -1023.0
+MAX VEL   0.55   0.00 m/s    0.23 rad/s
+MIN VEL  -0.54   0.00 m/s   -0.15 rad/s
+MAX ACC  10.50   0.00 m/s2    7.68 rad/s2
+MIN ACC -10.39   0.00 m/s2  -11.42 rad/s2
+IMU ACC   3.45  -4.68 m/s2
+time to 0.9x max vel   0.14 sec
+distance to stop   0.02 m
+```
+
+The spin runs depend on step 5: a wrong invert flag shows up here as a robot that drives instead
+of turning. Save the serial output to a file and feed it to the drivetrain report, which turns it
+into Nav2 velocity and acceleration limits and PID gains:
+
+```bash
+python3 scripts/drivetrain_report.py --params <robot>_config.yaml --from-test-acc test_acc.log --write
+```
+
+`--write` writes the derived limits back into the config and records the measurement under
+`kinematics.step_response`. Without a log, the same report (and the **Base** tab's physics HUD)
+estimates the limits from the drivetrain model. `test_acc` is refused while the wheels are
+simulated.
+
+---
+
+## Step 8: Mount the LiDAR
+
+**Do:**
+1. Mount the LiDAR high enough to see over the chassis, ideally on the centre line, with its
+   **zero-angle direction facing forward** (the LiDAR's datasheet marks it). Measure its position
+   from the axle midpoint and enter **LiDAR X / Y / Z** on the **Base** tab. If its zero does not
+   face forward, enter the turn as **LiDAR Yaw** (radians, counter-clockwise positive). The scan is
+   published in the `laser` frame, placed by these numbers.
+2. Choose the model on the **Sensors** tab ([[Which LiDAR|Sensors-and-Maps#which-lidar]]) and turn
+   off the simulated LD19 (`use_sim_ld19: false`). Save.
+3. On **LiDAR / Scan** (tab 7), start the standalone laser driver and the live viewer.
+
+**Check:** the viewer draws the scan in the LiDAR's own frame: its zero direction points to the
+**right** of the circle and angles increase counter-clockwise, so the robot's left is up. Put a
+box in front of the robot: it should appear to the right of the centre. If it appears elsewhere,
+the angle between where it is and where it should be is your LiDAR Yaw.
+
+**Mask the robot's own parts.** Posts, a mast or a deck that the LiDAR sees appear at a few
+centimetres in every scan and are mapped as a wall that moves with the robot. Remove them with
+`lidar.mask`: sectors in degrees in the **robot** frame (0 ahead, counter-clockwise; the mounting
+yaw is taken off for you) or boxes in metres. See
+[[Masking the robot out of its own scan|Sensors-and-Maps#masking-the-robot-out-of-its-own-scan]].
+
+**If not:** no data at all: the serial port and baud rate on tab 7, and
+[[/scan says NO DATA|Troubleshooting#scan-says-no-data-on-a-bare-module]].
+
+---
+
+## Step 9: First bringup and teleop
+
+**Do:** check the Sensors tab: every part you have wired is real, nothing wired is still simulated.
+Switch the board back to the robot firmware (pick `base` on the Hardware Tests tab and flash it;
+that also writes the env from your saved config). Start the stack on the **Bringup** tab (tab 8), then drive slowly with the virtual gamepad on
+**Teleop** (tab 9), with the Map Viewer connected.
+
+**Check:**
+- The health check shows `/odom/unfiltered` and `/imu/data` near 50 Hz, `/scan` near 10 Hz, and
+  the `odom → base_footprint → laser` TF chain complete.
+- Push the stick **forward**: the robot drives forward and its pose in the Map Viewer moves the
+  same way. Turn **left**: the robot turns counter-clockwise and the drawn pose agrees.
+- The scan stays still against the room while the robot turns in place.
+
+`scripts/drive_suite.py --config <robot>_config.yaml` checks the same thing by numbers: eight
+manoeuvres, each compared in sign and magnitude with the odometry (see
+[[Proving the base actually moves|The-One-Click-Pipeline#proving-the-base-actually-moves]]).
+
+**If not:** a robot that drives backward or spins when told to go straight has a motor or encoder
+invert wrong (back to step 5). A scan that rotates while the robot turns in place points to the
+LiDAR Yaw or the IMU orientation (steps 8 and 4). A health check with red rows:
+[[red rows|Troubleshooting#the-bringup-health-card-shows-red-rows-on-a-robot-that-is-clearly-publishing]].
+
+---
+
+## Step 10: Calibrate the magnetometer
+
+Calibrate on the finished robot, with the battery, motors and wiring in their final places:
+the hard-iron offset belongs to this chassis. Run the standard
+`robot_calibration magnetometer_calibration` (or **⚡ Run Calibration** on the Sensors tab), put
+the three numbers into `base_controller.imu_tuning.mag_bias`, save and re-deploy; it is an env
+write, not a reflash. The procedure and its traps:
+[[Calibrating the magnetometer|Heading-and-Magnetometer-Calibration#calibrating-the-magnetometer]].
+
+**Check:** in a long mapping run the live scan stays aligned with the walls it mapped.
+
+---
+
+## Step 11: SLAM and Nav2 on the real robot
+
+**Do:** on the **Operations** tab (tab 11) set the bringup mode to **Real** (every simulation flag
+off for the run) or **Auto** (your config's flags stand), and press **▶ Start 1-Click Pipeline**.
+The real space replaces the simulated world. Start in a small room with a clear floor and stay
+next to the robot. You can also run SLAM and Navigation by hand on **SLAM & Nav** (tab 10) and
+save the map there. What each stage checks: [[The six stages|The-One-Click-Pipeline#the-six-stages]].
+
+**Check:** the topic gate passes, SLAM publishes a map, the robot explores and returns, and the
+map is saved under `maps/`. To reuse it: [[Navigating on a saved map|Sensors-and-Maps#navigating-on-a-saved-map]].
+
+**If not:** see the Nav2 and SLAM entries in [[Troubleshooting|Troubleshooting]], for example
+[[Nav2 fails a goal leg|Troubleshooting#nav2-fails-a-goal-leg-or-the-run-ends-goal-not-reached]]
+and [[the scan at an angle to the walls|Troubleshooting#the-map-view-draws-the-live-scan-at-an-angle-to-the-walls-it-just-mapped]].
+
+---
+
+## Step 12: When you are stuck
+
+### The test tools at a glance
+
+| Tool | Run it at | What it does | Refused while |
+|---|---|---|---|
+| `i2c_detect` | step 4, whenever a chip goes missing | scans the I2C bus and names each chip | never: it runs anywhere |
+| `test_sensors` | step 4, again after each sensor | IMU, magnetometer, battery, range and barometer, once a second | the IMU is simulated (`use_sim_imu`) |
+| `test_motors` | step 5, again after setting CPR | each motor in turn, full PWM, forward then reverse; RPM, top speed, stopping distance | the wheels are simulated (`use_sim_wheel`) |
+| `adc_calibrate` | step 6 (classic ESP32 only) | DAC sweep into the battery ADC, stored lookup table | the battery is simulated (`use_sim_battery`) |
+| `test_acc` | step 7, robot on the floor | per-wheel identification, then full / half / quarter power runs | the wheels are simulated (`use_sim_wheel`) |
+
+**Running a tool.** Pick it on the **Hardware Tests** tab and flash it; the cockpit writes only
+the `app` key of the env block (4 KB, no rebuild) and the board reboots into the tool. From a
+shell:
+
+```bash
+python3 scripts/flash_mcu.py --env <board> --port <port> --params <robot>_config.yaml --app test_motors --env-only
+```
+
+Switch back with `--app base` when you are done: until then the board runs the tool, not the
+robot. The boot banner's `app=` is the only proof a switch took. A tool whose subsystem the config
+still simulates stops the flasher with `❌ [TOOL REFUSED]` before anything is written; an env
+written another way makes the board start `base` and say why on serial.
+See [`[TOOL REFUSED]`](Troubleshooting#tool-refused).
+
+### Where to look
+
+- Search [[Troubleshooting|Troubleshooting]] for the exact message.
+- Every tab, field and button: [[Web UI Layout|Web-UI-Layout]].
+- Pins, drivers and the wiring chart: [[Pin Matrix & Wiring|Pin-Matrix-and-Wiring]].
+- Boards that already work, with their pin tables: [[Reference Designs|Reference-Designs]].
+- The LED on a board running `base`: **3 flashes** = IMU not found, **4** = magnetometer not
+  found, **2** = micro-ROS could not create its topics.
+
+---
+
+Back to [[Home]] · Next: [[Pin Matrix & Wiring|Pin-Matrix-and-Wiring]].
