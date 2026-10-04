@@ -6,6 +6,13 @@ this page is the only one that records how it got there. Newest first.
 ## Unreleased (on `main`)
 
 **Hardware**
+- **Sim and real cannot mix; the result of a mix is useless.** A robot config with some parts
+  real and some simulated (a real IMU on simulated wheels, real wheels with a simulated LiDAR, a
+  real robot with no IMU named) is refused with `[MIXED SIMULATION REFUSED]`, when the env block
+  is written (nothing is flashed) and again at bringup. A real robot simulates nothing and runs in
+  Real mode; Sim mode simulates the whole robot. The diagnostic tools are not judged by it. The
+  **Yahboom YB-EET01** reference simulated its magnetometer, LiDAR and environment sensor; it now
+  simulates nothing. See [[Troubleshooting|Troubleshooting#mixed-simulation-refused]].
 - The bare **ESP32-S3** config defaults to the chip's **native USB** (`/dev/ttyACM0`,
   `console: usb`), where the S3 image talks; it named `/dev/ttyUSB0`, a bridge port that carried
   nothing. UART0 stays an option per board (`console: uart0`, as on the Yahboom). See

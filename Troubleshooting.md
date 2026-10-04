@@ -22,6 +22,7 @@ explains the topic.
 | **`MCU MISMATCH — it won't flash`** | Board silicon vs selected robot config | [Jump to Fix](#mcu-mismatch--it-wont-flash) |
 | **A flash failed (`NEXT ACTION:`)** | Bootloader state / USB port | [Jump to Fix](#a-flash-failed) |
 | **`[TOOL REFUSED]`** | A hardware tool selected on simulated hardware | [Jump to Fix](#tool-refused) |
+| **`[MIXED SIMULATION REFUSED]`** | A robot config with real and simulated parts | [Jump to Fix](#mixed-simulation-refused) |
 | **The board reboots forever after a flash (SPI flash size assert)** | Image built for a larger flash than the chip | [Jump to Fix](#the-board-reboots-forever-after-a-flash-and-never-prints-a-banner) |
 | **An ESP32-S3 on native USB answers nothing after its first flash (`error -71`)** | USB pins still routed to the old firmware's controller | [Jump to Fix](#an-esp32-s3-on-native-usb-answers-nothing-after-its-first-flash) |
 | **A diagnostic tool "worked" but showed nothing** | Old firmware on the board | [Jump to Fix](#a-diagnostic-tool-worked-but-showed-nothing) |
@@ -81,6 +82,24 @@ some other way gets the same check on the board, which then boots `base` instead
 serial. **Fix:** select a robot whose config has that subsystem real (`use_sim_imu`,
 `use_sim_wheel`, `use_sim_battery` false), or run `i2c_detect`. The tools are listed under
 [[Hardware Tests|Web-UI-Layout#tab-6-hardware-tests-tab-hw-tests--flash-free-hardware-diagnostics]].
+
+## `[MIXED SIMULATION REFUSED]`
+
+The flasher stops before writing anything with `❌ [MIXED SIMULATION REFUSED] Sim and real
+cannot mix. This robot would run real … with simulated …`, or bringup stops with the same
+message.
+
+**Sim and real cannot mix, and the result of a mix is useless.** Simulated wheels drive a pose
+the real IMU never feels, a simulated LiDAR scans a room the robot is not in, and a simulated IMU
+on real wheels reports turns nothing measured. The odometry, the EKF and SLAM are each told about
+a different robot, so nothing such a run measures or maps means anything. The cockpit refuses it
+rather than run it.
+
+**Fix:** a real robot simulates nothing. Turn every simulation toggle off on the **Sensors** tab
+(tab 4), name the real IMU (or `AUTO`), and run in **Real** mode. Or run the whole robot in
+**Sim** mode, which simulates every part. The message names the real and the simulated parts it
+found. The diagnostic tools are not judged by this rule: each tests one real part of a half-built
+robot ([[Building a Real Robot|Building-a-Real-Robot]]).
 
 ## The board reboots forever after a flash and never prints a banner
 

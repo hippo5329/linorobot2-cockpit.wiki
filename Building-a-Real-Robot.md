@@ -18,10 +18,15 @@ flowchart LR
 The rule behind the order: **simulation is for the bare board only.** Steps 1 and 2 run the
 whole robot simulated, so you learn the cockpit and prove the board before you wire anything.
 Your robot's own config (step 3) has **every simulation toggle off** from the start and keeps
-them off: a real robot never runs in simulation mode, and real and simulated parts can't be
-mixed. A real IMU with simulated wheels or a simulated LiDAR does not work: the simulated wheels
-drive a pose the real IMU never feels, and a simulated LiDAR scans a virtual room the robot is not
-in, so the odometry, the EKF and SLAM are each told about a different robot.
+them off: a real robot never runs in simulation mode.
+
+> [!IMPORTANT]
+> **Sim and real cannot mix. The result of a mix is useless.** A real IMU with simulated wheels
+> or a simulated LiDAR is not a partly working robot: the simulated wheels drive a pose the real
+> IMU never feels, and a simulated LiDAR scans a virtual room the robot is not in, so the
+> odometry, the EKF and SLAM are each told about a different robot and nothing the run measures
+> or maps means anything. The cockpit refuses such a robot with
+> [`[MIXED SIMULATION REFUSED]`](Troubleshooting#mixed-simulation-refused).
 
 While you build, each subsystem is proved by its own test tool (steps 4 to 8), which runs on the
 board by itself and needs nothing else wired. The robot firmware, bringup, SLAM and Nav2 wait

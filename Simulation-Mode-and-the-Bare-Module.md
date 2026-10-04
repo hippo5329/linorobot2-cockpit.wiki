@@ -226,11 +226,12 @@ flowchart LR
     class Bare,Build,Real s;
 ```
 
-Real and simulated parts can't be mixed. A real IMU with simulated wheels or a simulated LiDAR
-does not work: the simulated wheels drive a pose the real IMU never feels, and a simulated LiDAR
-scans a virtual room the robot is not in, so the odometry, the EKF and SLAM are each told about a
-different robot. The same holds the other way round, for a simulated IMU on a robot with real
-wheels.
+> [!IMPORTANT]
+> **Sim and real cannot mix. The result of a mix is useless.** A real IMU with simulated wheels
+> or a simulated LiDAR, or a simulated IMU on real wheels, tells the odometry, the EKF and SLAM
+> about a different robot each, so nothing such a run measures or maps means anything. The
+> cockpit refuses it, when the env block is written and again at bringup, with
+> [`[MIXED SIMULATION REFUSED]`](Troubleshooting#mixed-simulation-refused).
 
 So the robot's own config has every simulation toggle off from the moment it is created, and the
 build-up happens with the hardware test tools, not with the robot firmware. Each tool runs on the
