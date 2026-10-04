@@ -40,7 +40,7 @@ for the chassis the board is mounted on.
 | **Flash** | 4 MB Quad-SPI | 4 KB runtime `env` partition at top of flash |
 | **IMU** | TDK InvenSense ICM-42670-P | Address `0x68` (WHO_AM_I `0x67`), I2C at 400 kHz. Yahboom's docs say QMI8658; the V2.0 board answers as an ICM-42670-P |
 | **Motor Drivers** | Onboard **AT8236** Dual H-Bridge | Dual-PWM complementary scheme; enable lines tied HIGH in hardware (`pwm: -1`) |
-| **LiDAR Port** | UART1 (`TX: 17, RX: 18`) | Sold with an MS200, which the LD-series driver does not speak; the config uses the simulated scan until an LD19 is attached |
+| **LiDAR Port** | UART1 (`TX: 17, RX: 18`) | Sold with an MS200, which the LD-series driver does not speak: fit an LD19. A real robot never uses a simulated scan; [sim and real cannot mix](Troubleshooting#mixed-simulation-refused) |
 | **Battery Divider** | GPIO 3 (ADC1 Ch 2) | Factory 10 kΩ / 3.3 kΩ divider scaled for 2S Li-Po |
 
 ### Complete Pin Assignment Table
