@@ -117,6 +117,10 @@ this page is the only one that records how it got there. Newest first.
 **Images**
 - The robot image records the commit it was built from: the OCI `org.opencontainers.image.revision`
   label, and `/ws/BUILD_COMMIT` inside.
+- A release image fetches its own release's firmware. Its `VERSION` is the release tag; it used to
+  carry the tree's `<date>-dev`, which made the 1-Click fetch the newest release's firmware instead.
+- The Arduino UNO Q firmware build waits for Zephyr's generated headers before building micro-ROS.
+  On a busy machine it could fail with `zephyr/syscall_list.h: No such file or directory`.
 
 **Documentation**
 - `logs/<run>/progress.log` tracks a 1-Click run: each stage with its time, every failure, and a
