@@ -1,0 +1,157 @@
+# Reference Design: Yahboom YB-EET01 V2.0 (ESP32-S3)
+
+> [Overview](#overview) · [What you need](#what-you-need) · [Hardware](#key-hardware-specifications) · [Wiring](#wiring) · [Setup](#setup-step-by-step) · [The Oradar MS200](#the-oradar-ms200-lidar) · [Status](#status)
+
+**Photo:** see Yahboom's [microROS control board](https://category.yahboom.net/products/microros-board)
+page. The photo there is Yahboom's; this wiki does not copy it.
+
+![Yahboom YB-EET01 wiring](images/refdesign_yb_eet01_wiring.svg)
+
+| | |
+|---|---|
+| Config | `yb_eet01_config.yaml` |
+| Drivetrain | 4WD skid steer (2WD by setting channels 3 and 4 to `-1`) |
+| MCU | ESP32-S3 (Xtensa dual-core, 240 MHz), 4 MB flash |
+| Firmware image | `esp32s3-jazzy` / `esp32s3-lyrical` plus the design's env block |
+| micro-ROS link | USB serial through the on-board CP2102 (`console: uart0`, 921600 baud), or Wi-Fi (`udp4`) |
+| LiDAR | The bundled Oradar MS200, or an LD19, on the board's LiDAR header (UART1) |
+| Status | ✅ bench board: serial and Wi-Fi, both distros, in simulation mode |
+
+---
+
+## Overview
+
+The Yahboom microROS control board is an integrated mobile-robot controller: an ESP32-S3, four
+**AT8236** two-PWM H-bridge channels with encoder inputs, and an on-board IMU. The reference is a
+**4WD skid steer** using all four channels. Channel *n* drives wheel *n* in the cockpit's
+[wheel order](Pin-Matrix-and-Wiring#wheel-order-convention): 1 front-left, 2 front-right,
+3 rear-left, 4 rear-right. Its kinematics are the default-chassis placeholders: set the wheel
+size, track, axle distance, RPM and encoder counts for the chassis the board is mounted on.
+
+---
+
+## What you need
+
+| Part | Notes |
+|---|---|
+| Yahboom microROS control board (YB-EET01 V2.0) | The board; Yahboom sells it alone and in its microROS robot kits |
+| Four DC gear motors with quadrature encoders | Into the four motor-with-encoder ports; two for a 2WD chassis |
+| Oradar MS200 (bundled) or LD19 | Into the LiDAR header |
+| 2S Li-Po | The board's battery divider is scaled for 2S |
+| Robot computer | A Raspberry Pi 5 or any arm64/x86 computer running the cockpit ([[Installation & Docker\|Installation-and-Docker]]) |
+
+---
+
+## Key Hardware Specifications
+
+| Component | Specification | Notes |
+|---|---|---|
+| **MCU** | ESP32-S3 (Xtensa dual-core 240 MHz) | Its only USB is a CP2102 bridge on UART0, so the board is `/dev/ttyUSBn` and the config says `console: uart0` |
+| **Flash** | 4 MB Quad-SPI | 4 KB runtime `env` partition at the top of flash |
+| **IMU** | TDK InvenSense ICM-42670-P | Address `0x68` (WHO_AM_I `0x67`), I2C at 400 kHz. Yahboom's docs say QMI8658; the V2.0 board answers as an ICM-42670-P |
+| **Motor drivers** | On-board **AT8236** dual H-bridges | Two-PWM complementary scheme; enable lines tied high in hardware (`pwm: -1`) |
+| **LiDAR port** | UART1 (TX 17, RX 18) | The bundled MS200 (`lidar.model: ms200`, read by the LD driver); an LD19 fits the same header (`ld19`) |
+| **Battery divider** | GPIO 3 (ADC1 channel 2) | Factory 10 kΩ / 3.3 kΩ divider, scaled for a 2S Li-Po |
+
+---
+
+## Wiring
+
+| Function | GPIO | Inversion / notes |
+|---|---|---|
+| **Motor 1 (front-left) IN A / IN B** | 4 / 5 | `invert: false`. Yahboom's own 2WD firmware inverts channel 1; check every wheel with `test_motors` |
+| **Motor 2 (front-right) IN A / IN B** | 15 / 16 | |
+| **Motor 3 (rear-left) / Motor 4 (rear-right)** | 9 / 10, 13 / 14 | `-1` for a 2WD chassis |
+| **Encoder 1 A / B** | 6 / 7 | Front-left |
+| **Encoder 2 A / B** | 47 / 48 | Front-right |
+| **Encoder 3 / 4 A / B** | 11 / 12, 1 / 2 | Rear-left, rear-right; `-1` for a 2WD chassis |
+| **I2C SDA / SCL** | 40 / 39 | On-board IMU bus, 400 kHz |
+| **Battery sense (ADC)** | 3 | ADC1 channel 2; measure the divider before trusting the percentage |
+| **Status LED** | 45 | A strapping pin: the pin check's one warning on this board |
+| **USB serial (UART0)** | 43 / 44 | CP2102 bridge (`console: uart0`) |
+| **LiDAR port (UART1)** | 17 / 18 | Dedicated LiDAR header |
+| **KEY1 / BOOT / buzzer** | 42 / 0 / 46 | Not used by the base |
+| **Servos S1 / S2** | 8 / 21 | Not used by the base |
+| **Expansion I2C** | 35 / 36 | PSRAM pins on octal-PSRAM modules; the pin check says so if you use them |
+
+Everything except the motors and the LiDAR is on the board:
+
+1. **Motors:** plug each motor's cable into the port for its wheel: port 1 front-left, 2 front-right,
+   3 rear-left, 4 rear-right. Each port carries the motor leads and the encoder lines.
+2. **LiDAR:** plug the MS200 (or LD19) into the LiDAR header. The MS200's 4-pin cable is TX, RX,
+   GND, 5 V; its TX goes to the board's LiDAR RX (GPIO 18).
+3. **Power:** the 2S pack into the board's battery input; the USB cable to the robot computer
+   carries micro-ROS.
+
+---
+
+## Setup, step by step
+
+The order is [[Building a Real Robot|Building-a-Real-Robot]]'s; this page fills in the board's own values.
+
+1. **Install the cockpit** on the robot computer: [[Installation & Docker|Installation-and-Docker]].
+2. **Prove the bare board first.** Plug in the board alone. The header names the silicon (`ESP32-S3`).
+   Press **🚀 Start 1-Click** to flash the release image and run the whole robot in
+   [[simulation mode|Simulation-Mode-and-the-Bare-Module]]. The run should end with a saved map.
+3. **Make your robot's config.** Pick `yb_eet01` in the header's
+   [[Robot selector|Web-UI-Layout#1-application-header]], or the preset *Yahboom microROS Control
+   Board (ESP32-S3, YB-EET01-V2.0), 4WD skid steer* under *Reference Build Presets* on **MCU & Sim**
+   (tab 1). Save it under your own robot name. For a 2WD chassis set the
+   drivetrain to `2wd` on **Base** (tab 2) and the channel 3 and 4 pins to `-1`. Turn **every
+   simulation toggle off** on **Sensors** (tab 4), then **💾 Save robot settings**.
+4. **IMU:** run **`test_sensors`** on **Hardware Tests** (tab 6): it should report the ICM-42670-P
+   at `0x68`. Tilt the board: the axis that points up reads +9.8.
+5. **Motors:** lift the robot so the wheels spin freely and run **`test_motors`**. Each wheel in
+   turn must go forward in `FWD` with a positive RPM. Fix a backwards wheel with its motor
+   **invert** (tab 3) and a negative RPM with its encoder **invert**. Yahboom's own 2WD firmware
+   inverts channel 1, so expect to set at least one flag.
+6. **Battery:** `test_sensors` prints `BAT:`; compare it with a multimeter on the pack. The ESP32-S3
+   has no DAC, so `adc_calibrate` does not apply.
+7. **Measure the chassis** and enter it on **Base**: wheel diameter, track width, wheelbase, motor
+   RPM and encoder counts per wheel revolution. Then run **`test_acc`** on the floor
+   ([[step 7|Building-a-Real-Robot#step-7-assemble-the-chassis-and-measure-it]]).
+8. **Mount the LiDAR** with its zero facing forward and enter its position and yaw on **Base**. On the
+   MS200 the zero is the arrow on the top cover and the connector points to 90°. Check the scan on
+   **LiDAR / Scan** (tab 7).
+9. **First drive:** set the header to **Real**, flash `base` from Hardware Tests, start **Bringup**
+   (tab 8) and drive gently with **Teleop** (tab 9).
+10. **SLAM and Nav2:** on **Operations** (tab 11) set the mode to **Real** and press
+    **▶ Start 1-Click Pipeline**.
+
+**Over Wi-Fi:** this is the board's tested Nav2 transport. Set `transport: udp4` on **MCU & Sim** and
+fill in the **Secrets** tool tab (Wi-Fi and the agent address). Flash once over USB; after that the
+board needs only power. Its serial console is 921600 baud, which carries the robot but not
+comfortably a 10 Hz scan beside odometry and the IMU.
+
+---
+
+## The Oradar MS200 LiDAR
+
+The board is sold with an Oradar MS200. Its scan packet is the LD19's:
+- a `0x54` header, then 12 points of distance (mm) and intensity;
+- start and end angles in 0.01°, a millisecond timestamp, and the same CRC-8;
+- 230400 baud 8N1, clockwise, 4500 points/s at 10 Hz.
+
+It is a time-of-flight sensor, so no angle correction is needed. With `lidar.model: ms200`, the
+LDROBOT driver in the robot image reads it as its own product type, which handles the three ways it
+differs from an LD19:
+
+| MS200 behaviour | How the cockpit handles it |
+|---|---|
+| The second byte keeps only its low five bits fixed (the point count, 12); the top three are reserved | The driver accepts any byte whose low five bits are 12, where an LD19 must send `0x2C` |
+| Intensities 0–15 are reserved codes (0 invalid, 2 high reflectivity, 3 low signal), not echoes | Those points are published as no return (NaN); the LD19-tuned near filter is not applied |
+| It sends one serial-number frame (`0x55 0xAA ...`) at power-up and when it leaves standby | Skipped: it never matches the `0x54` header |
+
+It starts ranging at power-up; no start command is needed. This support was checked against the
+protocol in the compiled driver, not yet on a real unit.
+
+---
+
+## Status
+
+The bench board runs the Nav2 test over Wi-Fi on jazzy and lyrical, and a real-sensor run (the
+ICM-42670-P read for real). Motors and a real MS200 on a built chassis have not run yet.
+
+---
+
+[[All reference designs|Reference-Designs]] · [[Pin Matrix & Wiring|Pin-Matrix-and-Wiring]] · [[Building a Real Robot|Building-a-Real-Robot]]

@@ -110,7 +110,7 @@ config comments carry the numbering so you don't have to remember it.
 
 ## Reference boards
 
-Pin tables for the shipped boards, such as the [Yahboom ESP32-S3 (YB-EET01 V2.0)](Reference-Designs#yahboom-esp32-s3-yb-eet01-v20), are on [[Reference Designs|Reference-Designs]]. Select one in the header's Robot selector and this matrix shows its pins.
+Pin tables for the shipped boards, such as the [Yahboom ESP32-S3 (YB-EET01 V2.0)](Reference-Design-Yahboom-YB-EET01), are on [[Reference Designs|Reference-Designs]]. Select one in the header's Robot selector and this matrix shows its pins.
 
 ---
 

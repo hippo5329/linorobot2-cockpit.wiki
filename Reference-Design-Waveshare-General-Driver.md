@@ -1,0 +1,153 @@
+# Reference Design: Waveshare General Driver Board (ESP32)
+
+> [Overview](#overview) · [What you need](#what-you-need) · [Hardware](#key-hardware-specifications) · [Wiring](#wiring) · [Setup](#setup-step-by-step) · [The LiDAR header in simulation mode](#the-lidar-header-in-simulation-mode) · [Status](#status)
+
+**Photo:** see Waveshare's [General Driver for Robots](https://www.waveshare.com/wiki/General_Driver_for_Robots)
+page. The photo there is Waveshare's; this wiki does not copy it.
+
+![Waveshare General Driver wiring](images/refdesign_gendrv_wiring.svg)
+
+| | |
+|---|---|
+| Config | `gendrv_config.yaml` |
+| Drivetrain | 2WD differential (the shared default chassis) |
+| MCU | ESP32-WROOM-32 |
+| Firmware image | `esp32-jazzy` / `esp32-lyrical` (the plain ESP32 release) plus the design's env block |
+| micro-ROS link | USB serial through the on-board CP2102N at **1.5 Mbaud**, or Wi-Fi (`udp4`) |
+| LiDAR | LD19 on the board's `LIDAR_RXD` header, read by the robot computer through a second USB-serial port |
+| Status | ✅ bench board: serial and Wi-Fi, both distros, in simulation mode |
+
+---
+
+## Overview
+
+The Waveshare General Driver Board carries an ESP32-WROOM-32, a TB6612FNG dual motor driver, four I2C
+sensors, a LiDAR header and a CP2102N USB bridge fast enough for 1.5 Mbaud micro-ROS. It runs the plain
+ESP32 release image. What makes it a General Driver is its pin matrix and LiDAR wiring, which the
+cockpit writes into the [[env block|The-Env-Partition-and-Prebuilt-Images]] when it flashes. The
+reference is 2WD. Its kinematics are the shared default-chassis placeholders, so measure and enter
+your own chassis (step 7 below).
+
+---
+
+## What you need
+
+| Part | Notes |
+|---|---|
+| Waveshare General Driver for Robots | The board itself; it has the IMU, magnetometer, current sensor and barometer on board |
+| Two DC gear motors with quadrature encoders | 12 V; each plugs into one of the board's two motor-with-encoder headers |
+| LD19 LiDAR | 230400 baud; powered from the board's LiDAR header |
+| A USB-serial adapter (CP2102N or similar) | Only if the robot computer should read the LiDAR stream itself (`comm_mode: serial`, the reference). With `comm_mode: topic` the scan travels over micro-ROS and no adapter is needed |
+| 3S battery (12.6 V full) | Into the board's power input; the board regulates its own 5 V and 3.3 V |
+| Robot computer | A Raspberry Pi 5 or any arm64/x86 computer running the cockpit ([[Installation & Docker\|Installation-and-Docker]]) |
+| Chassis | Any 2WD base: the board mounts on M3 standoffs |
+
+---
+
+## Key Hardware Specifications
+
+| Component | Specification | Notes |
+|---|---|---|
+| **MCU** | ESP32-WROOM-32 (dual Xtensa LX6, 240 MHz) | Wi-Fi stays on for syslog and OTA |
+| **USB bridge** | Silicon Labs CP2102N, `/dev/ttyUSB0` | micro-ROS at **1.5 Mbaud**: four sensors at 50 Hz need more than a bare DevKit's 921600 |
+| **Motor driver** | Toshiba TB6612FNG | Driven the two-PWM way (`driver_type: BTS7960`); `PWMA` / `PWMB` are held high as the enable |
+| **IMU** | QMI8658 (6-axis) | I2C, found by probing the bus |
+| **Magnetometer** | AK09918 | Gives the EKF an absolute heading; see [[Heading & Magnetometer Calibration\|Heading-and-Magnetometer-Calibration]] |
+| **Current / barometer** | INA219 / BMP280 | `/battery`, `/pressure`, `/temperature` |
+| **LiDAR** | LD19 on the `LIDAR_RXD` header (GPIO 4), 230400 baud | The robot computer reads the stream on a second USB-serial port, `/dev/ttyUSB1`, with the LD19 driver |
+
+All four sensors are compiled into the image and found by probing the I2C bus; the names in the
+config are only the fallback for a board that cannot be read.
+
+---
+
+## Wiring
+
+| Function | GPIO | Notes |
+|---|---|---|
+| **Motor 1 (Left) PWM / IN A / IN B** | 25 / 21 / 17 | TB6612 `PWMA` held high as the enable; IN A and IN B carry the PWM |
+| **Motor 2 (Right) PWM / IN A / IN B** | 26 / 22 / 23 | TB6612 `PWMB` held high as the enable |
+| **Encoder 1 A / B** | 34 / 35 | Input-only pins |
+| **Encoder 2 A / B** | 16 / 27 | |
+| **I2C SDA / SCL** | 32 / 33 | QMI8658, AK09918, INA219, BMP280 (on board) |
+| **LiDAR RX (`LIDAR_RXD`)** | 4 | `lidar.rx_pin` |
+| **Status LED** | 2 | Not connected on this board; a strapping pin, harmless here |
+
+The pinout is the board's copper, from the linorobot2_hardware wiki's Waveshare General Driver
+page. Everything except the motors, the encoders and the LiDAR is already wired on the board.
+
+1. **Motors:** plug the left motor into the TB6612's A channel header and the right one into the B
+   channel. Each header carries both the motor leads and the encoder lines, so one cable per wheel
+   does it. Check the encoder pin order against your motor's datasheet before plugging in.
+2. **LiDAR:** plug the LD19 into the LiDAR header. For `comm_mode: serial` also connect the
+   header's TX line to a USB-serial adapter's RX and plug the adapter into the robot computer,
+   where it appears as `/dev/ttyUSB1`.
+3. **Power:** the battery goes into the board's power input; the USB-C cable to the robot
+   computer carries micro-ROS only.
+
+---
+
+## Setup, step by step
+
+The order is [[Building a Real Robot|Building-a-Real-Robot]]'s; this page fills in the board's own values.
+
+1. **Install the cockpit** on the robot computer: [[Installation & Docker|Installation-and-Docker]].
+2. **Prove the bare board first.** Plug in the board alone (no motors, no LiDAR). The header names the
+   silicon (`ESP32`) and picks `bare_esp32`. Press **🚀 Start 1-Click**: it flashes the release
+   image, writes the env and runs the whole robot in [[simulation mode|Simulation-Mode-and-the-Bare-Module]].
+   The run should end with a saved map. With nothing wired, nothing can be damaged.
+3. **Make your robot's config.** Pick `gendrv` in the header's
+   [[Robot selector|Web-UI-Layout#1-application-header]], or the preset *Waveshare General Driver
+   Board (ESP32 + BTS7960 + QMI8658)* under *Reference Build Presets* on **MCU & Sim** (tab 1). Save it
+   under your own robot name. Turn **every simulation toggle off** on **Sensors** (tab 4), then
+   **💾 Save robot settings**.
+4. **Sensors:** run **`test_sensors`** on **Hardware Tests** (tab 6). It should list the QMI8658, AK09918,
+   INA219 and BMP280 with live readings. Tilt the board: the accelerometer axis that points up reads +9.8.
+5. **Motors:** lift the robot so the wheels spin freely, wire one wheel, and run **`test_motors`**.
+   The named wheel turns forward in `FWD` with a positive RPM. Fix a backwards wheel with its
+   motor **invert** (tab 3) and a negative RPM with its encoder **invert**, then wire the other wheel.
+   The full symptom table is [[step 5|Building-a-Real-Robot#step-5-motors-and-encoders]].
+6. **Battery:** the INA219 reports the pack voltage and current on its own; check `BAT:` in
+   `test_sensors` against a multimeter.
+7. **Measure the chassis** and enter it on **Base** (tab 2): wheel diameter, track width, motor
+   RPM and encoder counts per wheel revolution. Then run **`test_acc`** on the floor to get the
+   real speed and acceleration limits ([[step 7|Building-a-Real-Robot#step-7-assemble-the-chassis-and-measure-it]]).
+8. **Mount the LiDAR** on the centre line with its zero mark facing forward, enter its position on
+   **Base**, and check it on **LiDAR / Scan** (tab 7).
+9. **Calibrate the magnetometer** on the finished robot:
+   [[Calibrating the magnetometer|Heading-and-Magnetometer-Calibration#calibrating-the-magnetometer]].
+10. **First drive:** set the header to **Real**, flash `base` from Hardware Tests, start **Bringup**
+    (tab 8) and drive gently with **Teleop** (tab 9). `/odom/unfiltered` and `/imu/data` should run
+    near 50 Hz and `/scan` near 10 Hz.
+11. **SLAM and Nav2:** on **Operations** (tab 11) set the mode to **Real** and press
+    **▶ Start 1-Click Pipeline**, in a small room, next to the robot.
+
+**Over Wi-Fi instead:** set `transport: udp4` on **MCU & Sim**, fill in the **Secrets** tool tab
+(Wi-Fi and the agent address), and flash once over USB. After that the board needs only power.
+`wifi.enabled: true` disables `use_dual_core`, and the board says so at boot: the control loop's
+critical section would block the core that runs the Wi-Fi stack.
+
+---
+
+## The LiDAR header in simulation mode
+
+In simulation mode the board sends its **simulated** LD19 stream *out* of `LIDAR_RXD`. Whatever reads
+that pin on the robot computer (`/dev/ttyUSB1`) gets a scan exactly as a real LD19 would deliver it,
+through the real driver. On a board where nothing reads that pin back, there is no `/scan`: set
+`lidar.comm_mode: topic` and the simulated scan travels over micro-ROS instead. Topic mode shares the
+USB link with the control loop: at 1.5 Mbaud `/odom` and `/imu/data` measured 46–49 Hz instead of 50,
+and Nav2 still reached every goal. See
+[[Simulation Mode & the Bare Module|Simulation-Mode-and-the-Bare-Module#where-the-virtual-room-is-raycast]].
+
+---
+
+## Status
+
+Gated on every release: the bench board runs the full Nav2 test (goals behind a wall, eight drive
+manoeuvres) over serial and over Wi-Fi, on jazzy and lyrical, in all three drivetrains, plus a
+real-sensor run (QMI8658, AK09918, INA219 and BMP280 read for real). Motors and a real LD19 on a
+built chassis have not run yet.
+
+---
+
+[[All reference designs|Reference-Designs]] · [[Pin Matrix & Wiring|Pin-Matrix-and-Wiring]] · [[Building a Real Robot|Building-a-Real-Robot]]

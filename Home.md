@@ -55,11 +55,11 @@ Every page is also in the sidebar.
 
 | Microcontroller | Architecture | Release image | micro-ROS link | Reference designs |
 |---|---|---|---|---|
-| **Raspberry Pi Pico 2 / Pico 2 W** | RP2350 (Cortex-M33) | `pico2-<distro>` | USB serial (the Pico 2 W radio carries syslog and OTA, not micro-ROS) | [Pico 2 Mecanum](Reference-Designs#raspberry-pi-pico-2-mecanum-reference-robot-rp2350) |
+| **Raspberry Pi Pico 2 / Pico 2 W** | RP2350 (Cortex-M33) | `pico2-<distro>` | USB serial (the Pico 2 W radio carries syslog and OTA, not micro-ROS) | [Pico 2 Mecanum](Reference-Design-Pico-2-Mecanum) |
 | **Raspberry Pi Pico / Pico W** | RP2040 (Cortex-M0+) | `pico-<distro>` | USB serial (the Pico W radio carries syslog and OTA, not micro-ROS) | — |
-| **ESP32** | ESP32 (Xtensa LX6) | `esp32-<distro>` | USB serial (bridge chip) or Wi-Fi | [Waveshare General Driver](Reference-Designs#waveshare-general-driver-board-esp32), [Maker's Pet Mini](Reference-Designs#makers-pet-mini-robot-kit-esp32) |
-| **ESP32-S3** | ESP32-S3 (Xtensa LX7) | `esp32s3-<distro>` | Native USB (default) or a UART bridge, or Wi-Fi | [Yahboom YB-EET01](Reference-Designs#yahboom-esp32-s3-yb-eet01-v20) |
-| **Arduino UNO Q** (experimental) | STM32U585 (Cortex-M33), on Zephyr; the board's QRB2210 is the robot computer | built for the UNO Q from source (`firmware/zephyr/unoq`) | The board's internal UART (`/dev/ttyHS1`), 4 Mbaud | [Arduino UNO Q](Reference-Designs#arduino-uno-q-experimental) |
+| **ESP32** | ESP32 (Xtensa LX6) | `esp32-<distro>` | USB serial (bridge chip) or Wi-Fi | [Waveshare General Driver](Reference-Design-Waveshare-General-Driver), [Maker's Pet Mini](Reference-Design-Makers-Pet-Mini) |
+| **ESP32-S3** | ESP32-S3 (Xtensa LX7) | `esp32s3-<distro>` | Native USB (default) or a UART bridge, or Wi-Fi | [Yahboom YB-EET01](Reference-Design-Yahboom-YB-EET01) |
+| **Arduino UNO Q** (experimental) | STM32U585 (Cortex-M33), on Zephyr; the board's QRB2210 is the robot computer | built for the UNO Q from source (`firmware/zephyr/unoq`) | The board's internal UART (`/dev/ttyHS1`), 4 Mbaud | [Arduino UNO Q](Reference-Design-Arduino-UNO-Q) |
 | **Sim MCU** | none: the firmware runs on the robot computer | built into the image | micro-ROS over UDP | — |
 
 `<distro>` is `jazzy` or `lyrical`. Any of these boards also runs as a

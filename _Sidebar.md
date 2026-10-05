@@ -18,6 +18,12 @@
 ### Hardware & calibration
 * [[Building a Real Robot|Building-a-Real-Robot]]
 * [[Reference Designs|Reference-Designs]]
+  * [[Waveshare General Driver|Reference-Design-Waveshare-General-Driver]]
+  * [[Yahboom YB-EET01|Reference-Design-Yahboom-YB-EET01]]
+  * [[Pico 2 Mecanum|Reference-Design-Pico-2-Mecanum]]
+  * [[SparkFun XRP|Reference-Design-SparkFun-XRP]]
+  * [[Arduino UNO Q|Reference-Design-Arduino-UNO-Q]]
+  * [[Maker's Pet Mini|Reference-Design-Makers-Pet-Mini]]
 * [[Pin Matrix & Wiring|Pin-Matrix-and-Wiring]]
 * [[Heading & Magnetometer Calibration|Heading-and-Magnetometer-Calibration]]
 * [[ADC Calibration (ESP32)|ADC-Calibration-ESP32]]

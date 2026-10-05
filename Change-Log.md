@@ -16,7 +16,7 @@ this page is the only one that records how it got there. Newest first.
   treats its reserved intensity codes (0-15) as no return. The **Yahboom YB-EET01** reference, sold
   with one, names it. Verified against the protocol in a compiled driver; not yet on a real unit.
   See [[Which LiDAR|Sensors-and-Maps#which-lidar]] and
-  [[the MS200 on the Yahboom|Reference-Designs#the-oradar-ms200-lidar]].
+  [[the MS200 on the Yahboom|Reference-Design-Yahboom-YB-EET01#the-oradar-ms200-lidar]].
 - **No IMU is an option.** With `imu: NONE` the board publishes no `/imu/data`, bringup leaves
   the IMU out of the EKF, and the topic gate and the health card stop expecting it; the robot
   maps and navigates on its wheels and LiDAR. Before, `imu: NONE` ran the simulated IMU, on real
@@ -44,7 +44,7 @@ this page is the only one that records how it got there. Newest first.
   network at all, the cached image is still used and says so.
 - The **Yahboom YB-EET01** reference is a **4WD skid steer** on all four channels, so the reference designs
   cover the three drivetrains between them (GenDrv 2WD, Yahboom skid steer, Pico 2 mecanum). See
-  [[Reference Designs|Reference-Designs#yahboom-esp32-s3-yb-eet01-v20]].
+  [[Reference Designs|Reference-Design-Yahboom-YB-EET01]].
 - The XRP reference robot is named **`xrp`**, after its file. It was `bare_xrp`, so the kit's
   firmware node and generated files carried the bare module's name. A copy already in your
   `~/linorobot2-config/` keeps the old name until you replace it from `config/reference/`.
@@ -56,11 +56,11 @@ this page is the only one that records how it got there. Newest first.
 - **SparkFun XRP robot kit** reference design (`xrp_config.yaml`): the XRP Controller (RP2350B)
   on the kit's 2WD chassis, with its own wheel, motor and weight numbers and Nav2 limits derived
   from its motors. It runs the Pico 2 W release (`pico2-jazzy`, `pico2-lyrical`) with an XRP
-  env block. See [[Reference Designs|Reference-Designs#sparkfun-xrp-robot-kit-rp2350b]].
+  env block. See [[Reference Designs|Reference-Design-SparkFun-XRP]].
 - **Maker's Pet mini robot kit** reference design (`makerspet_mini_config.yaml`): an ESP32 on
   the BDC-30P motor board, 120 mm 2WD base, LD14P LiDAR, with the kit's own wheel, motor and
   weight numbers. It runs the ESP32 release (`esp32-jazzy`, `esp32-lyrical`) over Wi-Fi. See
-  [[Reference Designs|Reference-Designs#makers-pet-mini-robot-kit-esp32]].
+  [[Reference Designs|Reference-Design-Makers-Pet-Mini]].
 - **LDROBOT LD14P** LiDAR (`lidar.model: ld14p`): read by the robot image's LDROBOT driver with
   the triangulation angle correction. The firmware sends the start command it needs (new env keys
   `lidar_tx` and `lidar_init`).
@@ -90,6 +90,8 @@ this page is the only one that records how it got there. Newest first.
   and the Syslog panel's packet count and last sender are coloured.
 
 **Documentation**
+- Each reference design now has its own page with a photo, a wiring diagram, a parts list and a
+  step-by-step setup; [[Reference Designs|Reference-Designs]] is the index.
 - [[Sensors and Maps|Sensors-and-Maps#supported-sensors]] lists every supported IMU,
   magnetometer and other sensor in tables.
 - [[Technical Details|Technical-Details]] states that RP2 boards run micro-ROS over USB serial

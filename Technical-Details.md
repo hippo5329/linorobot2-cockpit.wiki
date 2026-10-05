@@ -164,7 +164,7 @@ The supported boards and their release images are listed in [[Home|Home#supporte
 3. **ESP32 UART Bandwidth Bottleneck**:
    Carrying the scan over micro-ROS (`raw_scan`, the `topic` sink) at 921,600 baud alongside the 50 Hz odometry and IMU drops every topic on an ESP32 to 40–45 Hz (about 33 Hz on a GenDrv that also reads four I2C sensors). An RP2 holds 50 Hz with `/raw_scan` at 85–100 Hz on the same setting. So a bare ESP32's scan defaults to a UART (`serial`: LIDAR_RXD to a USB bridge) or the radio (`udp`), or the LiDAR goes on the robot computer's own USB port, as on the Pico 2 mecanum reference (`gen_bare_config._bare_comm_mode`).
 4. **One RP2350 Image for the A and B Packages**:
-   The `pico2w` image also runs an RP2350B board such as the SparkFun XRP; what differs by package is decided at run time. Details: [[Reference Designs|Reference-Designs#firmware-the-pico-2-w-image-with-an-xrp-env-block]].
+   The `pico2w` image also runs an RP2350B board such as the SparkFun XRP; what differs by package is decided at run time. Details: [[Reference Designs|Reference-Design-SparkFun-XRP#firmware-the-pico-2-w-image-with-an-xrp-env-block]].
 5. **Firmware Hazard Safety Stop**:
    Off by default. When `base_controller.safety_stop.enabled` is true and real HC-SR04 sonar pins are wired (`sonar.trigger` and `sonar.echo`; a simulated range never brakes), the firmware control loop enforces a forward emergency brake every control cycle. If an obstacle is detected within `safety_stop.range_m` (default 0.25 m), forward linear velocity is zeroed immediately in firmware, preventing collisions even if the robot computer wedged or ROS 2 disconnected. Reverse and rotational commands remain permitted to allow clearing the obstacle.
 
