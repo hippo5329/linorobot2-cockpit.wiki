@@ -6,6 +6,11 @@ this page is the only one that records how it got there. Newest first.
 ## Unreleased (on `main`)
 
 **Hardware**
+- **Arduino UNO Q firmware in the release.** Every release now carries
+  `linorobot2-firmware-unoq-jazzy.tar.gz` and `linorobot2-firmware-unoq-lyrical.tar.gz`: the
+  STM32U585 image built with Zephyr, packaged like the other profiles and checked for its distro's
+  `/cmd_vel` type before it is published. Fetch it with `fetch_prebuilt.py unoq-<distro>` and flash
+  it over SWD from the board. See [[Arduino UNO Q|Reference-Design-Arduino-UNO-Q]].
 - **`AUTO` with nothing on the I2C bus is no IMU and no magnetometer.** The env block used to
   send `AUTO` as `sim`, so a real robot with an empty bus ran a simulated IMU beside its real
   wheels. The board now probes: a chip found is used, nothing found is none, and the topic check

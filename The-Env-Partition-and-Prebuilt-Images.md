@@ -84,6 +84,12 @@ python3 scripts/fetch_prebuilt.py pico2             # a PlatformIO env is accept
 python3 scripts/fetch_prebuilt.py esp32-lyrical --version rc-YYYYMMDD
 ```
 
+The **Arduino UNO Q**'s STM32U585 has its own pair, `unoq-jazzy` and `unoq-lyrical`, built
+with Zephyr rather than PlatformIO. `fetch_prebuilt.py unoq-jazzy` downloads it like any other,
+but it is flashed over SWD from the board's own Linux, with its env block at `0x081FE000`; the
+1-Click pipeline does not flash it. See
+[[Arduino UNO Q|Reference-Design-Arduino-UNO-Q#setup-step-by-step]].
+
 Only the current release is kept published: an `rc-` candidate is superseded as soon as the
 next one is cut, and the old archives and Docker tags are removed so nothing can quietly fetch
 a stale image. The `VERSION` file ending in `-dev` — what a checkout of `main` carries — means

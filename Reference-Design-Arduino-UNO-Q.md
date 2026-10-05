@@ -14,7 +14,7 @@
 | Drivetrain | 2WD differential (the shared default chassis) |
 | Robot computer | The board's own Qualcomm QRB2210 (4 × Cortex-A53, Debian) |
 | MCU | The board's STM32U585 (Cortex-M33, 160 MHz), running Zephyr |
-| Firmware image | Built from source for the UNO Q (`firmware/zephyr/unoq`), one image per distro; not a release asset yet |
+| Firmware image | `unoq-jazzy` / `unoq-lyrical` release archives (`firmware.elf`, `firmware.bin`), flashed over SWD from the board itself; or built from `firmware/zephyr/unoq` |
 | micro-ROS link | The board's internal UART, `/dev/ttyHS1`, at 4 Mbaud |
 | LiDAR | LD19 on the MCU (D0), sent to the robot computer as `raw_scan` |
 | Status | ✅ Nav2, SLAM and exploration in simulation mode on the board, jazzy and lyrical; ⬜ motors, encoders and a real LD19 not yet run |
@@ -59,7 +59,8 @@ runs them on a PC. So everything a board does, the UNO Q does:
 
 | | |
 |---|---|
-| Build | `MICROROS_DISTRO=jazzy\|lyrical firmware/zephyr/unoq/build.sh <workdir>` (Zephyr 4.4, in Zephyr's CI container). One image per distro: micro-ROS is fixed at link time, and the image's distro also sets its `cmd_vel` type (Twist on jazzy, TwistStamped on lyrical) |
+| Release | Every release carries `linorobot2-firmware-unoq-jazzy.tar.gz` and `linorobot2-firmware-unoq-lyrical.tar.gz`: `firmware.elf`, `firmware.bin` and a `manifest.json` with checksums, the commit and the env-block address. One image per distro: micro-ROS is fixed at link time, and the image's distro also sets its `cmd_vel` type (Twist on jazzy, TwistStamped on lyrical), which the release checks on the image's bytes before publishing it |
+| Build it yourself | `MICROROS_DISTRO=jazzy\|lyrical firmware/zephyr/unoq/build.sh <workdir>` (Zephyr 4.4, in Zephyr's CI container), then `scripts/package_unoq.py <workdir>/build-fw <distro>` for the same layout as the release |
 | Flash | From the UNO Q's own Linux side, over SWD with the board's OpenOCD (`/opt/openocd`); the env block goes in the last flash page (`0x081FE000`) |
 | micro-ROS link | `/dev/ttyHS1` at **4 Mbaud**, the LPUART's hardware FIFOs on, interrupt-driven; at 115200 one odometry message would outlast the 20 ms control period |
 | Measured on a bare board | `odom/unfiltered`, `imu/data` 50 Hz, simulated LD19 82 Hz; the MCU 12 % busy |
@@ -117,16 +118,24 @@ the on-board RGB LED3 is 20 (red), 21 (green), 22 (blue).
      -c "init; reset halt; dump_image unoq_mcu_backup.bin 0x08000000 0x200000; reset run; shutdown"
    ```
 
-4. **Build the firmware** on a PC with Docker, from a checkout of the cockpit:
+4. **Get the firmware** for the distro of the robot image you will run. On the board, from a
+   checkout of the cockpit (or inside its container):
+
+   ```bash
+   python3 scripts/fetch_prebuilt.py unoq-jazzy     # or unoq-lyrical
+   ls firmware/prebuilt/unoq-jazzy/                 # firmware.elf  firmware.bin  manifest.json
+   ```
+
+   It must match the robot image's distro, or the agent never holds a session. To build it
+   yourself instead, on a PC with Docker:
 
    ```bash
    python3 firmware/host/fetch_libdeps.py ~/unoq-libdeps          # the Arduino libraries; needs pio
    MICROROS_DISTRO=jazzy LINO_LIBDEPS=~/unoq-libdeps \
      firmware/zephyr/unoq/build.sh ~/unoq-work                      # -> ~/unoq-work/build-fw/zephyr/zephyr.elf
+   python3 scripts/package_unoq.py ~/unoq-work/build-fw jazzy      # -> firmware/prebuilt/unoq-jazzy/
    ```
 
-   Build `MICROROS_DISTRO=lyrical` into another work directory for a lyrical stack. The image must
-   match the robot image's distro, or the agent never holds a session.
 5. **Write the env block** from the design's config, renamed to your robot:
 
    ```bash
@@ -134,12 +143,12 @@ the on-board RGB LED3 is 20 (red), 21 (green), 22 (blue).
    ```
 
    Use `--sensors sim` instead for a first run in simulation mode, with nothing wired.
-6. **Flash both** from the board, after copying `zephyr.elf` and `env.bin` to it:
+6. **Flash both** from the board (`firmware.elf` from step 4, `env.bin` from step 5):
 
    ```bash
    sudo systemctl stop arduino-router
    sudo /opt/openocd/bin/openocd -s /opt/openocd -f openocd_gpiod.cfg \
-     -c "reset_config srst_only srst_push_pull; init; reset halt; program zephyr.elf verify;
+     -c "reset_config srst_only srst_push_pull; init; reset halt; program firmware.elf verify;
          flash write_image erase env.bin 0x081FE000 bin; reset run; shutdown"
    ```
 
