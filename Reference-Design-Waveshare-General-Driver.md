@@ -5,8 +5,9 @@
 <img src="images/refdesign_gendrv_board.jpg" width="440" alt="Waveshare General Driver board, with a red jumper wire from the LIDAR pin to IO4 on the middle header"/>
 
 <sub>The board with the one wire it needs: the red jumper from **LIDAR** to **IO4** on the middle header.
-Photo from the [linorobot2_hardware wiki](https://github.com/hippo5329/linorobot2_hardware/wiki#waveshare-general-driver-for-robots---recommended-for-2wd); the board is Waveshare's
-[General Driver for Robots](https://www.waveshare.com/wiki/General_Driver_for_Robots).</sub>
+Photo: Waveshare, [General Driver for Robots](https://www.waveshare.com/wiki/General_Driver_for_Robots)
+(the jumper drawn in, as on the
+[linorobot2_hardware wiki](https://github.com/hippo5329/linorobot2_hardware/wiki#waveshare-general-driver-for-robots---recommended-for-2wd)).</sub>
 
 ![Waveshare General Driver wiring](images/refdesign_gendrv_wiring.svg)
 
