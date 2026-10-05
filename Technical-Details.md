@@ -219,8 +219,10 @@ where $d$ is the PWM duty (treated as zero below the 4 % stall band), $V_{\text{
 
 **2. Wheel acceleration** (explicit Euler, sub-stepped so a long loop interval cannot outrun the model):
 ```math
-\frac{d\omega}{dt} = k_{I}\,\eta\,\frac{\omega_{\text{nl}} - \omega}{\tau_{\text{eff}}} \;-\; k_{v}\,\omega \;-\; c\,\operatorname{sgn}(\omega),
-\qquad \tau_{\text{eff}} = \tau_{0}\,\frac{m}{m_{\text{ref}}}
+\frac{d\omega}{dt} = k_{I}\,\eta\,\frac{\omega_{\text{nl}} - \omega}{\tau_{\text{eff}}} - k_{v}\,\omega - c\,\mathrm{sgn}(\omega)
+```
+```math
+\tau_{\text{eff}} = \tau_{0}\,\frac{m}{m_{\text{ref}}}
 ```
 - $\eta$ — gearbox efficiency (`gear_efficiency`, default 0.75).
 - $k_v$ — viscous friction, a fraction of the present RPM per second (0.06).
