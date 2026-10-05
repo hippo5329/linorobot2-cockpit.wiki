@@ -17,7 +17,7 @@
 | Firmware image | `unoq-jazzy` / `unoq-lyrical` release archives (`firmware.elf`, `firmware.bin`), flashed over SWD from the board itself; or built from `firmware/zephyr/unoq` |
 | micro-ROS link | The board's internal UART, `/dev/ttyHS1`, at 4 Mbaud |
 | LiDAR | LD19 on the MCU (D0), sent to the robot computer as `raw_scan` |
-| Status | ✅ 1-Click (SWD flash, env, Nav2, SLAM) and exploration in simulation mode on the board, jazzy and lyrical; ⬜ motors, encoders and a real LD19 not yet run; the eight-PWM (mecanum) firmware ships with the next release |
+| Status | ✅ 1-Click (SWD flash, env, Nav2, SLAM) and exploration in simulation mode on the board, jazzy and lyrical; ⬜ motors, encoders and a real LD19 not yet run |
 
 ---
 
@@ -151,9 +151,10 @@ run (read back and compared), and resets the MCU into it. Then bringup, SLAM and
    progress, stage by stage with times, is in `logs/latest/progress.log`.
 7. **The real robot:** wire it as above, turn every simulation toggle off, set the header to **Real**,
    and work through [[Building a Real Robot|Building-a-Real-Robot]] from step 4: IMU, motors
-   (`test_motors`), the chassis measurements, the LiDAR mount, then teleop and Nav2. A diagnostic tool
-   runs when the env names it (`app=test_motors`); its output is in the firmware's RAM console, read
-   over SWD.
+   (`test_motors`), the chassis measurements, the LiDAR mount, then teleop and Nav2. The diagnostic
+   tools are on **Hardware Tests** (tab 6), as on any board: picking one writes the env over SWD
+   (`app=test_motors`) and resets the MCU into it, and **📡 Monitor** shows its output on
+   `/dev/ttyHS1`. The same text also lands in the firmware's RAM console, readable over SWD.
 
 ### Flashing by hand
 

@@ -177,7 +177,8 @@ The room size and the wall are env keys too (`map_width`, `map_height`, `wall_ob
 the cockpit picks by looking at the wiring rather than at the config:
 
 - **A board whose emulated LD19 goes out a real serial bridge** — the Waveshare General Driver
-  emits it on `LIDAR_RXD` into a USB-serial adapter — is read by the **real LiDAR driver**.
+  emits it on its LiDAR line, which the board's own **LiDAR** USB-C port carries to the robot
+  computer (`/dev/ttyUSB1`) — is read by the **real LiDAR driver**.
   That is the point of the bench: routing it to a host node would bypass the driver path under
   test.
 - **A bare module** has one USB, for micro-ROS, and no second tty. The room is raycast on the

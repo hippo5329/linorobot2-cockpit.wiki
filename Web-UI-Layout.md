@@ -116,7 +116,7 @@ The numbered tabs follow the order you build a robot in. The four tool tabs on t
 
 ![Tab 1: MCU & Sim](images/02_tab1_mcu_sim.png)
 
-* **Microcontroller discovery**: the detected silicon (`RP2350`, `RP2040`, `ESP32`, `ESP32-S3`), its device node (e.g. `/dev/ttyACM0`), and **🔄 Re-scan Hardware**.
+* **Microcontroller discovery**: the detected silicon (`RP2350`, `RP2040`, `ESP32`, `ESP32-S3`), its device node (e.g. `/dev/ttyACM0`), and **🔄 Re-scan Hardware**. On an Arduino UNO Q the cockpit reads the board it runs on and reports its on-board `STM32U585` on `/dev/ttyHS1`; that MCU is never on USB, so the board is not taken for one with nothing attached.
 * **Reference Build Presets** (`#preset-select`): loads a design's MCU, kinematics, motor driver, pins, sensors and simulation settings into the current robot. Every preset is offered whatever board is plugged in, grouped by MCU with the current MCU's group first. Picking one moves the MCU to that design's silicon unless the current MCU is the same family or the Sim MCU.
 
   | MCU group | Presets |
@@ -129,9 +129,9 @@ The numbered tabs follow the order you build a robot in. The four tool tabs on t
   A bare module is not a preset: choose a `bare_<board>` robot in the header's Robot selector. The SparkFun XRP and Maker's Pet kits are reference robots (`xrp`, `makerspet_mini`) in the same selector; see [[Reference Designs|Reference-Designs]].
 * **Sim Mode preview card**: simulated `/odom` (50 Hz), `/imu/data` (50 Hz) and `/scan` (10 Hz), with buttons to switch Sim Mode off or jump to the SLAM & Nav tab. See [[Simulation Mode & the Bare Module|Simulation-Mode-and-the-Bare-Module]].
 * **Microcontroller Target & Serial Connection**:
-  - Base Controller (`#cfg-mcu`): `pico2`, `pico2w`, `pico`, `picow`, `xrp` (SparkFun XRP Controller, RP2350B), `esp32`, `esp32s3`, `sim` (Sim MCU: the firmware runs on the robot computer, nothing to flash).
+  - Base Controller (`#cfg-mcu`): `pico2`, `pico2w`, `pico`, `picow`, `xrp` (SparkFun XRP Controller, RP2350B), `esp32`, `esp32s3`, `unoq` (Arduino UNO Q: its on-board STM32U585, flashed over SWD), `sim` (Sim MCU: the firmware runs on the robot computer, nothing to flash).
   - micro-ROS serial port, e.g. `/dev/ttyACM0`.
-  - micro-ROS baud rate: 921,600 (default), 1,500,000, 115,200 or 57,600.
+  - micro-ROS baud rate: 921,600 (default), 1,500,000, 4,000,000 (the UNO Q's on-board UART), 115,200 or 57,600. A rate a robot's config names that is not in the list is added to it, so loading and saving a robot never changes its rate.
   - ESP32-S3 console port: Native USB (`/dev/ttyACM*`, default) or UART0 through a USB bridge (`/dev/ttyUSB*`, e.g. the Yahboom YB-EET01).
 * **Simulated World Environment** (Sim MCU and simulated sensors only):
   - World: `wall` (one room, one obstacle wall: the Nav2 goal test), `rooms` (four spaces joined by doors: exploration), `map` (a map you saved, raycast by the simulated LiDAR and camera).
@@ -225,7 +225,8 @@ The application image carries the base firmware and every tool; the `app` key of
   | `base` | The normal micro-ROS base controller |
 
   **The tools run on real hardware only.** Each is refused when the part it tests is simulated: `test_sensors` when the IMU is, `test_motors` and `test_acc` when the wheels are, `adc_calibrate` when the battery is. `i2c_detect` runs anywhere. The flasher stops with `[TOOL REFUSED]` before writing, and firmware given such an env boots `base` instead.
-* **Base controller env and upload port**, with **⚡ Flash MCU**, **🔨 Build**, **📡 Monitor** (the board's serial console, read on the robot computer) and **⏹️ Stop**, plus a one-click upload button per app. On the Sim MCU there is no board to build, flash or monitor.
+* **Base controller env and upload port**, with **⚡ Flash MCU**, **🔨 Build**, **📡 Monitor** (the board's serial console, read on the robot computer) and **⏹️ Stop**, plus a one-click upload button per app. **⚡ Flash MCU** writes the release image built for the stack's own ROS 2 distro (a lyrical stack gets the `-lyrical` image), then the env. On the Sim MCU there is no board to build, flash or monitor.
+* **On the Arduino UNO Q** the same buttons work over the board's own lines: switching the app writes the env block over SWD (the board's OpenOCD, through `docker-compose.unoq.yml`), **⚡ Flash MCU** installs `unoq-<distro>` the same way, and **📡 Monitor** reads the tool's output on `/dev/ttyHS1`, the MCU's link to the board's Linux. There is nothing to build: the UNO Q's image is built with Zephyr and ships in the release.
 * **🔋 ESP32 ADC Calibration Studio**: DAC sweep into the battery ADC pin and a 4096-point correction table. See [[ADC Calibration|ADC-Calibration-ESP32]].
 * **🔌 Serial Debug Monitor**: opens a board's serial port from the browser (Web Serial; Chrome or Edge, on `localhost` or `https://`). Monitoring only; it never flashes.
 

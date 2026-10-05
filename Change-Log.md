@@ -6,6 +6,19 @@ this page is the only one that records how it got there. Newest first.
 ## Unreleased (on `main`)
 
 **Hardware**
+- **Odometry on real wheels no longer jumps at start.** On ESP32 and Pico boards the first wheel
+  speed after boot could be enormous (the encoder's previous reading was never set), and the robot's
+  odometry started kilometres away; with no motors connected a Yahboom read x = -4.7e11 m.
+- **`imu: AUTO` waits for the board before saying "no IMU".** The topic check looked for the IMU about
+  a second after bringup started; a board that creates its IMU publisher a moment later was reported
+  as having none. It now waits for the board's own `/odom/unfiltered`, then up to 8 s for `/imu/data`.
+- **Hardware Tests on the Arduino UNO Q.** Switching a tool writes the env over SWD, **⚡ Flash MCU**
+  installs `unoq-<distro>`, and **📡 Monitor** reads `/dev/ttyHS1`. The UNO Q is in the Base
+  Controller list, the cockpit recognises the board it runs on (it no longer switched a UNO Q to the
+  Sim MCU), and its 4,000,000 baud survives a load and a save (Save used to write 921,600 over it).
+  See [[Tab 6|Web-UI-Layout#tab-6-hardware-tests-tab-hw-tests--flash-free-hardware-diagnostics]].
+- **⚡ Flash MCU follows the stack's distro.** On a lyrical stack it flashed the jazzy image, for
+  every board; it now flashes the `-lyrical` one.
 - **The 1-Click flashes the Arduino UNO Q.** Its STM32 is written over SWD from the board's own
   Linux, with the board's OpenOCD: the run checks whether the flash already holds this release's
   `unoq-<distro>` image, installs it if not, and writes the env block every run, read back and
@@ -100,6 +113,10 @@ this page is the only one that records how it got there. Newest first.
   card's tab links are drawn in the accent colour, and that card has its accent bar.
 - Save and import results in Config Studio and Setup are green on success and red on failure,
   and the Syslog panel's packet count and last sender are coloured.
+
+**Images**
+- The robot image records the commit it was built from: the OCI `org.opencontainers.image.revision`
+  label, and `/ws/BUILD_COMMIT` inside.
 
 **Documentation**
 - `logs/<run>/progress.log` tracks a 1-Click run: each stage with its time, every failure, and a
