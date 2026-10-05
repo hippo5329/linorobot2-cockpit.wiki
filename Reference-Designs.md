@@ -6,6 +6,13 @@ limit filled in. Each ships as a robot config in `~/linorobot2-config/`. Pick it
 cockpit flashes the matching release image and writes the design's wiring into the
 [[env block|The-Env-Partition-and-Prebuilt-Images]].
 
+**A reference design is a real robot.** It simulates nothing: every simulation toggle is off,
+and it runs in **Real** mode only (the cockpit refuses Sim mode and the Sim MCU for it). You
+can pick and edit any design whatever board is plugged in, or with none, but **Flash**,
+**🚀 Start 1-Click** and **Bringup** need the design's own board and are refused without it.
+To try the stack without hardware, pick a generated robot instead: the Sim MCU robot
+(`bare_sim`), or your board's bare robot (`bare_<board>`), which is what simulation is for.
+
 Each design has its own page with a photo, a wiring diagram, a parts list and a step-by-step setup:
 
 | Design | Drivetrain | MCU | Motor driver | IMU | LiDAR | micro-ROS link | Firmware image | Config | On real hardware |

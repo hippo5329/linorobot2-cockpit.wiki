@@ -56,8 +56,10 @@ one needs, with cheaper motors and battery.
 ## Step 1: Install and run in simulation mode
 
 **Do:** install the cockpit ([[Installation & Docker|Installation-and-Docker]]), open the web UI,
-and press **🚀 Start 1-Click** with no board plugged in. The cockpit uses the **Sim MCU**: the
-firmware runs on the robot computer and simulates the whole robot. Then open **Map Viewer** and
+pick the **Sim MCU** robot (`bare_sim`) in the header's Robot selector, and press
+**🚀 Start 1-Click** with no board plugged in. The Sim MCU runs the firmware on the robot
+computer and simulates the whole robot. (A reference design is a real robot: with no board it
+is refused rather than simulated.) Then open **Map Viewer** and
 press **Connect**. The walkthrough is [[Web UI Guide|Web-UI-Guide]].
 
 **Check:** the run ends with a saved map and the robot back at its start.
