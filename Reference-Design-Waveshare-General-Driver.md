@@ -2,8 +2,11 @@
 
 > [Overview](#overview) · [What you need](#what-you-need) · [Hardware](#key-hardware-specifications) · [Wiring](#wiring) · [Setup](#setup-step-by-step) · [The LiDAR header in simulation mode](#the-lidar-header-in-simulation-mode) · [Status](#status)
 
-**Photo:** see Waveshare's [General Driver for Robots](https://www.waveshare.com/wiki/General_Driver_for_Robots)
-page. The photo there is Waveshare's; this wiki does not copy it.
+<img src="images/refdesign_gendrv_board.jpg" width="440" alt="Waveshare General Driver board, with a red jumper wire from the LIDAR pin to IO4 on the middle header"/>
+
+<sub>The board with the one wire it needs: the red jumper from **LIDAR** to **IO4** on the middle header.
+Photo from the [linorobot2_hardware wiki](https://github.com/hippo5329/linorobot2_hardware/wiki#waveshare-general-driver-for-robots---recommended-for-2wd); the board is Waveshare's
+[General Driver for Robots](https://www.waveshare.com/wiki/General_Driver_for_Robots).</sub>
 
 ![Waveshare General Driver wiring](images/refdesign_gendrv_wiring.svg)
 
@@ -14,7 +17,7 @@ page. The photo there is Waveshare's; this wiki does not copy it.
 | MCU | ESP32-WROOM-32 |
 | Firmware image | `esp32-jazzy` / `esp32-lyrical` (the plain ESP32 release) plus the design's env block |
 | micro-ROS link | USB serial through the on-board CP2102N at **1.5 Mbaud**, or Wi-Fi (`udp4`) |
-| LiDAR | LD19 on the board's `LIDAR_RXD` header, read by the robot computer through a second USB-serial port |
+| LiDAR | LD19 on the board's LiDAR connector; the robot computer reads it through the board's own LiDAR USB-C port, and a jumper from **LIDAR** to **IO4** gives the ESP32 the same line |
 | Status | ✅ bench board: serial and Wi-Fi, both distros, in simulation mode |
 
 ---
@@ -37,7 +40,8 @@ your own chassis (step 7 below).
 | Waveshare General Driver for Robots | The board itself; it has the IMU, magnetometer, current sensor and barometer on board |
 | Two DC gear motors with quadrature encoders | 12 V; each plugs into one of the board's two motor-with-encoder headers |
 | LD19 LiDAR | 230400 baud; powered from the board's LiDAR header |
-| A USB-serial adapter (CP2102N or similar) | Only if the robot computer should read the LiDAR stream itself (`comm_mode: serial`, the reference). With `comm_mode: topic` the scan travels over micro-ROS and no adapter is needed |
+| One jumper wire (female–female) | From **LIDAR** to **IO4** on the middle header: the one wire the board needs |
+| Two USB-C cables | The board's **USB** port (micro-ROS) and its **LiDAR** port (the scan) to the robot computer |
 | 3S battery (12.6 V full) | Into the board's power input; the board regulates its own 5 V and 3.3 V |
 | Robot computer | A Raspberry Pi 5 or any arm64/x86 computer running the cockpit ([[Installation & Docker\|Installation-and-Docker]]) |
 | Chassis | Any 2WD base: the board mounts on M3 standoffs |
@@ -54,7 +58,7 @@ your own chassis (step 7 below).
 | **IMU** | QMI8658 (6-axis) | I2C, found by probing the bus |
 | **Magnetometer** | AK09918 | Gives the EKF an absolute heading; see [[Heading & Magnetometer Calibration\|Heading-and-Magnetometer-Calibration]] |
 | **Current / barometer** | INA219 / BMP280 | `/battery`, `/pressure`, `/temperature` |
-| **LiDAR** | LD19 on the `LIDAR_RXD` header (GPIO 4), 230400 baud | The robot computer reads the stream on a second USB-serial port, `/dev/ttyUSB1`, with the LD19 driver |
+| **LiDAR** | LD19 on the LiDAR connector, 230400 baud | The board's **LiDAR** USB-C port has its own bridge on that line: the robot computer reads the stream there (`/dev/ttyUSB1`) with the LD19 driver. The ESP32 reaches the same line through the IO4 jumper |
 
 All four sensors are compiled into the image and found by probing the I2C bus; the names in the
 config are only the fallback for a board that cannot be read.
@@ -70,20 +74,23 @@ config are only the fallback for a board that cannot be read.
 | **Encoder 1 A / B** | 34 / 35 | Input-only pins |
 | **Encoder 2 A / B** | 16 / 27 | |
 | **I2C SDA / SCL** | 32 / 33 | QMI8658, AK09918, INA219, BMP280 (on board) |
-| **LiDAR RX (`LIDAR_RXD`)** | 4 | `lidar.rx_pin` |
+| **LiDAR line (`LIDAR_RXD`)** | 4 | `lidar.rx_pin`; **not wired on the board**: add a jumper from **LIDAR** to **IO4** on the middle header |
 | **Status LED** | 2 | Not connected on this board; a strapping pin, harmless here |
 
-The pinout is the board's copper, from the linorobot2_hardware wiki's Waveshare General Driver
-page. Everything except the motors, the encoders and the LiDAR is already wired on the board.
+The pinout is the board's copper, from the [linorobot2_hardware wiki's Waveshare General Driver
+section](https://github.com/hippo5329/linorobot2_hardware/wiki#waveshare-general-driver-for-robots---recommended-for-2wd). Everything except the motors, the encoders, the LiDAR and the IO4 jumper is already
+wired on the board.
 
 1. **Motors:** plug the left motor into the TB6612's A channel header and the right one into the B
    channel. Each header carries both the motor leads and the encoder lines, so one cable per wheel
    does it. Check the encoder pin order against your motor's datasheet before plugging in.
-2. **LiDAR:** plug the LD19 into the LiDAR header. For `comm_mode: serial` also connect the
-   header's TX line to a USB-serial adapter's RX and plug the adapter into the robot computer,
-   where it appears as `/dev/ttyUSB1`.
-3. **Power:** the battery goes into the board's power input; the USB-C cable to the robot
-   computer carries micro-ROS only.
+2. **The IO4 jumper:** on the middle header, connect **LIDAR** to **IO4** with one jumper wire (the red
+   wire in the photo). Without it the ESP32 has no LiDAR line: GPIO 4 is not routed to the LiDAR
+   connector on the board.
+3. **LiDAR:** plug the LD19 into the LiDAR connector, and the board's **LiDAR** USB-C port into the
+   robot computer, where it appears as `/dev/ttyUSB1`.
+4. **Power:** the battery goes into the board's power input (DC 9–12.6 V); the **USB** USB-C port to
+   the robot computer carries micro-ROS.
 
 ---
 

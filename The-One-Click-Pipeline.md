@@ -121,6 +121,7 @@ work.
 
 | Log | Written by |
 |---|---|
+| `progress.log` | the run itself: one timestamped line per stage (`[3/6] FLASH ...`, with the seconds since the start), every failure and the verdict lines, a `still at <stage> for N s` heartbeat every minute while a stage lasts, and how the run ended. Read it first: it says where a run is, and whether it is still moving |
 | `build.log` | the PlatformIO build, when one runs |
 | `flash.log` | the flasher (application and env block) |
 | `bringup.log` | the bringup launch |

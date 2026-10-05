@@ -11,13 +11,13 @@
 | | |
 |---|---|
 | Config | `unoq_config.yaml` |
-| Drivetrain | 2WD differential (the shared default chassis) |
+| Drivetrain | 4WD mecanum (holonomic; the shared default chassis) |
 | Robot computer | The board's own Qualcomm QRB2210 (4 × Cortex-A53, Debian) |
 | MCU | The board's STM32U585 (Cortex-M33, 160 MHz), running Zephyr |
 | Firmware image | `unoq-jazzy` / `unoq-lyrical` release archives (`firmware.elf`, `firmware.bin`), flashed over SWD from the board itself; or built from `firmware/zephyr/unoq` |
 | micro-ROS link | The board's internal UART, `/dev/ttyHS1`, at 4 Mbaud |
 | LiDAR | LD19 on the MCU (D0), sent to the robot computer as `raw_scan` |
-| Status | ✅ Nav2, SLAM and exploration in simulation mode on the board, jazzy and lyrical; ⬜ motors, encoders and a real LD19 not yet run |
+| Status | ✅ 1-Click (SWD flash, env, Nav2, SLAM) and exploration in simulation mode on the board, jazzy and lyrical; ⬜ motors, encoders and a real LD19 not yet run; the eight-PWM (mecanum) firmware ships with the next release |
 
 ---
 
@@ -26,7 +26,7 @@
 The **Arduino UNO Q** is the whole robot on one board. Its Qualcomm **QRB2210** is the robot
 computer that runs the cockpit's Docker stack, and its **STM32U585** is the base controller. The
 two are wired together on the board, so micro-ROS needs no cable: the MCU's LPUART1 is Linux's
-`/dev/ttyHS1`. An **AT8236** dual H-bridge, wired to the UNO header, drives two motors; an **Arduino
+`/dev/ttyHS1`. Two **AT8236** dual H-bridges, wired to the UNO header, drive four mecanum wheels; an **Arduino
 Modulino Movement** (LSM6DSOX) on the Qwiic connector is the IMU. The LD19 is wired to the MCU,
 which forwards its packets to the robot computer as `raw_scan`.
 
@@ -37,11 +37,12 @@ which forwards its packets to the robot computer as `raw_scan`.
 | Part | Notes |
 |---|---|
 | Arduino UNO Q (4 GB recommended) | Nav2, SLAM and the stack used 50–80 % of its four cores and left ≥ 380 MB free on the 4 GB board |
-| AT8236 dual H-bridge module | Two-PWM; or any 3.3 V-logic driver from [the table below](#other-motor-drivers-and-shields) |
-| Two DC gear motors with quadrature encoders | Encoder outputs at 3.3 V, or level-shifted (A0/A1 are not 5 V tolerant) |
+| 2 × AT8236 dual H-bridge module | Two-PWM, one board per axle; or any 3.3 V-logic driver from [the table below](#other-motor-drivers-and-shields) |
+| Four DC gear motors with quadrature encoders | Encoder outputs at 3.3 V, or level-shifted (A0/A1 are not 5 V tolerant) |
+| Four mecanum wheels | In the X pattern: seen from above, the rollers of the four wheels form an X |
 | Arduino Modulino Movement | LSM6DSOX on the Qwiic connector |
 | LD19 LiDAR | TX to D0, 5 V and GND from the header |
-| Battery | For the motors through the AT8236; the board itself runs from USB-C 5 V / 3 A or VIN 7–24 V |
+| Battery | For the motors through both AT8236 boards; the board itself runs from USB-C 5 V / 3 A or VIN 7–24 V |
 | A PC with Docker | To build the firmware (the board does not build it) |
 
 ---
@@ -73,10 +74,10 @@ runs them on a PC. So everything a board does, the UNO Q does:
 |---|---|---|
 | **Robot computer** | Qualcomm QRB2210, 4 × Cortex-A53 2.0 GHz, 4 GB, 32 GB eMMC | Debian; runs Docker and the cockpit stack |
 | **Base controller** | STM32U585, Cortex-M33 160 MHz, 2 MB flash, 786 KB SRAM | 3.3 V I/O, 5 V tolerant except A0/A1 |
-| **Motor driver** | AT8236 dual H-bridge | Two PWM inputs per motor, no enable (`driver_type: AT8236`, the two-PWM scheme, as on the Yahboom YB-EET01) |
+| **Motor drivers** | 2 × AT8236 dual H-bridge | Two PWM inputs per motor, no enable (`driver_type: AT8236`, the two-PWM scheme, as on the Yahboom YB-EET01) |
 | **IMU** | Arduino Modulino Movement (ST LSM6DSOX) | Qwiic (the MCU's I2C4), 0x6A |
 | **LiDAR** | LD19 on the MCU | TX → D0 (USART1 RX), P5V → 5 V, GND; whole packets travel as `raw_scan`, about 15 % of the 4 Mbaud link together with odometry and the IMU |
-| **Power** | USB-C 5 V / 3 A, or VIN 7–24 V | The AT8236's motor supply is separate (its own terminal) |
+| **Power** | USB-C 5 V / 3 A, or VIN 7–24 V | The AT8236 boards' motor supply is separate (their own terminals) |
 
 ---
 
@@ -87,24 +88,38 @@ the on-board RGB LED3 is 20 (red), 21 (green), 22 (blue).
 
 | Function | Header | STM32 | Notes |
 |---|---|---|---|
-| **Motor 1 (left) A / B** | D9 / D10 | PB8 / PB9 | AT8236 AIN1 / AIN2; TIM4 CH3 / CH4, 20 kHz |
-| **Motor 2 (right) A / B** | D3 / D6 | PB0 / PB1 | AT8236 BIN1 / BIN2; TIM3 CH3 / CH4 |
-| **Encoder 1 A / B** | D2 / D4 | PB3 / PA12 | Pin interrupts, ×4 quadrature |
-| **Encoder 2 A / B** | D7 / D8 | PB2 / PB4 | |
+| **Motor 1 (front-left) A / B** | D9 / D10 | PB8 / PB9 | AT8236 #1 AIN1 / AIN2; TIM4 CH3 / CH4, 20 kHz |
+| **Motor 2 (front-right) A / B** | D3 / D6 | PB0 / PB1 | AT8236 #1 BIN1 / BIN2; TIM3 CH3 / CH4 |
+| **Motor 3 (rear-left) A / B** | A2 / A3 | PA6 / PA7 | AT8236 #2 AIN1 / AIN2; TIM3 CH1 / CH2 |
+| **Motor 4 (rear-right) A / B** | D11 / D12 | PB15 / PB14 | AT8236 #2 BIN1 / BIN2; TIM15 CH2 / CH1 |
+| **Encoder 1 A / B** | D2 / D4 | PB3 / PA12 | Pin interrupts, ×4 quadrature; EXTI 3 / 12 |
+| **Encoder 2 A / B** | D7 / D8 | PB2 / PB4 | EXTI 2 / 4 |
+| **Encoder 3 A / B** | D13 / A4 | PB13 / PC1 | EXTI 13 / 1 |
+| **Encoder 4 A / B** | A5 / D5 | PC0 / PA11 | EXTI 0 / 11 |
 | **LiDAR RX** | D0 | PB7 | USART1 RX, 230400 baud |
 | **IMU** | Qwiic | PD12 / PD13 | I2C4 |
 | **Battery sense** | A0 | PA4 | Through a divider to ≤ 3.3 V: A0 is **not** 5 V tolerant. Unset until fitted |
 | **Status LED** | LED3 green (21) | PH11 | Active low |
 
-1. **Motor driver:** AT8236 AIN1, AIN2, BIN1, BIN2 to D9, D10, D3, D6; its GND to the UNO Q's GND; its
-   motor supply to the battery. Only those four header pins have PWM in this firmware.
-2. **Encoders:** left A/B to D2/D4, right A/B to D7/D8, powered from 3.3 V.
-3. **IMU:** the Modulino Movement on the Qwiic connector.
-4. **LiDAR:** LD19 TX to D0, P5V to 5 V, GND to GND. Leave its PWM pin unconnected.
+1. **Motor drivers:** AT8236 #1 (front axle) AIN1, AIN2, BIN1, BIN2 to D9, D10, D3, D6; AT8236 #2
+   (rear axle) to A2, A3, D11, D12. Both GNDs to the UNO Q's GND, both motor supplies to the battery.
+   These eight header pins are the ones with PWM in this firmware.
+2. **Encoders:** front-left A/B to D2/D4, front-right to D7/D8, rear-left to D13/A4, rear-right to
+   A5/D5, powered from 3.3 V. The pairs are chosen so that no two encoder pins share an interrupt
+   line: an STM32 has one per pin *number* (PA3 and PB3 would collide).
+3. **Wheels:** motor *n* drives wheel *n* in the cockpit's
+   [wheel order](Pin-Matrix-and-Wiring#wheel-order-convention); mount the mecanum wheels in the X pattern.
+4. **IMU:** the Modulino Movement on the Qwiic connector.
+5. **LiDAR:** LD19 TX to D0, P5V to 5 V, GND to GND. Leave its PWM pin unconnected.
 
 ---
 
 ## Setup, step by step
+
+The 1-Click flashes the UNO Q's STM32 itself, over SWD from the board's own Linux: it identifies the
+MCU, asks its flash whether it already holds this release's `unoq-<distro>` image (OpenOCD's
+`verify_image`), installs the image when it does not, writes the env block from your config on every
+run (read back and compared), and resets the MCU into it. Then bringup, SLAM and Nav2 run on the board.
 
 1. **Prepare the board.** Connect the UNO Q to your network and make sure Docker runs on it. The
    root filesystem is 10 GB: move Docker's `data-root` to the user partition (`/home/arduino`,
@@ -118,66 +133,42 @@ the on-board RGB LED3 is 20 (red), 21 (green), 22 (blue).
      -c "init; reset halt; dump_image unoq_mcu_backup.bin 0x08000000 0x200000; reset run; shutdown"
    ```
 
-4. **Get the firmware** for the distro of the robot image you will run. On the board, from a
-   checkout of the cockpit (or inside its container):
-
-   ```bash
-   python3 scripts/fetch_prebuilt.py unoq-jazzy     # or unoq-lyrical
-   ls firmware/prebuilt/unoq-jazzy/                 # firmware.elf  firmware.bin  manifest.json
-   ```
-
-   It must match the robot image's distro, or the agent never holds a session. To build it
-   yourself instead, on a PC with Docker:
-
-   ```bash
-   python3 firmware/host/fetch_libdeps.py ~/unoq-libdeps          # the Arduino libraries; needs pio
-   MICROROS_DISTRO=jazzy LINO_LIBDEPS=~/unoq-libdeps \
-     firmware/zephyr/unoq/build.sh ~/unoq-work                      # -> ~/unoq-work/build-fw/zephyr/zephyr.elf
-   python3 scripts/package_unoq.py ~/unoq-work/build-fw jazzy      # -> firmware/prebuilt/unoq-jazzy/
-   ```
-
-5. **Write the env block** from the design's config, renamed to your robot:
-
-   ```bash
-   python3 scripts/mcu_env.py build --params unoq_config.yaml --out env.bin
-   ```
-
-   Use `--sensors sim` instead for a first run in simulation mode, with nothing wired.
-6. **Flash both** from the board (`firmware.elf` from step 4, `env.bin` from step 5):
-
-   ```bash
-   sudo systemctl stop arduino-router
-   sudo /opt/openocd/bin/openocd -s /opt/openocd -f openocd_gpiod.cfg \
-     -c "reset_config srst_only srst_push_pull; init; reset halt; program firmware.elf verify;
-         flash write_image erase env.bin 0x081FE000 bin; reset run; shutdown"
-   ```
-
-7. **Start the stack on the board.** Install the cockpit as on any arm64 computer
+4. **Start the cockpit on the board with the UNO Q overlay.** Install it as on any arm64 computer
    ([[Raspberry Pi 5 and other arm64 computers|Installation-and-Docker#raspberry-pi-5-and-other-arm64-computers]]),
-   then let the container open `/dev/ttyHS1`: its character major (239 on the boards tested, see
-   `ls -l /dev/ttyHS1`) is not among the device classes the compose file allows, so add it in
-   `docker-compose.override.yml`:
-
-   ```yaml
-   services:
-     cockpit:
-       device_cgroup_rules:
-         - 'c 239:* rwm'
-   ```
-
-8. **Run it.** The web UI's 1-Click cannot flash this board yet, so run the pipeline without the flash
-   step, from the cockpit container:
+   and start it with `docker-compose.unoq.yml` on top:
 
    ```bash
-   python3 scripts/one_click_pipeline.py --robot unoq --distro jazzy --mode auto --skip-flash
+   docker compose -f docker-compose.yml -f docker-compose.unoq.yml up -d
    ```
 
-   With the simulation env from step 5, this runs bringup, SLAM, Nav2 and the drive suite on the board.
-9. **The real robot:** wire it as above, write the env without `--sensors sim` (every simulation
-   toggle off in the config), flash, and work through
-   [[Building a Real Robot|Building-a-Real-Robot]] from step 4: IMU, motors (`test_motors`), the
-   chassis measurements, the LiDAR mount, then teleop and Nav2. A diagnostic tool runs when the env
-   names it (`--set app=test_motors`); its output is in the firmware's RAM console, read over SWD.
+   The overlay lets the container open `/dev/ttyHS1` (the micro-ROS link) and the GPIO chips (the
+   MCU's SWD lines), and mounts the board's OpenOCD (`/opt/openocd`) with the host libraries it
+   needs. Nothing in it applies to any other robot computer.
+5. **Pick `unoq`** in the header's [[Robot selector|Web-UI-Layout#1-application-header]] and save it under
+   your own robot name. For a first run with nothing wired, leave the header on **Sim**.
+6. **Press 🚀 Start 1-Click.** The run fetches `unoq-<distro>` for the robot image's distro, flashes
+   it if the MCU holds another image, writes the env, and goes on to bringup, SLAM and Nav2. Its
+   progress, stage by stage with times, is in `logs/latest/progress.log`.
+7. **The real robot:** wire it as above, turn every simulation toggle off, set the header to **Real**,
+   and work through [[Building a Real Robot|Building-a-Real-Robot]] from step 4: IMU, motors
+   (`test_motors`), the chassis measurements, the LiDAR mount, then teleop and Nav2. A diagnostic tool
+   runs when the env names it (`app=test_motors`); its output is in the firmware's RAM console, read
+   over SWD.
+
+### Flashing by hand
+
+The same, without the cockpit: get the image with `python3 scripts/fetch_prebuilt.py unoq-jazzy` (or
+build it: `MICROROS_DISTRO=jazzy firmware/zephyr/unoq/build.sh <workdir>`, then
+`scripts/package_unoq.py <workdir>/build-fw jazzy`), build the env with
+`python3 scripts/mcu_env.py build --params unoq_config.yaml --out env.bin`, and on the board:
+
+```bash
+sudo /opt/openocd/bin/openocd -s /opt/openocd -f openocd_gpiod.cfg \
+  -c "reset_config srst_only srst_push_pull; init; reset halt; program firmware.elf verify;
+      flash write_image erase env.bin 0x081FE000 bin; reset run; shutdown"
+```
+
+The image must match the robot image's distro, or the agent never holds a session.
 
 ---
 
@@ -203,6 +194,10 @@ None of these reads encoders; wire the encoders to free header pins.
 ## Status
 
 In simulation mode, with the STM32 as base controller and the stack on the QRB2210:
+- **The 1-Click, flash included:** with `docker-compose.unoq.yml`, a run on the mecanum `unoq` config
+  found the STM32 holding another image, installed `unoq-jazzy` from the release over SWD, wrote and
+  read back the env, then reached 8/8 Nav2 goals and passed 8/8 mecanum drive manoeuvres (`/odom`
+  63 Hz, `/imu/data` 48 Hz, `/scan` 10 Hz). Probe 21 s, flash and env 26 s.
 - Nav2 reached 8/8 goals behind the obstacle wall, and the drive suite passed 8/8 manoeuvres, for
   2WD, skid steer and mecanum, on jazzy and lyrical.
 - Frontier exploration mapped the rooms world (about 62 m²) and returned home on both distros.

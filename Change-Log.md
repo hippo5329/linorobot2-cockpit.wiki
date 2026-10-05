@@ -6,6 +6,13 @@ this page is the only one that records how it got there. Newest first.
 ## Unreleased (on `main`)
 
 **Hardware**
+- **The 1-Click flashes the Arduino UNO Q.** Its STM32 is written over SWD from the board's own
+  Linux, with the board's OpenOCD: the run checks whether the flash already holds this release's
+  `unoq-<distro>` image, installs it if not, and writes the env block every run, read back and
+  compared. Start the stack with `docker-compose.unoq.yml` on top. See
+  [[Arduino UNO Q|Reference-Design-Arduino-UNO-Q#setup-step-by-step]].
+- **The UNO Q reference design is mecanum.** The firmware drives eight PWM pins (A2, A3, D11 and D12
+  added) for two AT8236 boards, and the four encoders sit on eight distinct interrupt lines.
 - **Arduino UNO Q firmware in the release.** Every release now carries
   `linorobot2-firmware-unoq-jazzy.tar.gz` and `linorobot2-firmware-unoq-lyrical.tar.gz`: the
   STM32U585 image built with Zephyr, packaged like the other profiles and checked for its distro's
@@ -95,6 +102,8 @@ this page is the only one that records how it got there. Newest first.
   and the Syslog panel's packet count and last sender are coloured.
 
 **Documentation**
+- `logs/<run>/progress.log` tracks a 1-Click run: each stage with its time, every failure, and a
+  heartbeat while a stage lasts. See [[Logs|The-One-Click-Pipeline#logs]].
 - Each reference design now has its own page with a photo, a wiring diagram, a parts list and a
   step-by-step setup; [[Reference Designs|Reference-Designs]] is the index.
 - [[Sensors and Maps|Sensors-and-Maps#supported-sensors]] lists every supported IMU,
