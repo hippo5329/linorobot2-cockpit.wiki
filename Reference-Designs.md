@@ -12,6 +12,7 @@ flashes the matching release image and writes the design's wiring into the
 | [Waveshare General Driver](#waveshare-general-driver-board-esp32) | 2WD | [ESP32](Home#supported-microcontrollers) | [TB6612FNG](Pin-Matrix-and-Wiring#motor-driver-schemes), driven two-PWM | [QMI8658](Sensors-and-Maps#supported-sensors) + AK09918 mag | [LD19](Sensors-and-Maps#which-lidar) via `LIDAR_RXD` | USB serial (CP2102N, 1.5 Mbaud) or Wi-Fi | `esp32-<distro>` | `gendrv_config.yaml` | ✅ bench board, serial and Wi-Fi |
 | [Pico 2 Mecanum](#raspberry-pi-pico-2-mecanum-reference-robot-rp2350) | 4WD mecanum | [Pico 2 (RP2350)](Home#supported-microcontrollers) | 4 × [AT8236](Pin-Matrix-and-Wiring#motor-driver-schemes) | [ICM-20948](Sensors-and-Maps#supported-sensors) (9-axis) | [LD19](Sensors-and-Maps#which-lidar) on the robot computer's USB | USB serial | `pico2-<distro>` | `pico2_mecanum_config.yaml` | ⬜ config builds; no robot yet |
 | [SparkFun XRP Kit](#sparkfun-xrp-robot-kit-rp2350b) | 2WD | [XRP Controller (RP2350B)](Home#supported-microcontrollers) | [DRV8411A](Pin-Matrix-and-Wiring#motor-driver-schemes) | [LSM6DSOX](Sensors-and-Maps#supported-sensors) | [LD19](Sensors-and-Maps#which-lidar) on the robot computer's USB | USB serial | `pico2-<distro>` + XRP env | `xrp_config.yaml` | ⬜ build-verified; kit not yet run |
+| [Arduino UNO Q](#arduino-uno-q-experimental) (experimental) | 2WD | [UNO Q's STM32U585](Home#supported-microcontrollers), on Zephyr | [AT8236](Pin-Matrix-and-Wiring#motor-driver-schemes), two-PWM | Arduino Modulino Movement ([LSM6DSOX](Sensors-and-Maps#supported-sensors)) on Qwiic | [LD19](Sensors-and-Maps#which-lidar) on the MCU (D0), sent as `raw_scan` | The board's internal UART, 4 Mbaud | built for the UNO Q from source (not a release asset) | `unoq_config.yaml` | ✅ Nav2/SLAM in simulation mode on the board; ⬜ motors, encoders and a real LD19 not yet run |
 | [Maker's Pet Mini](#makers-pet-mini-robot-kit-esp32) | 2WD | [ESP32](Home#supported-microcontrollers) | [BDC-30P](Pin-Matrix-and-Wiring#motor-driver-schemes) | none | [LD14P](Sensors-and-Maps#which-lidar) on the MCU, over Wi-Fi | Wi-Fi (`udp4`) | `esp32-<distro>` + kit env | `makerspet_mini_config.yaml` | ⬜ vendor config; kit not yet run |
 
 Between them the designs cover all three drivetrains: change one with the **Base** tab's drivetrain field, and
@@ -252,6 +253,81 @@ motors' inversion from `test_motors`, not from this table.
 > (`pico2-jazzy`, `pico2-lyrical`) with the env block above.
 
 ---
+
+## Arduino UNO Q (experimental)
+
+Shipped as `unoq_config.yaml`. The **Arduino UNO Q** is the whole robot
+on one board: its Qualcomm **QRB2210** (4× Cortex-A53, Debian) is the robot computer that runs
+the cockpit's Docker stack, and its **STM32U585** is the base controller. The two are wired
+together on the board, so micro-ROS needs no cable: the MCU's LPUART1 is Linux's
+`/dev/ttyHS1`. An **AT8236** dual H-bridge driver, wired to the UNO header, drives two motors; an **Arduino
+Modulino Movement** (LSM6DSOX) on the Qwiic connector is the IMU; the LD19 is wired to the
+MCU, which sends its packets to the robot computer as `raw_scan`. It uses the shared default chassis.
+
+### Firmware: the same firmware, on Zephyr
+
+PlatformIO cannot build for the UNO Q's MCU, so the firmware is built with **Zephyr** and
+micro-ROS's Zephyr module. It is not a port: `src/main.cpp` and every library are compiled
+unchanged against a small Arduino layer (`firmware/zephyr/unoq/fw`), the way the
+[Sim MCU](Home#supported-microcontrollers) runs them on a PC. So everything a board does, the
+UNO Q does: simulation mode with every simulated sensor, the env block and its keys, the
+diagnostic tools, the boot banner (`uid=` is the STM32's 96-bit unique ID).
+
+| | |
+|---|---|
+| Build | `MICROROS_DISTRO=jazzy\|lyrical firmware/zephyr/unoq/build.sh <workdir>` (Zephyr 4.4, in Zephyr's CI container). One image per distro: micro-ROS is fixed at link time, and the image's distro also sets its `cmd_vel` type (Twist on jazzy, TwistStamped on lyrical) |
+| Flash | From the UNO Q's own Linux side, over SWD with the board's OpenOCD (`/opt/openocd`); the env block goes in the last flash page (`0x081FE000`) |
+| micro-ROS link | `/dev/ttyHS1` at **4 Mbaud**, the LPUART's hardware FIFOs on, interrupt-driven; at 115200 one odometry message would outlast the 20 ms control period |
+| Before the first run | Stop and disable Arduino's `arduino-router` (it owns `/dev/ttyHS1`): `sudo systemctl disable --now arduino-router`. Back up the MCU flash first if you want Arduino's image back |
+| Measured on a bare board | `odom/unfiltered`, `imu/data` 50 Hz, simulated LD19 82 Hz; the MCU 12 % busy |
+| Nav2 and SLAM on the QRB2210 | Simulation mode, the STM32 as base controller: 8/8 goals behind the obstacle wall and 8/8 drive manoeuvres for 2WD, skid steer and mecanum, on jazzy and lyrical; frontier exploration maps the rooms world (~62 m²) and returns home on both. `/scan` 10 Hz, EKF `/odom` 50 Hz. The board ran 50–80 % busy across its four cores, kept ≥ 380 MB available, and peaked at 69 °C |
+
+### Key Hardware Specifications
+
+| Component | Specification | Notes |
+|---|---|---|
+| **Robot computer** | Qualcomm QRB2210, 4× Cortex-A53 2.0 GHz, 4 GB, 32 GB eMMC | Debian; runs Docker and the cockpit stack |
+| **Base controller** | STM32U585, Cortex-M33 160 MHz, 2 MB flash, 786 KB SRAM | 3.3 V I/O, 5 V tolerant except A0/A1 |
+| **Motor driver** | AT8236 dual H-bridge | Two PWM inputs per motor, no enable (`driver_type: AT8236`, the two-PWM scheme, as on the Yahboom YB-EET01) |
+| **IMU** | Arduino Modulino Movement (ST LSM6DSOX) | Qwiic (the MCU's I2C4), 0x6A |
+| **LiDAR** | LD19 on the MCU | TX → D0 (USART1 RX), P5V → 5 V, GND; the MCU forwards whole packets as `raw_scan` over the 4 Mbaud link, ~15 % of it with odometry and IMU |
+| **Power** | USB-C 5 V / 3 A, or VIN 7–24 V | The AT8236's motor supply is separate (its own terminal) |
+
+### Pins
+
+Pins in the config are the UNO Q's **Arduino header numbers**: D0–D13 are 0–13, A0–A5 are
+14–19, and the on-board RGB LED3 is 20 (red), 21 (green), 22 (blue).
+
+| Function | Header | STM32 | Notes |
+|---|---|---|---|
+| **Motor 1 (Left) A / B** | D9 / D10 | PB8 / PB9 | AT8236 AIN1 / AIN2; TIM4 CH3 / CH4, 20 kHz |
+| **Motor 2 (Right) A / B** | D3 / D6 | PB0 / PB1 | AT8236 BIN1 / BIN2; TIM3 CH3 / CH4 |
+| **Encoder 1 A / B** | D2 / D4 | PB3 / PA12 | Pin interrupts, x4 quadrature |
+| **Encoder 2 A / B** | D7 / D8 | PB2 / PB4 | |
+| **IMU** | Qwiic | PD12 / PD13 | I2C4 |
+| **Battery sense** | A0 | PA4 | Through a divider to ≤ 3.3 V: A0 is **not** 5 V tolerant. Unset until fitted |
+| **Status LED** | LED3 green (21) | PH11 | Active low |
+
+Wire the AT8236's AIN1, AIN2, BIN1 and BIN2 to D9, D10, D3 and D6, and its GND to the
+UNO Q's. Only those four header pins have PWM in this firmware. Check each wheel's direction
+with **Test motors** and flip `invert` for a mirrored motor or encoder.
+
+### Other motor drivers and shields
+
+Any driver or UNO-header shield that accepts **3.3 V logic** works, since the firmware takes its
+pins from the config. What decides the fit is the input scheme:
+
+| Shield | Driver | Fit |
+|---|---|---|
+| **AT8236** dual H-bridge | two-PWM | This design |
+| **Cytron MDD3A** (module) | 2 × 3 A, 4–16 V, two-PWM | Drop-in: the same scheme and pins |
+| **Pololu DRV8835 Dual Motor Driver Shield** | 2 × 1.2 A, 2–11 V | Small motors; IN/IN mode is two-PWM |
+| **Pololu Dual TB9051FTG / Dual G2 shields** | 2.6 A to 20 A+ | Larger robots; set their logic level to the board's IOREF |
+| **SparkFun Ardumoto (TB6612)** | 2 × 1.2 A, PWM + direction | The PWM + direction scheme (`GENERIC_1_IN`) |
+| **Adafruit Motor Shield V2** | 4 × 1.2 A over I2C (PCA9685) | Not supported: no I2C motor driver in the firmware |
+| **Arduino Motor Shield Rev3** (L298P) | 2 × 2 A | Not recommended: its current-sense outputs sit on A0/A1, which are not 5 V tolerant |
+
+None of these reads encoders; wire them to free header pins.
 
 ## Maker's Pet Mini Robot Kit (ESP32)
 
