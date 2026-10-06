@@ -52,8 +52,8 @@ each pin). Copy it as Markdown or download it.
   where the chart is read.
 
 > [!TIP]
-> The chart is generated from the **saved** config, which your edits update as you make them
-> (the save buttons show *✓ Saved*); open it once that shows. The cockpit also writes `<robot>_wiring.md` next to the generated
+> The chart is generated from the **saved** config, which your edits update as you make them;
+> open it once the header's indicator shows *✓ Saved*. The cockpit also writes `<robot>_wiring.md` next to the generated
 > URDF at every bringup, so the sheet exists as a file without the browser.
 
 ## Motor driver schemes
