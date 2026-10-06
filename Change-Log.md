@@ -37,6 +37,16 @@ this page is the only one that records how it got there. Newest first.
   because it starves the control loop. A bare ESP32-S3 now sends `raw_scan` over its native USB.
 - **The Sim MCU raycasts a saved map itself** (`world: map`), and the LD driver publishes its
   `/scan`. A board cannot hold a map, so a `map` world on a board is refused.
+- **Fresher velocity commands on the board.** `/cmd_vel` is subscribed best effort, keeping only
+  the newest command. With the board's single micro-ROS input buffer the previous subscription
+  kept the oldest command and dropped newer ones. Over Wi-Fi, a read with no wait now reads the
+  socket (it never did), and the firmware drains everything ready each loop
+  (`rclc_executor_spin_all`).
+- **LiDAR mask margin.** Each masked sector is widened by `margin_deg` (default 1°) on both sides,
+  so the beam at a sector's edge no longer leaks the robot's own structure into every scan.
+- **The robot computer can raycast for a board** in Sim mode when asked (`host_laser:=true`,
+  `--host-laser`), for an ESP32 or ESP32-S3 on a 921600-baud UART. A saved-map world on a board
+  uses it too, where it used to be refused.
 - **MCU topic monitor** on the Bringup tab: the board's own topics, their measured rates, and a
   live rate or message stream for any one of them.
 - **With no design, the board decides.** Plug a board in and the cockpit makes a robot for it,

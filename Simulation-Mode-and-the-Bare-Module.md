@@ -179,7 +179,7 @@ next Sim MCU start, and it is ignored on a real robot.
 |---|---|
 | `wall` (default) | a 10×6 m room centred on the origin, with the one obstacle wall (x = 2.0) the Nav2 goal sits behind |
 | `rooms` | the same box as four spaces joined by 1.2 m doors, with no obstacle wall — the world for frontier exploration |
-| `map` | a saved map (`simulation.world_map`), e.g. one a SLAM or exploration run wrote, raycast by the Sim MCU (or the `sim_base` path); a board cannot hold one. The robot starts at the map's origin; there is no collision in a map world |
+| `map` | a saved map (`simulation.world_map`), e.g. one a SLAM or exploration run wrote, raycast by the Sim MCU, or on a board by the robot computer's laser (a board cannot hold a map). The robot starts at the map's origin; there is no collision in a map world |
 
 The room size and the wall are env keys too (`map_width`, `map_height`, `wall_obstacle`,
 `wall_x1` … `wall_y2`), and `simulation.walls` adds interior walls of your own to either box.
@@ -225,16 +225,26 @@ does not exist has no path from the board's emulator, which only reaches the rob
 through a bridge on its LIDAR_RXD, as `raw_scan` or over Wi-Fi. A bare ESP32 DevKit is that
 case: one USB, for micro-ROS, at 921600. Bringup says `NO /scan` and starts no LiDAR driver,
 and the run proves the topics and the drive, with no SLAM or Nav2. In Real mode the LiDAR is
-there and the LD driver reads it.
+there and the LD driver reads it. To run SLAM and Nav2 on such a board in Sim mode anyway, ask
+for the robot computer's laser (below).
 
 **The Sim MCU** streams its emulator's frames to the LD driver over UDP. On a `map` world it
 raycasts the saved map itself, sonar cone included: it runs on the robot computer, where the map
-file is. A physical board cannot hold a map, so a `map` world on a board is refused.
+file is.
 
-**One special case: `sim_base:=true`.** `scripts/sim_base_node.py` and `scripts/sim_laser_node.py`
-together publish the odometry, IMU, scan and sonar straight into DDS on the robot computer, with
-no board, micro-ROS, agent or LD driver in the loop. Use it to debug SLAM and Nav2 against a scan
-that cannot be the board's fault. It also stands in when the image has no Sim MCU build.
+**The robot computer's laser** (`scripts/sim_laser_node.py`) raycasts the room itself in three
+special cases, and bringup says which:
+
+- **No board, `sim_base:=true`.** `scripts/sim_base_node.py` and the laser together publish the
+  odometry, IMU, scan and sonar straight into DDS, with no board, micro-ROS, agent or LD driver in
+  the loop. Use it to debug SLAM and Nav2 against a scan that cannot be the board's fault. It also
+  stands in when the image has no Sim MCU build.
+- **Asked for: `host_laser:=true`** (bringup) or `--host-laser` (the 1-Click pipeline), Sim mode
+  only. For a board whose link cannot carry its simulated scan, an ESP32 or an ESP32-S3 on its
+  UART at 921600 with no LiDAR bridge, so SLAM and Nav2 still run on it. Native USB and the fast
+  UARTs (1.5 and 4 Mbaud) do not need it.
+- **A `map` world on a board.** A board cannot hold a saved map, so the robot computer's laser
+  raycasts it.
 
 All of them raycast from `geometry.laser.x`, so the scan and the `base_link → laser` transform
 agree whichever side produced it.

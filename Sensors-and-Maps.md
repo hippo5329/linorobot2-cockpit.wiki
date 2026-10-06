@@ -134,6 +134,7 @@ base_controller:
     model: ld19
     mask:
       sectors: [[150, 210]]   # degrees in the robot frame: 0 ahead, counter-clockwise
+      margin_deg: 1.0         # each sector widened by this on both sides (default 1.0)
       boxes:                  # metres in base_link: any beam ending inside is removed
         - {min_x: -0.10, max_x: 0.10, min_y: -0.05, max_y: 0.05, min_z: -1.0, max_z: 1.0}
 ```
@@ -145,6 +146,11 @@ details matter, and both are handled for you:
   reading, and the costmap would clear straight through the mast every scan.
 - Sectors are matched against the scan's own angles. Drivers disagree on the range (0..2π or
   −π..π), so a sector is written to cover both, and the LiDAR's mounting yaw is taken off.
+- Each sector is widened by `margin_deg` (default 1°, just over one LD19 beam) on both sides. A
+  driver publishes a beam up to a beam's width from where it was measured, and a structure's edge
+  smears across a beam, so a mask cut at the exact edge lets one beam of the robot through on
+  every scan. SLAM then draws the robot's own trail as a wall, which can close a doorway. `0`
+  gives the bare sector.
 
 **Trying it without a robot:** give the simulated LD19 something to see.
 
