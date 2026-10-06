@@ -23,6 +23,12 @@ this page is the only one that records how it got there. Newest first.
   `lino_<mcu>` (`lino_esp32`, `lino_unoq`): a bare module of that board, every device simulated,
   yours to rename. With no board at all, the cockpit starts on the Sim MCU robot (`bare_sim`), not
   on a design.
+- **A bare module has no pin assigned but the LED.** It can run in simulation; once any pin is
+  assigned (a motor, an encoder, I2C, the battery, the sonar) the robot is real: Sim mode is refused
+  and its board is needed. The one pin a bare module may also use is the one that carries a
+  *simulated* LiDAR out (the GenDrv's LiDAR line).
+- **Bringup starts the robot you just selected.** Right after a switch it could launch the robot you
+  had left.
 - **"Robot is not moving" works.** The Teleop tab's virtual gamepad now compares what it commands
   with the measured odometry. The check used to be a stub that never fired.
 

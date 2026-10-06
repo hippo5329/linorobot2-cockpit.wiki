@@ -39,14 +39,19 @@ software side is sound — the fault is in the wiring you just added.
 
 ## The bare module is the default test subject
 
-Simulation Mode is **on by default**. The `Robot` selector's bare-module configs (`bare_esp32`,
-`bare_pico2`, …) are generated, not stored: every pin is `-1` (not connected), every sensor is
-simulated, and the base is a 2WD. This is deliberately the safest possible starting point:
-nothing can be driven, so nothing can be damaged.
+Simulation Mode is **on by default** for a bare module. A bare module is generated, not stored
+(`bare_esp32`, `bare_pico2`, …, and `lino_<mcu>`, the robot the cockpit makes for a detected board):
+**no pin is assigned except the onboard LED**, every sensor is simulated, and the base is a 2WD. This
+is deliberately the safest possible starting point: nothing can be driven, so nothing can be damaged.
 
-The 1-Click run defaults to `--mode sim`, which forces **every** `use_sim_*` flag on for that
-run whatever the config says, so a half-wired config still runs entirely simulated. Pass
-`--mode auto` to let the YAML's own flags stand — that is what the build-up below needs.
+**Only a bare module runs in simulation.** Once any pin is assigned (a motor, an encoder, I2C, the
+battery, the sonar), the robot is no longer a bare module but a real robot: Sim mode is refused, and
+its board is needed. The one other pin a bare module may use is the one that carries a *simulated*
+LiDAR out, as the GenDrv sends its simulated LD19 out its LiDAR line.
+
+The 1-Click run defaults to `--mode sim` for a bare module, which forces **every** `use_sim_*` flag on
+for that run whatever the config says. A real robot runs in `--mode real`, or `--mode auto` to let the
+YAML's own flags stand.
 
 Every one of those flags is a key in the [env partition](The-Env-Partition-and-Prebuilt-Images),
 not a build switch: the config value is only the default a board falls back to when its env is
