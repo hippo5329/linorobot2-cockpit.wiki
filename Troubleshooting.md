@@ -152,8 +152,8 @@ the LD driver ([[Where the virtual room is raycast|Simulation-Mode-and-the-Bare-
 
 - **`[bringup] NO /scan` in the log:** the LiDAR is `serial` on the robot computer and its port
   does not exist. Sim mode cannot raycast into the robot computer's port, so a bare ESP32 DevKit
-  (921600 baud, too slow for `raw_scan`) has no scan in Sim mode. Wire a bridge on LIDAR_RXD, or
-  use Wi-Fi (`udp`).
+  (921600 baud, too slow for `raw_scan`) has no scan in Sim mode. Wire a bridge on LIDAR_RXD, use
+  Wi-Fi (`udp`), or let the robot computer raycast the room (`--host-laser`, `host_laser:=true`).
 - **`topic` mode:** check `raw_scan` in the Bringup tab's MCU topic monitor. If it is there and
   `/scan` is not, the `ld19` node is not reading it: look for it in `ros2 node list`.
 - **`serial` mode:** check that nothing else holds the LiDAR port (default `/dev/ttyUSB1`). Another
