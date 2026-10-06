@@ -101,8 +101,8 @@ simulated; what you have proved is the board-to-ROS path.
 1. **Name your robot first:** type its name in the header's **Robot** field (lowercase letters,
    digits, underscore) and press Enter. `<name>_config.yaml` is created from what is on screen,
    and from then on every selection and every action saves to it: there is no Save to press.
-   Until you name it, the cockpit runs the board's generated `bare_<board>` robot, which is
-   rewritten on every run, so it asks for a name when you change something.
+   With a board plugged in, the cockpit has already made one for you, `lino_<mcu>` (for example
+   `lino_esp32`): rename it, or keep the name.
 2. Start from the nearest design. With a reference board, pick it under **Reference Designs** on
    **MCU & Sim** (tab 1): its controller side becomes your robot's, and your chassis stays (a kit
    brings its own; see [[Reference Designs|Reference-Designs]]). Otherwise leave it at **No design**

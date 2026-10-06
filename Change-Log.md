@@ -19,9 +19,10 @@ this page is the only one that records how it got there. Newest first.
 - **A robot built from a design is real.** It simulates nothing, Sim mode and the Sim MCU are
   refused for it, and **Flash**, **1-Click** and **Bringup** need its own board. They used to fall
   back to the Sim MCU when no board was plugged in.
-- **With no design, the board decides.** Your robot is a bare module of the board that is plugged
-  in, every device simulated (an Arduino UNO Q: its STM32). With no board at all, the cockpit
-  starts on the Sim MCU robot (`bare_sim`), not on a design.
+- **With no design, the board decides.** Plug a board in and the cockpit makes a robot for it,
+  `lino_<mcu>` (`lino_esp32`, `lino_unoq`): a bare module of that board, every device simulated,
+  yours to rename. With no board at all, the cockpit starts on the Sim MCU robot (`bare_sim`), not
+  on a design.
 - **"Robot is not moving" works.** The Teleop tab's virtual gamepad now compares what it commands
   with the measured odometry. The check used to be a stub that never fired.
 
