@@ -147,16 +147,18 @@ The pipeline's rate gate checks `/odom`, `/imu/data` and `/scan` before SLAM. If
 
 ## `/scan` says NO DATA on a bare module
 
-`/odom` and `/imu/data` are fine but `/scan` is not. The host LiDAR emulator takes over only
-when `use_sim_ld19` is set **and** the configured LiDAR port does not exist
-([[Where the virtual room is raycast|Simulation-Mode-and-the-Bare-Module#where-the-virtual-room-is-raycast]]).
+`/odom` and `/imu/data` are fine but `/scan` is not. The board's own emulator is the scan, through
+the LD driver ([[Where the virtual room is raycast|Simulation-Mode-and-the-Bare-Module#where-the-virtual-room-is-raycast]]).
 
-- Check that the robot config really is a bare-module one.
-- Check that nothing else holds the LiDAR port (default `/dev/ttyUSB1`). Any second USB-serial
-  device takes that node, the real driver starts against it, and the log repeats
-  `[ld19]: ldlidar communication is abnormal.` and `process has died`. The tell is `ld19` in
-  `ros2 node list` where you expected `sim_laser_node`. Unplug the other device, or set
-  `base_controller.lidar.serial_port` to a port that cannot collide.
+- **`[bringup] NO /scan` in the log:** the scan is `serial` and the LiDAR port does not exist. A
+  bare ESP32 has no bridge for it and 921600 baud cannot carry `raw_scan`, so it has no scan.
+  Wire a bridge, or use Wi-Fi (`udp`).
+- **`topic` mode:** check `raw_scan` in the Bringup tab's MCU topic monitor. If it is there and
+  `/scan` is not, the `ld19` node is not reading it: look for it in `ros2 node list`.
+- **`serial` mode:** check that nothing else holds the LiDAR port (default `/dev/ttyUSB1`). Another
+  USB-serial device on that node gives `[ld19]: ldlidar communication is abnormal.` and
+  `process has died` on repeat. Unplug it, or set `base_controller.lidar.serial_port` to a port
+  that cannot collide.
 
 ## The bringup health card shows red rows on a robot that is clearly publishing
 

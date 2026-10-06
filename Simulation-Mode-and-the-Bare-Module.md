@@ -164,8 +164,9 @@ python3 scripts/one_click_pipeline.py --controller sim
 `ros2 launch linorobot2_cockpit bringup.launch.py sim_base:=true` is something else: it runs
 `scripts/sim_base_node.py`, an rclpy stand-in that publishes `odom/unfiltered` and `imu/data`
 straight into DDS with no micro-ROS at all, while `scripts/sim_laser_node.py` raycasts the room
-for the scan and the sonar cone on the host. It is a CI instrument, and the fallback for a
-checkout without the host firmware build.
+for the scan and the sonar cone on the host. It is the one place the host raycasts the room: a
+CI instrument, a way to debug SLAM and Nav2 without the board's scan path, and the fallback for
+a checkout without the host firmware build.
 
 ## The simulated world
 
@@ -178,45 +179,49 @@ next Sim MCU start, and it is ignored on a real robot.
 |---|---|
 | `wall` (default) | a 10×6 m room centred on the origin, with the one obstacle wall (x = 2.0) the Nav2 goal sits behind |
 | `rooms` | the same box as four spaces joined by 1.2 m doors, with no obstacle wall — the world for frontier exploration |
-| `map` | a saved map (`simulation.world_map`), e.g. one a SLAM or exploration run wrote. The robot starts at the map's origin; there is no collision in a map world |
+| `map` | a saved map (`simulation.world_map`), e.g. one a SLAM or exploration run wrote, raycast by the Sim MCU (or the `sim_base` path); a board cannot hold one. The robot starts at the map's origin; there is no collision in a map world |
 
 The room size and the wall are env keys too (`map_width`, `map_height`, `wall_obstacle`,
 `wall_x1` … `wall_y2`), and `simulation.walls` adds interior walls of your own to either box.
 
 ### Where the virtual room is raycast
 
-`use_sim_ld19` says the scan is simulated. It does **not** say which side simulates it, and
-the cockpit picks by looking at the wiring rather than at the config:
+On a board, the room is always raycast **by the board**: its LD19 emulator (`use_sim_ld19`) builds
+real LD19 frames, 47 bytes each, from the simulated pose, and the **LD driver**
+(`ldlidar_stl_ros2`) turns them into `/scan`, exactly as it would a real LD19's. That is the point
+of the bench: the scan travels the path a real one does. `lidar.comm_mode` says which way the
+frames go:
 
-- **A board whose emulated LD19 goes out a real serial bridge** — the Waveshare General Driver
-  emits it on its LiDAR line, which the board's own **LiDAR** USB-C port carries to the robot
-  computer (`/dev/ttyUSB1`) — is read by the **real LiDAR driver**.
-  That is the point of the bench: routing it to a host node would bypass the driver path under
-  test.
-- **A bare module** has one USB, for micro-ROS, and no second tty. The room is raycast on the
-  **robot computer** instead (`scripts/sim_laser_node.py`), so `/scan` arrives and SLAM and
-  Nav2 run on a board with nothing soldered to it.
-- **The Sim MCU** streams its own emulator's scan to the LiDAR driver over UDP.
-- **A `map` world** is always raycast on the robot computer — no board can hold a saved map —
-  and the host publishes the sonar cone from it too.
+| `comm_mode` | How the frames travel | What reads them |
+|---|---|---|
+| `topic` | as `raw_scan` (`std_msgs/UInt8MultiArray`) over micro-ROS, on the same link as odometry and the IMU | the LD driver, subscribed to `raw_scan` |
+| `serial` | out a UART pin to a USB-serial bridge, as the Waveshare General Driver's LiDAR line does (its **LiDAR** USB-C port, `/dev/ttyUSB1`) | the LD driver, on that tty |
+| `udp` | UDP datagrams over Wi-Fi (ESP32), or on this computer (the Sim MCU) | the LD driver, as a UDP server |
 
-All of them raycast from `geometry.laser.x`, so the scan and the `base_link → laser` transform
-agree whichever side produced it. You do not configure this; the launcher falls back to the host
-emulator only when the configured LiDAR port is genuinely absent.
-
-There is one more way, and it needs no second tty either: **`lidar.comm_mode: topic`** sends the
-emulated scan over micro-ROS as `raw_scan`, on the same USB link as odometry and the IMU. Whether
-that fits depends on the link, not the MCU family:
+Whether `topic` fits depends on the link, not the MCU family:
 
 | Link | Measured in topic mode | Default for a bare board |
 |---|---|---|
 | RP2040 / RP2350, native USB | `/odom` and `/imu` at 50 Hz, `raw_scan` 85–100 Hz | `topic` |
-| ESP32-S3, **native USB** (USB-Serial/JTAG, `/dev/ttyACM0`) | `/odom` and `/imu` at ~50 Hz with `raw_scan` at ~77 Hz; the eight-leg goal test reached every goal on all three drivetrains, Jazzy and Lyrical | host emulator |
-| ESP32 / ESP32-S3 through a **UART bridge** at 921600 baud | every topic drops to 40–45 Hz | host emulator |
+| ESP32-S3, **native USB** (USB-Serial/JTAG, `/dev/ttyACM0`) | `/odom` and `/imu` at ~50 Hz with `raw_scan` at ~77 Hz | `serial` (set `topic` to carry the scan) |
+| ESP32 / ESP32-S3 through a **UART bridge** at 921600 baud | every topic drops to 40–45 Hz: the link cannot carry the scan beside the control loop | `serial` |
 
-So an ESP32-S3 on its native USB port can carry the scan itself; set `comm_mode: topic` to try
-it. Through a USB-UART bridge it cannot, which is why the bare ESP32 configs leave the scan to
-the robot computer.
+So a **bare ESP32** has no scan source: one USB, for micro-ROS, too slow for `raw_scan`, and no
+bridge on its LIDAR_RXD. Bringup says `NO /scan` and starts no LiDAR driver, and the robot runs
+teleop only. Give it a bridge (`serial`) or Wi-Fi (`udp`, ESP32 only), as the General Driver
+bench does, for SLAM and Nav2.
+
+**The Sim MCU** streams its emulator's frames to the LD driver over UDP. On a `map` world it
+raycasts the saved map itself, sonar cone included: it runs on the robot computer, where the map
+file is. A physical board cannot hold a map, so a `map` world on a board is refused.
+
+**One special case: `sim_base:=true`.** `scripts/sim_base_node.py` and `scripts/sim_laser_node.py`
+together publish the odometry, IMU, scan and sonar straight into DDS on the robot computer, with
+no board, micro-ROS, agent or LD driver in the loop. Use it to debug SLAM and Nav2 against a scan
+that cannot be the board's fault. It also stands in when the image has no Sim MCU build.
+
+All of them raycast from `geometry.laser.x`, so the scan and the `base_link → laser` transform
+agree whichever side produced it.
 
 > [!NOTE]
 > **An ESP32-S3 DevKit has two USB ports; the bare config uses the native one.** The S3 image

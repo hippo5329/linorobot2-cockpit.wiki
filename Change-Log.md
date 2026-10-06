@@ -26,6 +26,14 @@ this page is the only one that records how it got there. Newest first.
   default. On the Sensors tab you can switch one off (IMU, magnetometer, barometer, battery sensor,
   sonar, LiDAR), and it is then absent, with no topic. Sim mode used to switch every simulation
   back on.
+- **A board's simulated scan goes through the LD driver, `topic` mode included.** `raw_scan`
+  over micro-ROS is now turned into `/scan` by `ldlidar_stl_ros2`, as the `serial` and `udp`
+  frames are. It used to be published and read by nothing, while the robot computer raycast the
+  room itself. The robot computer's laser (`sim_laser_node`) now runs only beside
+  `sim_base_node`, with `sim_base:=true`. A bare ESP32 with no LiDAR bridge has no `/scan`
+  (bringup says so) instead of the robot computer's.
+- **The Sim MCU raycasts a saved map itself** (`world: map`), and the LD driver publishes its
+  `/scan`. A board cannot hold a map, so a `map` world on a board is refused.
 - **MCU topic monitor** on the Bringup tab: the board's own topics, their measured rates, and a
   live rate or message stream for any one of them.
 - **With no design, the board decides.** Plug a board in and the cockpit makes a robot for it,
