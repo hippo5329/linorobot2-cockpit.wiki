@@ -19,6 +19,15 @@ this page is the only one that records how it got there. Newest first.
 - **A robot built from a design is real.** It simulates nothing, Sim mode and the Sim MCU are
   refused for it, and **Flash**, **1-Click** and **Bringup** need its own board. They used to fall
   back to the Sim MCU when no board was plugged in.
+- **No Sim/Real switch.** The header's selector and the Operations tab's Bringup Mode are gone. A
+  badge beside the robot's name says what it is, **🧪 Simulation** or **🔧 Real**, and 1-Click and
+  Bringup run it that way. A design, or a pin, makes a robot real.
+- **In Sim mode, switch off any device the robot will not have.** Every device is simulated by
+  default. On the Sensors tab you can switch one off (IMU, magnetometer, barometer, battery sensor,
+  sonar, LiDAR), and it is then absent, with no topic. Sim mode used to switch every simulation
+  back on.
+- **MCU topic monitor** on the Bringup tab: the board's own topics, their measured rates, and a
+  live rate or message stream for any one of them.
 - **With no design, the board decides.** Plug a board in and the cockpit makes a robot for it,
   `lino_<mcu>` (`lino_esp32`, `lino_unoq`): a bare module of that board, every device simulated,
   yours to rename. With no board at all, the cockpit starts on the Sim MCU robot (`bare_sim`), not

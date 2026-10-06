@@ -412,8 +412,8 @@ This is the first time the whole robot runs, so everything must be wired and tes
 > about 2 seconds (step 4). Don't push or drive the robot until it has finished, or the heading
 > drifts for the whole run.
 
-**Do:** check the Sensors tab once more: every simulation toggle is off. Set the header's
-**Sim/Real** selector to **Real**. Switch the board back to the robot firmware (pick `base` on the Hardware Tests tab and flash it;
+**Do:** check the Sensors tab once more: every simulation toggle is off. The header's badge reads
+**🔧 Real**: your pins make it a real robot, and 1-Click and Bringup run it in Real mode. Switch the board back to the robot firmware (pick `base` on the Hardware Tests tab and flash it;
 that also writes the env from your saved config). Start the stack on the **Bringup** tab (tab 8), then drive slowly with the virtual gamepad on
 **Teleop** (tab 9), with the Map Viewer connected.
 

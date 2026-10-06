@@ -70,7 +70,7 @@ The header is fixed above all tabs and holds the global status and controls.
 * **About** (`#btn-about-cockpit`): version, supported MCUs and ROS 2 distros, licence and links.
 
 ### Robot Configuration & Bringup Controls
-* **🤖 Robot** (`#hdr-robot-name`): **your robot**, one `<name>_config.yaml` in the config directory (`~/linorobot2-config/` by default). Type a new name and press Enter to create it from what is on screen; from then on every selection and every action saves to it. There is no Save button: the indicator beside the name says where it stands, *✓ Saved*, *… saving*, *⚠ Not saved* (click to retry, for example after the pin check refused a pin), or *✎ Name your robot*. The caret (`#btn-robot-menu`) lists your robots and the Sim MCU robot (`bare_sim`). Reference designs are not in this list: they are applied to your robot from **MCU & Sim** (tab 1). When a board is detected and you have not named a robot, the cockpit creates one for it, **`lino_<mcu>`** (`lino_esp32`, `lino_unoq`): a bare module of that board, every device simulated, yours to rename. With no board, it runs the Sim MCU robot (`bare_sim`).
+* **🤖 Robot** (`#hdr-robot-name`): **your robot**, one `<name>_config.yaml` in the config directory (`~/linorobot2-config/` by default). Type a new name and press Enter to create it from what is on screen; from then on every selection and every action saves to it. There is no Save button: the indicator beside the name says where it stands, *✓ Saved*, *… saving*, *⚠ Not saved* (click to retry, for example after the pin check refused a pin), or *✎ Name your robot*. Beside it, a badge says what the robot is: **🧪 Simulation** for a bare module (no pin assigned but the LED: every device simulated), **🔧 Real** for a robot built from a design or with any pin assigned. It is not a switch: 1-Click and Bringup run the robot in the mode it implies, and a design or a pin is how it becomes real. The caret (`#btn-robot-menu`) lists your robots and the Sim MCU robot (`bare_sim`). Reference designs are not in this list: they are applied to your robot from **MCU & Sim** (tab 1). When a board is detected and you have not named a robot, the cockpit creates one for it, **`lino_<mcu>`** (`lino_esp32`, `lino_unoq`): a bare module of that board, every device simulated, yours to rename. With no board, it runs the Sim MCU robot (`bare_sim`).
 * **⎇ Branch** (`#hdr-git-branch`): the git branch of the config directory, which is its own git repository. Enter switches branch; the caret (`#btn-branch-menu`) lists local branches.
 * **`= name`** (`#btn-branch-to-name`): sets the branch to the robot name and checks it out.
 * **🚀 Start 1-Click** (`#btn-header-start-pipeline`): runs the [[One-Click Pipeline|The-One-Click-Pipeline]] from any tab.
@@ -85,7 +85,6 @@ The header is fixed above all tabs and holds the global status and controls.
 ### Collapsible Settings Drawer
 * **🌐 ROS 2**: Jazzy (24.04) or Lyrical (26.04), the two supported distros. Other entries in the list are not supported.
 * **🛠️ Build**: Auto, Native (Host), Docker or Podman.
-* **🚀 Sim/Real**: Sim / Zero-Wiring (default), Real Hardware, or Auto (detect by controller).
 * **🤖 Agent**: Auto (match workflow), Docker (rootless), Podman + systemd, Podman (container) or Native. The ❔ button opens the rootless setup guide; see [[Rootless vs rootful|Installation-and-Docker#rootless-vs-rootful]].
 * **📦 Registry**: Auto, Private registry, Docker Hub, or Custom `host:port`.
 
@@ -238,6 +237,7 @@ The application image carries the base firmware and every tool; the `app` key of
 
 * **Read from your config**: kinematics, micro-ROS port and baud, LiDAR and depth camera as `bringup.launch.py` will receive them.
 * **Robot bringup**: **Start bringup**, **Stop**, **Stream logs**. `bringup.launch.py` starts its own micro-ROS agent. A checkbox auto-launches bringup when Teleop, SLAM, Nav or calibration starts.
+* **MCU topic monitor**: the board's own topics, ⬆ what it publishes and ⬇ what it subscribes to, and nothing else on the graph. **Measure all** rates every one over 7 s. **⚡ Hz** streams one topic's rate once a second, with the longest gap and the time since the last message, so a stall shows at once. **▶ Echo** streams its messages, a few a second, saying how many it skipped. A rate is always measured, never assumed. A device the robot does not have publishes nothing, so it is not in the list.
 * **Bringup health check**: probes the ROS graph itself, the publish rates of `/odom/unfiltered` (wheel odometry from the MCU), `/odom` (EKF), `/imu/data` and `/scan`, and the `odom → base_footprint → laser` TF chain that SLAM and Nav2 need.
 
 ---

@@ -49,9 +49,16 @@ battery, the sonar), the robot is no longer a bare module but a real robot: Sim 
 its board is needed. The one other pin a bare module may use is the one that carries a *simulated*
 LiDAR out, as the GenDrv sends its simulated LD19 out its LiDAR line.
 
-The 1-Click run defaults to `--mode sim` for a bare module, which forces **every** `use_sim_*` flag on
-for that run whatever the config says. A real robot runs in `--mode real`, or `--mode auto` to let the
-YAML's own flags stand.
+There is no Sim/Real switch: the robot decides. A bare module runs in Sim mode, and the header's badge
+says **🧪 Simulation**; a robot with a design or a pin runs in Real mode (**🔧 Real**).
+
+In Sim mode **every device is simulated by default**, and you can switch any of them off on the
+**Sensors** tab: no IMU, no magnetometer, no barometer, no battery sensor, no sonar, no LiDAR. A
+device switched off is **absent**, not real: the board does not publish its topic, and nothing waits
+for it. With no IMU there is no magnetometer either, and the EKF takes its heading from the wheels.
+With no LiDAR there is no `/scan`, so SLAM and Nav2 have nothing to work with. The wheels are always
+simulated, because the base has to move. Switching devices off assigns no pin, so the robot stays a
+bare module.
 
 Every one of those flags is a key in the [env partition](The-Env-Partition-and-Prebuilt-Images),
 not a build switch: the config value is only the default a board falls back to when its env is
