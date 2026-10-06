@@ -93,12 +93,14 @@ The order is [[Building a Real Robot|Building-a-Real-Robot]]'s; this page fills 
 2. **Prove the bare board first.** Plug in the board alone. The header names the silicon (`ESP32-S3`).
    Press **🚀 Start 1-Click** to flash the release image and run the whole robot in
    [[simulation mode|Simulation-Mode-and-the-Bare-Module]]. The run should end with a saved map.
-3. **Make your robot's config.** Pick `yb_eet01` in the header's
-   [[Robot selector|Web-UI-Layout#1-application-header]], or the preset *Yahboom microROS Control
-   Board (ESP32-S3, YB-EET01-V2.0), 4WD skid steer* under *Reference Build Presets* on **MCU & Sim**
-   (tab 1). Save it under your own robot name. For a 2WD chassis set the
-   drivetrain to `2wd` on **Base** (tab 2) and the channel 3 and 4 pins to `-1`. Turn **every
-   simulation toggle off** on **Sensors** (tab 4), then **💾 Save robot settings**.
+3. **Name your robot and apply the design.** Type a name for your robot in the header's
+   [[Robot field|Web-UI-Layout#1-application-header]] and press Enter, then pick *Yahboom microROS Control Board (YB-EET01)* under
+   **Reference Designs** on **MCU & Sim** (tab 1). The board's controller side becomes your
+   robot's (MCU, pins, motor driver, sensors, link); a chassis you already set keeps its wheels,
+   motors and Nav2 tuning. Your robot is real from then on: no simulated devices, and every change
+   you make is saved to it as you go.
+   On a 2WD chassis, set the drivetrain to `2wd` on **Base** (tab 2) and the channel 3 and 4 pins
+   to `-1`.
 4. **IMU:** run **`test_sensors`** on **Hardware Tests** (tab 6): it should report the ICM-42670-P
    at `0x68`. Tilt the board: the axis that points up reads +9.8.
 5. **Motors:** lift the robot so the wheels spin freely and run **`test_motors`**. Each wheel in

@@ -70,7 +70,7 @@ The header is fixed above all tabs and holds the global status and controls.
 * **About** (`#btn-about-cockpit`): version, supported MCUs and ROS 2 distros, licence and links.
 
 ### Robot Configuration & Bringup Controls
-* **🤖 Robot** (`#hdr-robot-name`): the active robot, one `<robot>_config.yaml` in the config directory (`~/linorobot2-config/` by default). The caret (`#btn-robot-menu`) lists the saved robots: the reference robots copied in from `config/reference/` the first time the directory is created (`gendrv`, `makerspet_mini`, `pico2_mecanum`, `xrp`, `yb_eet01`), any robots you made, and the generated `bare_<board>` robots (every pin unconnected, every sensor simulated; `bare_sim` is the Sim MCU robot).
+* **🤖 Robot** (`#hdr-robot-name`): **your robot**, one `<name>_config.yaml` in the config directory (`~/linorobot2-config/` by default). Type a new name and press Enter to create it from what is on screen; from then on every selection and every action saves to it (the configuration tabs' save buttons show *✓ Saved to `<name>`*). The caret (`#btn-robot-menu`) lists your robots and the Sim MCU robot (`bare_sim`). Reference designs are not in this list: they are applied to your robot from **MCU & Sim** (tab 1). Until you name a robot, the cockpit runs the board's generated bare module (`bare_<board>`, every device simulated; `bare_sim` with no board), and asks for a name when you change something.
 * **⎇ Branch** (`#hdr-git-branch`): the git branch of the config directory, which is its own git repository. Enter switches branch; the caret (`#btn-branch-menu`) lists local branches.
 * **`= name`** (`#btn-branch-to-name`): sets the branch to the robot name and checks it out.
 * **🚀 Start 1-Click** (`#btn-header-start-pipeline`): runs the [[One-Click Pipeline|The-One-Click-Pipeline]] from any tab.
@@ -117,16 +117,7 @@ The numbered tabs follow the order you build a robot in. The four tool tabs on t
 ![Tab 1: MCU & Sim](images/02_tab1_mcu_sim.png)
 
 * **Microcontroller discovery**: the detected silicon (`RP2350`, `RP2040`, `ESP32`, `ESP32-S3`), its device node (e.g. `/dev/ttyACM0`), and **🔄 Re-scan Hardware**. On an Arduino UNO Q the cockpit reads the board it runs on and reports its on-board `STM32U585` on `/dev/ttyHS1`; that MCU is never on USB, so the board is not taken for one with nothing attached.
-* **Reference Build Presets** (`#preset-select`): loads a design's MCU, kinematics, motor driver, pins, sensors and simulation settings into the current robot. Every preset is offered whatever board is plugged in, grouped by MCU with the current MCU's group first. Picking one moves the MCU to that design's silicon unless the current MCU is the same family or the Sim MCU.
-
-  | MCU group | Presets |
-  |---|---|
-  | Pico 2 (RP2350) | 2WD Differential · BTS7960 (simulated IMU); 4WD Mecanum · AT8236 (ICM-20948); 2WD Diff + TB6612 / L298N; 4WD Mecanum + TB6612 |
-  | Pico (RP2040) | 2WD Diff + TB6612 / L298N |
-  | ESP32 | Waveshare General Driver Board (ESP32 + BTS7960 + QMI8658); ESP32 DevKit 4WD Mecanum + Wi-Fi UDP + BNO085 |
-  | ESP32-S3 | Yahboom microROS Control Board (YB-EET01 V2.0); ESP32-S3 4WD Skid + TB6612 + Sonar + ADC |
-
-  A bare module is not a preset: choose a `bare_<board>` robot in the header's Robot selector. The SparkFun XRP and Maker's Pet kits are reference robots (`xrp`, `makerspet_mini`) in the same selector; see [[Reference Designs|Reference-Designs]].
+* **Reference Designs** (`#preset-select`): **No design** (a bare module of the board, every device simulated), or one of the shipped [[reference designs|Reference-Designs]], grouped by MCU with the current MCU's group first. Every design is offered whatever board is plugged in. Picking one applies it to **your named robot**: the design's controller side (MCU, board, pins, motor driver, sensors, link) becomes the robot's, and the robot's own chassis and Nav2 tuning stay. A robot still on the default chassis takes the design's, and a kit (the XRP, the Maker's Pet) brings its own motors, wheels and body, which you can change afterwards. The robot is then real: Sim mode and the Sim MCU are disabled for it. The list comes from the cockpit's `config/reference/`, so a new design appears here the day it ships.
 * **Sim Mode preview card**: simulated `/odom` (50 Hz), `/imu/data` (50 Hz) and `/scan` (10 Hz), with buttons to switch Sim Mode off or jump to the SLAM & Nav tab. See [[Simulation Mode & the Bare Module|Simulation-Mode-and-the-Bare-Module]].
 * **Microcontroller Target & Serial Connection**:
   - Base Controller (`#cfg-mcu`): `pico2`, `pico2w`, `pico`, `picow`, `xrp` (SparkFun XRP Controller, RP2350B), `esp32`, `esp32s3`, `unoq` (Arduino UNO Q: its on-board STM32U585, flashed over SWD), `sim` (Sim MCU: the firmware runs on the robot computer, nothing to flash).

@@ -109,11 +109,12 @@ The order is [[Building a Real Robot|Building-a-Real-Robot]]'s; this page fills 
 2. **Prove the bare Pico 2.** Plug it in alone. The header names the silicon (`RP2350`). Press
    **🚀 Start 1-Click** to flash the release image and run the whole robot in
    [[simulation mode|Simulation-Mode-and-the-Bare-Module]]. The run should end with a saved map.
-3. **Make your robot's config.** Pick `pico2_mecanum` in the header's
-   [[Robot selector|Web-UI-Layout#1-application-header]], or the preset *⚡ Pico 2 · 4WD Mecanum ·
-   AT8236 (ICM-20948 9-DOF IMU)* under *Reference Build Presets* on **MCU & Sim** (tab 1). Save it under
-   your own robot name. Turn **every simulation toggle off** on **Sensors** (tab 4), then
-   **💾 Save robot settings**.
+3. **Name your robot and apply the design.** Type a name for your robot in the header's
+   [[Robot field|Web-UI-Layout#1-application-header]] and press Enter, then pick *Pico 2 4WD mecanum* under
+   **Reference Designs** on **MCU & Sim** (tab 1). The board's controller side becomes your
+   robot's (MCU, pins, motor driver, sensors, link); a chassis you already set keeps its wheels,
+   motors and Nav2 tuning. Your robot is real from then on: no simulated devices, and every change
+   you make is saved to it as you go.
 4. **IMU:** run **`test_sensors`** on **Hardware Tests** (tab 6). It should report the ICM-20948 and its
    magnetometer, the INA219 and the BMP280. Tilt the robot: the axis that points up reads +9.8.
 5. **Motors:** lift the robot and run **`test_motors`**. Each wheel in turn must go forward in `FWD`

@@ -108,8 +108,12 @@ instructions show.
 ## Setup, step by step
 
 1. **Install the cockpit** on a computer on the robot's Wi-Fi: [[Installation & Docker|Installation-and-Docker]].
-2. **Pick `makerspet_mini`** in the header's [[Robot selector|Web-UI-Layout#1-application-header]] and
-   save it under your own robot name.
+2. **Name your robot and apply the kit.** Type a name for your robot in the header's
+   [[Robot field|Web-UI-Layout#1-application-header]] and press Enter, then pick *Maker's Pet mini* under
+   **Reference Designs** on **MCU & Sim** (tab 1). A kit brings its own motors, wheels and chassis
+   with the board; if yours differ, change them on **Base** (tab 2) and **Drive & Motors** (tab 3).
+   Your robot is real from then on: no simulated devices, and every change you make is saved to it
+   as you go.
 3. **Fill in the Secrets tool tab:** the Wi-Fi network and password, and the agent address (the robot
    computer's IP). They go into the env block; they are never compiled into the image.
 4. **Flash once over USB:** plug the DevKit into the robot computer and run **`test_sensors`** from

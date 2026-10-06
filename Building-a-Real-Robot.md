@@ -98,21 +98,24 @@ simulated; what you have proved is the board-to-ROS path.
 ## Step 3: Create your robot's config
 
 **Do:**
-1. Type your robot's name in the header's **Robot** field (lowercase letters, digits,
-   underscore). Your settings are saved to `<name>_config.yaml`. Do not keep your robot in a
-   `bare_<board>` config: the 1-Click run regenerates those on every run.
-2. Start from the nearest design. With a reference board, pick it in the Robot selector or
-   under **Reference Build Presets** on **MCU & Sim** (tab 1) and change only what differs.
-   Otherwise start from the bare module.
+1. **Name your robot first:** type its name in the header's **Robot** field (lowercase letters,
+   digits, underscore) and press Enter. `<name>_config.yaml` is created from what is on screen,
+   and from then on every selection and every action saves to it: there is no Save to press.
+   Until you name it, the cockpit runs the board's generated `bare_<board>` robot, which is
+   rewritten on every run, so it asks for a name when you change something.
+2. Start from the nearest design. With a reference board, pick it under **Reference Designs** on
+   **MCU & Sim** (tab 1): its controller side becomes your robot's, and your chassis stays (a kit
+   brings its own; see [[Reference Designs|Reference-Designs]]). Otherwise leave it at **No design**
+   and fill in your board's pins.
 3. Fill the tabs in order: **Base** (tab 2: drive type, rough dimensions for now), **Drive &
    Motors** (tab 3: motor driver type), **Sensors** (tab 4), **Pin Matrix** (tab 5: every GPIO).
    The tab-by-tab reference is [[Web UI Layout|Web-UI-Layout#4-the-11-workflow-tabs]].
 4. Turn **every simulation toggle off** on the **Sensors** tab (tab 4): the simulated IMU,
    magnetometer, wheels, battery, LiDAR, sonar and depth camera. This config describes the real
-   robot, and it stays all real. Simulation lives in the bare module's own `bare_<board>` config
-   (step 2), not here.
-5. Press **💾 Save robot settings**, then open **🔌 Wiring Table** on the Pin Matrix tab. Wire
-   from that chart: [[The wiring chart|Pin-Matrix-and-Wiring#the-wiring-chart]].
+   robot, and it stays all real. A robot built from a reference design already has them off, and
+   Sim mode is disabled for it.
+5. Open **🔌 Wiring Table** on the Pin Matrix tab and wire from that chart:
+   [[The wiring chart|Pin-Matrix-and-Wiring#the-wiring-chart]].
 
 **Check:** the Pin Matrix's safety inspector shows no errors
 ([[Per-MCU validation|Pin-Matrix-and-Wiring#per-mcu-validation]]).
@@ -291,7 +294,8 @@ MOTOR2 FWD RPM      0.0    166.9      0.0      0.0
 | The wheel turns one way only, or invert changes nothing | a missing ground between the microcontroller and the motor driver |
 | `[TOOL REFUSED]` | a simulation toggle is still on in your robot's config (step 3) |
 
-Each change is an env write, not a rebuild: **Save robot settings** and run the tool again.
+Each change is an env write, not a rebuild: change the setting (it is saved as you go) and run the
+tool again.
 
 ---
 

@@ -125,8 +125,12 @@ B = A + 1, which the RP2350's PIO quadrature reader needs. Set the rear motors' 
 1. **Install the cockpit** on the robot computer: [[Installation & Docker|Installation-and-Docker]].
 2. **Plug in the XRP Controller by USB-C**, battery off. Out of the box it runs SparkFun's MicroPython
    firmware (`1b4f:0046`); the cockpit still recognises the RP2350.
-3. **Pick `xrp`** in the header's [[Robot selector|Web-UI-Layout#1-application-header]] and save it
-   under your own robot name. Leave every simulation toggle off on **Sensors** (tab 4).
+3. **Name your robot and apply the kit.** Type a name for your robot in the header's
+   [[Robot field|Web-UI-Layout#1-application-header]] and press Enter, then pick *SparkFun XRP Kit* under
+   **Reference Designs** on **MCU & Sim** (tab 1). A kit brings its own motors, wheels and chassis
+   with the board; if yours differ, change them on **Base** (tab 2) and **Drive & Motors** (tab 3).
+   Your robot is real from then on: no simulated devices, and every change you make is saved to it
+   as you go.
 4. **Flash:** run `test_sensors` from **Hardware Tests** (tab 6). The first flash installs
    `pico2-<distro>` and the XRP env, then the tool lists the LSM6DSOX on I2C1. If the flasher
    reports that the board did not enter BOOTSEL (SparkFun's firmware may not answer the usual

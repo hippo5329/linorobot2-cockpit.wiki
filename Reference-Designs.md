@@ -1,17 +1,31 @@
 # Reference Designs
 
 Tested starting points for commercial boards and kits, with every pin, motor constant, sensor and Nav2
-limit filled in. Each ships as a robot config in `~/linorobot2-config/`. Pick it in the web UI header's
-[[Robot selector|Web-UI-Layout#1-application-header]] (or pass `--robot <name>` to the pipeline), and the
-cockpit flashes the matching release image and writes the design's wiring into the
-[[env block|The-Env-Partition-and-Prebuilt-Images]].
+limit filled in. A design is a **template for your robot**, not a robot you switch to:
 
-**A reference design is a real robot.** It simulates nothing: every simulation toggle is off,
-and it runs in **Real** mode only (the cockpit refuses Sim mode and the Sim MCU for it). You
-can pick and edit any design whatever board is plugged in, or with none, but **Flash**,
-**🚀 Start 1-Click** and **Bringup** need the design's own board and are refused without it.
-To try the stack without hardware, pick a generated robot instead: the Sim MCU robot
-(`bare_sim`), or your board's bare robot (`bare_<board>`), which is what simulation is for.
+1. **Name your robot** in the web UI header's [[Robot field|Web-UI-Layout#1-application-header]].
+   Its config, `<name>_config.yaml` in `~/linorobot2-config/`, is created then, and from then on every
+   selection and every action you make updates it.
+2. **Pick a design** under **Reference Designs** on **MCU & Sim** (tab 1). The design's **controller
+   side** becomes your robot's: the MCU, board, pins, motor driver, sensors, micro-ROS link and LiDAR
+   wiring. Your **chassis stays**: wheels, motors, kinematics and your Nav2 tuning. A freshly named
+   robot has no chassis of its own yet and takes the design's.
+3. **Tune it.** The robot is yours; the design only gave it a start.
+
+**A kit brings its own chassis.** The SparkFun XRP and the Maker's Pet mini come with their motors,
+wheels and body, so picking one brings those in as well. If your motors or wheels differ, change them
+afterwards on **Base** (tab 2) and **Drive & Motors** (tab 3). The other designs are controller boards
+only.
+
+**A robot built from a design is a real robot.** It simulates nothing: every simulation toggle is
+off, and it runs in **Real** mode only (the cockpit refuses Sim mode and the Sim MCU for it).
+**Flash**, **🚀 Start 1-Click** and **Bringup** need its own board and are refused without it. With
+**No design** picked, your robot is a bare module of the board that is plugged in, with every device
+simulated: that is how to try the stack before anything is wired. The Sim MCU robot (`bare_sim`) runs
+with no board at all.
+
+The 1-Click flashes the matching release image and writes your robot's wiring into the
+[[env block|The-Env-Partition-and-Prebuilt-Images]].
 
 Each design has its own page with a photo, a wiring diagram, a parts list and a step-by-step setup:
 
@@ -25,9 +39,9 @@ Each design has its own page with a photo, a wiring diagram, a parts list and a 
 | [[Maker's Pet Mini\|Reference-Design-Makers-Pet-Mini]] | 2WD | [ESP32](Home#supported-microcontrollers) | [BDC-30P](Pin-Matrix-and-Wiring#motor-driver-schemes) | none | [LD14P](Sensors-and-Maps#which-lidar) on the MCU, over Wi-Fi | Wi-Fi (`udp4`) | `esp32-<distro>` + kit env | `makerspet_mini_config.yaml` | ⬜ vendor config; kit not yet run |
 
 Between them the designs cover all three drivetrains. Change one with the **Base** tab's drivetrain
-field, and **Save robot settings** re-derives the Nav2 limits for it (unless
-`kinematics.auto_nav2_limits` is `false`). `<distro>` is `jazzy` or `lyrical`. Every design also runs in
-[[simulation mode|Simulation-Mode-and-the-Bare-Module]] on its own board before anything is wired.
+field; saving re-derives the Nav2 limits for it (unless `kinematics.auto_nav2_limits` is `false`).
+`<distro>` is `jazzy` or `lyrical`. Before anything is wired, run your robot with **No design**: a bare
+module of the board in [[simulation mode|Simulation-Mode-and-the-Bare-Module]].
 For a board that is not listed, start from the [[bare module|Simulation-Mode-and-the-Bare-Module]] of its
 MCU and fill in the [[pin matrix|Pin-Matrix-and-Wiring]].
 

@@ -39,7 +39,7 @@ The header's controls, status chips and settings drawer: [[Application Header|We
 ---
 
 ### Step 2: Tab 1 — MCU & Sim
-Pick your controller, or load a reference preset; with no board plugged in the cockpit uses the Sim MCU. See [[Tab 1: MCU & Sim|Web-UI-Layout#tab-1-mcu--sim-tab-mcu-sim--software-configuration]].
+Name your robot in the header first; everything you pick from here on is saved to it. Then pick a reference design (its controller side becomes your robot's, your chassis stays), or leave it at **No design** to run the board as a bare module with every device simulated. With no board plugged in, the cockpit uses the Sim MCU. See [[Tab 1: MCU & Sim|Web-UI-Layout#tab-1-mcu--sim-tab-mcu-sim--software-configuration]].
 
 ---
 

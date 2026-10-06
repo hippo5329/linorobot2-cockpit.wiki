@@ -144,10 +144,12 @@ run (read back and compared), and resets the MCU into it. Then bringup, SLAM and
    The overlay lets the container open `/dev/ttyHS1` (the micro-ROS link) and the GPIO chips (the
    MCU's SWD lines), and mounts the board's OpenOCD (`/opt/openocd`) with the host libraries it
    needs. Nothing in it applies to any other robot computer.
-5. **A first run with nothing wired: pick `bare_unoq`**, the generated bare UNO Q, in the header's
-   [[Robot selector|Web-UI-Layout#1-application-header]], with the header on **Sim**. It runs the
-   whole robot in simulation on the board's own STM32. The `unoq` design is a real robot and is
-   never simulated: pick it, and save it under your own robot name, once the robot is wired.
+5. **Name your robot** in the header's [[Robot field|Web-UI-Layout#1-application-header]] and press
+   Enter. For a first run with nothing wired, leave **Reference Designs** (MCU & Sim, tab 1) at
+   **No design**: your robot is then a bare module of the UNO Q's STM32, every device simulated,
+   and the header stays on **Sim**. Once the robot is wired, pick *Arduino UNO Q* under
+   **Reference Designs**: its controller side becomes your robot's, your chassis stays, and the
+   robot is real from then on (no simulated devices, **Real** mode).
 6. **Press 🚀 Start 1-Click.** The run fetches `unoq-<distro>` for the robot image's distro, flashes
    it if the MCU holds another image, writes the env, and goes on to bringup, SLAM and Nav2. Its
    progress, stage by stage with times, is in `logs/latest/progress.log`.

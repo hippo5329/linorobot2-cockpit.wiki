@@ -122,7 +122,7 @@ base_controller:
 ```
 
 Three axes or nothing — a partial list is not written at all, rather than silently zeroing
-the axes it leaves out. Then write the env: **Save robot settings** and re-deploy in the cockpit,
+the axes it leaves out. Then write the env: enter the bias on the Sensors tab (it is saved as you go) and re-deploy in the cockpit,
 `scripts/flash_mcu.py --params <robot>_config.yaml --env-only`, or the one-click pipeline.
 No reflash is needed: `mag_bias` lives in the 4 KB env partition like every other robot
 setting.

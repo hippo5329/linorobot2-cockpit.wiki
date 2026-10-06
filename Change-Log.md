@@ -5,6 +5,26 @@ this page is the only one that records how it got there. Newest first.
 
 ## Unreleased (on `main`)
 
+**Your robot**
+- **Name your robot first; everything after that saves to it.** Type a name in the header's Robot
+  field: its config is created from what is on screen. Every change in the configuration tabs is
+  then saved as you make it, and **Flash**, **🚀 Start 1-Click** and **Bringup** save first, so they
+  run what you see. They used to run the last *saved* config, and edits waited for
+  **💾 Save robot settings**.
+- **Reference designs are templates for your robot.** Pick one under **Reference Designs** on
+  **MCU & Sim**: its controller side (MCU, board, pins, motor driver, sensors, link) becomes your
+  robot's and your chassis stays, so you can try another controller on the same wheels and motors.
+  A kit (SparkFun XRP, Maker's Pet mini) brings its own motors, wheels and body, which you can
+  change afterwards. Designs are no longer robots in the header's list.
+- **A robot built from a design is real.** It simulates nothing, Sim mode and the Sim MCU are
+  refused for it, and **Flash**, **1-Click** and **Bringup** need its own board. They used to fall
+  back to the Sim MCU when no board was plugged in.
+- **With no design, the board decides.** Your robot is a bare module of the board that is plugged
+  in, every device simulated (an Arduino UNO Q: its STM32). With no board at all, the cockpit
+  starts on the Sim MCU robot (`bare_sim`), not on a design.
+- **"Robot is not moving" works.** The Teleop tab's virtual gamepad now compares what it commands
+  with the measured odometry. The check used to be a stub that never fired.
+
 **Hardware**
 - **Odometry on real wheels no longer jumps at start.** On ESP32 and Pico boards the first wheel
   speed after boot could be enormous (the encoder's previous reading was never set), and the robot's
