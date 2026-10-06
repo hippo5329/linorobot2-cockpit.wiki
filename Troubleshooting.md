@@ -150,9 +150,10 @@ The pipeline's rate gate checks `/odom`, `/imu/data` and `/scan` before SLAM. If
 `/odom` and `/imu/data` are fine but `/scan` is not. The board's own emulator is the scan, through
 the LD driver ([[Where the virtual room is raycast|Simulation-Mode-and-the-Bare-Module#where-the-virtual-room-is-raycast]]).
 
-- **`[bringup] NO /scan` in the log:** the scan is `serial` and the LiDAR port does not exist. A
-  bare ESP32 has no bridge for it and 921600 baud cannot carry `raw_scan`, so it has no scan.
-  Wire a bridge, or use Wi-Fi (`udp`).
+- **`[bringup] NO /scan` in the log:** the LiDAR is `serial` on the robot computer and its port
+  does not exist. Sim mode cannot raycast into the robot computer's port, so a bare ESP32 DevKit
+  (921600 baud, too slow for `raw_scan`) has no scan in Sim mode. Wire a bridge on LIDAR_RXD, or
+  use Wi-Fi (`udp`).
 - **`topic` mode:** check `raw_scan` in the Bringup tab's MCU topic monitor. If it is there and
   `/scan` is not, the `ld19` node is not reading it: look for it in `ros2 node list`.
 - **`serial` mode:** check that nothing else holds the LiDAR port (default `/dev/ttyUSB1`). Another

@@ -186,30 +186,46 @@ The room size and the wall are env keys too (`map_width`, `map_height`, `wall_ob
 
 ### Where the virtual room is raycast
 
-On a board, the room is always raycast **by the board**: its LD19 emulator (`use_sim_ld19`) builds
-real LD19 frames, 47 bytes each, from the simulated pose, and the **LD driver**
-(`ldlidar_stl_ros2`) turns them into `/scan`, exactly as it would a real LD19's. That is the point
-of the bench: the scan travels the path a real one does. `lidar.comm_mode` says which way the
-frames go:
+Where a robot's LiDAR plugs in follows from what the robot has:
+
+- **Most robots:** the MCU talks micro-ROS over **serial** to the robot computer, and the LiDAR
+  is plugged into the **robot computer**, which runs its driver.
+- **A robot with no robot computer on board:** the MCU talks over **Wi-Fi** (`udp4`) and the
+  LiDAR, wired to the MCU, goes out over Wi-Fi too (`lidar.comm_mode: udp`).
+- **A LiDAR wired to the MCU on a robot with a robot computer:** the MCU forwards its frames as
+  `raw_scan` over micro-ROS (`topic`), and only on a serial link fast enough to carry them
+  beside the 50 Hz control loop. That means native USB (Pico, Pico 2, XRP, an ESP32-S3 on its
+  USB-Serial/JTAG port) or a UART at 1.5 Mbaud or more (the Waveshare General Driver's
+  1.5 Mbaud, the UNO Q's 4 Mbaud).
+
+In simulation the board raycasts the room: its LD19 emulator (`use_sim_ld19`) builds real LD19
+frames, 47 bytes each, from the simulated pose. The **LD driver** (`ldlidar_stl_ros2`) turns
+them into `/scan`, exactly as it would a real LD19's, so the scan travels the path a real one
+does. `lidar.comm_mode` says which way the frames go:
 
 | `comm_mode` | How the frames travel | What reads them |
 |---|---|---|
+| `serial` | out a UART pin into a USB-serial bridge on the robot computer, as the General Driver's LiDAR line does (its **LiDAR** USB-C port, `/dev/ttyUSB1`) | the LD driver, on that tty |
 | `topic` | as `raw_scan` (`std_msgs/UInt8MultiArray`) over micro-ROS, on the same link as odometry and the IMU | the LD driver, subscribed to `raw_scan` |
-| `serial` | out a UART pin to a USB-serial bridge, as the Waveshare General Driver's LiDAR line does (its **LiDAR** USB-C port, `/dev/ttyUSB1`) | the LD driver, on that tty |
 | `udp` | UDP datagrams over Wi-Fi (ESP32), or on this computer (the Sim MCU) | the LD driver, as a UDP server |
 
-Whether `topic` fits depends on the link, not the MCU family:
+Whether a link can carry `raw_scan`:
 
 | Link | Measured in topic mode | Default for a bare board |
 |---|---|---|
 | RP2040 / RP2350, native USB | `/odom` and `/imu` at 50 Hz, `raw_scan` 85–100 Hz | `topic` |
 | ESP32-S3, **native USB** (USB-Serial/JTAG, `/dev/ttyACM0`, `console: usb`) | `/odom` and `/imu` at ~50 Hz with `raw_scan` at ~77 Hz | `topic` |
-| ESP32, or an ESP32-S3 on its **UART** (`console: uart0`, e.g. the Yahboom YB-EET01's CP2102), at 921600 baud | every topic drops to 40–45 Hz: the link cannot carry the scan beside the control loop | `serial`; `topic` is refused |
+| UNO Q, 4 Mbaud UART (`/dev/ttyHS1`) | `raw_scan` about 15 % of the link | `topic` |
+| A **921600-baud UART**: an ESP32 DevKit, or an ESP32-S3 on its UART port like the Yahboom YB-EET01's CP2102 | every topic drops to 40–45 Hz: the link cannot carry the scan beside the control loop | `serial`; `topic` is refused |
 
-Bringup, the pipeline and the env writer refuse `topic` on such a UART link. So a **bare ESP32** has no scan source: one USB, for micro-ROS, too slow for `raw_scan`, and no
-bridge on its LIDAR_RXD. Bringup says `NO /scan` and starts no LiDAR driver, and the robot runs
-teleop only. Give it a bridge (`serial`) or Wi-Fi (`udp`, ESP32 only), as the General Driver
-bench does, for SLAM and Nav2.
+Bringup, the pipeline and the env writer refuse `topic` on a link slower than 1.5 Mbaud.
+
+**A LiDAR on the robot computer cannot be raycast in Sim mode.** A `serial` LiDAR whose port
+does not exist has no path from the board's emulator, which only reaches the robot computer
+through a bridge on its LIDAR_RXD, as `raw_scan` or over Wi-Fi. A bare ESP32 DevKit is that
+case: one USB, for micro-ROS, at 921600. Bringup says `NO /scan` and starts no LiDAR driver,
+and the run proves the topics and the drive, with no SLAM or Nav2. In Real mode the LiDAR is
+there and the LD driver reads it.
 
 **The Sim MCU** streams its emulator's frames to the LD driver over UDP. On a `map` world it
 raycasts the saved map itself, sonar cone included: it runs on the robot computer, where the map
