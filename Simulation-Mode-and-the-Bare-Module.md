@@ -203,10 +203,10 @@ Whether `topic` fits depends on the link, not the MCU family:
 | Link | Measured in topic mode | Default for a bare board |
 |---|---|---|
 | RP2040 / RP2350, native USB | `/odom` and `/imu` at 50 Hz, `raw_scan` 85–100 Hz | `topic` |
-| ESP32-S3, **native USB** (USB-Serial/JTAG, `/dev/ttyACM0`) | `/odom` and `/imu` at ~50 Hz with `raw_scan` at ~77 Hz | `serial` (set `topic` to carry the scan) |
-| ESP32 / ESP32-S3 through a **UART bridge** at 921600 baud | every topic drops to 40–45 Hz: the link cannot carry the scan beside the control loop | `serial` |
+| ESP32-S3, **native USB** (USB-Serial/JTAG, `/dev/ttyACM0`, `console: usb`) | `/odom` and `/imu` at ~50 Hz with `raw_scan` at ~77 Hz | `topic` |
+| ESP32, or an ESP32-S3 on its **UART** (`console: uart0`, e.g. the Yahboom YB-EET01's CP2102), at 921600 baud | every topic drops to 40–45 Hz: the link cannot carry the scan beside the control loop | `serial`; `topic` is refused |
 
-So a **bare ESP32** has no scan source: one USB, for micro-ROS, too slow for `raw_scan`, and no
+Bringup, the pipeline and the env writer refuse `topic` on such a UART link. So a **bare ESP32** has no scan source: one USB, for micro-ROS, too slow for `raw_scan`, and no
 bridge on its LIDAR_RXD. Bringup says `NO /scan` and starts no LiDAR driver, and the robot runs
 teleop only. Give it a bridge (`serial`) or Wi-Fi (`udp`, ESP32 only), as the General Driver
 bench does, for SLAM and Nav2.

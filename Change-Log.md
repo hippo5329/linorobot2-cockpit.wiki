@@ -32,6 +32,9 @@ this page is the only one that records how it got there. Newest first.
   room itself. The robot computer's laser (`sim_laser_node`) now runs only beside
   `sim_base_node`, with `sim_base:=true`. A bare ESP32 with no LiDAR bridge has no `/scan`
   (bringup says so) instead of the robot computer's.
+- **A bare ESP32-S3 sends its scan as `raw_scan`** over its native USB. `topic` over an ESP32's
+  UART, or an ESP32-S3's UART port as on the Yahboom, is refused: at 921600 baud it starves the
+  control loop.
 - **The Sim MCU raycasts a saved map itself** (`world: map`), and the LD driver publishes its
   `/scan`. A board cannot hold a map, so a `map` world on a board is refused.
 - **MCU topic monitor** on the Bringup tab: the board's own topics, their measured rates, and a
