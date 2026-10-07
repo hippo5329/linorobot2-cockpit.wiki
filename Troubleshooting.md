@@ -41,6 +41,7 @@ explains the topic.
 | **`the board refused the OTA password`** | The robot's OTA password changed or was lost | [Jump to Fix](#the-board-refused-the-ota-password) |
 | **`the board refused the env write … flash it once over USB`** | An ESP32 on the old partition layout | [Jump to Fix](#an-esp32-refuses-the-env-over-the-air) |
 | **`[NOT THE NEW IMAGE]`** | The board booted another image after a flash | [Jump to Fix](#not-the-new-image) |
+| **Image pull: `lookup ... on [::1]:53 ... connection refused`** | The robot computer lost its IPv4 address | [Jump to Fix](#the-robot-computer-is-connected-but-has-no-ipv4-address) |
 | **Where the logs are** | File locations | [Jump to Fix](#where-the-logs-are) |
 
 ---
@@ -299,6 +300,22 @@ then on the env goes over the air too.
 After a USB flash the board reported another commit than the release image just written, so the
 flash is failed rather than recorded as done. **Fix:** flash again; if it repeats, report it with
 `logs/flash.log`.
+
+## The robot computer is "connected" but has no IPv4 address
+
+An image pull or a 1-Click on the robot fails with a DNS error such as
+`lookup registry-1.docker.io on [::1]:53: ... connection refused`, and the robot does not answer
+on its usual address. On the robot (keyboard, USB shell or Ethernet):
+
+```bash
+nmcli -t dev show wlan0 | grep -E 'STATE|IP4.ADDRESS'
+```
+
+`GENERAL.STATE:100 (connected)` with no `IP4.ADDRESS` line is this fault: the Wi-Fi re-associated,
+DHCP got no answer in time, and NetworkManager gave up while IPv6 kept the connection "up".
+**Fix now:** `sudo nmcli con up <connection name>`. **Fix for good:** make DHCP retry forever and add
+the watchdog, as in
+[[Keep the robot computer on the network|Installation-and-Docker#keep-the-robot-computer-on-the-network]].
 
 ## Where the logs are
 

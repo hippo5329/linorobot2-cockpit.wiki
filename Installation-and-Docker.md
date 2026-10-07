@@ -107,6 +107,76 @@ Pi 5 runs the full stack with more than half its memory free.
 > The images are several GB. The first pull on an SD card takes a while; let it finish before
 > the first 1-Click run.
 
+### Keep the robot computer on the network
+
+A robot that loses its network address is a robot you cannot reach: no 1-Click, no image pull,
+no Web UI. On Wi-Fi this happens quietly. The access point drops the robot for a moment, it
+re-associates, and if its DHCP request then goes unanswered it can sit with **no IPv4 address**
+for hours. **NetworkManager** gives up after 45 seconds and, when IPv6 came up, still reports the
+connection as **connected**. Image pulls then fail with a DNS error such as
+`lookup registry-1.docker.io on [::1]:53: ... connection refused`.
+
+Which network service does the robot run?
+
+```bash
+systemctl is-active NetworkManager systemd-networkd
+```
+
+- **systemd-networkd** (Ubuntu Server's netplan default): its DHCP client keeps retrying on its
+  own. Nothing to do.
+- **NetworkManager** (Raspberry Pi OS, the Arduino UNO Q, desktop images): make it retry forever,
+  and make "no IPv4" count as a failed connection so it reconnects. Note the old values first:
+
+  ```bash
+  nmcli con show --active                    # the Wi-Fi connection's NAME
+  CON="<that name>"
+  nmcli -g ipv4.dhcp-timeout,ipv4.may-fail,connection.autoconnect-retries con show "$CON"
+  sudo nmcli con mod "$CON" ipv4.dhcp-timeout infinity ipv4.may-fail no \
+       connection.autoconnect-retries 0
+  sudo nmcli con up "$CON"                   # applies it (drops Wi-Fi for a few seconds)
+  ```
+
+  Run the last line from a keyboard, a USB shell (`adb` on the UNO Q) or an Ethernet session,
+  not over the Wi-Fi it restarts.
+
+For a second safety net on NetworkManager, a small watchdog reconnects the robot when it finds
+no IPv4 address on two checks in a row (30 s apart):
+
+```bash
+sudo tee /usr/local/sbin/wifi-watchdog.sh >/dev/null <<'EOF'
+#!/bin/sh
+IF=wlan0; CON="<your connection name>"; MARK=/run/wifi-watchdog.miss
+if ip -4 -o addr show dev "$IF" scope global | grep -q inet; then rm -f "$MARK"; exit 0; fi
+if [ -f "$MARK" ]; then
+  logger -t wifi-watchdog "$IF has no IPv4 address: nmcli con up $CON"
+  rm -f "$MARK"; nmcli con up "$CON"
+else
+  touch "$MARK"
+fi
+EOF
+sudo chmod 755 /usr/local/sbin/wifi-watchdog.sh
+sudo tee /etc/systemd/system/wifi-watchdog.service >/dev/null <<'EOF'
+[Unit]
+Description=Re-activate Wi-Fi when it has no IPv4 address
+After=NetworkManager.service
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/wifi-watchdog.sh
+EOF
+sudo tee /etc/systemd/system/wifi-watchdog.timer >/dev/null <<'EOF'
+[Unit]
+Description=Check the Wi-Fi IPv4 address every 30 s
+[Timer]
+OnBootSec=2min
+OnUnitActiveSec=30s
+AccuracySec=5s
+[Install]
+WantedBy=timers.target
+EOF
+sudo systemctl daemon-reload && sudo systemctl enable --now wifi-watchdog.timer
+journalctl -t wifi-watchdog                  # every reconnect it made
+```
+
 ## Without Docker
 
 Only if you already run ROS 2 on the machine:

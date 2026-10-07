@@ -124,6 +124,10 @@ run (read back and compared), and resets the MCU into it. Then bringup, SLAM and
 1. **Prepare the board.** Connect the UNO Q to your network and make sure Docker runs on it. The
    root filesystem is 10 GB: move Docker's `data-root` to the user partition (`/home/arduino`,
    18 GB on the 4 GB board), which has room for the robot images (about 4–6 GB per distro).
+   The UNO Q runs NetworkManager, which gives up on DHCP after 45 seconds and can then stay
+   "connected" with no IPv4 address: set it to retry forever and add the watchdog, as in
+   [[Keep the robot computer on the network|Installation-and-Docker#keep-the-robot-computer-on-the-network]].
+   Do it over `adb shell` (USB), so restarting the Wi-Fi does not cut your own session.
 2. **Free the link.** Arduino's `arduino-router` owns `/dev/ttyHS1`:
    `sudo systemctl disable --now arduino-router`.
 3. **Back up the MCU flash** if you want Arduino's own firmware back later:
