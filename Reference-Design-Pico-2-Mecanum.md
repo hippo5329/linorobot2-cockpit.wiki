@@ -128,7 +128,7 @@ The order is [[Building a Real Robot|Building-a-Real-Robot]]'s; this page fills 
    check it on **LiDAR / Scan** (tab 7).
 9. **Calibrate the magnetometer** on the finished robot:
    [[Calibrating the magnetometer|Heading-and-Magnetometer-Calibration#calibrating-the-magnetometer]].
-10. **First drive:** set the header to **Real**, flash `base` from Hardware Tests, start **Bringup**
+10. **First drive:** (the design made the robot real: the header's badge reads **🔧 Real**) flash `base` from Hardware Tests, start **Bringup**
     (tab 8) and drive with **Teleop** (tab 9). On a mecanum base the stick's sideways axis strafes:
     the robot must slide left without turning. If it turns or drives diagonally, a wheel's invert or
     its position in the wheel order is wrong.

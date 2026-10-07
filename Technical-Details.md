@@ -159,8 +159,8 @@ The supported boards and their release images are listed in [[Home|Home#supporte
 ### Silicon Quirks & Traps
 1. **RP2350 / RP2040 W Variants & LED Pin 64**:
    On Pico W, Pico 2 W and the XRP, the user LED is wired through the Infineon CYW43439 Wi-Fi chip rather than directly to an RP2 GPIO. In the firmware, `PIN_LED` is mapped to virtual pin `64`. When running non-W firmware, pin 64 automatically falls back to GP25.
-2. **Wi-Fi on RP2 Boards Carries Syslog and OTA, Not micro-ROS**:
-   The CYW43439 is attached over a single-bit SPI link, which cannot carry the 50 Hz micro-ROS stream. On every RP2 board micro-ROS runs over USB serial; the radio, when `wifi.enabled` is on, sends syslog to the robot computer and accepts OTA updates (port 3232). Wi-Fi micro-ROS (`udp4`) is an ESP32 transport.
+2. **Wi-Fi Is the ESP32's Transport; an RP2's Radio Stays Off**:
+   The CYW43439 is attached over a single-bit SPI link, which cannot carry the 50 Hz micro-ROS stream, so every RP2 board runs micro-ROS over USB serial with the radio off. Wi-Fi micro-ROS (`udp4`) is an ESP32 / ESP32-S3 transport, and the radio's other jobs come with it: syslog to the robot computer, the `lino?` ping (UDP 3233), mDNS (`<robot>.local`) and ArduinoOTA (3232), which writes both the application and the env block over the air. A serial robot gets the radio off and no Wi-Fi keys on its flash. See [[A Wi-Fi robot leaves the cable|Building-a-Real-Robot#a-wi-fi-robot-leaves-the-cable]].
 3. **ESP32 UART Bandwidth Bottleneck**:
    Carrying the scan over micro-ROS (`raw_scan`, the `topic` sink) at 921,600 baud alongside the 50 Hz odometry and IMU drops every topic on an ESP32 to 40–45 Hz (about 33 Hz on a GenDrv that also reads four I2C sensors). An RP2 holds 50 Hz with `/raw_scan` at 85–100 Hz on the same setting. So a bare ESP32's scan defaults to a UART (`serial`: LIDAR_RXD to a USB bridge) or the radio (`udp`), or the LiDAR goes on the robot computer's own USB port, as on the Pico 2 mecanum reference (`gen_bare_config._bare_comm_mode`).
 4. **One RP2350 Image for the A and B Packages**:

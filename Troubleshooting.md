@@ -36,6 +36,11 @@ explains the topic.
 | **Two 1-Click runs fight over one robot** | A kept stack from the previous run | [Jump to Fix](#two-1-click-runs-fight-over-one-robot) |
 | **Map view draws the live scan at an angle to the walls** | Unanchored or uncalibrated heading | [Jump to Fix](#the-map-view-draws-the-live-scan-at-an-angle-to-the-walls-it-just-mapped) |
 | **Two robots interfere on one network** (or poses jump metres with no error) | Two stacks in one DDS domain on one subnet | [Jump to Fix](#two-robots-interfere-on-one-network) |
+| **`[NO WI-FI KEYS]`** | A Wi-Fi robot with no Wi-Fi network set | [Jump to Fix](#no-wi-fi-keys) |
+| **`[NO BOARD]` for a Wi-Fi robot** (not on USB, not heard on Wi-Fi) | The robot off the cable, unreachable | [Jump to Fix](#no-board-for-a-wi-fi-robot) |
+| **`the board refused the OTA password`** | The robot's OTA password changed or was lost | [Jump to Fix](#the-board-refused-the-ota-password) |
+| **`the board refused the env write … flash it once over USB`** | An ESP32 on the old partition layout | [Jump to Fix](#an-esp32-refuses-the-env-over-the-air) |
+| **`[NOT THE NEW IMAGE]`** | The board booted another image after a flash | [Jump to Fix](#not-the-new-image) |
 | **Where the logs are** | File locations | [Jump to Fix](#where-the-logs-are) |
 
 ---
@@ -71,10 +76,11 @@ The flasher stops before writing anything with `❌ [TOOL REFUSED] …` and
 
 The hardware tools measure real hardware, so each is refused when the part it tests is
 simulated in the robot config: `test_sensors` when the IMU is, `test_motors` and `test_acc` when
-the wheels are, `adc_calibrate` when the battery is. `i2c_detect` runs anywhere. An env written
-some other way gets the same check on the board, which then boots `base` instead and says so on
-serial. **Fix:** select a robot whose config has that subsystem real (`use_sim_imu`,
-`use_sim_wheel`, `use_sim_battery` false), or run `i2c_detect`. The tools are listed under
+the wheels are, `adc_calibrate` when the battery is, and `i2c_detect` when the config assigns no
+I2C pins (a bare module has none). An env written some other way gets the same check on the
+board, which then boots `base` instead and says so on serial. **Fix:** select the robot's
+reference design, which brings its I2C and motor pins, or describe the hardware as real in its
+config (`use_sim_imu`, `use_sim_wheel`, `use_sim_battery` false; I2C SDA/SCL on the Pin Matrix). The tools are listed under
 [[Hardware Tests|Web-UI-Layout#tab-6-hardware-tests-tab-hw-tests--flash-free-hardware-diagnostics]].
 
 ## `[MIXED SIMULATION REFUSED]`
@@ -255,6 +261,44 @@ ros2 topic info -v /odom/unfiltered      # Publisher count: 1 is right; 2 is ano
 The extra publisher's `Node name` names the other robot. Separate them by `topic_prefix`, by a
 different `ROS_DOMAIN_ID` (and `base_controller.domain_id` for the board), or by a separate
 network.
+
+## `[NO WI-FI KEYS]`
+
+A robot on the Wi-Fi transport (an ESP32 or ESP32-S3 with `transport: udp4`, such as the Maker's
+Pet mini) gets its network at its first flash, and then leaves the cable. With no Wi-Fi network
+set, or the seeded placeholder `YOUR_WIFI_SSID`, the 1-Click, **⚡ Flash MCU** and the flasher stop
+before writing anything. **Fix:** enter the network and its password in the **Secrets** tool tab,
+then run the 1-Click again. A bare module runs over USB serial and needs none.
+
+## `[NO BOARD]` for a Wi-Fi robot
+
+`'<robot>' is a Wi-Fi robot … not on USB, did not answer a ping and sent no syslog banner`: the
+cockpit asked for the robot's board at its recorded IP, at `<name>.local` and by a broadcast, and
+nothing answered as that board. **Check:** the robot is powered and on the network its env names
+(the Wi-Fi keys it was flashed with); this computer is on the same network; nothing blocks UDP 3233
+(ping), 5353 (mDNS) and 3232 (OTA). `python3 scripts/wifi_boards.py ping` lists every board that
+answers. `this computer has never flashed '<robot>' over USB` means the robot must be flashed over
+USB once on this computer first: that is when the cockpit learns which board is that robot.
+
+## The board refused the OTA password
+
+Each Wi-Fi robot has its own OTA password, generated at its first USB flash and kept in
+`secrets.ota.yaml` in the config directory. A board flashed by another computer, or a lost or
+edited `secrets.ota.yaml`, no longer matches. Nothing was written. **Fix:** plug the robot in and
+flash it once over USB from this computer: the flash writes the password this computer holds.
+
+## An ESP32 refuses the env over the air
+
+`the board refused the env write … its partition table or image predates env-over-OTA; flash it
+once over USB`. The env can be written over the air only on the partition layout that names it as
+the OTA filesystem target. **Fix:** one USB flash of the current release brings the layout; from
+then on the env goes over the air too.
+
+## `[NOT THE NEW IMAGE]`
+
+After a USB flash the board reported another commit than the release image just written, so the
+flash is failed rather than recorded as done. **Fix:** flash again; if it repeats, report it with
+`logs/flash.log`.
 
 ## Where the logs are
 

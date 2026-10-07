@@ -32,6 +32,9 @@ flowchart LR
   stack is qualified before you solder. See [[Simulation Mode & the Bare Module|Simulation-Mode-and-the-Bare-Module]].
 - **No compiler needed.** Releases ship flashable firmware for every supported board and Docker images for
   ROS 2 **Jazzy** and **Lyrical**, amd64 and arm64.
+- **Wi-Fi robots leave the cable.** An ESP32 or ESP32-S3 on Wi-Fi is flashed over USB once; after that the
+  cockpit finds it by name and writes its firmware and settings over the air, and its test tools report
+  back over Wi-Fi. See [[A Wi-Fi robot leaves the cable|Building-a-Real-Robot#a-wi-fi-robot-leaves-the-cable]].
 - **One config file per robot.** Pins, kinematics, sensors and Nav2 limits live in one YAML file in
   `~/linorobot2-config/`, kept in your own git repository.
 - **Hardware-safe.** The cockpit checks the board's identity before flashing and refuses mismatched silicon;
@@ -55,8 +58,8 @@ Every page is also in the sidebar.
 
 | Microcontroller | Architecture | Release image | micro-ROS link | Reference designs |
 |---|---|---|---|---|
-| **Raspberry Pi Pico 2 / Pico 2 W** | RP2350 (Cortex-M33) | `pico2-<distro>` | USB serial (the Pico 2 W radio carries syslog and OTA, not micro-ROS) | [Pico 2 Mecanum](Reference-Design-Pico-2-Mecanum) |
-| **Raspberry Pi Pico / Pico W** | RP2040 (Cortex-M0+) | `pico-<distro>` | USB serial (the Pico W radio carries syslog and OTA, not micro-ROS) | — |
+| **Raspberry Pi Pico 2 / Pico 2 W** | RP2350 (Cortex-M33) | `pico2-<distro>` | USB serial (the radio stays off: Wi-Fi is the ESP32's transport) | [Pico 2 Mecanum](Reference-Design-Pico-2-Mecanum) |
+| **Raspberry Pi Pico / Pico W** | RP2040 (Cortex-M0+) | `pico-<distro>` | USB serial (the radio stays off: Wi-Fi is the ESP32's transport) | — |
 | **ESP32** | ESP32 (Xtensa LX6) | `esp32-<distro>` | USB serial (bridge chip) or Wi-Fi | [Waveshare General Driver](Reference-Design-Waveshare-General-Driver), [Maker's Pet Mini](Reference-Design-Makers-Pet-Mini) |
 | **ESP32-S3** | ESP32-S3 (Xtensa LX7) | `esp32s3-<distro>` | Native USB (default) or a UART bridge, or Wi-Fi | [Yahboom YB-EET01](Reference-Design-Yahboom-YB-EET01) |
 | **Arduino UNO Q** (experimental) | STM32U585 (Cortex-M33), on Zephyr; the board's QRB2210 is the robot computer | `unoq-jazzy` / `unoq-lyrical` (Zephyr), flashed over SWD from the board | The board's internal UART (`/dev/ttyHS1`), 4 Mbaud | [Arduino UNO Q](Reference-Design-Arduino-UNO-Q) |

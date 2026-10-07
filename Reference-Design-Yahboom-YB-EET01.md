@@ -115,7 +115,7 @@ The order is [[Building a Real Robot|Building-a-Real-Robot]]'s; this page fills 
 8. **Mount the LiDAR** with its zero facing forward and enter its position and yaw on **Base**. On the
    MS200 the zero is the arrow on the top cover and the connector points to 90°. Check the scan on
    **LiDAR / Scan** (tab 7).
-9. **First drive:** set the header to **Real**, flash `base` from Hardware Tests, start **Bringup**
+9. **First drive:** (the design made the robot real: the header's badge reads **🔧 Real**) flash `base` from Hardware Tests, start **Bringup**
    (tab 8) and drive gently with **Teleop** (tab 9).
 10. **SLAM and Nav2:** on **Operations** (tab 11) set the mode to **Real** and press
     **▶ Start 1-Click Pipeline**.

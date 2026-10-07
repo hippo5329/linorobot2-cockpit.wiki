@@ -64,7 +64,7 @@ Pick **SparkFun XRP Controller** as the base controller and the cockpit does the
 | Component | Specification | Notes |
 |---|---|---|
 | **MCU** | RP2350B (dual Cortex-M33, 150 MHz) | 48 GPIO; 16 MB flash, 8 MB PSRAM |
-| **Radio** | Raspberry Pi RM2 (CYW43439) on GP26–29 | Wi-Fi for syslog and OTA; micro-ROS runs over USB serial. Pins from `cyw43_pins` |
+| **Radio** | Raspberry Pi RM2 (CYW43439) on GP26–29 | Off: an RP2 runs micro-ROS over USB serial, and Wi-Fi (with syslog and OTA) belongs to the ESP32's Wi-Fi transport. Pins from `cyw43_pins` |
 | **Motor drivers** | On-board TI **DRV8411A** | Two PWM inputs per motor, no enable (`pwm: -1`) |
 | **Encoders** | Kit gearmotors | 585 counts per wheel revolution |
 | **IMU** | ST **LSM6DSOX** (6-axis) | I2C1; 0x6B with the ADR jumper (JP4) closed as shipped, 0x6A open |
@@ -140,7 +140,7 @@ B = A + 1, which the RP2350's PIO quadrature reader needs. Set the rear motors' 
 6. **Battery:** `test_sensors` prints `BAT:` from the VIN divider; compare it with a multimeter.
 7. **LiDAR:** mount the LD19 on the top plate with its zero facing forward, enter its position on
    **Base** (tab 2), and check it on **LiDAR / Scan** (tab 7).
-8. **First drive:** set the header to **Real**, flash `base`, start **Bringup** (tab 8) and drive
+8. **First drive:** (the design made the robot real: the header's badge reads **🔧 Real**) flash `base`, start **Bringup** (tab 8) and drive
    gently with **Teleop** (tab 9). The kit is slow by design: 0.19 m/s at most.
 9. **SLAM and Nav2:** on **Operations** (tab 11) set the mode to **Real** and press
    **▶ Start 1-Click Pipeline**.

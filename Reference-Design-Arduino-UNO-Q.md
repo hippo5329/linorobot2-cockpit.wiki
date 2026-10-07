@@ -97,7 +97,7 @@ the on-board RGB LED3 is 20 (red), 21 (green), 22 (blue).
 | **Encoder 3 A / B** | D13 / A4 | PB13 / PC1 | EXTI 13 / 1 |
 | **Encoder 4 A / B** | A5 / D5 | PC0 / PA11 | EXTI 0 / 11 |
 | **LiDAR RX** | D0 | PB7 | USART1 RX, 230400 baud |
-| **IMU** | Qwiic | PD12 / PD13 | I2C4 |
+| **IMU** | Qwiic, 3.3 V | SCL PD12, SDA PD13 | I2C4 (the design names it `bus: qwiic`) |
 | **Battery sense** | A0 | PA4 | Through a divider to ≤ 3.3 V: A0 is **not** 5 V tolerant. Unset until fitted |
 | **Status LED** | LED3 green (21) | PH11 | Active low |
 
@@ -153,8 +153,9 @@ run (read back and compared), and resets the MCU into it. Then bringup, SLAM and
 6. **Press 🚀 Start 1-Click.** The run fetches `unoq-<distro>` for the robot image's distro, flashes
    it if the MCU holds another image, writes the env, and goes on to bringup, SLAM and Nav2. Its
    progress, stage by stage with times, is in `logs/latest/progress.log`.
-7. **The real robot:** wire it as above, turn every simulation toggle off, set the header to **Real**,
-   and work through [[Building a Real Robot|Building-a-Real-Robot]] from step 4: IMU, motors
+7. **The real robot:** select the *Arduino UNO Q* design on **MCU & Sim**. It brings the motor pins and the
+   Qwiic I2C bus (so `i2c_detect` and `test_sensors` run), and the robot is real from then on
+   (**🔧 Real**). Wire it as above and work through [[Building a Real Robot|Building-a-Real-Robot]] from step 4: IMU, motors
    (`test_motors`), the chassis measurements, the LiDAR mount, then teleop and Nav2. The diagnostic
    tools are on **Hardware Tests** (tab 6), as on any board: picking one writes the env over SWD
    (`app=test_motors`) and resets the MCU into it, and **📡 Monitor** shows its output on

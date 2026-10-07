@@ -123,6 +123,8 @@ The numbered tabs follow the order you build a robot in. The four tool tabs on t
   - micro-ROS serial port, e.g. `/dev/ttyACM0`.
   - micro-ROS baud rate: 921,600 (default), 1,500,000, 4,000,000 (the UNO Q's on-board UART), 115,200 or 57,600. A rate a robot's config names that is not in the list is added to it, so loading and saving a robot never changes its rate.
   - ESP32-S3 console port: Native USB (`/dev/ttyACM*`, default) or UART0 through a USB bridge (`/dev/ttyUSB*`, e.g. the Yahboom YB-EET01).
+  - **Network Name (Wi-Fi robot, mDNS)**: what an ESP32 / ESP32-S3 robot on the Wi-Fi transport answers to as `<name>.local` once it is off the USB cable. Blank: the robot's name, made DNS-safe (`telemetry.hostname`).
+  - **Robot IP Address (Wi-Fi robot)**: where OTA, ping and Monitor reach it. It shows the address detected at the robot's first boot after its USB flash and kept current by its answers; left as it is it stays automatic, edited it is pinned (`base_controller.robot_ip`). See [[A Wi-Fi robot leaves the cable|Building-a-Real-Robot#a-wi-fi-robot-leaves-the-cable]].
 * **Simulated World Environment** (Sim MCU and simulated sensors only):
   - World: `wall` (one room, one obstacle wall: the Nav2 goal test), `rooms` (four spaces joined by doors: exploration), `map` (a map you saved, raycast by the simulated LiDAR and camera).
   - Saved map path for `map`. A change takes effect at the next flash or the next Sim MCU start.
@@ -214,8 +216,9 @@ The application image carries the base firmware and every tool; the `app` key of
   | `adc_calibrate` | ESP32 ADC DAC sweep and lookup table (boards with a DAC only) |
   | `base` | The normal micro-ROS base controller |
 
-  **The tools run on real hardware only.** Each is refused when the part it tests is simulated: `test_sensors` when the IMU is, `test_motors` and `test_acc` when the wheels are, `adc_calibrate` when the battery is. `i2c_detect` runs anywhere. The flasher stops with `[TOOL REFUSED]` before writing, and firmware given such an env boots `base` instead.
+  **The tools run on real hardware only.** Each is refused when the part it tests is simulated: `test_sensors` when the IMU is, `test_motors` and `test_acc` when the wheels are, `adc_calibrate` when the battery is. `i2c_detect` needs the robot's I2C bus: it is on by default for a real robot and refused (its button disabled) when the config assigns no I2C pins, as on a bare module. The flasher stops with `[TOOL REFUSED]` before writing, and firmware given such an env boots `base` instead.
 * **Base controller env and upload port**, with **⚡ Flash MCU**, **🔨 Build**, **📡 Monitor** (the board's serial console, read on the robot computer) and **⏹️ Stop**, plus a one-click upload button per app. **⚡ Flash MCU** writes the release image built for the stack's own ROS 2 distro (a lyrical stack gets the `-lyrical` image), then the env. On the Sim MCU there is no board to build, flash or monitor.
+* **A Wi-Fi robot off the cable** (an ESP32 / ESP32-S3 on the Wi-Fi transport, its USB port absent): **⚡ Flash MCU** and the app buttons write it **over the air**, found by its name, and **📡 Monitor** streams its syslog instead of a serial port, so a tool's output (which the firmware copies to syslog) appears live. See [[A Wi-Fi robot leaves the cable|Building-a-Real-Robot#a-wi-fi-robot-leaves-the-cable]].
 * **On the Arduino UNO Q** the same buttons work over the board's own lines: switching the app writes the env block over SWD (the board's OpenOCD, through `docker-compose.unoq.yml`), **⚡ Flash MCU** installs `unoq-<distro>` the same way, and **📡 Monitor** reads the tool's output on `/dev/ttyHS1`, the MCU's link to the board's Linux. There is nothing to build: the UNO Q's image is built with Zephyr and ships in the release.
 * **🔋 ESP32 ADC Calibration Studio**: DAC sweep into the battery ADC pin and a 4096-point correction table. See [[ADC Calibration|ADC-Calibration-ESP32]].
 * **🔌 Serial Debug Monitor**: opens a board's serial port from the browser (Web Serial; Chrome or Edge, on `localhost` or `https://`). Monitoring only; it never flashes.
@@ -286,6 +289,8 @@ Frontier exploration is not started here; it is a checkbox on the Operations tab
 ### Secrets (`#tab-secrets`)
 * **Wi-Fi station credentials** (SSID and password), **IP addressing** (blank = DHCP), **micro-ROS and telemetry endpoints** (agent IP and UDP port, syslog server, ArduinoOTA port and password).
 * Saves to `secrets.yaml` in the config directory, which its git repository ignores, and regenerates the firmware header.
+
+* **Wi-Fi keys come before the first flash of a Wi-Fi robot**: with the Wi-Fi transport selected, Flash and the 1-Click refuse without them (`[NO WI-FI KEYS]`). The OTA password set here is shared; each Wi-Fi robot also gets its **own**, generated at its first USB flash and kept in `secrets.ota.yaml` beside `secrets.yaml` (never shown, never committed), and its own one is used first.
 
 ### Config Studio (`#tab-settings`)
 * **Config Directory**: where the robot configs live (`COCKPIT_CONFIG_DIR` moves it), with **Commit config**.

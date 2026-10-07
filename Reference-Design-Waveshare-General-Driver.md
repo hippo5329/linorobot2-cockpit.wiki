@@ -53,7 +53,7 @@ your own chassis (step 7 below).
 
 | Component | Specification | Notes |
 |---|---|---|
-| **MCU** | ESP32-WROOM-32 (dual Xtensa LX6, 240 MHz) | Wi-Fi stays on for syslog and OTA |
+| **MCU** | ESP32-WROOM-32 (dual Xtensa LX6, 240 MHz) | Wi-Fi on the Wi-Fi transport (micro-ROS, syslog, OTA); off on serial |
 | **USB bridge** | Silicon Labs CP2102N, `/dev/ttyUSB0` | micro-ROS at **1.5 Mbaud**: four sensors at 50 Hz need more than a bare DevKit's 921600 |
 | **Motor driver** | Toshiba TB6612FNG | Driven the two-PWM way (`driver_type: BTS7960`); `PWMA` / `PWMB` are held high as the enable |
 | **IMU** | QMI8658 (6-axis) | I2C, found by probing the bus |
@@ -125,7 +125,7 @@ The order is [[Building a Real Robot|Building-a-Real-Robot]]'s; this page fills 
    **Base**, and check it on **LiDAR / Scan** (tab 7).
 9. **Calibrate the magnetometer** on the finished robot:
    [[Calibrating the magnetometer|Heading-and-Magnetometer-Calibration#calibrating-the-magnetometer]].
-10. **First drive:** set the header to **Real**, flash `base` from Hardware Tests, start **Bringup**
+10. **First drive:** (the design made the robot real: the header's badge reads **🔧 Real**) flash `base` from Hardware Tests, start **Bringup**
     (tab 8) and drive gently with **Teleop** (tab 9). `/odom/unfiltered` and `/imu/data` should run
     near 50 Hz and `/scan` near 10 Hz.
 11. **SLAM and Nav2:** on **Operations** (tab 11) set the mode to **Real** and press

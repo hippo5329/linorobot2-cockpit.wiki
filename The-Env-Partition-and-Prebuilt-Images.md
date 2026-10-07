@@ -24,7 +24,7 @@ application image reads it at boot.
 
 | Board | env offset | Notes |
 |---|---|---|
-| ESP32, ESP32-S3 | `0x3FF000` | the `env` row of `firmware/common/partitions_lino.csv` (4 MB layout); the firmware finds it by name |
+| ESP32, ESP32-S3 | `0x3FF000` | the `env` row of `firmware/common/partitions_lino.csv` (4 MB layout), a `spiffs`-subtype partition so it can be written over the air; the firmware finds it by name |
 | RP2040 (Pico, Pico W) | `0x1FF000` (XIP `0x101FF000`) | last sector of 2 MB, the sector arduino-pico reserves above the sketch |
 | RP2350 (Pico 2, Pico 2 W, XRP) | `0x3FF000` (XIP `0x103FF000`) | last sector of 4 MB; the XRP runs the Pico 2 W image, so its env goes to the same place |
 
@@ -54,7 +54,9 @@ or the **ROS 2 distro's message ABI** — never about a particular robot.
   ```
   [fw] linorobot2_hardware app=base distro=jazzy built=2026-09-21 git=8a33eb2 uid=C3AF89DC55525350
   ```
-  The cockpit reads that and only reflashes a board that actually differs.
+  The cockpit reads that and only reflashes a board that actually differs. A Wi-Fi board (ESP32,
+  ESP32-S3) adds `envota=1` (it takes its env over the air), `envcrc=` (the CRC of the env it
+  booted with) and `ip=`, and also sends the line to syslog and answers a UDP `lino?` with it.
 
   The last key says **what was identified**, and the two are never mixed:
 
@@ -68,6 +70,10 @@ or the **ROS 2 distro's message ABI** — never about a particular robot.
   as `uid` would look right from two directions at once, because a Pico's **USB serial
   number is that same flash id**. The cockpit header shows `chip <id>` or `flash <id>` next
   to the detected MCU — different words, on purpose.
+- **A Wi-Fi robot is written over the air.** After its first USB flash, an ESP32 or ESP32-S3 on
+  the Wi-Fi transport takes both the application and the env block over ArduinoOTA, with its own
+  OTA password; each write is confirmed by the next boot's banner (`git=`, `envcrc=`). See
+  [[A Wi-Fi robot leaves the cable|Building-a-Real-Robot#a-wi-fi-robot-leaves-the-cable]].
 - **A swiss-army image.** The one image carries the base firmware *and* every diagnostic tool
   ([[ADC Calibration|ADC-Calibration-ESP32]], sensor/motor tests, I2C scan). The `app` env key
   chooses which boots — switching tools is an env write, no rebuild. The tools run on real
