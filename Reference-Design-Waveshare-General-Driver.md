@@ -70,8 +70,8 @@ config are only the fallback for a board that cannot be read.
 
 | Function | GPIO | Notes |
 |---|---|---|
-| **Motor 1 (Left) PWM / IN A / IN B** | 25 / 21 / 17 | TB6612 `PWMA` held high as the enable; IN A and IN B carry the PWM |
-| **Motor 2 (Right) PWM / IN A / IN B** | 26 / 22 / 23 | TB6612 `PWMB` held high as the enable |
+| **Motor 1 (Left) PWM / IN A / IN B** | 25 / 17 / 21 | TB6612 `PWMA` held high as the enable; IN A and IN B carry the PWM, and IN A is the forward one |
+| **Motor 2 (Right) PWM / IN A / IN B** | 26 / 23 / 22 | TB6612 `PWMB` held high as the enable; IN A forward |
 | **Encoder 1 A / B** | 34 / 35 | Input-only pins |
 | **Encoder 2 A / B** | 16 / 27 | |
 | **I2C SDA / SCL** | 32 / 33 | QMI8658, AK09918, INA219, BMP280 (on board) |

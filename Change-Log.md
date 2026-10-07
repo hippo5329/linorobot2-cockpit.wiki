@@ -5,6 +5,15 @@ this page is the only one that records how it got there. Newest first.
 
 ## Unreleased (on `main`)
 
+**Fixes**
+- **A topics-only check moves nothing.** `--topics-only --no-drive-test` still sent a "mapping
+  rotation" to the base. The spin now belongs to the Nav2 step only (Nav2 skipped while SLAM maps);
+  a topics-only run runs no SLAM and never spins.
+- **Waveshare General Driver: the wheels turn the right way.** The design's motor pins were in the
+  generic order, which ran both wheels backwards. IN A is now each motor's forward input (motor 1:
+  17 / 21, motor 2: 23 / 22), as linorobot2_hardware has it. A robot built from the design before
+  this keeps its own pins: swap IN A and IN B on both motors, or apply the design again.
+
 **Wi-Fi robots off the cable**
 - **An ESP32 or ESP32-S3 Wi-Fi robot is flashed over USB once, then runs unplugged.** It is found by
   its name: the cockpit pings its IP address, resolves `<name>.local` (mDNS) or broadcasts, and the
