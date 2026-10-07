@@ -107,21 +107,23 @@ instructions show.
 
 ## Setup, step by step
 
-The kit runs over Wi-Fi, so its **Wi-Fi keys come first**: the first USB flash is what gives the board
-its network, and after it the robot leaves the cable. The cockpit refuses the 1-Click for a Wi-Fi robot
-with no keys (`[NO WI-FI KEYS]`) rather than flash a board that can never join anything.
-
 1. **Install the cockpit** on a computer on the robot's Wi-Fi: [[Installation & Docker|Installation-and-Docker]].
-2. **Enter the Wi-Fi keys** in the **Secrets** tool tab: the network (SSID) and its password. The agent
-   address defaults to this computer. They go into the env block, never into the image.
-3. **Run the bare module first, in simulation mode:** plug the DevKit in by USB, keep **No design**, and
-   press **🚀 Start 1-Click** ([[step 2|Building-a-Real-Robot#step-2-connect-the-board-alone-and-check-micro-ros]]).
-   This proves the board and micro-ROS with everything simulated.
-4. **Name your robot and apply the kit.** Type a name in the header's
+2. **Run the bare module first, in simulation mode:** plug the DevKit in by USB. The header detects it as
+   an **ESP32** and selects its bare module (`bare_esp32`, serial, everything simulated); keep **No
+   design** and press **🚀 Start 1-Click**
+   ([[step 2|Building-a-Real-Robot#step-2-connect-the-board-alone-and-check-micro-ros]]). This proves the
+   board and micro-ROS. No Wi-Fi keys are needed yet: the bare module runs over USB serial.
+3. **Name your robot and select the kit's design.** Type a name in the header's
    [[Robot field|Web-UI-Layout#1-application-header]] and press Enter, then pick *Maker's Pet mini* under
-   **Reference Designs** on **MCU & Sim** (tab 1). A kit brings its own motors, wheels and chassis with
-   the board; if yours differ, change them on **Base** (tab 2) and **Drive & Motors** (tab 3). Your robot
-   is real from then on (**🔧 Real**).
+   **Reference Designs** on **MCU & Sim** (tab 1). The design brings the kit's wiring and its defaults:
+   **Wi-Fi transport** (`udp4`) and **no I2C** (the kit has no I2C sensors, so `i2c_detect` and
+   `test_sensors` are refused on it). It also brings the kit's motors, wheels and chassis; if yours
+   differ, change them on **Base** (tab 2) and **Drive & Motors** (tab 3). Your robot is real from then on
+   (**🔧 Real**).
+4. **Enter the Wi-Fi keys** in the **Secrets** tool tab: the network (SSID) and its password. With Wi-Fi
+   transport selected they must be there before any flash: the first flash is what gives the board its
+   network, and the cockpit refuses it without them (`[NO WI-FI KEYS]`). The agent address defaults to
+   this computer. The keys go into the env block, never into the image.
 5. **Flash it once over USB, then unplug it.** With the DevKit still on USB, press **🚀 Start 1-Click**.
    It installs `esp32-<distro>` with the kit's env and your Wi-Fi keys, gives the robot its OTA password,
    and records its IP address when it first joins the network (shown as **Robot IP Address** on **MCU &
@@ -131,8 +133,7 @@ with no keys (`[NO WI-FI KEYS]`) rather than flash a board that can never join a
    output streams in **Monitor**. The left wheel (`MOTOR1`) then the right must go forward in `FWD` with a
    positive RPM; fix them with the invert flags on **Drive & Motors** (tab 3).
 7. **Battery:** start **Bringup** (tab 8) and compare `/battery` (from the 7:1 divider) with a multimeter.
-   On a classic ESP32 the ADC benefits from [[ADC Calibration|ADC-Calibration-ESP32]]. (The kit has no
-   I2C sensors, so `i2c_detect` and `test_sensors` are refused on it.)
+   On a classic ESP32 the ADC benefits from [[ADC Calibration|ADC-Calibration-ESP32]].
 8. **LiDAR:** on **LiDAR / Scan** (tab 7), check that the LD14P spins after boot (the firmware sends its
    start command) and that the scan matches the room. The body sets its position; set **LiDAR Yaw** on
    **Base** (tab 2) if the scan is rotated.

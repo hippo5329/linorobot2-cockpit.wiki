@@ -34,9 +34,6 @@ The 1-Click flashes the matching release image and writes your robot's wiring in
 The same order for every design. The bare module comes first, the design second, then the robot is
 built one subsystem at a time, each proved by its own tool:
 
-0. **A Wi-Fi design (ESP32 or ESP32-S3 on `udp4`, such as the Maker's Pet mini): enter the Wi-Fi keys
-   first**, in the **Secrets** tool tab, before any 1-Click. The first flash gives the board its network;
-   a Wi-Fi robot with no keys is refused (`[NO WI-FI KEYS]`).
 1. **Run the board as a bare module, in simulation mode.** Plug the board in alone, keep **No design**,
    and press **🚀 Start 1-Click** ([[step 2|Building-a-Real-Robot#step-2-connect-the-board-alone-and-check-micro-ros]]).
    Every device is simulated and no pin is assigned, so nothing can be driven or damaged; what you
@@ -45,6 +42,10 @@ built one subsystem at a time, each proved by its own tool:
 2. **Name your robot and select its reference design** on **MCU & Sim** (tab 1). The design brings the
    board's real wiring: its **I2C bus** and its **motor**, encoder, battery and LiDAR pins. The robot is
    real from here on (**🔧 Real**), and the tools that test its hardware are enabled.
+   **A Wi-Fi design** (an ESP32 or ESP32-S3 on `udp4`, such as the Maker's Pet mini, whose design also
+   has no I2C) now needs the **Wi-Fi keys** in the **Secrets** tool tab before any flash: the first flash
+   gives the board its network, and it is refused without them (`[NO WI-FI KEYS]`). The bare module before
+   it ran over USB serial and needed none.
 3. **Build it up, one subsystem at a time** ([[Building a Real Robot|Building-a-Real-Robot]], from step 4):
    `i2c_detect` and `test_sensors` for the I2C sensors, `test_motors` for the motors and encoders,
    `adc_calibrate` for the battery (ESP32), `test_acc` once the chassis is assembled, then the LiDAR,
