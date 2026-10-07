@@ -445,6 +445,10 @@ An ESP32 or ESP32-S3 robot on the Wi-Fi transport (`udp4`) is flashed over USB *
 it is unplugged and mounted, and everything else runs over Wi-Fi: the test tools, bringup, teleop,
 SLAM and Nav2. It is found by the name you pick it by, never by a port.
 
+**Before the first flash, enter the Wi-Fi keys** (the **Secrets** tool tab: the network and its
+password). That flash is what gives the board its network, so the 1-Click refuses a Wi-Fi robot that
+has none (`[NO WI-FI KEYS]`), and nothing is written.
+
 **At the first USB flash** the cockpit:
 - gives the robot its own **OTA password** (generated if it has none, kept with your config's secrets,
   never shown) and writes it into the board's env;

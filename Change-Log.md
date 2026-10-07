@@ -12,6 +12,8 @@ this page is the only one that records how it got there. Newest first.
   application and the env block), each write confirmed by the board after it reboots. Each robot gets
   its own OTA password at its first USB flash. A diagnostic tool's output streams to **Monitor** over
   syslog. See [[A Wi-Fi robot leaves the cable|Building-a-Real-Robot#a-wi-fi-robot-leaves-the-cable]].
+- **Wi-Fi keys first.** A Wi-Fi robot with no Wi-Fi network in Secrets (or the seeded placeholder) is
+  refused before anything is written (`[NO WI-FI KEYS]`): its first flash is what gives it the network.
 - **Network Name and Robot IP Address** on MCU & Sim: the robot's mDNS name (blank: the robot's name)
   and its address (detected at the first boot after its USB flash; edit to pin one).
 - **`i2c_detect` needs the robot's I2C bus.** It is enabled by default on a real robot and refused

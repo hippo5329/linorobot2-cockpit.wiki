@@ -107,29 +107,39 @@ instructions show.
 
 ## Setup, step by step
 
+The kit runs over Wi-Fi, so its **Wi-Fi keys come first**: the first USB flash is what gives the board
+its network, and after it the robot leaves the cable. The cockpit refuses the 1-Click for a Wi-Fi robot
+with no keys (`[NO WI-FI KEYS]`) rather than flash a board that can never join anything.
+
 1. **Install the cockpit** on a computer on the robot's Wi-Fi: [[Installation & Docker|Installation-and-Docker]].
-2. **Name your robot and apply the kit.** Type a name for your robot in the header's
+2. **Enter the Wi-Fi keys** in the **Secrets** tool tab: the network (SSID) and its password. The agent
+   address defaults to this computer. They go into the env block, never into the image.
+3. **Run the bare module first, in simulation mode:** plug the DevKit in by USB, keep **No design**, and
+   press **🚀 Start 1-Click** ([[step 2|Building-a-Real-Robot#step-2-connect-the-board-alone-and-check-micro-ros]]).
+   This proves the board and micro-ROS with everything simulated.
+4. **Name your robot and apply the kit.** Type a name in the header's
    [[Robot field|Web-UI-Layout#1-application-header]] and press Enter, then pick *Maker's Pet mini* under
-   **Reference Designs** on **MCU & Sim** (tab 1). A kit brings its own motors, wheels and chassis
-   with the board; if yours differ, change them on **Base** (tab 2) and **Drive & Motors** (tab 3).
-   Your robot is real from then on: no simulated devices, and every change you make is saved to it
-   as you go.
-3. **Fill in the Secrets tool tab:** the Wi-Fi network and password, and the agent address (the robot
-   computer's IP). They go into the env block; they are never compiled into the image.
-4. **Flash once over USB:** plug the DevKit into the robot computer and run **`test_sensors`** from
-   **Hardware Tests** (tab 6). The first run installs `esp32-<distro>` and the kit's env. From then on
-   the robot needs only its batteries.
-5. **Motors:** lift the robot and run **`test_motors`**. The left wheel (`MOTOR1`) then the right must
-   go forward in `FWD` with a positive RPM; fix them with the invert flags on **Drive & Motors** (tab 3).
-6. **Battery:** `test_sensors` prints `BAT:` from the 7:1 divider; compare it with a multimeter. On a
-   classic ESP32 the ADC benefits from [[ADC Calibration|ADC-Calibration-ESP32]].
-7. **LiDAR:** on **LiDAR / Scan** (tab 7), check that the LD14P spins after boot (the firmware sends
-   its start command) and that the scan matches the room. The body sets its position; set **LiDAR Yaw**
-   on **Base** (tab 2) if the scan is rotated.
-8. **First drive:** set the header to **Real**, flash `base`, start **Bringup** (tab 8) and drive gently
-   with **Teleop** (tab 9). With no IMU, there is no `/imu/data`, and the health check says so.
-9. **SLAM and Nav2:** on **Operations** (tab 11) set the mode to **Real** and press
-   **▶ Start 1-Click Pipeline**. The robot is small and slow (0.14 m/s at most): give it a small room.
+   **Reference Designs** on **MCU & Sim** (tab 1). A kit brings its own motors, wheels and chassis with
+   the board; if yours differ, change them on **Base** (tab 2) and **Drive & Motors** (tab 3). Your robot
+   is real from then on (**🔧 Real**).
+5. **Flash it once over USB, then unplug it.** With the DevKit still on USB, press **🚀 Start 1-Click**.
+   It installs `esp32-<distro>` with the kit's env and your Wi-Fi keys, gives the robot its OTA password,
+   and records its IP address when it first joins the network (shown as **Robot IP Address** on **MCU &
+   Sim**). From then on the robot needs only its batteries:
+   [[A Wi-Fi robot leaves the cable|Building-a-Real-Robot#a-wi-fi-robot-leaves-the-cable]].
+6. **Motors**, over Wi-Fi: lift the robot and run **`test_motors`** from **Hardware Tests** (tab 6); its
+   output streams in **Monitor**. The left wheel (`MOTOR1`) then the right must go forward in `FWD` with a
+   positive RPM; fix them with the invert flags on **Drive & Motors** (tab 3).
+7. **Battery:** start **Bringup** (tab 8) and compare `/battery` (from the 7:1 divider) with a multimeter.
+   On a classic ESP32 the ADC benefits from [[ADC Calibration|ADC-Calibration-ESP32]]. (The kit has no
+   I2C sensors, so `i2c_detect` and `test_sensors` are refused on it.)
+8. **LiDAR:** on **LiDAR / Scan** (tab 7), check that the LD14P spins after boot (the firmware sends its
+   start command) and that the scan matches the room. The body sets its position; set **LiDAR Yaw** on
+   **Base** (tab 2) if the scan is rotated.
+9. **First drive:** start **Bringup** (tab 8) and drive gently with **Teleop** (tab 9). With no IMU there
+   is no `/imu/data`, and the health check says so.
+10. **SLAM and Nav2:** press **🚀 Start 1-Click**. The robot is small and slow (0.14 m/s at most): give it
+    a small room.
 
 ---
 

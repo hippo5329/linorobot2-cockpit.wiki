@@ -34,6 +34,9 @@ The 1-Click flashes the matching release image and writes your robot's wiring in
 The same order for every design. The bare module comes first, the design second, then the robot is
 built one subsystem at a time, each proved by its own tool:
 
+0. **A Wi-Fi design (ESP32 or ESP32-S3 on `udp4`, such as the Maker's Pet mini): enter the Wi-Fi keys
+   first**, in the **Secrets** tool tab, before any 1-Click. The first flash gives the board its network;
+   a Wi-Fi robot with no keys is refused (`[NO WI-FI KEYS]`).
 1. **Run the board as a bare module, in simulation mode.** Plug the board in alone, keep **No design**,
    and press **🚀 Start 1-Click** ([[step 2|Building-a-Real-Robot#step-2-connect-the-board-alone-and-check-micro-ros]]).
    Every device is simulated and no pin is assigned, so nothing can be driven or damaged; what you
