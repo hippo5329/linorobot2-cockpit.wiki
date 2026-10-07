@@ -5,6 +5,20 @@ this page is the only one that records how it got there. Newest first.
 
 ## Unreleased (on `main`)
 
+**Wi-Fi robots off the cable**
+- **An ESP32 or ESP32-S3 Wi-Fi robot is flashed over USB once, then runs unplugged.** It is found by
+  its name: the cockpit pings its IP address, resolves `<name>.local` (mDNS) or broadcasts, and the
+  board answers with its banner. 1-Click, Flash and tool switching write it **over the air** (the
+  application and the env block), each write confirmed by the board after it reboots. Each robot gets
+  its own OTA password at its first USB flash. A diagnostic tool's output streams to **Monitor** over
+  syslog. See [[A Wi-Fi robot leaves the cable|Building-a-Real-Robot#a-wi-fi-robot-leaves-the-cable]].
+- **Network Name and Robot IP Address** on MCU & Sim: the robot's mDNS name (blank: the robot's name)
+  and its address (detected at the first boot after its USB flash; edit to pin one).
+- **`i2c_detect` needs the robot's I2C bus.** It is enabled by default on a real robot and refused
+  when the config assigns no I2C pins, as on a bare module: run the bare module in simulation mode
+  first, then select the reference design, which brings the I2C and motor pins. See
+  [[Building from a reference design, step by step|Reference-Designs#building-from-a-reference-design-step-by-step]].
+
 **Your robot**
 - **Name your robot first; everything after that saves to it.** Type a name in the header's Robot
   field: its config is created from what is on screen. Every change in the configuration tabs is

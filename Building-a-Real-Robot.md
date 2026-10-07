@@ -172,7 +172,10 @@ and every check below assumes it.
 ### Test it
 
 **Do:**
-1. On **Hardware Tests** (tab 6), run **`i2c_detect`**. It prints the pins it scanned
+1. On **Hardware Tests** (tab 6), run **`i2c_detect`**. It needs the robot's I2C bus: SDA and SCL
+   on the Pin Matrix, or a reference design that brings them (the UNO Q names its fixed Qwiic bus).
+   Without them the button is disabled and the tool is refused, because it would scan a bus nobody
+   wired. It prints the pins it scanned
    (`Scanning I2C bus (SDA:…, SCL:…, from the env)...`), one `[0x68] Device ACK received` line
    per address that answered, and an *Identified Hardware Matrix* naming each chip. The
    **⚡ Auto-Detect Sensors** button on the Sensors tab runs the same probe.
@@ -433,6 +436,40 @@ manoeuvres, each compared in sign and magnitude with the odometry (see
 invert wrong (back to step 5). A scan that rotates while the robot turns in place points to the
 LiDAR Yaw or the IMU orientation (steps 8 and 4). A health check with red rows:
 [[red rows|Troubleshooting#the-bringup-health-card-shows-red-rows-on-a-robot-that-is-clearly-publishing]].
+
+---
+
+## A Wi-Fi robot leaves the cable
+
+An ESP32 or ESP32-S3 robot on the Wi-Fi transport (`udp4`) is flashed over USB **once**. After that
+it is unplugged and mounted, and everything else runs over Wi-Fi: the test tools, bringup, teleop,
+SLAM and Nav2. It is found by the name you pick it by, never by a port.
+
+**At the first USB flash** the cockpit:
+- gives the robot its own **OTA password** (generated if it has none, kept with your config's secrets,
+  never shown) and writes it into the board's env;
+- hears the board name itself over the cable (its `uid`) and records which robot it is;
+- waits for the board's first boot on Wi-Fi and records its **IP address**.
+
+Config Studio's **MCU & Sim** tab shows both names of the robot on the network:
+- **Network Name** is the robot's mDNS name (`<name>.local`). Blank means the robot's name, made
+  DNS-safe (`yb_eet01` → `yb-eet01`).
+- **Robot IP Address** is the address detected at that first boot, kept current by the board's
+  answers. Leave it to stay automatic, or edit it to pin one.
+
+**Unplugged**, the cockpit asks for the board: first at its IP address, then at `<name>.local`, then
+by a broadcast. The board answers with its banner (application, firmware build, `uid`); it also sends
+that banner to the cockpit's syslog every minute. **🚀 Start 1-Click**, **Flash**, and switching tools
+on **Hardware Tests** then write the board **over the air**, with its OTA password. Each write is
+confirmed by the board itself after it reboots, and a board that answers as another `uid` is never
+written. A diagnostic tool's output comes back over syslog: **Monitor** on Hardware Tests streams it
+live, and a robot that does not answer stops the run with *not on USB and not heard on Wi-Fi*, never
+quietly falling back to the simulated MCU.
+
+> [!NOTE]
+> An ESP32 flashed before this feature needs **one more USB flash**: it brings the partition layout
+> that lets the env be written over the air. Until then it takes a new application over the air but
+> refuses an env.
 
 ---
 
