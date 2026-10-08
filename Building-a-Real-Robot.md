@@ -338,6 +338,7 @@ battery.
 | Encoder CPR (`kinematics.counts_per_rev`) | counts per **wheel** revolution: encoder PPR × 4 (quadrature) × gear ratio. Or give `encoder_ppr` and `gear_ratio` and the cockpit multiplies |
 | Operating / max power voltage | the voltage the RPM is rated at, and what your pack actually delivers (the top speed is scaled by their ratio) |
 | Total robot mass, body and sensor placement | weigh the robot; measure the LiDAR and IMU positions from the axle midpoint |
+| Angular scale (`kinematics.angular_scale`) | tracks and skid-steer wheels scrub in a turn, so the body turns less than the wheels say. Turn the robot in place, compare the turn with the LiDAR or a mark on the floor, and enter wheels' turn ÷ body's turn (a tracked robot measured 1.24). A 2wd on tracks is a differential base and takes it too; wheels that do not scrub leave it at 1.0 |
 
 Run `test_motors` again: with the right CPR, `SPEED` matches the wheel's real top speed.
 
@@ -348,9 +349,11 @@ floor. **Give it a clear space of a few metres**, put it on the ground with its 
 it from the Hardware Tests tab.
 
 It first identifies each wheel (`IDENT deadzone …`, `IDENT plant …`, `IDENT loop …` lines: the
-smallest PWM that turns it, its step response, and whether the PID settles), then drives forward
-and back, and spins counter-clockwise and clockwise, for one second each, at full, half and
-quarter power. Each run prints:
+smallest PWM that turns it, its step response, and whether the PID settles). Every step drives
+**all the wheels together, out and then back**, so the robot stays near where it started. Then it
+drives forward and back for one second each at full, half and quarter power, and spins
+counter-clockwise and clockwise at half that power. The gains, wheel size and drivetrain come
+from the env, so the numbers describe this robot, not the image. Each run prints:
 
 ```text
 MAX PWM 1023.0 -1023.0
@@ -372,7 +375,18 @@ python3 scripts/drivetrain_report.py --params <robot>_config.yaml --from-test-ac
 ```
 
 `--write` writes the derived limits back into the config and records the measurement under
-`kinematics.step_response`. Without a log, the same report (and the **Base** tab's physics HUD)
+`kinematics.step_response`. A measured robot's Nav2 speed limits follow the speed it actually
+reached.
+
+**Stopping it.** On a Wi-Fi robot, send `lino-stop` to the board's ping port (UDP 3233): it halts
+the motors at once and answers `lino-stop ok`; the tool stays stopped until a new env is written.
+The motors are also held off from the first line of the firmware's startup, so a robot never drives
+while it boots.
+
+**From the 1-Click.** `--test-acc` runs all of this on the floor for you, between the first map and
+the goals: it finds a clear metre all round, runs `test_acc`, drives back to where it started by the
+LiDAR, and finishes the run on the derived gains and limits. See
+[[the six stages|The-One-Click-Pipeline#the-six-stages]]. Without a log, the same report (and the **Base** tab's physics HUD)
 estimates the limits from the drivetrain model. `test_acc` is refused if the config still
 simulates the wheels (step 3).
 
@@ -497,7 +511,8 @@ write, not a reflash. The procedure and its traps:
 whatever the config says. Not **Auto** either: it runs whatever the config's toggles say, so a
 toggle left on would mix a simulated part into the real robot.
 The real space replaces the simulated world. Start in a small room with a clear floor and stay
-next to the robot. You can also run SLAM and Navigation by hand on **SLAM & Nav** (tab 10) and
+next to the robot. Before anything drives it, the run checks the LiDAR's whole circle for
+0.40 m of room and inches the robot slowly clear if it is short (`[4.8/6] [CLEARANCE]`). You can also run SLAM and Navigation by hand on **SLAM & Nav** (tab 10) and
 save the map there. What each stage checks: [[The six stages|The-One-Click-Pipeline#the-six-stages]].
 
 **Check:** the topic gate passes, SLAM publishes a map, the robot explores and returns, and the

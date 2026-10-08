@@ -5,6 +5,32 @@ this page is the only one that records how it got there. Newest first.
 
 ## Unreleased (on `main`)
 
+**A real robot on the floor**
+- **The 1-Click checks the room before it moves a real robot.** The LiDAR's whole circle must show
+  nothing within 0.40 m (`--clearance`); a robot that is short of room is inched slowly clear,
+  5 cm at a time, or the run stops before anything else moves. See
+  [[the six stages|The-One-Click-Pipeline#the-six-stages]].
+- **`--test-acc` tunes the robot during the run.** The first map is built on half the Nav2
+  limits; then `test_acc` measures the drivetrain on the floor, the robot drives back to where it
+  started by the LiDAR, and the run finishes on the PID gains and Nav2 limits derived from the
+  measurement. A measured robot's Nav2 speed limits now follow the speed it actually reached.
+- **`lino-stop` stops a tool.** A UDP `lino-stop` to the board's ping port halts `test_acc`'s
+  motors at once. The motors are held off from the first line of the firmware's startup, so a robot
+  no longer drives while it boots.
+- **`test_acc` measures this robot.** Its gains, wheel size and drivetrain come from the env, not
+  the image; every identification step drives all the wheels out and back; the spins run at half
+  power. `test_motors` reports speed through the robot's own wheel.
+- **`angular_scale` on a 2wd.** Tracks scrub in a turn like a skid steer; a tracked two-motor robot
+  can now take the turn correction too.
+- **Soft-iron magnetometer correction** (`imu_tuning.mag_soft_iron`), after the hard-iron bias.
+
+**Sensors**
+- **Orbbec Astra Pro** depth camera (`depth_camera.model: astra_pro`), through `openni2_camera`
+  and Orbbec's OpenNI2 driver.
+- **A real LiDAR on an ESP32 as `/raw_scan`**, for a LiDAR wired to the board on a fast cable.
+- **LiDAR Link** on the Hardware tab: serial, topic or udp, offering only what the robot's link can
+  carry. `topic` over Wi-Fi is refused.
+
 **Fixes**
 - **A topics-only check moves nothing.** `--topics-only --no-drive-test` still sent a "mapping
   rotation" to the base. The spin now belongs to the Nav2 step only (Nav2 skipped while SLAM maps);

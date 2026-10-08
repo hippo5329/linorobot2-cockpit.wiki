@@ -51,6 +51,16 @@ own pins and kinematics. A `bare_<board>` config is regenerated from its rule on
    the run checks that the robot starts at the origin, and if it does not, restarts the bringup
    with the agent down for over 3 s, which the firmware counts as a new run and answers by
    zeroing the simulated pose (`--no-pose-reset` skips this; a real base is never touched).
+   Then **`[4.8/6] [CLEARANCE]`** on a real robot with a LiDAR: before SLAM, Nav2 or `test_acc`
+   moves it, the LiDAR's **whole circle** must show nothing within `--clearance` (0.40 m). A
+   [[mask|Sensors-and-Maps#masking-the-robot-out-of-its-own-scan]] does not hide anything from
+   this check: it reads the unmasked `scan_raw`. When something is nearer, the robot is
+   **inched** out of the way: 5 cm at a time at 0.05 m/s, each step the one that most increases
+   the nearest distance, with the robot's circle (Nav2's `robot_radius`) kept off the path it
+   sweeps, straight steps only when it is too close to turn on the spot, every step stopped by
+   the LiDAR. It gives up after `--inch-max` (0.6 m) and the run ends there, with nothing else
+   moved. `--no-inch` stops instead of inching; a `--topics-only` run only reports. A simulated
+   robot skips the step unless `--clearance` is given.
 5. **`[5/6] [SLAM]`** Launches SLAM Toolbox and waits for `/map`. If none comes in 40 s it asks
    the node its lifecycle state: an `inactive` node is activated, and a node that answers
    nothing (stuck in its configure) is restarted once. With `--map` this stage is
@@ -64,6 +74,21 @@ own pins and kinematics. A `bare_<board>` config is regenerated from its rule on
    `--goal-round-trips` (default 4) round trips to a goal at x = 3.0, behind the obstacle wall
    at x = 2.0, and back home. Every leg must plan around the wall and arrive, with 180 s per
    leg.
+
+   **With `--test-acc`** the drivetrain is measured between the initial map and the goals. Nav2
+   first runs on **half** the config's speed and acceleration limits while the map is built
+   (by exploration, or what SLAM sees before the goals). Then **`[6.2/6] [TEST_ACC]`**: Nav2
+   stops, the robot is inched (up to 1.5 m) to where nothing is within `--test-acc-clearance`
+   (1.0 m), and that scan is kept; [`test_acc`](Building-a-Real-Robot#find-the-real-limits-test_acc)
+   runs over Wi-Fi, its results read from the board's syslog, and the board is always stopped
+   (`lino-stop`) and put back to the base application afterwards; the robot drives back to the
+   kept scan by matching the LiDAR against it (its odometry saw none of `test_acc`); and the
+   PID gains and Nav2 limits are derived from the measurement, as
+   `drivetrain_report.py --from-test-acc` does. The rest of the run uses them, the new gains are
+   written to the board, and **`[6.3/6] [NAV2]`** restarts Nav2 on the measured limits. Your
+   config file is not rewritten: the run prints the `drivetrain_report.py … --write` command that
+   keeps the result. On the Sim MCU, whose firmware refuses `test_acc` on simulated wheels, the
+   same drivetrain model is stepped on the robot computer instead and nothing moves.
 
 Then **`[6.5/6] [DRIVE]`** runs the [drive suite](#proving-the-base-actually-moves) (it runs
 here, after Nav2, because running it before SLAM left a residual in the pose that SLAM
@@ -107,6 +132,11 @@ Useful flags:
 | `--topics-only` | stop after the topic gate and the drive suite: no SLAM, Nav2 or map (the real-sensor run) |
 | `--no-pose-reset` | don't return a simulated robot to the origin before SLAM |
 | `--no-drive-test` | skip the drive suite |
+| `--clearance M` | nothing within M metres of a real robot before anything moves it (default 0.40; `0` skips the check; given on a simulated robot, the check runs there too) |
+| `--no-inch` | when the room is short of `--clearance`, stop instead of inching the robot clear |
+| `--inch-max M` | give up inching after M metres (default 0.60) |
+| `--test-acc` | measure the drivetrain between the initial map and the goals, and finish the run on the gains and limits derived from it (a real Wi-Fi robot, or the Sim MCU) |
+| `--test-acc-clearance M` | the room `test_acc` needs all round (default 1.0) |
 | `--shutdown-when-done` | tear the stack down when finished (default: leave it running) |
 
 `--world` and `--world-map` are ignored on a real robot. `python3 scripts/one_click_pipeline.py --help`

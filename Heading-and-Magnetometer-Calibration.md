@@ -122,7 +122,14 @@ base_controller:
 ```
 
 Three axes or nothing — a partial list is not written at all, rather than silently zeroing
-the axes it leaves out. Then write the env: enter the bias on the Sensors tab (it is saved as you go) and re-deploy in the cockpit,
+the axes it leaves out.
+
+**Soft iron.** Motors and a pack can also *squash* the field: turned slowly in place, the
+horizontal readings trace an ellipse instead of a circle (a tracked robot measured 1.19:1, ±7° of
+heading twice a turn that no bias removes). The fit's 2×2 correction for x and y goes in
+`imu_tuning.mag_soft_iron`, as four numbers or `[[a, b], [c, d]]`. It is applied after `mag_bias`,
+before the board's own orientation filter; z is left alone, because a turn on the floor cannot see
+it. The identity is never written. Then write the env: enter the bias on the Sensors tab (it is saved as you go) and re-deploy in the cockpit,
 `scripts/flash_mcu.py --params <robot>_config.yaml --env-only`, or the one-click pipeline.
 No reflash is needed: `mag_bias` lives in the 4 KB env partition like every other robot
 setting.

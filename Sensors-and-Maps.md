@@ -122,6 +122,21 @@ installed on the robot.
 - The Oradar MS200 (the Yahboom YB-EET01's LiDAR) sends the LD19's packet; `ms200` reads it with
   its own product type. See [[the MS200 on the Yahboom|Reference-Design-Yahboom-YB-EET01#the-oradar-ms200-lidar]].
 
+### How the scan reaches the robot computer: `lidar.comm_mode`
+
+The **LiDAR Link** selector on the Hardware tab offers only the links your robot can carry, and
+says why the others are greyed out:
+
+| link | the LiDAR is wired to | when |
+|---|---|---|
+| `serial` | the robot computer's own port (`lidar.serial_port`; a second port, not the MCU's) | a robot computer on board |
+| `topic` | the MCU, which sends it as `/raw_scan` over the micro-ROS link | a fast cable: native USB or 1.5 Mbaud and up |
+| `udp` | the MCU, which forwards it straight to the robot computer, outside micro-ROS | a Wi-Fi robot with no robot computer on board |
+
+`topic` over Wi-Fi is refused, by the selector, by the save and by bringup: measured with a real
+LD19, it brought `/scan` down to 0.8 Hz and starved the IMU. `udp` over the same Wi-Fi lost no
+packet.
+
 ## Masking the robot out of its own scan
 
 A LiDAR under a deck or beside a mast sees those parts in every scan. Unmasked, SLAM draws a
@@ -173,7 +188,7 @@ SLAM and Nav2 run unchanged.
 ```yaml
 base_controller:
   depth_camera:
-    model: realsense   # none | realsense | zed | zedm | zed2 | zed2i | oakd | oakdlite | oakdpro
+    model: realsense   # none | realsense | zed | zedm | zed2 | zed2i | oakd | oakdlite | oakdpro | astra_pro
   sensors:
     use_sim_depth: false
 geometry:
@@ -187,6 +202,11 @@ geometry:
 
 - **RealSense and OAK-D:** the drivers are in the image.
 - **ZED:** needs the ZED SDK and CUDA, built on the robot. Bringup tells you what is missing.
+- **Orbbec Astra Pro:** `openni2_camera` is in the image. Orbbec's own OpenNI2 driver is not
+  (it is not ours to ship): run `python3 scripts/install_orbbec_openni2.py` once in the cockpit container on the robot, which
+  fetches Orbbec's SDK release (pinned by checksum) and keeps the driver in your config directory;
+  every start installs it from there (restart the cockpit after the first install). Its 58.4° view and 0.6 m near limit set the scan's minimum
+  range, the costmaps and SLAM's view. Bringup says what to install when either part is missing.
 - **Simulated camera** (`use_sim_depth: true`): a RealSense D435 in its 424×240 mode, raycasting
   the same simulated room as the simulated LiDAR, with a stereo camera's distance-squared
   noise. On the Sim MCU the LiDAR is on by default. The **Simulated Depth Camera** box on the

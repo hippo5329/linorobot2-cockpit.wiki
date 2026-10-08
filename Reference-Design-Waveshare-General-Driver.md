@@ -147,14 +147,12 @@ How its scan reaches the robot computer is `lidar.comm_mode`, and the choice fol
 |---|---|---|
 | A robot computer on board, LiDAR on its own USB port | `serial` (`lidar.serial_port`, e.g. `/dev/ttyUSB1`; not the MCU's port) | the usual robot |
 | **No robot computer**: micro-ROS over Wi-Fi | `udp` | 10 Hz, 456 points a revolution, every packet intact (CRC) |
+| The LiDAR on the board, the board on the 1.5 Mbaud cable | `topic` | `/raw_scan` 37.5 Hz, `/scan` 9.98 Hz with 456 points, `/odom` 46 Hz, IMU 40 Hz |
 
-Two links do **not** carry a real LD19 on this board:
-
-- **`topic` over Wi-Fi.** The scan floods the micro-ROS session: `/scan` came at 0.8 Hz and the IMU
-  at 3.4 Hz. Use `udp`.
-- **`topic` on the 1.5 Mbaud cable.** The link is fast enough, but this release's ESP32 firmware
-  cannot read a real LiDAR into `raw_scan` (only the UNO Q's can): the board publishes no `raw_scan`
-  and there is no `/scan`. Use `serial` with the LiDAR on the robot computer.
+**`topic` over Wi-Fi does not carry a real LD19**: the scan floods the micro-ROS session (`/scan`
+came at 0.8 Hz and the IMU at 3.4 Hz), so it is refused. Use `udp`. The **LiDAR Link** selector on
+the Hardware tab offers only the links the robot's own link can carry; see
+[[How the scan reaches the robot computer|Sensors-and-Maps#how-the-scan-reaches-the-robot-computer-lidarcomm_mode]].
 
 The battery reads low by the board's input diode: the INA219 sits after it, about 0.65 V below the
 pack at idle and more under motor current. Set `pins.battery.min_v` / `max_v` that much below the
