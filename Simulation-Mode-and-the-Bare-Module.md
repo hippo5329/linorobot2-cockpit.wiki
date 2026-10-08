@@ -217,8 +217,11 @@ Whether a link can carry `raw_scan`:
 | ESP32-S3, **native USB** (USB-Serial/JTAG, `/dev/ttyACM0`, `console: usb`) | `/odom` and `/imu` at ~50 Hz with `raw_scan` at ~77 Hz | `topic` |
 | UNO Q, 4 Mbaud UART (`/dev/ttyHS1`) | `raw_scan` about 15 % of the link | `topic` |
 | A **921600-baud UART**: an ESP32 DevKit, or an ESP32-S3 on its UART port like the Yahboom YB-EET01's CP2102 | every topic drops to 40–45 Hz: the link cannot carry the scan beside the control loop | `serial`; `topic` is refused |
+| micro-ROS over **Wi-Fi** (`udp4`) | measured with a real LD19 on a General Driver: `raw_scan` 3.3 Hz, `/scan` 0.8 Hz, and the IMU starved to 3.4 Hz (the same board on its 1.5 Mbaud cable: 37.5, 10 and 40 Hz) | `udp`: never `topic` over Wi-Fi |
 
-Bringup, the pipeline and the env writer refuse `topic` on a link slower than 1.5 Mbaud.
+Bringup, the pipeline and the env writer refuse `topic` on a link slower than 1.5 Mbaud. Over
+Wi-Fi, use `udp`: the board sends the LiDAR straight to the robot computer, outside micro-ROS, and
+on the same robot every packet arrived (3,798 of 3,798, each passing the LD19's own CRC).
 
 **A LiDAR on the robot computer cannot be raycast in Sim mode.** A `serial` LiDAR whose port
 does not exist has no path from the board's emulator, which only reaches the robot computer

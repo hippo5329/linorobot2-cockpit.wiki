@@ -138,6 +138,28 @@ critical section would block the core that runs the Wi-Fi stack.
 
 ---
 
+## A real LD19 on the General Driver
+
+The LD19's TX goes to `LIDAR_RXD` (GPIO 4, a jumper from **LIDAR** to **IO4**; see Wiring above).
+How its scan reaches the robot computer is `lidar.comm_mode`, and the choice follows the robot:
+
+| The robot | `comm_mode` | Measured on a real LD19 (2026-10-08) |
+|---|---|---|
+| A robot computer on board, LiDAR on its own USB port | `serial` (`lidar.serial_port`, e.g. `/dev/ttyUSB1`; not the MCU's port) | the usual robot |
+| **No robot computer**: micro-ROS over Wi-Fi | `udp` | 10 Hz, 456 points a revolution, every packet intact (CRC) |
+
+Two links do **not** carry a real LD19 on this board:
+
+- **`topic` over Wi-Fi.** The scan floods the micro-ROS session: `/scan` came at 0.8 Hz and the IMU
+  at 3.4 Hz. Use `udp`.
+- **`topic` on the 1.5 Mbaud cable.** The link is fast enough, but this release's ESP32 firmware
+  cannot read a real LiDAR into `raw_scan` (only the UNO Q's can): the board publishes no `raw_scan`
+  and there is no `/scan`. Use `serial` with the LiDAR on the robot computer.
+
+The battery reads low by the board's input diode: the INA219 sits after it, about 0.65 V below the
+pack at idle and more under motor current. Set `pins.battery.min_v` / `max_v` that much below the
+pack's 3.0 / 4.2 V a cell, so the percentage is right.
+
 ## The LiDAR header in simulation mode
 
 In simulation mode the board sends its **simulated** LD19 stream *out* of `LIDAR_RXD`. Whatever reads

@@ -28,6 +28,7 @@ explains the topic.
 | **A diagnostic tool "worked" but showed nothing** | Old firmware on the board | [Jump to Fix](#a-diagnostic-tool-worked-but-showed-nothing) |
 | **The board connected but there are no topics / SLAM sees nothing** | micro-ROS transport / baud / boot banner | [Jump to Fix](#the-board-connected-but-there-are-no-topics--slam-sees-nothing) |
 | **`/scan` says NO DATA on a bare module** | Absent LiDAR port vs simulated LD19 | [Jump to Fix](#scan-says-no-data-on-a-bare-module) |
+| **A real LiDAR wired to the MCU gives no `/scan`, or a slow one** | `topic` over Wi-Fi, or a real LD19 as `raw_scan` on an ESP32 | [Jump to Fix](#a-real-lidar-wired-to-the-mcu-gives-no-scan-or-a-slow-one) |
 | **Bringup health card shows red rows on an active robot** | Stack started as another user | [Jump to Fix](#the-bringup-health-card-shows-red-rows-on-a-robot-that-is-clearly-publishing) |
 | **The map viewer / canvas shows nothing** | QoS mismatch (`SensorDataQoS` best-effort) | [Jump to Fix](#the-map-viewer--canvas-shows-nothing) |
 | **`SLAM: no map was published`, and `/scan` is fine** | SLAM lifecycle state or TF lookup | [Jump to Fix](#slam-no-map-was-published-and-scan-is-fine) |
@@ -151,6 +152,20 @@ The pipeline's rate gate checks `/odom`, `/imu/data` and `/scan` before SLAM. If
   suite, `python3 scripts/drive_suite.py`: perfect 50 Hz topics on a robot that spins in place
   is a failure the rate gate cannot see. See
   [[Proving the base actually moves|The-One-Click-Pipeline#proving-the-base-actually-moves]].
+
+## A real LiDAR wired to the MCU gives no `/scan`, or a slow one
+
+The LiDAR's TX is on the board (`lidar.rx_pin`) and the robot is real. Check `lidar.comm_mode`
+against the robot's micro-ROS link ([[Waveshare General Driver|Reference-Design-Waveshare-General-Driver#a-real-ld19-on-the-general-driver]]):
+
+- **micro-ROS over Wi-Fi with `topic`:** `/scan` crawls (measured 0.8 Hz) and the IMU starves with
+  it: the scan floods the micro-ROS session. Use `udp`; the board then sends the LiDAR outside
+  micro-ROS.
+- **An ESP32 board with `topic`:** no `raw_scan` at all (`ros2 topic info /raw_scan` shows no
+  publisher). This release's ESP32 firmware cannot read a real LiDAR into `raw_scan`; only the
+  UNO Q's can. Use `udp` over Wi-Fi, or put the LiDAR on the robot computer (`serial`).
+- **`udp`:** the board sends to `lidar_ip`, which must be the robot computer's address on the
+  robot's Wi-Fi, and nothing else may hold UDP 8889 there.
 
 ## `/scan` says NO DATA on a bare module
 
