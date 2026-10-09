@@ -195,6 +195,30 @@ python3 scripts/drive_suite.py geometry_msgs/msg/TwistStamped
 The pipeline runs it at the end, after Nav2 (`--no-drive-test` skips it). Run it by hand
 after bringup on any real board.
 
+### Odometry against the room
+
+The base's speed loop steers by its own odometry, so a wrong wheel diameter, a wrong track or a
+track that slips in a turn leaves `/odom` agreeing with every command while the robot covers
+another distance or turns another angle. With a LiDAR the suite also measures each manoeuvre
+by the room: scans taken through the manoeuvre and the stop after it are matched one to the
+next, and the distance (or turn) they show is compared with odometry's over the same
+intervals. Each line gets a `lidar` column:
+
+```text
+forward    ... dist 1.17/1.25 m ok   lidar dist +1.25 m vs odom +1.25 (x1.000) ok
+left spin  ... turn +7.04/+7.50 rad ok   lidar turn +7.69 rad vs odom +7.51 (x1.024) ok
+LIDAR: straight runs went x0.999 of what odom reported
+LIDAR: spins turned x1.004 of what odom reported
+```
+
+A difference past 5 % is reported; past 15 % the manoeuvre fails. When it is off, the last
+lines name the value that would match: `wheel_diameter` from the straight runs, and
+`kinematics.angular_scale` from the spins (`lr_wheels_distance + fr_wheels_distance` on
+mecanum). A step the matcher cannot place is left out of both sums, and a bare room with too
+little to match says `lidar n/a` rather than passing or failing. The 1-Click turns it on
+whenever the scan comes from a LiDAR (`drive_suite.py --lidar` by hand). In simulation mode the
+two agree by construction; on a real robot it is the calibration check.
+
 ---
 
 Next: [[Web UI Guide|Web-UI-Guide]], or [[Simulation Mode & the Bare Module|Simulation-Mode-and-the-Bare-Module]] to try it with nothing wired.

@@ -49,6 +49,21 @@ Then re-deploy. The board's env is rewritten with the prefix, and bringup/SLAM/N
 from the same config. A nested prefix (`fleet/lino1`) is allowed; an invalid value is ignored
 rather than passed to the middleware (which would reject it and leave the robot silent).
 
+## Or a domain each
+
+Robots that should not see each other at all go on different DDS domains instead:
+
+```yaml
+base_controller:
+  domain_id: 42           # 0..232; absent = the ROS_DOMAIN_ID the stack was started with
+```
+
+The board is flashed for it, and the Sim MCU, the 1-Click and every command the Web UI starts
+run on it (the Hardware tab's **ROS Domain ID** field sets it). The micro-ROS agent puts a
+board in the domain the *board* asks for and does not read `ROS_DOMAIN_ID`, which is why the
+domain is written into the board's env rather than set on the agent. 233 and up have no port on
+Fast DDS's default mapping, and the agent refuses them.
+
 ## Verified on two boards
 
 Run on a Raspberry Pi Pico W (RP2040, `lino1`) and a Pico 2 W (RP2350, `lino2`), each on its

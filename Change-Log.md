@@ -6,6 +6,15 @@ this page is the only one that records how it got there. Newest first.
 ## Unreleased (on `main`)
 
 **A real robot on the floor**
+- **The drive suite checks odometry against the room.** With a LiDAR, each manoeuvre's distance
+  and turn are measured by scan matching and compared with odometry's, and the run names the
+  `wheel_diameter` and `kinematics.angular_scale` that would match. See
+  [[odometry against the room|The-One-Click-Pipeline#odometry-against-the-room]].
+- **A DDS domain per robot.** `base_controller.domain_id` (the Hardware tab's **ROS Domain ID**)
+  reaches the board's env, the Sim MCU, the 1-Click and every Web UI command. See
+  [[a domain each|Multi-Robot-Namespacing#or-a-domain-each]].
+- **A board's identity is read from a whole banner line.** A read that stopped inside the uid
+  could record a wrong board, and every later flash of the right one was refused.
 - **The 1-Click checks the room before it moves a real robot.** The LiDAR's whole circle must show
   nothing within 0.40 m (`--clearance`); a robot that is short of room is inched slowly clear,
   5 cm at a time, or the run stops before anything else moves. See
