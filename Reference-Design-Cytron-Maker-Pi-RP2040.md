@@ -2,6 +2,12 @@
 
 > [Overview](#overview) · [Hardware](#key-hardware-specifications) · [Wiring](#wiring) · [Setup](#setup-step-by-step) · [Status](#status)
 
+<img src="images/refdesign_cytron_maker_pi_rp2040.jpg" width="480" alt="Cytron Maker Pi RP2040: the RP2040, the Grove ports and the motor terminals"/>
+
+<sub>The Maker Pi RP2040, Grove 2 and 3 (the encoders) at the front. Image: Cytron Technologies,
+[MAKER-PI-RP2040](https://github.com/CytronTechnologies/MAKER-PI-RP2040), © 2021 Cytron Technologies,
+[MIT License](https://github.com/CytronTechnologies/MAKER-PI-RP2040/blob/main/LICENSE) (cropped).</sub>
+
 | | |
 |---|---|
 | Config | `cytron_maker_pi_rp2040_config.yaml` |
