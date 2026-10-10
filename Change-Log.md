@@ -51,6 +51,12 @@ this page is the only one that records how it got there. Newest first.
   carry. `topic` over Wi-Fi is refused.
 
 **Fixes**
+- **The Astra Pro streams.** Orbbec's driver crashed inside the image's OpenNI2 when the camera
+  opened, so it never gave depth. The installer now also keeps the OpenNI2 library from Orbbec's
+  SDK, and the camera runs on it; the depth topics are `depth_raw/image` and
+  `depth_raw/camera_info`. Run `install_orbbec_openni2.py` again: the old install is not used.
+- **A Nav2 run comes home facing the way it started.** The leg home is judged on heading as well
+  as position, and waits for Nav2 to finish its last turn.
 - **A topics-only check moves nothing.** `--topics-only --no-drive-test` still sent a "mapping
   rotation" to the base. The spin now belongs to the Nav2 step only (Nav2 skipped while SLAM maps);
   a topics-only run runs no SLAM and never spins.

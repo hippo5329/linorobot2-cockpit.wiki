@@ -202,11 +202,14 @@ geometry:
 
 - **RealSense and OAK-D:** the drivers are in the image.
 - **ZED:** needs the ZED SDK and CUDA, built on the robot. Bringup tells you what is missing.
-- **Orbbec Astra Pro:** `openni2_camera` is in the image. Orbbec's own OpenNI2 driver is not
-  (it is not ours to ship): run `python3 scripts/install_orbbec_openni2.py` once in the cockpit container on the robot, which
-  fetches Orbbec's SDK release (pinned by checksum) and keeps the driver in your config directory;
-  every start installs it from there (restart the cockpit after the first install). Its 58.4° view and 0.6 m near limit set the scan's minimum
-  range, the costmaps and SLAM's view. Bringup says what to install when either part is missing.
+- **Orbbec Astra Pro:** `openni2_camera` is in the image. Orbbec's own OpenNI2 is not (it is
+  not ours to ship): run `python3 scripts/install_orbbec_openni2.py` once in the cockpit container
+  on the robot. It fetches Orbbec's SDK release (pinned by checksum) and keeps the SDK's OpenNI2
+  library and the Astra driver in your config directory, under `drivers/openni2/sdk/`; the
+  camera's driver runs on that library, not on the image's OpenNI2 (Orbbec's driver crashes on
+  it). No restart is needed. Depth comes on `/camera/depth_raw/image` at 30 Hz. Its 58.4° view
+  and 0.6 m near limit set the scan's minimum range, the costmaps and SLAM's view. Bringup says
+  what to install when either part is missing.
 - **Simulated camera** (`use_sim_depth: true`): a RealSense D435 in its 424×240 mode, raycasting
   the same simulated room as the simulated LiDAR, with a stereo camera's distance-squared
   noise. On the Sim MCU the LiDAR is on by default. The **Simulated Depth Camera** box on the
