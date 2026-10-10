@@ -63,7 +63,7 @@ how many pins each motor needs — and on a microcontroller, pins are the budget
 
 | `driver_type` | Parts | Pins per motor | How it steers |
 |---|---|---|---|
-| `AT8236`, `BTS7960`, `DRV8411A`, `BDC30P` — **recommended** | AT8236, BTS7960, DRV8833, DRV8411A (SparkFun XRP), Maker's Pet BDC-30P, a TB6612 with PWMA/PWMB held high | **2** | IN A and IN B carry the **complementary PWM**: one side drives, the other rests, and swapping them reverses the motor. All four names select the same firmware scheme |
+| `AT8236`, `BTS7960`, `DRV8411A`, `BDC30P`, `TB67H450`, `RZ7889`, `AT8833`, `DRV8833`, `MX1508` — **recommended** | AT8236, BTS7960, DRV8833 (Pimoroni Motor 2040), DRV8411A (SparkFun XRP), Maker's Pet BDC-30P, TB67H450 (NULLLAB Maker-ESP32), RZ7889 (Maker-ESP32 PRO), AT8833 (ESP32-UNO), MX1508 (Cytron Maker Pi RP2040), a TB6612 with PWMA/PWMB held high | **2** | IN A and IN B carry the **complementary PWM**: one side drives, the other rests, and swapping them reverses the motor. Every name in this row selects the same firmware scheme |
 | `GENERIC_2_IN` | L298N, TB6612 with STBY, VNH5019 | **3** | IN A and IN B are plain direction lines and a third pin carries the PWM |
 | `GENERIC_1_IN` | Cytron MD10C / MD30C | 2 | one direction line and one PWM |
 | `ESC` | brushless controllers | 1 | a servo-style pulse |

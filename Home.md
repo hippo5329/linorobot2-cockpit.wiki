@@ -59,8 +59,8 @@ Every page is also in the sidebar.
 | Microcontroller | Architecture | Release image | micro-ROS link | Reference designs |
 |---|---|---|---|---|
 | **Raspberry Pi Pico 2 / Pico 2 W** | RP2350 (Cortex-M33) | `pico2-<distro>` | USB serial (the radio stays off: Wi-Fi is the ESP32's transport) | [Pico 2 Mecanum](Reference-Design-Pico-2-Mecanum) |
-| **Raspberry Pi Pico / Pico W** | RP2040 (Cortex-M0+) | `pico-<distro>` | USB serial (the radio stays off: Wi-Fi is the ESP32's transport) | — |
-| **ESP32** | ESP32 (Xtensa LX6) | `esp32-<distro>` | USB serial (bridge chip) or Wi-Fi | [Waveshare General Driver](Reference-Design-Waveshare-General-Driver), [Maker's Pet Mini](Reference-Design-Makers-Pet-Mini) |
+| **Raspberry Pi Pico / Pico W** | RP2040 (Cortex-M0+) | `pico-<distro>` | USB serial (the radio stays off: Wi-Fi is the ESP32's transport) | [Pimoroni Motor 2040](Reference-Design-Pimoroni-Motor-2040), [Cytron Maker Pi RP2040](Reference-Design-Cytron-Maker-Pi-RP2040) |
+| **ESP32** | ESP32 (Xtensa LX6) | `esp32-<distro>` | USB serial (bridge chip) or Wi-Fi | [Waveshare General Driver](Reference-Design-Waveshare-General-Driver), [Maker's Pet Mini](Reference-Design-Makers-Pet-Mini), [NULLLAB Maker-ESP32](Reference-Design-NULLLAB-Maker-ESP32), [Maker-ESP32 PRO](Reference-Design-NULLLAB-Maker-ESP32-PRO), [ESP32-UNO](Reference-Design-NULLLAB-ESP32-UNO) |
 | **ESP32-S3** | ESP32-S3 (Xtensa LX7) | `esp32s3-<distro>` | Native USB (default) or a UART bridge, or Wi-Fi | [Yahboom YB-EET01](Reference-Design-Yahboom-YB-EET01) |
 | **Arduino UNO Q** (experimental) | STM32U585 (Cortex-M33), on Zephyr; the board's QRB2210 is the robot computer | `unoq-jazzy` / `unoq-lyrical` (Zephyr), flashed over SWD from the board | The board's internal UART (`/dev/ttyHS1`), 4 Mbaud | [Arduino UNO Q](Reference-Design-Arduino-UNO-Q) |
 | **Sim MCU** | none: the firmware runs on the robot computer | built into the image | micro-ROS over UDP | — |

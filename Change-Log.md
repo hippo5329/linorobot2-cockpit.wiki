@@ -5,6 +5,16 @@ this page is the only one that records how it got there. Newest first.
 
 ## Unreleased (on `main`)
 
+**New reference designs**
+- **Five more boards:** the NULLLAB [[Maker-ESP32|Reference-Design-NULLLAB-Maker-ESP32]] (2WD),
+  [[Maker-ESP32 PRO|Reference-Design-NULLLAB-Maker-ESP32-PRO]] (mecanum or 4WD) and
+  [[ESP32-UNO|Reference-Design-NULLLAB-ESP32-UNO]] (2WD), the
+  [[Pimoroni Motor 2040|Reference-Design-Pimoroni-Motor-2040]] (mecanum or 4WD) and the
+  [[Cytron Maker Pi RP2040|Reference-Design-Cytron-Maker-Pi-RP2040]] (2WD). Their motor drivers
+  (`TB67H450`, `RZ7889`, `AT8833`, `DRV8833`, `MX1508`) select the dual-PWM scheme.
+- **GPIO 29 on the RP2040.** The pin check accepts the RP2040's fourth ADC input for a battery
+  sense, and refuses it on a Pico W, where it is the Wi-Fi chip's clock.
+
 **A real robot on the floor**
 - **The drive suite checks odometry against the room.** With a LiDAR, each manoeuvre's distance
   and turn are measured by scan matching and compared with odometry's, and the run names the
