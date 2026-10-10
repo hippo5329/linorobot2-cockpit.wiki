@@ -8,7 +8,7 @@
 | Drivetrain | 2WD differential (the one default chassis) |
 | MCU | ESP32-WROOM-32E, CH340G USB serial |
 | Firmware image | `esp32-jazzy` / `esp32-lyrical` plus the design's env block |
-| micro-ROS link | USB serial (CH340G, 921600 baud); Wi-Fi carries syslog and OTA |
+| micro-ROS link | USB serial (CH340G, 1.5 Mbaud; the chip runs to 2 Mbaud); Wi-Fi carries syslog and OTA |
 | LiDAR | LD19 on the robot computer's USB (`/dev/ttyUSB1`, 230400 baud) |
 | Status | ⬜ from the vendor's documentation; not yet run on a board |
 
