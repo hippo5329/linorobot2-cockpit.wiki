@@ -54,6 +54,15 @@ this page is the only one that records how it got there. Newest first.
 - **`/imu/data` must reach 20 Hz** in the topic check before SLAM and Nav2 (it was 7 Hz).
 
 **Fixes**
+- **Lyrical is the default ROS 2 distro** (the current LTS). Jazzy stays supported; set
+  `ROS_DISTRO=jazzy` for it. Firmware profile names are unchanged.
+- **The topic check looks twice** at a core topic that is short or silent before failing it.
+- **SLAM that misses its activation is activated** until it is active, so a stuck SLAM no longer
+  leaves Nav2 without a map.
+- **UNO Q: the battery reads right** (the ADC pin was left a digital input: about 20 % low), and
+  **`test_motors` counts its encoders** (it found the board's four counters taken).
+- **`test_motors` runs at a quarter of full PWM** by default (`tm_pct`) and polls the encoder lines
+  directly (`ENC POLL`).
 - **The UNO Q boots its firmware after a power cycle.** With `arduino-router` off, the STM32's
   BOOT0 line floated and it started its ROM bootloader. The 1-Click sets the boot lines before
   every flash, and `lino-stm32-boot.service` sets them at boot.

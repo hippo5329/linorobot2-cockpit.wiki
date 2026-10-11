@@ -231,7 +231,8 @@ simulated in their place.
 ## Step 5: Motors and encoders
 
 > [!WARNING]
-> **Lift the robot so the wheels spin freely.** `test_motors` drives each motor at full PWM.
+> **Lift the robot so the wheels spin freely.** `test_motors` drives each motor at a quarter of
+> full PWM, so a wrong wire or a reversed motor shows before the wheel is going fast.
 
 ### The wheel order
 
@@ -258,23 +259,34 @@ Power the motors straight from the battery, not through a regulator.
 ### Test
 
 **Do:** on **Hardware Tests**, run **`test_motors`** and open **📡 Monitor**. Each motor in turn runs
-   forward for 8 seconds at full PWM, the others stopped; after all of them, the same in reverse.
-   A 2WD base runs motors 1 and 2; a 4WD or mecanum base runs all four.
+   forward for 8 seconds at a quarter of full PWM, the others stopped; after all of them, the same
+   in reverse. A 2WD base runs motors 1 and 2; a 4WD or mecanum base runs all four. For full power
+   (the rated RPM check below), build the env with `tm_pct` set and write it:
+   `python3 scripts/mcu_env.py build --params <robot>_config.yaml --set app=test_motors --set tm_pct=100 --out tm.bin`,
+   then `python3 scripts/flash_mcu.py --env <env> --port <port> --env-only --env-bin tm.bin`.
 
 **Check:** once a second it prints the four encoder readings, in motor order:
 
 ```text
-MOTOR1 FWD RPM    160.9      0.0      0.0      0.0
-MOTOR1 FWD RPM    160.6      0.0      0.0      0.0
-MOTOR1 SPEED   0.46 m/s STOP  0.014 m
-MOTOR2 FWD RPM      0.0    166.9      0.0      0.0
+MOTOR2 FWD RPM      0.0     72.8      0.0      0.0
+ENC POLL 0/0 265/265 0/0 0/0  levels 11 10 10 01
+MOTOR2 FWD RPM      0.0     73.6      0.0      0.0
+ENC POLL 0/0 273/273 0/0 0/0  levels 11 01 10 01
+MOTOR2 SPEED   0.39 m/s STOP  0.010 m
 ```
+
+`ENC POLL` reads each encoder's A and B lines directly, every 100 µs, and gives how often each
+changed level in that second (motor 1 A/B, motor 2 A/B, ...), then the levels. It does not go
+through the encoder counter, so it tells two faults apart: **lines that change while the RPM
+stays 0** is the counting; **lines that never change while the wheel turns** is the encoder's
+wiring or its supply. Only the running motor's pair should change.
 
 - The wheel that turns is the one named (`MOTOR1` = front-left), and it turns the way that
   would drive the robot **forward** during `FWD`, backward during `REV`.
 - Only that motor's column moves, **positive** in `FWD`, negative in `REV`.
-- The RPM is close to the motor's rated no-load RPM at your battery voltage. A reading 2×, 4×
-  or 30× off means `counts_per_rev` is wrong (step 7).
+- At full power (`tm_pct=100`) the RPM is close to the motor's rated no-load RPM at your battery
+  voltage; at the default quarter it is well below it. A reading 2×, 4× or 30× off what the
+  tachometer shows means `counts_per_rev` is wrong (step 7).
 
 > [!TIP]
 > **Verify the RPM with a laser tachometer.** It is the recommended check. Stick a small
@@ -532,7 +544,7 @@ and [[the scan at an angle to the walls|Troubleshooting#the-map-view-draws-the-l
 |---|---|---|---|
 | `i2c_detect` | step 4, whenever a chip goes missing | scans the I2C bus and names each chip | the config assigns no I2C pins and names no fixed bus |
 | `test_sensors` | step 4, again after each sensor | IMU, magnetometer, battery, range and barometer, once a second | no IMU, magnetometer or barometer is real |
-| `test_motors` | step 5, again after setting CPR | each motor in turn, full PWM, forward then reverse; RPM, top speed, stopping distance | the wheels are simulated (`use_sim_wheel`) |
+| `test_motors` | step 5, again after setting CPR | each motor in turn, a quarter of full PWM (`tm_pct`), forward then reverse; RPM, the encoder lines polled directly, top speed, stopping distance | the wheels are simulated (`use_sim_wheel`) |
 | `adc_calibrate` | step 6 (classic ESP32 only) | DAC sweep into the battery ADC, stored lookup table | the battery is simulated (`use_sim_battery`) |
 | `test_acc` | step 7, robot on the floor | per-wheel identification, then full / half / quarter power runs | the wheels are simulated (`use_sim_wheel`) |
 

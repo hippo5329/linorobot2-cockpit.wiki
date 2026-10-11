@@ -26,7 +26,7 @@ The first start pulls the robot image from Docker Hub (several GB, so give it ti
 link or an SD card) and creates `~/linorobot2-config/` with the reference robot configs,
 turning it into a git repository — **that directory is yours** to edit and commit. Set
 `COCKPIT_CONFIG_DIR` in the environment or a `.env` file to put it elsewhere, and `ROS_DISTRO`
-to `lyrical` for the Lyrical image (Jazzy is the default).
+to `jazzy` for the Jazzy image (Lyrical, the current LTS, is the default).
 
 `install_docker.sh` installs Docker Engine (rootless) **only** when the machine has neither
 Docker nor Podman, and never replaces one you already have. It uses Docker's own apt repository
