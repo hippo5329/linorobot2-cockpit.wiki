@@ -210,10 +210,20 @@ geometry:
   it). No restart is needed. Depth comes on `/camera/depth_raw/image` at 30 Hz. Its 58.4° view
   and 0.6 m near limit set the scan's minimum range, the costmaps and SLAM's view. Bringup says
   what to install when either part is missing.
-- **Simulated camera** (`use_sim_depth: true`): a RealSense D435 in its 424×240 mode, raycasting
-  the same simulated room as the simulated LiDAR, with a stereo camera's distance-squared
-  noise. On the Sim MCU the LiDAR is on by default. The **Simulated Depth Camera** box on the
-  Sensors tab (tab 4) adds it; with the simulated LiDAR off, it alone makes `/scan`.
+- **Simulated camera** (`use_sim_depth: true`): it raycasts the same simulated room as the
+  simulated LiDAR, with the optics of the camera the config names. With `model: astra_pro` it is
+  the Astra Pro: 640×480 at 30 Hz, 58.4° × 45.5°, nothing inside 0.6 m or past 8 m, and a
+  structured-light camera's noise. Any other model, or none, is a RealSense D435 in its 424×240
+  mode (87°, 0.45 m near limit) with a stereo camera's distance-squared noise. On the Sim MCU the
+  LiDAR is on by default. The **Simulated Depth Camera** box on the Sensors tab (tab 4) adds it;
+  with the simulated LiDAR off, it alone makes `/scan`.
+
+**A depth camera as the only scan** is the weakest setup for SLAM. A narrow view against a wall
+gives the scan matcher little to work with, and SLAM can snap to a wrong match and lose the map.
+In simulation, with the Astra Pro as the only scan, it did so in 3 of 6 exploration runs; the
+wider D435 does it less often. Fitted beside a LiDAR, the camera does not feed SLAM at all
+(`camera/scan` above), so a LiDAR plus a camera is the setup to choose for a robot that must keep
+its map.
 
 ## Navigating on a saved map
 
@@ -243,7 +253,7 @@ python3 scripts/one_click_pipeline.py --controller pico2   # explores; --no-expl
 between mapped and unmapped space, a *frontier*, until none is left, then returns to the start.
 The run prints the mapped area as it grows and saves the map when done.
 
-**A limited field of view** is the usual case, not the exception: a depth camera sees about 87°,
+**A limited field of view** is the usual case, not the exception: a depth camera sees 58–87°,
 and a mower or a vacuum often has part of its LiDAR's circle blocked by its own body. SLAM's first
 map then covers only what the robot faces, and may not contain the robot, so Nav2 cannot plan
 from where it stands. The 1-Click run checks the map before Nav2 starts. If the map doesn't reach

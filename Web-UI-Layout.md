@@ -276,7 +276,7 @@ Frontier exploration is not started here; it is a checkbox on the Operations tab
 
 * **Pipeline settings**: base controller, explore duration, simulated world (From Config, Rooms, Wall, Saved Map, plus the map path), **Autonomous Frontier Exploration** (on by default; unticked passes `--no-explore`, which drives round trips to a fixed Nav2 goal instead), **Skip Nav2** (`--no-nav2`), **Auto-update firmware when stale** (on by default) and **Force firmware update**. There is no mode to pick: the robot's config decides it (a bare module runs simulated; a design or any assigned pin runs real), and the header badge shows it.
 * **▶ Start 1-Click Pipeline** and **⏹ Abort**. What each stage does, in order: [[The six stages|The-One-Click-Pipeline#the-six-stages]].
-* **ROS 2 Topic Echo & Rate Gate**: audits `/odom` (min 10 Hz), `/imu/data` (min 10 Hz) and `/scan` (min 5 Hz) and their frame IDs, as `scripts/verify_topics.py` does before SLAM and Nav2.
+* **ROS 2 Topic Echo & Rate Gate**: audits `/odom` (min 10 Hz), `/imu/data` (min 20 Hz) and `/scan` (min 5 Hz) and their frame IDs, as `scripts/verify_topics.py` does before SLAM and Nav2.
 * **📡 UDP Syslog Server**: collects logs over UDP from Wi-Fi boards (port 5140 by default, `telemetry.syslog_port` in `secrets.yaml`).
 * **🗺️ Saved SLAM Maps Gallery**: the maps in `maps/`.
 

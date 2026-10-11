@@ -13,8 +13,8 @@ page. The photo there is Yahboom's; this wiki does not copy it.
 | Drivetrain | 4WD skid steer (2WD by setting channels 3 and 4 to `-1`) |
 | MCU | ESP32-S3 (Xtensa dual-core, 240 MHz), 4 MB flash |
 | Firmware image | `esp32s3-jazzy` / `esp32s3-lyrical` plus the design's env block |
-| micro-ROS link | USB serial through the on-board CP2102 (`console: uart0`, 921600 baud), or Wi-Fi (`udp4`) |
-| LiDAR | The bundled Oradar MS200, or an LD19, on the board's LiDAR header (UART1) |
+| micro-ROS link | Wi-Fi (`transport: udp4`): there is no robot computer on the robot; the USB cable (CP2102, `console: uart0`) is for the first flash |
+| LiDAR | The bundled Oradar MS200, or an LD19, on the board's LiDAR header (UART1, RX on GPIO 18); the board forwards it over Wi-Fi (`lidar.comm_mode: udp`, port 8889) |
 | Status | ✅ bench board: Nav2 over Wi-Fi, both distros, in simulation mode |
 
 ---
@@ -80,8 +80,9 @@ Everything except the motors and the LiDAR is on the board:
    3 rear-left, 4 rear-right. Each port carries the motor leads and the encoder lines.
 2. **LiDAR:** plug the MS200 (or LD19) into the LiDAR header. The MS200's 4-pin cable is TX, RX,
    GND, 5 V; its TX goes to the board's LiDAR RX (GPIO 18).
-3. **Power:** the 2S pack into the board's battery input; the USB cable to the robot computer
-   carries micro-ROS.
+3. **Power:** the 2S pack into the board's battery input. Nothing else rides on the robot: the
+   cockpit runs on a computer on the same Wi-Fi network, which gets micro-ROS and the LiDAR's data
+   over UDP. The USB cable is only for the first flash.
 
 ---
 
@@ -89,7 +90,7 @@ Everything except the motors and the LiDAR is on the board:
 
 The order is [[Building a Real Robot|Building-a-Real-Robot]]'s; this page fills in the board's own values.
 
-1. **Install the cockpit** on the robot computer: [[Installation & Docker|Installation-and-Docker]].
+1. **Install the cockpit** on the computer that will run the robot over Wi-Fi: [[Installation & Docker|Installation-and-Docker]].
 2. **Prove the bare board first.** Plug in the board alone. The header names the silicon (`ESP32-S3`).
    Press **🚀 Start 1-Click** to flash the release image and run the whole robot in
    [[simulation mode|Simulation-Mode-and-the-Bare-Module]]. The run should end with a saved map.
@@ -120,10 +121,12 @@ The order is [[Building a Real Robot|Building-a-Real-Robot]]'s; this page fills 
 10. **SLAM and Nav2:** on **Operations** (tab 11) press **▶ Start 1-Click Pipeline**
     (the robot runs real).
 
-**Over Wi-Fi:** this is the board's tested Nav2 transport. Set `transport: udp4` on **MCU & Sim** and
-fill in the **Secrets** tool tab (Wi-Fi and the agent address). Flash once over USB; after that the
-board needs only power. Its serial console is 921600 baud, which carries the robot but not
-comfortably a 10 Hz scan beside odometry and the IMU.
+**Over Wi-Fi:** the design sets `transport: udp4` and `lidar.comm_mode: udp`. Fill in the
+**Secrets** tool tab (Wi-Fi, and the agent address: the computer running the cockpit) and flash
+once over USB; after that the board needs only power. micro-ROS goes to the agent over UDP, and the
+board sends the LiDAR's bytes to UDP port 8889 on the same computer, where the LiDAR driver reads
+them. Wi-Fi syslog and OTA are on. The serial console (921600 baud) carries the robot but not
+comfortably a 10 Hz scan beside odometry and the IMU, which is why the design does not use it.
 
 ---
 

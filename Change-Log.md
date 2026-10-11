@@ -49,8 +49,16 @@ this page is the only one that records how it got there. Newest first.
 - **A real LiDAR on an ESP32 as `/raw_scan`**, for a LiDAR wired to the board on a fast cable.
 - **LiDAR Link** on the Hardware tab: serial, topic or udp, offering only what the robot's link can
   carry. `topic` over Wi-Fi is refused.
+- **The simulated depth camera takes the configured camera's optics.** A robot with an Astra Pro
+  is simulated with its 58.4° view and 0.6 m near limit; it was a D435 whatever the config named.
+- **`/imu/data` must reach 20 Hz** in the topic check before SLAM and Nav2 (it was 7 Hz).
 
 **Fixes**
+- **The UNO Q boots its firmware after a power cycle.** With `arduino-router` off, the STM32's
+  BOOT0 line floated and it started its ROM bootloader. The 1-Click sets the boot lines before
+  every flash, and `lino-stm32-boot.service` sets them at boot.
+- **The Yahboom YB-EET01 runs without a robot computer:** micro-ROS over Wi-Fi, and its LiDAR
+  forwarded over UDP from the board's LiDAR header.
 - **The Astra Pro streams.** Orbbec's driver crashed inside the image's OpenNI2 when the camera
   opened, so it never gave depth. The installer now also keeps the OpenNI2 library from Orbbec's
   SDK, and the camera runs on it; the depth topics are `depth_raw/image` and

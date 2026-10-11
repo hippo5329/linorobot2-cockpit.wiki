@@ -128,8 +128,23 @@ run (read back and compared), and resets the MCU into it. Then bringup, SLAM and
    "connected" with no IPv4 address: set it to retry forever and add the watchdog, as in
    [[Keep the robot computer on the network|Installation-and-Docker#keep-the-robot-computer-on-the-network]].
    Do it over `adb shell` (USB), so restarting the Wi-Fi does not cut your own session.
-2. **Free the link.** Arduino's `arduino-router` owns `/dev/ttyHS1`:
-   `sudo systemctl disable --now arduino-router`.
+2. **Free the link, and keep the MCU booting its firmware.** Arduino's `arduino-router` owns
+   `/dev/ttyHS1`, and `arduino-router-serial` starts it again at boot if only the router is
+   disabled, so disable both:
+   `sudo systemctl disable --now arduino-router arduino-router-serial`.
+   The router also drove the STM32's BOOT0 line low (gpiochip1 line 37) and its reset line high
+   (line 70). Without it those lines float after a power cycle and the STM32 starts its ROM
+   bootloader instead of the firmware: the agent waits on `/dev/ttyHS1` and nothing answers. The
+   cockpit ships a one-shot service that sets them at every boot; install it from the cockpit
+   checkout:
+
+   ```bash
+   sudo cp docker/unoq/lino-stm32-boot.service /etc/systemd/system/
+   sudo systemctl enable --now lino-stm32-boot
+   ```
+
+   The 1-Click sets the same two lines before every SWD flash
+   (`python3 scripts/unoq_swd.py boot-lines` does it by hand).
 3. **Back up the MCU flash** if you want Arduino's own firmware back later:
 
    ```bash
