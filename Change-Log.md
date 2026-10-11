@@ -55,6 +55,9 @@ this page is the only one that records how it got there. Newest first.
   opened, so it never gave depth. The installer now also keeps the OpenNI2 library from Orbbec's
   SDK, and the camera runs on it; the depth topics are `depth_raw/image` and
   `depth_raw/camera_info`. Run `install_orbbec_openni2.py` again: the old install is not used.
+- **Lyrical: no more stall at the goal on 2wd and skid steer.** Nav2's rotation shim fought the
+  final turn to the goal's heading, so a goal sometimes took 20-25 s more or aborted with the
+  robot turned. The shim now makes that turn itself (`rotate_to_goal_heading`), as on Jazzy.
 - **A Nav2 run comes home facing the way it started.** The leg home is judged on heading as well
   as position, and waits for Nav2 to finish its last turn.
 - **A topics-only check moves nothing.** `--topics-only --no-drive-test` still sent a "mapping
