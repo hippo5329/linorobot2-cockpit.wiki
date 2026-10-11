@@ -73,7 +73,9 @@ own pins and kinematics. A `bare_<board>` config is regenerated from its rule on
    to its start. With `--no-explore` or `--require-goal` it instead drives
    `--goal-round-trips` (default 4) round trips to a goal at x = 3.0, behind the obstacle wall
    at x = 2.0, and back home. Every leg must plan around the wall and arrive, with 180 s per
-   leg.
+   leg. The leg home must also end facing the start heading within `--home-yaw-tolerance`, and
+   it waits for Nav2 to report the goal done (or for the robot to hold inside both bounds for
+   15 s).
 
    **With `--test-acc`** the drivetrain is measured between the initial map and the goals. Nav2
    first runs on **half** the config's speed and acceleration limits while the map is built
@@ -91,8 +93,8 @@ own pins and kinematics. A `bare_<board>` config is regenerated from its rule on
    same drivetrain model is stepped on the robot computer instead and nothing moves.
 
 Then **`[6.5/6] [DRIVE]`** runs the [drive suite](#proving-the-base-actually-moves) (it runs
-here, after Nav2, because running it before SLAM left a residual in the pose that SLAM
-anchored its map to; `--no-drive-test` skips it). Last, **`[MAP]`** saves the map under
+here, after Nav2: run before SLAM, it would leave a residual in the pose that SLAM anchors its
+map to; `--no-drive-test` skips it). Last, **`[MAP]`** saves the map under
 `maps/` (`maps/one_click_map.yaml` / `.pgm` by default). A `--map` run has no new map to save,
 and a `--topics-only` run stops after the drive suite.
 
@@ -109,7 +111,7 @@ Useful flags:
 
 | Flag | Effect |
 |---|---|
-| `--robot NAME` | use `<config>/NAME_config.yaml` (default `pico2_mecanum`) |
+| `--robot NAME` | use `<config>/NAME_config.yaml` (default `bare_sim`, the Sim MCU robot) |
 | `--controller ENV` | override the base controller / `pio_env` (`pico2`, `esp32`, `gendrv`, …); default: the robot config's own. Without `--robot` it also selects the config (`<ENV>_config.yaml`, or the one whose `base_controller.name` matches) |
 | `--controller sim` | the **Sim MCU**: the firmware runs on the robot computer, nothing is built or flashed (see [[Simulation Mode|Simulation-Mode-and-the-Bare-Module#the-whole-stack-with-no-board-at-all-the-sim-mcu]]) |
 | `--mode {sim,auto,real}` | `sim` (default) forces every simulated-sensor flag on, `real` forces them off, `auto` lets the config decide |
@@ -122,9 +124,11 @@ Useful flags:
 | `--require-board` | fail when no board is on the bus, instead of falling back to the Sim MCU |
 | `--no-explore` | drive the fixed goal round trips instead of frontier exploration |
 | `--require-goal` | the goal must actually be reached (judged by distance from the goal pose); also selects the fixed goal instead of exploration |
+| `--goal-tolerance M` | metres from the goal pose that count as reached (default: the robot's Nav2 `xy_goal_tolerance` + 0.05) |
+| `--home-yaw-tolerance R` | radians: the leg home must also end facing the start heading within this (default: the robot's Nav2 `yaw_goal_tolerance` + 0.05) |
 | `--explore-timeout S` | seconds exploration may take (default 900) |
 | `--goal-round-trips N` | round trips to the goal and back (default 4; `0` = one goal) |
-| `--goal-timeout S` | seconds per goal leg (default 180 when the goal must be reached, else 25) |
+| `--goal-timeout S` | seconds per goal leg (default 180 when the goal must be reached or round trips are on, which is the default; 25 for a single goal that need not be reached) |
 | `--no-nav2` | SLAM only, no Nav2 |
 | `--map FILE.yaml` | navigate on a saved map: `map_server` + AMCL instead of SLAM, starting at the map's origin (see [[Sensors and Maps|Sensors-and-Maps#navigating-on-a-saved-map]]) |
 | `--world {wall,rooms,map}` | the simulated world: one room with the obstacle wall (default), four rooms joined by doors (for exploration), or a saved map |
@@ -146,8 +150,7 @@ lists the rest (timeouts, goal position, map output path).
 
 Each run writes into its own directory, `logs/<stamp>/` (for example `logs/20261003-141500/`),
 so a second run cannot erase the first one's evidence. `logs/latest` points at the newest run,
-and each file also has a top-level symlink (`logs/nav2.log` and so on), so the old paths still
-work.
+and each file also has a top-level symlink (`logs/nav2.log` and so on).
 
 | Log | Written by |
 |---|---|
@@ -159,7 +162,7 @@ work.
 | `slam.log`, `slam2.log` | SLAM Toolbox, and its one restart |
 | `nav2.log`, `nav2_retry.log` | Nav2, and its one restart |
 | `explore_lite.log` | frontier exploration (the default Nav2 stage) |
-| `drive.log` | the mapping spin that runs when the drive suite is skipped or has failed |
+| `drive.log` | the mapping spin that runs when Nav2 is skipped, or after a failed drive suite |
 
 ## After it finishes
 

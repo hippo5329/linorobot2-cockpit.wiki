@@ -110,7 +110,7 @@ The order is [[Building a Real Robot|Building-a-Real-Robot]]'s; this page fills 
    **🚀 Start 1-Click** to flash the release image and run the whole robot in
    [[simulation mode|Simulation-Mode-and-the-Bare-Module]]. The run should end with a saved map.
 3. **Name your robot and apply the design.** Type a name for your robot in the header's
-   [[Robot field|Web-UI-Layout#1-application-header]] and press Enter, then pick *Pico 2 4WD mecanum* under
+   [[Robot field|Web-UI-Layout#1-application-header]] and press Enter, then pick *Raspberry Pi Pico 2 mecanum (4WD, real hardware)* under
    **Reference Designs** on **MCU & Sim** (tab 1). The board's controller side becomes your
    robot's (MCU, pins, motor driver, sensors, link); a chassis you already set keeps its wheels,
    motors and Nav2 tuning. Your robot is real from then on: no simulated devices, and every change
@@ -132,8 +132,8 @@ The order is [[Building a Real Robot|Building-a-Real-Robot]]'s; this page fills 
     (tab 8) and drive with **Teleop** (tab 9). On a mecanum base the stick's sideways axis strafes:
     the robot must slide left without turning. If it turns or drives diagonally, a wheel's invert or
     its position in the wheel order is wrong.
-11. **SLAM and Nav2:** on **Operations** (tab 11) set the mode to **Real** and press
-    **▶ Start 1-Click Pipeline**.
+11. **SLAM and Nav2:** on **Operations** (tab 11) press **▶ Start 1-Click Pipeline**
+    (the robot runs real).
 
 ---
 

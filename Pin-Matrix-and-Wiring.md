@@ -23,7 +23,7 @@ such as the ICM-20948: [[Supported sensors|Sensors-and-Maps#supported-sensors]];
 ## Per-MCU validation
 
 Every pin you assign is checked against a per-MCU catalogue (`scripts/pin_catalog.py`) that
-knows, for RP2040, RP2350, ESP32 and ESP32-S3:
+knows, for RP2040, RP2350, RP2350B (the SparkFun XRP Controller), ESP32 and ESP32-S3:
 
 - which pins are **input-only** (an output assigned there is an error),
 - which are **strapping** pins (a driver holding one at boot can change the boot mode — a
@@ -32,8 +32,8 @@ knows, for RP2040, RP2350, ESP32 and ESP32-S3:
 - which pairs a hardware **I2C** block accepts.
 
 Findings appear right under the matrix, so an impossible pinout says so before you wire it —
-`GPIO 23/24 don't exist on a Pico 2`, `GPIO 2 is a strapping pin`, `not an ADC input on this
-MCU`.
+`GPIO 23 does not exist on the RP2350 (Pico 2)`, `GPIO 2 is a strapping pin`, `GPIO 5 is not an
+ADC input on the ESP32 (WROOM)`.
 
 ## The wiring chart
 
@@ -103,7 +103,7 @@ re-wire — not a rebuild.
 
 Motors number 1 = front-left, 2 = front-right, 3 = rear-left, 4 = rear-right; a 2WD base uses 1 and 2.
 A positive command means **forward on every wheel**, and the firmware inverts nothing by itself: a motor
-spins the other way only when its own `invert` flag says so (every reference config ships them `false`).
+spins the other way only when its own `invert` flag says so (most reference configs ship them `false`; a few, such as the XRP's, set one where the board needs it).
 Right-side motors are mounted mirrored, so they often need `invert: true` or swapped leads; check every
 wheel with `test_motors`, as in [[Building a Real Robot|Building-a-Real-Robot]]. The wiring chart and the
 config comments carry the numbering so you don't have to remember it.

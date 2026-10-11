@@ -5,8 +5,8 @@ said the body rotated. Velocities integrate, and integration drifts. Nothing in 
 knows which way is north, so the heading error only ever grows — unless one measurement
 anchors it.
 
-That anchor is the magnetometer, and getting it to the filter takes four settings in four
-different files. Miss any one and **nothing looks broken**: the robot drives, the map
+That anchor is the magnetometer, and getting it to the filter takes four links, two of them
+settings in your robot config. Miss any one and **nothing looks broken**: the robot drives, the map
 builds, the pipeline passes green. The error goes into `map -> odom`, a transform nothing
 prints.
 
@@ -71,7 +71,7 @@ Which IMUs carry a magnetometer, and which one to pick, is in
 ```
 
 Index 5 is absolute yaw. Index 11 is *rate* of yaw — fusing only that is the drifting
-configuration described at the top. Every shipped config now fuses `yaw, vyaw, ax, ay`
+configuration described at the top. Every shipped config fuses `yaw, vyaw, ax, ay`
 from the IMU and `vx, vy, vyaw` from the wheels, matching what the
 [linorobot2_hardware wiki](https://github.com/hippo5329/linorobot2_hardware/wiki)
 specifies.
@@ -106,7 +106,8 @@ from the motors, battery and the steel around it. That offset is *hard iron*, it
 in the body frame, and it does not average out — it rotates with the robot, so it becomes
 a heading error that changes with heading. A few µT of it is worth several degrees.
 
-The cockpit does not ship its own routine; use the standard one:
+The cockpit does not ship its own routine; use the standard one. The robot image does not
+include it: install the `robot_calibration` package first.
 
 ```bash
 ros2 run robot_calibration magnetometer_calibration
@@ -213,7 +214,7 @@ Heading error has two sources and the magnetometer only fixes one of them.
 hardware — the LSM6DSOX does, with a 25 µs tick — the firmware drains that FIFO and pairs
 each reading with the time the *chip* took it. Measured on a bench Pico 2: stamp age median
 5.65 ms, spread 9.25 ms, which is one sample period at 104 Hz, and zero negative ages in
-1246 samples. `[imu] sample age ... (chip timestamp)` in the boot log says it is live.
+1246 samples. `[imu] sample age from chip timestamp: …` in the boot log says it is live.
 
 **Recommended: the magnetometer for the shift, a timestamped FIFO for the jitter** — and on
 a chip without one, the age is simply reported as unknown rather than guessed at.

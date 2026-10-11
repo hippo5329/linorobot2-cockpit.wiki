@@ -15,7 +15,7 @@ page. The photo there is Yahboom's; this wiki does not copy it.
 | Firmware image | `esp32s3-jazzy` / `esp32s3-lyrical` plus the design's env block |
 | micro-ROS link | USB serial through the on-board CP2102 (`console: uart0`, 921600 baud), or Wi-Fi (`udp4`) |
 | LiDAR | The bundled Oradar MS200, or an LD19, on the board's LiDAR header (UART1) |
-| Status | ✅ bench board: serial and Wi-Fi, both distros, in simulation mode |
+| Status | ✅ bench board: Nav2 over Wi-Fi, both distros, in simulation mode |
 
 ---
 
@@ -117,8 +117,8 @@ The order is [[Building a Real Robot|Building-a-Real-Robot]]'s; this page fills 
    **LiDAR / Scan** (tab 7).
 9. **First drive:** (the design made the robot real: the header's badge reads **🔧 Real**) flash `base` from Hardware Tests, start **Bringup**
    (tab 8) and drive gently with **Teleop** (tab 9).
-10. **SLAM and Nav2:** on **Operations** (tab 11) set the mode to **Real** and press
-    **▶ Start 1-Click Pipeline**.
+10. **SLAM and Nav2:** on **Operations** (tab 11) press **▶ Start 1-Click Pipeline**
+    (the robot runs real).
 
 **Over Wi-Fi:** this is the board's tested Nav2 transport. Set `transport: udp4` on **MCU & Sim** and
 fill in the **Secrets** tool tab (Wi-Fi and the agent address). Flash once over USB; after that the

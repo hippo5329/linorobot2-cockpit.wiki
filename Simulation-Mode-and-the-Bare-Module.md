@@ -109,8 +109,9 @@ case on all three.
 | supply voltage | `motor_v` / `power_v` | scales no-load speed: a motor rated at 12 V on a 2S pack never reaches its rated RPM |
 | mass | `robot_mass` | a 12 kg robot does not accelerate like a 3.5 kg one |
 
-All of them live under `base_controller.simulation` and are therefore env keys: sweeping one
-costs a 4 KB write, not a firmware build. The generated configs write the block out in full at
+All of them but the supply voltage live under `base_controller.simulation`; `motor_v` and
+`power_v` come from `kinematics.motor_operating_voltage` and `kinematics.motor_power_max_voltage`.
+Every one is an env key: sweeping one costs a 4 KB write, not a firmware build. The generated configs write the block out in full at
 the firmware's own defaults, so a config you read describes the whole simulated robot rather
 than only what somebody overrode. The equations are in
 [[Technical Details|Technical-Details]].
@@ -134,9 +135,8 @@ are available from the config alone. On a simulated-wheel board `test_acc` itsel
 from.
 
 Nav2's velocity limits and `max_rpm_ratio` are **derived** from this on save; set
-`kinematics.auto_nav2_limits: false` to tune by hand. A 2.5% rise in one yaw ceiling once took
-a drivetrain from ten green legs to seven, twice — the shipped tuning had no margin, and now
-the margin is measured rather than assumed.
+`kinematics.auto_nav2_limits: false` to tune by hand. The margin is measured rather than assumed:
+a 2.5% rise in one yaw ceiling can take a drivetrain from ten green legs to seven.
 
 ## The whole stack, with no board at all: the Sim MCU
 
@@ -286,7 +286,7 @@ build-up happens with the hardware test tools, not with the robot firmware. Each
 board by itself and tests one subsystem, so it works on a half-built robot: `test_sensors` for the
 IMU, magnetometer and battery, `test_motors` and `test_acc` for the motors and encoders,
 `adc_calibrate` for an ESP32's battery sense, and `i2c_detect` for the bus. Bringup, SLAM and
-Nav2 run once everything is wired and tested, with the bringup mode set to **Real**. The steps
+Nav2 run once everything is wired and tested, and the robot runs real. The steps
 are in [[Building a Real Robot|Building-a-Real-Robot]].
 
 Each tool is refused (`[TOOL REFUSED]`) while the config simulates the subsystem it tests: a

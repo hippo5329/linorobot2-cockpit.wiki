@@ -19,7 +19,7 @@ Photo: Waveshare, [General Driver for Robots](https://www.waveshare.com/wiki/Gen
 | Firmware image | `esp32-jazzy` / `esp32-lyrical` (the plain ESP32 release) plus the design's env block |
 | micro-ROS link | USB serial through the on-board CP2102N at **1.5 Mbaud**, or Wi-Fi (`udp4`) |
 | LiDAR | LD19 on the board's LiDAR connector; the robot computer reads it through the board's own LiDAR USB-C port, and a jumper from **LIDAR** to **IO4** gives the ESP32 the same line |
-| Status | ✅ bench board: serial and Wi-Fi, both distros, in simulation mode |
+| Status | ✅ bench board: serial and Wi-Fi, both distros, in simulation mode; a real LD19 on a real robot has also run |
 
 ---
 
@@ -101,11 +101,11 @@ The order is [[Building a Real Robot|Building-a-Real-Robot]]'s; this page fills 
 
 1. **Install the cockpit** on the robot computer: [[Installation & Docker|Installation-and-Docker]].
 2. **Prove the bare board first.** Plug in the board alone (no motors, no LiDAR). The header names the
-   silicon (`ESP32`) and picks `bare_esp32`. Press **🚀 Start 1-Click**: it flashes the release
+   silicon (`ESP32`) and picks `lino_esp32`, a bare module of it. Press **🚀 Start 1-Click**: it flashes the release
    image, writes the env and runs the whole robot in [[simulation mode|Simulation-Mode-and-the-Bare-Module]].
    The run should end with a saved map. With nothing wired, nothing can be damaged.
 3. **Name your robot and apply the design.** Type a name for your robot in the header's
-   [[Robot field|Web-UI-Layout#1-application-header]] and press Enter, then pick *Waveshare General Driver* under
+   [[Robot field|Web-UI-Layout#1-application-header]] and press Enter, then pick *Linorobot2 Differential Drive Autonomy Platform* (the General Driver design) under
    **Reference Designs** on **MCU & Sim** (tab 1). The board's controller side becomes your
    robot's (MCU, pins, motor driver, sensors, link); a chassis you already set keeps its wheels,
    motors and Nav2 tuning. Your robot is real from then on: no simulated devices, and every change
@@ -128,12 +128,12 @@ The order is [[Building a Real Robot|Building-a-Real-Robot]]'s; this page fills 
 10. **First drive:** (the design made the robot real: the header's badge reads **🔧 Real**) flash `base` from Hardware Tests, start **Bringup**
     (tab 8) and drive gently with **Teleop** (tab 9). `/odom/unfiltered` and `/imu/data` should run
     near 50 Hz and `/scan` near 10 Hz.
-11. **SLAM and Nav2:** on **Operations** (tab 11) set the mode to **Real** and press
-    **▶ Start 1-Click Pipeline**, in a small room, next to the robot.
+11. **SLAM and Nav2:** on **Operations** (tab 11) press **▶ Start 1-Click Pipeline** (the robot
+    runs real), in a small room, next to the robot.
 
 **Over Wi-Fi instead:** set `transport: udp4` on **MCU & Sim**, fill in the **Secrets** tool tab
 (Wi-Fi and the agent address), and flash once over USB. After that the board needs only power.
-`wifi.enabled: true` disables `use_dual_core`, and the board says so at boot: the control loop's
+The Wi-Fi transport (`udp4`) turns `use_dual_core` off, and the board says so at boot: the control loop's
 critical section would block the core that runs the Wi-Fi stack.
 
 ---
@@ -172,10 +172,10 @@ and Nav2 still reached every goal. See
 
 ## Status
 
-Gated on every release: the bench board runs the full Nav2 test (goals behind a wall, eight drive
-manoeuvres) over serial and over Wi-Fi, on jazzy and lyrical, in all three drivetrains, plus a
-real-sensor run (QMI8658, AK09918, INA219 and BMP280 read for real). Motors and a real LD19 on a
-built chassis have not run yet.
+Gated on every release, in simulation mode: the bench board runs the full Nav2 test (goals behind
+a wall, eight drive manoeuvres) over serial and over Wi-Fi, on jazzy and lyrical, in all three
+drivetrains, plus a real-sensor run (QMI8658, AK09918, INA219 and BMP280 read for real). A real
+LD19 on a real robot built on this board has also run (the measurements above).
 
 ---
 

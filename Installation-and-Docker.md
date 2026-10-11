@@ -187,8 +187,9 @@ python3 web/backend/main.py             # supervisor on :8000
 ```
 
 You must also have ROS 2 (Jazzy or Lyrical), `micro_ros_agent`, `slam_toolbox`,
-`nav2_bringup`, `robot_localization`, `imu_tools`, `rosbridge_server`,
-`robot_state_publisher`, `joint_state_publisher` and `ldlidar_stl_ros2` installed and
+`nav2_bringup`, `robot_localization`, `imu_tools`, `rosbridge_server`, `rosapi`,
+`robot_state_publisher`, `joint_state_publisher`, `laser_filters`, `explore_lite` and
+`ldlidar_stl_ros2` installed and
 sourced, plus `esptool` and `picotool` to flash. The Docker image carries all of it, which is
 why Docker is the recommended path.
 

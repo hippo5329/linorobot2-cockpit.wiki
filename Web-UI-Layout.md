@@ -56,7 +56,7 @@ The header is fixed above all tabs and holds the global status and controls.
 
 ```text
 +---------------------------------------------------------------------------------------------------------------------------------------+
-| [LOGO] Linorobot2 Cockpit [v2026.09] [Commit] [About] |  Robot: [linorobot2  v]  Branch: [main] [= name] [Start 1-Click]               |
+| [LOGO] Linorobot2 Cockpit [v<ver>  ] [Commit] [About] |  Robot: [linorobot2  v]  Branch: [main] [= name] [Start 1-Click]               |
 |                                                      |  MCU: [RP2350]  Agent: [running]  Bringup: [down]  WS: [ready]  [Settings v]   |
 +---------------------------------------------------------------------------------------------------------------------------------------+
 ```
@@ -65,12 +65,12 @@ The header is fixed above all tabs and holds the global status and controls.
 <img src="images/cockpit_logo.png" width="48" align="right" alt="Cockpit Logo" />
 
 * **Logo & title**: the Cockpit insignia (telemetry reticle, LiDAR sweeps, attitude horizon, heading vector).
-* **Build version badge** (`#header-build-version`): the release or development build, e.g. `v2026.09 (rc-20260927.3)`.
+* **Build version badge** (`#header-build-version`): `v` and the build's `VERSION`, or `v` and the commit when there is no `VERSION`.
 * **Git version badge** (`#git-version-badge`): the short commit hash and dirty state. Click it for a popover with the branch, remotes and recent commits.
 * **About** (`#btn-about-cockpit`): version, supported MCUs and ROS 2 distros, licence and links.
 
 ### Robot Configuration & Bringup Controls
-* **🤖 Robot** (`#hdr-robot-name`): **your robot**, one `<name>_config.yaml` in the config directory (`~/linorobot2-config/` by default). Type a new name and press Enter to create it from what is on screen; from then on every selection and every action saves to it. There is no Save button: the indicator beside the name says where it stands, *✓ Saved*, *… saving*, *⚠ Not saved* (click to retry, for example after the pin check refused a pin), or *✎ Name your robot*. Beside it, a badge says what the robot is: **🧪 Simulation** for a bare module (no pin assigned but the LED: every device simulated), **🔧 Real** for a robot built from a design or with any pin assigned. It is not a switch: 1-Click and Bringup run the robot in the mode it implies, and a design or a pin is how it becomes real. The caret (`#btn-robot-menu`) lists your robots and the Sim MCU robot (`bare_sim`). Reference designs are not in this list: they are applied to your robot from **MCU & Sim** (tab 1). When a board is detected and you have not named a robot, the cockpit creates one for it, **`lino_<mcu>`** (`lino_esp32`, `lino_unoq`): a bare module of that board, every device simulated, yours to rename. With no board, it runs the Sim MCU robot (`bare_sim`).
+* **🤖 Robot** (`#hdr-robot-name`): **your robot**, one `<name>_config.yaml` in the config directory (`~/linorobot2-config/` by default). Type a new name and press Enter to create it from what is on screen; from then on every selection and every action saves to it. There is no Save button: the indicator beside the name says where it stands, *✓ Saved*, *… saving*, *⚠ Not saved* (click to retry, for example after the pin check refused a pin), or *✎ Name your robot*. Beside it, a badge says what the robot is: **🧪 Simulation** for a bare module (no pin assigned but the LED: every device simulated), **🔧 Real** for a robot built from a design or with any pin assigned. It is not a switch: 1-Click and Bringup run the robot in the mode it implies, and a design or a pin is how it becomes real. The caret (`#btn-robot-menu`) lists your robots and the Sim MCU robot (`bare_sim`). Reference designs are not in this list: they are applied to your robot from **MCU & Sim** (tab 1). When a board is detected and you have not named a robot, the cockpit creates one for it, **`lino_<mcu>`** (`lino_esp32`, `lino_unoq`): a bare module of that board, every device simulated, yours to rename. With no board and no robot of yours selected, it runs the Sim MCU robot (`bare_sim`); a robot of yours, real or a bare module, stays selected.
 * **⎇ Branch** (`#hdr-git-branch`): the git branch of the config directory, which is its own git repository. Enter switches branch; the caret (`#btn-branch-menu`) lists local branches.
 * **`= name`** (`#btn-branch-to-name`): sets the branch to the robot name and checks it out.
 * **🚀 Start 1-Click** (`#btn-header-start-pipeline`): runs the [[One-Click Pipeline|The-One-Click-Pipeline]] from any tab.
@@ -95,7 +95,7 @@ The header is fixed above all tabs and holds the global status and controls.
 Full-width, directly under the header:
 
 * **Board mismatch** (`#hdr-mcu-mismatch`, red): the robot's config builds for different silicon than the board on the bus (e.g. the config is a `pico2` and the bus has an `esp32`). Flashing, the 1-Click run and app switches are refused with a warning and nothing is sent; `flash_mcu.py` refuses on its own as well.
-* **No board** (`#hdr-no-board`, amber): no microcontroller is on the bus. Unless you picked a controller yourself, the cockpit switches to the `bare_sim` robot (the Sim MCU). When a board is plugged in it switches back to the previous robot if that is the same silicon, otherwise to the plugged board's `bare_<board>` robot.
+* **No board** (`#hdr-no-board`, amber): no microcontroller is on the bus. Unless you picked a controller yourself, a generated `bare_<board>` robot gives way to the `bare_sim` robot (the Sim MCU); a robot of yours, real or a bare module, stays selected. When a board is plugged in the cockpit switches back to the previous robot if that is the same silicon, otherwise to the plugged board's `lino_<mcu>` robot.
 
 ---
 
@@ -160,9 +160,14 @@ The numbered tabs follow the order you build a robot in. The four tool tabs on t
   | Option | Pins per motor | Notes |
   |---|---|---|
   | `AT8236` | 2 (dual PWM, IN_A + IN_B) | Default; recommended |
-  | `BTS7960` | 2 (dual PWM, RPWM + LPWM) | Also DRV8833 |
+  | `BTS7960` | 2 (dual PWM, RPWM + LPWM) | BTS7960 modules; a DRV8833 has its own option below |
   | `DRV8411A` | 2 (dual PWM) | SparkFun XRP |
   | `BDC30P` | 2 (dual PWM, IN1 + IN2) | Maker's Pet BDC-30P |
+  | `TB67H450` | 2 (dual PWM, IN1 + IN2) | NULLLAB Maker-ESP32 |
+  | `RZ7889` | 2 (dual PWM, BI + FI) | NULLLAB Maker-ESP32 PRO |
+  | `AT8833` | 2 (dual PWM, IN1 + IN2) | NULLLAB ESP32-UNO |
+  | `DRV8833` | 2 (dual PWM, IN1 + IN2) | Pimoroni Motor 2040 |
+  | `MX1508` | 2 (dual PWM, IN1 + IN2) | Cytron Maker Pi RP2040 |
   | `GENERIC_2_IN` | 3 (PWM enable + IN_A + IN_B) | L298N, TB6612FNG with STBY, VNH5019 |
   | `GENERIC_1_IN` | 2 (PWM + one direction pin) | Cytron MD10C / MD30C |
   | `ESC` | 1 (RC servo pulse) | |
@@ -269,7 +274,7 @@ Frontier exploration is not started here; it is a checkbox on the Operations tab
 
 ### Tab 11: Operations (`#tab-cockpit`) — 1-Click Autonomous Pipeline
 
-* **Pipeline settings**: base controller, bringup mode (Sim / Real / Auto), explore duration, simulated world (From Config, Rooms, Wall, Saved Map, plus the map path), **Autonomous Frontier Exploration** (on by default; unticked passes `--no-explore`, which drives round trips to a fixed Nav2 goal instead), **Skip Nav2** (`--no-nav2`), **Auto-update firmware when stale** (on by default) and **Force firmware update**.
+* **Pipeline settings**: base controller, explore duration, simulated world (From Config, Rooms, Wall, Saved Map, plus the map path), **Autonomous Frontier Exploration** (on by default; unticked passes `--no-explore`, which drives round trips to a fixed Nav2 goal instead), **Skip Nav2** (`--no-nav2`), **Auto-update firmware when stale** (on by default) and **Force firmware update**. There is no mode to pick: the robot's config decides it (a bare module runs simulated; a design or any assigned pin runs real), and the header badge shows it.
 * **▶ Start 1-Click Pipeline** and **⏹ Abort**. What each stage does, in order: [[The six stages|The-One-Click-Pipeline#the-six-stages]].
 * **ROS 2 Topic Echo & Rate Gate**: audits `/odom` (min 10 Hz), `/imu/data` (min 10 Hz) and `/scan` (min 5 Hz) and their frame IDs, as `scripts/verify_topics.py` does before SLAM and Nav2.
 * **📡 UDP Syslog Server**: collects logs over UDP from Wi-Fi boards (port 5140 by default, `telemetry.syslog_port` in `secrets.yaml`).

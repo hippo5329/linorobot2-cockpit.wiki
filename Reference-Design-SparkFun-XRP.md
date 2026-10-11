@@ -126,7 +126,7 @@ B = A + 1, which the RP2350's PIO quadrature reader needs. Set the rear motors' 
 2. **Plug in the XRP Controller by USB-C**, battery off. Out of the box it runs SparkFun's MicroPython
    firmware (`1b4f:0046`); the cockpit still recognises the RP2350.
 3. **Name your robot and apply the kit.** Type a name for your robot in the header's
-   [[Robot field|Web-UI-Layout#1-application-header]] and press Enter, then pick *SparkFun XRP Kit* under
+   [[Robot field|Web-UI-Layout#1-application-header]] and press Enter, then pick *SparkFun XRP Kit -- XRP Controller (RP2350B + RM2), 2WD, LSM6DSOX* under
    **Reference Designs** on **MCU & Sim** (tab 1). A kit brings its own motors, wheels and chassis
    with the board; if yours differ, change them on **Base** (tab 2) and **Drive & Motors** (tab 3).
    Your robot is real from then on: no simulated devices, and every change you make is saved to it
@@ -142,8 +142,8 @@ B = A + 1, which the RP2350's PIO quadrature reader needs. Set the rear motors' 
    **Base** (tab 2), and check it on **LiDAR / Scan** (tab 7).
 8. **First drive:** (the design made the robot real: the header's badge reads **🔧 Real**) flash `base`, start **Bringup** (tab 8) and drive
    gently with **Teleop** (tab 9). The kit is slow by design: 0.19 m/s at most.
-9. **SLAM and Nav2:** on **Operations** (tab 11) set the mode to **Real** and press
-   **▶ Start 1-Click Pipeline**.
+9. **SLAM and Nav2:** on **Operations** (tab 11) press **▶ Start 1-Click Pipeline**
+   (the robot runs real).
 
 ---
 

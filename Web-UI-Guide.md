@@ -28,7 +28,7 @@ Open `http://<robot-computer>:8000` with the access token once; see [[The access
 > [!TIP]
 > **🚀 First thing to do: Click "Start 1-Click", switch to [Map Viewer (Step 11)](#step-11), and press "Connect"!**
 > You do not need to configure pins, tune PID gains, or solder any wires before testing:
-> 1. Click **🚀 Start 1-Click** in the header. With a board plugged in (RP2350, RP2040, ESP32, ESP32-S3) or none at all (the **Sim MCU**), the run identifies the board, writes its configuration, starts the agent and bringup, checks the topic rates, then runs SLAM and Nav2: by default the robot maps by frontier exploration and returns to its start. The eight-manoeuvre drive suite runs at the end. Details: [[The One-Click Pipeline|The-One-Click-Pipeline#the-six-stages]].
+> 1. Click **🚀 Start 1-Click** in the header. With a board plugged in (RP2350, RP2040, ESP32, ESP32-S3, the UNO Q's STM32U585) or none at all (the **Sim MCU**), the run identifies the board, writes its configuration, starts the agent and bringup, checks the topic rates, then runs SLAM and Nav2: by default the robot maps by frontier exploration and returns to its start. The eight-manoeuvre drive suite runs at the end. Details: [[The One-Click Pipeline|The-One-Click-Pipeline#the-six-stages]].
 > 2. Switch to the **Map Viewer** tool tab (top right), [**Step 11**](#step-11), and click **Connect**.
 > 3. **Watch the robot move on the canvas**: its footprint drives, the laser scan hits the walls, and the occupancy grid fills in.
 >

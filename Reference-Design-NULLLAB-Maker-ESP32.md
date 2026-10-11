@@ -8,7 +8,7 @@
 | Drivetrain | 2WD differential (the one default chassis) |
 | MCU | ESP32-WROOM-32E, CH340G USB serial |
 | Firmware image | `esp32-jazzy` / `esp32-lyrical` plus the design's env block |
-| micro-ROS link | USB serial (CH340G, 1.5 Mbaud; the chip runs to 2 Mbaud); Wi-Fi carries syslog and OTA |
+| micro-ROS link | USB serial (CH340G, 1.5 Mbaud; the chip runs to 2 Mbaud); syslog and OTA run only on the Wi-Fi transport (`udp4`) |
 | LiDAR | LD19 on the robot computer's USB (`/dev/ttyUSB1`, 230400 baud) |
 | Status | ⬜ from the vendor's documentation; not yet run on a board |
 
@@ -66,8 +66,8 @@ motor 2, the vendor's own wiring: confirm the board still boots and flashes with
 3. **Name your robot and select the design.** Type a name in the header's
    [[Robot field|Web-UI-Layout#1-application-header]] and press Enter, then pick *NULLLAB Maker-ESP32* under
    **Reference Designs** on **MCU & Sim** (tab 1). Your robot is real from then on (**🔧 Real**).
-4. **Enter the Wi-Fi keys** in the **Secrets** tool tab if you want syslog and over-the-air updates.
-   micro-ROS stays on USB serial; the radio only carries the logs and OTA.
+4. **Enter the Wi-Fi keys** in the **Secrets** tool tab only if the robot uses the Wi-Fi transport (`udp4`).
+   On USB serial the firmware never starts the radio: no Wi-Fi, no syslog, no OTA.
 5. **Motors:** lift the robot and run **`test_motors`** from **Hardware Tests** (tab 6). Each wheel must go
    forward in `FWD` with a positive RPM; fix them with the invert flags on **Drive & Motors** (tab 3).
 6. **LiDAR:** plug the LD19 into the robot computer and check the scan on **LiDAR / Scan** (tab 7).

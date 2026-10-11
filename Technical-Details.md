@@ -2,7 +2,7 @@
 
 > **Architecture, advanced CLI pipelines, firmware internals, ROS 2 navigation stack, and maintainer reference for Linorobot2 Cockpit.**
 
-This page collects the technical documentation and developer reference previously maintained across the repository `README.md` and design notes (`docs/`). For general end-user guides and web interface documentation, see the [[Wiki Home|Home]].
+This page collects the technical documentation and developer reference for the cockpit. For general end-user guides and web interface documentation, see the [[Wiki Home|Home]].
 
 ---
 
@@ -51,7 +51,7 @@ Linorobot2 Cockpit splits responsibilities strictly between the **Robot Computer
                 │ Native USB / esptool / picotool   │ micro-ROS Wire Protocol
                 ▼                                   ▼ (Serial or UDP)
 ┌────────────────────────────────────────────────────────────────────────┐
-│ BASE CONTROLLER (RP2350, RP2040, ESP32, ESP32-S3, or Host Sim MCU)   │
+│ BASE CONTROLLER (RP2350, RP2040, ESP32, ESP32-S3, STM32U585, Sim MCU)  │
 │                                                                        │
 │ • 4 KB NUL-delimited `env` flash partition (runtime configuration)    │
 │ • 50 Hz closed-loop PID motor control & kinematics (2WD/4WD/Mecanum)   │
@@ -105,7 +105,8 @@ Every robot is defined by a single self-contained YAML file:
 robot:
   name: rover_pico2
 base_controller:
-  name: pico2                    # Silicon profile
+  name: pico2                    # the base controller's name
+  mcu: pico2                     # the silicon the firmware is built for
   transport: serial              # serial | udp4
   serial_port: /dev/ttyACM0
   baudrate: 921600
@@ -145,7 +146,7 @@ geometry:
 
 At every bringup, `scripts/gen_robot_description.py` evaluates the `kinematics:` and `geometry:` blocks and compiles a valid URDF XML file to `generated/<robot>.urdf`.
 - Wheel placements and axes are derived from `kinematics.base_type` and wheel dimensions.
-- Center of mass and inertial tensors (`box_inertia`, `cylinder_inertia`) are computed from geometry masses and dimensions.
+- Center of mass and inertial tensors (`_inertial()`) are computed from geometry masses and dimensions.
 - Sensor joint offsets (`laser`, `imu`, `depth_camera`) produce accurate transforms in the TF tree broadcast by `robot_state_publisher`.
 
 ---
@@ -162,7 +163,7 @@ The supported boards and their release images are listed in [[Home|Home#supporte
 2. **Wi-Fi Is the ESP32's Transport; an RP2's Radio Stays Off**:
    The CYW43439 is attached over a single-bit SPI link, which cannot carry the 50 Hz micro-ROS stream, so every RP2 board runs micro-ROS over USB serial with the radio off. Wi-Fi micro-ROS (`udp4`) is an ESP32 / ESP32-S3 transport, and the radio's other jobs come with it: syslog to the robot computer, the `lino?` ping (UDP 3233), mDNS (`<robot>.local`) and ArduinoOTA (3232), which writes both the application and the env block over the air. A serial robot gets the radio off and no Wi-Fi keys on its flash. See [[A Wi-Fi robot leaves the cable|Building-a-Real-Robot#a-wi-fi-robot-leaves-the-cable]].
 3. **ESP32 UART Bandwidth Bottleneck**:
-   Carrying the scan over micro-ROS (`raw_scan`, the `topic` sink) at 921,600 baud alongside the 50 Hz odometry and IMU drops every topic on an ESP32 to 40–45 Hz (about 33 Hz on a GenDrv that also reads four I2C sensors). An RP2 holds 50 Hz with `/raw_scan` at 85–100 Hz on the same setting. So a bare ESP32's scan defaults to a UART (`serial`: LIDAR_RXD to a USB bridge) or the radio (`udp`), or the LiDAR goes on the robot computer's own USB port, as on the Pico 2 mecanum reference (`gen_bare_config._bare_comm_mode`).
+   Carrying the scan over micro-ROS (`raw_scan`, the `topic` sink) at 921,600 baud alongside the 50 Hz odometry and IMU drops every topic on an ESP32 to 40–45 Hz (about 33 Hz on a GenDrv that also reads four I2C sensors). An RP2 holds 50 Hz with `/raw_scan` at 85–100 Hz on the same setting. So a bare module's scan defaults to `topic` on an RP2 or an ESP32-S3 (native USB), and to `serial` on any other ESP32 (LIDAR_RXD to a USB bridge; `gen_bare_config._bare_comm_mode`). A real ESP32 robot sends it by the radio (`udp`), or the LiDAR goes on the robot computer's own USB port, as on the Pico 2 mecanum reference.
 4. **One RP2350 Image for the A and B Packages**:
    The `pico2w` image also runs an RP2350B board such as the SparkFun XRP; what differs by package is decided at run time. Details: [[Reference Designs|Reference-Design-SparkFun-XRP#firmware-the-pico-2-w-image-with-an-xrp-env-block]].
 5. **Firmware Hazard Safety Stop**:
@@ -176,13 +177,13 @@ The flashing subsystem in `scripts/flash_mcu.py` wraps `picotool` and `esptool.p
 
 ### 1200-Baud BOOTSEL Touch (RP2)
 To reflash an RP2040 or RP2350 without requiring physical access to the BOOTSEL button, `flash_mcu.py` opens the serial port at 1200 baud and asserts DTR=0.
-- The firmware CDC layer detects this condition and invokes `rom_reset_usb_boot()`. On the RP2350 this needs the arduino-pico fork listed in [§11](#11-maintainer-forks--upstream-divergences).
+- The arduino-pico core's CDC layer detects this condition and calls `reset_usb_boot()`. The RP2 boards build on the stock platform (`maxgerhardt/platform-raspberrypi`, the earlephilhower core). The firmware arms the hardware watchdog (`wdt_timeout`, default 8 s), so a BOOTSEL request that does not happen costs a reboot instead of a hung board.
 
 ### Container USB Passthrough & Device Nodes
-Inside Incus/Docker containers:
+Inside containers:
 - `/dev/ttyACM*` and `/dev/ttyUSB*` are bind-mounted character devices.
-- `/sys/class/tty/*` sysfs links point to the host root and can mismatch dynamically assigned device nodes.
-- `flash_mcu.py` inspects `os.stat(port).st_rdev` (major:minor numbers) and queries `/sys/dev/char/<major>:<minor>` to identify the physical USB bus path (`3-2`, `7-1.1`), ensuring flashing commands hit the exact selected board when multiple microcontrollers are attached.
+- `/sys/class/tty/<name>` is the host's node of that name, which can be a different board.
+- `flash_mcu.py` inspects `os.stat(port).st_rdev` (major:minor numbers) and finds the `/sys/class/tty/*/dev` entry with that number to identify the physical USB bus path (`3-2`, `7-1.1`), ensuring flashing commands hit the exact selected board when multiple microcontrollers are attached.
 
 ---
 
@@ -190,7 +191,7 @@ Inside Incus/Docker containers:
 
 ### Composed Nav2 Lifecycle Management
 Linorobot2 Cockpit runs Nav2 in a single composed container to minimize inter-process communication overhead on embedded computers (Raspberry Pi 5):
-- Composed nodes: `controller_server`, `smoother_server`, `planner_server`, `behavior_server`, `bt_navigator`, `waypoint_follower`, `lifecycle_manager_navigation`.
+- Composed nodes: `controller_server`, `smoother_server`, `planner_server`, `behavior_server`, `bt_navigator`, `waypoint_follower`, `velocity_smoother`, `collision_monitor`, `docking_server`, `lifecycle_manager_navigation`.
 - **Bond Heartbeat Timeout & Intra-Process Composition**:
   In a single-threaded composed container (`component_container --isolated --executor-type single-threaded`), all Nav2 servers share a single execution thread. During bursty global costmap inflation or route calculation, the shared thread is occupied, starving periodic bond heartbeat callbacks. In upstream Nav2, this caused `lifecycle_manager_navigation` to falsely assume a server was down (`SERVER velocity_smoother IS DOWN`) and trigger a stack reset—under which `route_server` hit a known upstream cleanup crash (SIGSEGV).
   Because all servers run within the exact same process space, process-level lifecycle bonds across threads are redundant. Linorobot2 Cockpit configures `bond_timeout: 0.0` and `bond_heartbeat_period: 0.0` (in launch actions and parameters), which instructs `nav2_lifecycle_manager` to skip bond timers entirely, ensuring stable long-term continuous navigation.
@@ -250,11 +251,15 @@ The Nav2 velocity and acceleration limits are derived from this model (on by def
 | Topic | Type | Rate | QoS | Source / Conditions |
 |---|---|---|---|---|
 | `odom/unfiltered` | `nav_msgs/msg/Odometry` | 50 Hz | Best-Effort | Always published by firmware control loop |
-| `imu/data` | `sensor_msgs/msg/Imu` | 50 Hz | Best-Effort | Always published (fused orientation + rates) |
-| `imu/mag` | `sensor_msgs/msg/MagneticField` | 10 Hz | Best-Effort | Published when magnetometer is active |
+| `imu/data` | `sensor_msgs/msg/Imu` | 50 Hz | Best-Effort | Published when the robot has an IMU (fused orientation + rates) |
+| `imu/mag` | `sensor_msgs/msg/MagneticField` | 50 Hz | Best-Effort | Published when magnetometer is active, in the same cycle as `imu/data` |
 | `battery` | `sensor_msgs/msg/BatteryState` | 1 Hz | Best-Effort | 10 Hz ADC/INA219 sampling, 1 Hz lowest sag report |
 | `sonar` | `sensor_msgs/msg/Range` | 10 Hz | Best-Effort | HC-SR04 ultrasonic distance |
-| `scan` | `sensor_msgs/msg/LaserScan` | 10 Hz | Best-Effort | Real LiDAR driver, host simulator, or UDP |
+| `safety_stop` | `std_msgs/msg/Bool` | 50 Hz | Best-Effort | When `safety_stop.enabled`: true while the firmware hazard stop holds |
+| `pressure` | `sensor_msgs/msg/FluidPressure` | 1 Hz | Best-Effort | When a barometer is published |
+| `temperature` | `sensor_msgs/msg/Temperature` | 1 Hz | Best-Effort | With `pressure` |
+| `humidity` | `sensor_msgs/msg/RelativeHumidity` | 1 Hz | Best-Effort | With `pressure`, when the sensor measures humidity |
+| `raw_scan` | `std_msgs/msg/UInt8MultiArray` | per LiDAR packet batch | Best-Effort | LiDAR bytes for the robot computer's LD driver (`lidar.comm_mode: topic`); the driver publishes `scan` |
 
 ### Subscribed Topics
 - `cmd_vel`: `geometry_msgs/msg/Twist` on ROS 2 Jazzy; `geometry_msgs/msg/TwistStamped` on ROS 2 Lyrical.
@@ -301,14 +306,11 @@ COCKPIT_URL=http://127.0.0.1:18099 COCKPIT_TOKEN=$(cat /tmp/cockpit-test/.cockpi
 
 ## 11. Maintainer Forks & Upstream Divergences
 
-Linorobot2 Cockpit maintains three downstream forks to address critical bugs in upstream packages:
+Linorobot2 Cockpit maintains two downstream forks to address critical bugs in upstream packages:
 
 1. **[`hippo5329/micro_ros_platformio`](https://github.com/hippo5329/micro_ros_platformio)**:
    - *Problem*: Upstream clones micro-ROS repositories by branch at build time, mapping newer distros to unpinned `rolling` branches. This introduced unbounded memory growth that overflowed ESP32 `dram0_0_seg`.
-   - *Fix*: Strictly pins each micro-ROS dependency to stable distro release tags and applies MTU 1024 optimizations.
+   - *Fix*: Strictly pins each micro-ROS dependency to stable distro release tags. The 1024-byte transport MTU is the cockpit's own setting, in `firmware/atomic.meta`.
 2. **[`hippo5329/ldlidar_stl_ros2`](https://github.com/hippo5329/ldlidar_stl_ros2)**:
    - *Problem*: Upstream LD19 driver only supports serial TTY connections. Networked LiDARs or micro-ROS UDP streams fail with serial initialization errors.
    - *Fix*: Adds `comm_mode: udp_server`, `server_ip`, `server_port`, and `raw_scan_topic` subscription modes.
-3. **[`hippo5329/arduino-pico`](https://github.com/hippo5329/arduino-pico)**:
-   - *Problem*: Core1 watchdog race condition on RP2350 during 1200-baud DTR bootloader invocation.
-   - *Fix*: Patches CDC core shutdown sequence to guarantee reliable software BOOTSEL entry without physical buttons.

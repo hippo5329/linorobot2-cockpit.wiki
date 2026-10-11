@@ -52,11 +52,12 @@ or the **ROS 2 distro's message ABI** — never about a particular robot.
 - **The board says what it runs, and which board it is.** Every boot prints its application,
   distro, build date, git revision and an identity for the board itself:
   ```
-  [fw] linorobot2_hardware app=base distro=jazzy built=2026-09-21 git=8a33eb2 uid=C3AF89DC55525350
+  [fw] linorobot2_hardware app=base distro=jazzy built=2026-09-21 git=8a33eb2 uid=C3AF89DC55525350 envcrc=5D1C07A2
   ```
-  The cockpit reads that and only reflashes a board that actually differs. A Wi-Fi board (ESP32,
-  ESP32-S3) adds `envota=1` (it takes its env over the air), `envcrc=` (the CRC of the env it
-  booted with) and `ip=`, and also sends the line to syslog and answers a UDP `lino?` with it.
+  The cockpit reads that and only reflashes a board that actually differs. `envcrc=` is the CRC
+  of the env it booted with (`00000000`: none). An ESP32 or ESP32-S3 adds `envota=1` (it takes its
+  env over the air); on the Wi-Fi transport it adds `ip=`, and also sends the line to syslog and
+  answers a UDP `lino?` with it.
 
   The last key says **what was identified**, and the two are never mixed:
 
@@ -92,8 +93,8 @@ python3 scripts/fetch_prebuilt.py esp32-lyrical --version rc-YYYYMMDD
 
 The **Arduino UNO Q**'s STM32U585 has its own pair, `unoq-jazzy` and `unoq-lyrical`, built
 with Zephyr rather than PlatformIO. `fetch_prebuilt.py unoq-jazzy` downloads it like any other,
-but it is flashed over SWD from the board's own Linux, with its env block at `0x081FE000`; the
-1-Click pipeline does not flash it. See
+and it is flashed over SWD from the board's own Linux, with its env block at `0x081FE000`; the
+1-Click pipeline flashes it that way: the env block on every run, the application when the board needs it. See
 [[Arduino UNO Q|Reference-Design-Arduino-UNO-Q#setup-step-by-step]].
 
 Only the current release is kept published: an `rc-` candidate is superseded as soon as the

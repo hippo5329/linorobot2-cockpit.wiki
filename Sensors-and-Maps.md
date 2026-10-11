@@ -154,8 +154,8 @@ base_controller:
         - {min_x: -0.10, max_x: 0.10, min_y: -0.05, max_y: 0.05, min_z: -1.0, max_z: 1.0}
 ```
 
-It is `laser_filters` between the driver, which then publishes `scan_raw`, and `/scan`. Two
-details matter, and both are handled for you:
+It is `laser_filters` between the driver, which then publishes `scan_raw`, and `/scan`. Three
+details matter, and all are handled for you:
 
 - A masked beam becomes **NaN**. The filter's default, "range max + 1", is a *valid* long
   reading, and the costmap would clear straight through the mast every scan.

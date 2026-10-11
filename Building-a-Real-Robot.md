@@ -3,8 +3,8 @@
 A step-by-step guide for a first real robot, from an empty bench to SLAM and Nav2. It follows the
 order of the [linorobot2_hardware wiki](https://github.com/hippo5329/linorobot2_hardware/wiki)
 workflow: test the board before wiring, add one subsystem at a time, test each with its
-diagnostic tool, then assemble and drive. The difference is how each step is done today:
-nothing is compiled. Every board runs a prebuilt firmware image, and your robot's wiring and
+diagnostic tool, then assemble and drive. The difference is how each step is done: nothing is
+compiled. Every board runs a prebuilt firmware image, and your robot's wiring and
 settings travel in a 4 KB [env block](The-Env-Partition-and-Prebuilt-Images) that the cockpit
 writes from your config.
 
@@ -78,8 +78,8 @@ or damaged.
 
 **Do:**
 1. Plug the board into the robot computer by USB. The header names the silicon (`RP2350`,
-   `ESP32`, …) and selects that board's `bare_<board>` robot.
-2. Press **🚀 Start 1-Click** (or, on the **Operations** tab, leave the bringup mode at **Sim**).
+   `ESP32`, …) and selects that board's default robot, `lino_<mcu>` (a bare module of it).
+2. Press **🚀 Start 1-Click**. A bare module runs simulated; the header badge shows **🧪 Simulation**.
    The run flashes the release image if the board needs it, writes the env block, starts the
    agent and bringup, and checks the topic rates.
 3. For an ESP32 on Wi-Fi, fill in the **Secrets** tool tab first (Wi-Fi and agent address).
@@ -111,9 +111,9 @@ simulated; what you have proved is the board-to-ROS path.
    Motors** (tab 3: motor driver type), **Sensors** (tab 4), **Pin Matrix** (tab 5: every GPIO).
    The tab-by-tab reference is [[Web UI Layout|Web-UI-Layout#4-the-11-workflow-tabs]].
 4. Turn **every simulation toggle off** on the **Sensors** tab (tab 4): the simulated IMU,
-   magnetometer, wheels, battery, LiDAR, sonar and depth camera. This config describes the real
+   magnetometer, wheels, battery, barometer (`use_sim_env`), LiDAR, sonar and depth camera. This config describes the real
    robot, and it stays all real. A robot built from a reference design already has them off, and
-   Sim mode is disabled for it.
+   it runs real.
 5. Open **🔌 Wiring Table** on the Pin Matrix tab and wire from that chart:
    [[The wiring chart|Pin-Matrix-and-Wiring#the-wiring-chart]].
 
@@ -366,7 +366,7 @@ time to 0.9x max vel   0.14 sec
 distance to stop   0.02 m
 ```
 
-The spin runs depend on step 5: a wrong invert flag shows up here as a robot that drives instead
+A spin run prints its distance to stop in `rad`. The spin runs depend on step 5: a wrong invert flag shows up here as a robot that drives instead
 of turning. Save the serial output to a file and feed it to the drivetrain report, which turns it
 into Nav2 velocity and acceleration limits and PID gains:
 
@@ -387,8 +387,9 @@ while it boots.
 the goals: it finds a clear metre all round, runs `test_acc`, drives back to where it started by the
 LiDAR, and finishes the run on the derived gains and limits. See
 [[the six stages|The-One-Click-Pipeline#the-six-stages]]. Without a log, the same report (and the **Base** tab's physics HUD)
-estimates the limits from the drivetrain model. `test_acc` is refused if the config still
-simulates the wheels (step 3).
+estimates the limits from the drivetrain model. `--test-acc` runs only on a Wi-Fi robot or the
+Sim MCU, mapping with SLAM (not `--map`); anywhere else the run reports it skipped. `test_acc` is
+refused if the config still simulates the wheels (step 3).
 
 ---
 
@@ -469,7 +470,7 @@ has none (`[NO WI-FI KEYS]`), and nothing is written.
 - hears the board name itself over the cable (its `uid`) and records which robot it is;
 - waits for the board's first boot on Wi-Fi and records its **IP address**.
 
-Config Studio's **MCU & Sim** tab shows both names of the robot on the network:
+The **MCU & Sim** tab (tab 1) shows both names of the robot on the network:
 - **Network Name** is the robot's mDNS name (`<name>.local`). Blank means the robot's name, made
   DNS-safe (`yb_eet01` → `yb-eet01`).
 - **Robot IP Address** is the address detected at that first boot, kept current by the board's
@@ -485,7 +486,7 @@ live, and a robot that does not answer stops the run with *not on USB and not he
 quietly falling back to the simulated MCU.
 
 > [!NOTE]
-> An ESP32 flashed before this feature needs **one more USB flash**: it brings the partition layout
+> An ESP32 on the old partition layout needs **one more USB flash**: it brings the partition layout
 > that lets the env be written over the air. Until then it takes a new application over the air but
 > refuses an env.
 
@@ -506,10 +507,9 @@ write, not a reflash. The procedure and its traps:
 
 ## Step 11: SLAM and Nav2 on the real robot
 
-**Do:** on the **Operations** tab (tab 11) set the bringup mode to **Real**, and press
-**▶ Start 1-Click Pipeline**. Not **Sim**: it switches every simulated part on for the run,
-whatever the config says. Not **Auto** either: it runs whatever the config's toggles say, so a
-toggle left on would mix a simulated part into the real robot.
+**Do:** on the **Operations** tab (tab 11) press **▶ Start 1-Click Pipeline**. There is no mode
+to pick: the robot's config decides it. A bare module runs simulated; a robot built from a design,
+or with any pin assigned, runs real. The header badge shows which (**🔧 Real** here).
 The real space replaces the simulated world. Start in a small room with a clear floor and stay
 next to the robot. Before anything drives it, the run checks the LiDAR's whole circle for
 0.40 m of room and inches the robot slowly clear if it is short (`[4.8/6] [CLEARANCE]`). You can also run SLAM and Navigation by hand on **SLAM & Nav** (tab 10) and
@@ -530,8 +530,8 @@ and [[the scan at an angle to the walls|Troubleshooting#the-map-view-draws-the-l
 
 | Tool | Run it at | What it does | Refused while |
 |---|---|---|---|
-| `i2c_detect` | step 4, whenever a chip goes missing | scans the I2C bus and names each chip | never: it runs anywhere |
-| `test_sensors` | step 4, again after each sensor | IMU, magnetometer, battery, range and barometer, once a second | the IMU is simulated (`use_sim_imu`) |
+| `i2c_detect` | step 4, whenever a chip goes missing | scans the I2C bus and names each chip | the config assigns no I2C pins and names no fixed bus |
+| `test_sensors` | step 4, again after each sensor | IMU, magnetometer, battery, range and barometer, once a second | no IMU, magnetometer or barometer is real |
 | `test_motors` | step 5, again after setting CPR | each motor in turn, full PWM, forward then reverse; RPM, top speed, stopping distance | the wheels are simulated (`use_sim_wheel`) |
 | `adc_calibrate` | step 6 (classic ESP32 only) | DAC sweep into the battery ADC, stored lookup table | the battery is simulated (`use_sim_battery`) |
 | `test_acc` | step 7, robot on the floor | per-wheel identification, then full / half / quarter power runs | the wheels are simulated (`use_sim_wheel`) |
@@ -546,8 +546,9 @@ python3 scripts/flash_mcu.py --env <board> --port <port> --params <robot>_config
 
 Switch back with `--app base` when you are done: until then the board runs the tool, not the
 robot. The boot banner's `app=` is the only proof a switch took. Your robot's config simulates
-nothing, so no tool is refused. A `❌ [TOOL REFUSED]` from the flasher means a simulation toggle
-is still on (step 3); nothing is written. An env written another way makes the board start `base`
+nothing, so a tool is refused only when the robot lacks the part it tests. A `❌ [TOOL REFUSED]`
+from the flasher means that part is missing or simulated in the config (step 3); nothing is
+written. An env written another way makes the board start `base`
 and say why on serial.
 See [`[TOOL REFUSED]`](Troubleshooting#tool-refused).
 

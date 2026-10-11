@@ -28,7 +28,7 @@ explains the topic.
 | **A diagnostic tool "worked" but showed nothing** | Old firmware on the board | [Jump to Fix](#a-diagnostic-tool-worked-but-showed-nothing) |
 | **The board connected but there are no topics / SLAM sees nothing** | micro-ROS transport / baud / boot banner | [Jump to Fix](#the-board-connected-but-there-are-no-topics--slam-sees-nothing) |
 | **`/scan` says NO DATA on a bare module** | Absent LiDAR port vs simulated LD19 | [Jump to Fix](#scan-says-no-data-on-a-bare-module) |
-| **A real LiDAR wired to the MCU gives no `/scan`, or a slow one** | `topic` over Wi-Fi, or a real LD19 as `raw_scan` on an ESP32 | [Jump to Fix](#a-real-lidar-wired-to-the-mcu-gives-no-scan-or-a-slow-one) |
+| **A real LiDAR wired to the MCU gives no `/scan`, or a slow one** | `topic` over Wi-Fi or on a slow serial link, or `udp` to the wrong address | [Jump to Fix](#a-real-lidar-wired-to-the-mcu-gives-no-scan-or-a-slow-one) |
 | **Bringup health card shows red rows on an active robot** | Stack started as another user | [Jump to Fix](#the-bringup-health-card-shows-red-rows-on-a-robot-that-is-clearly-publishing) |
 | **The map viewer / canvas shows nothing** | QoS mismatch (`SensorDataQoS` best-effort) | [Jump to Fix](#the-map-viewer--canvas-shows-nothing) |
 | **`SLAM: no map was published`, and `/scan` is fine** | SLAM lifecycle state or TF lookup | [Jump to Fix](#slam-no-map-was-published-and-scan-is-fine) |
@@ -77,9 +77,10 @@ The flasher stops before writing anything with `❌ [TOOL REFUSED] …` and
 `NEXT ACTION: run this tool on a robot whose config describes that hardware as real.`
 
 The hardware tools measure real hardware, so each is refused when the part it tests is
-simulated in the robot config: `test_sensors` when the IMU is, `test_motors` and `test_acc` when
-the wheels are, `adc_calibrate` when the battery is, and `i2c_detect` when the config assigns no
-I2C pins (a bare module has none). An env written some other way gets the same check on the
+simulated or absent in the robot config: `test_sensors` when no IMU, magnetometer or barometer is
+real, `test_motors` and `test_acc` when the wheels are simulated, `adc_calibrate` when the battery
+is, and `i2c_detect` when the config assigns no I2C pins and names no fixed bus (a bare module has
+none). An env written some other way gets the same check on the
 board, which then boots `base` instead and says so on serial. **Fix:** select the robot's
 reference design, which brings its I2C and motor pins, or describe the hardware as real in its
 config (`use_sim_imu`, `use_sim_wheel`, `use_sim_battery` false; I2C SDA/SCL on the Pin Matrix). The tools are listed under
@@ -158,12 +159,13 @@ The pipeline's rate gate checks `/odom`, `/imu/data` and `/scan` before SLAM. If
 The LiDAR's TX is on the board (`lidar.rx_pin`) and the robot is real. Check `lidar.comm_mode`
 against the robot's micro-ROS link ([[Waveshare General Driver|Reference-Design-Waveshare-General-Driver#a-real-ld19-on-the-general-driver]]):
 
-- **micro-ROS over Wi-Fi with `topic`:** `/scan` crawls (measured 0.8 Hz) and the IMU starves with
-  it: the scan floods the micro-ROS session. Use `udp`; the board then sends the LiDAR outside
-  micro-ROS.
-- **An ESP32 board with `topic`:** no `raw_scan` at all (`ros2 topic info /raw_scan` shows no
-  publisher). This release's ESP32 firmware cannot read a real LiDAR into `raw_scan`; only the
-  UNO Q's can. Use `udp` over Wi-Fi, or put the LiDAR on the robot computer (`serial`).
+- **micro-ROS over Wi-Fi with `topic`:** the 1-Click refuses it before the run
+  (`❌ [RAW_SCAN OVER UART REFUSED]`): over Wi-Fi the scan floods the micro-ROS session (measured
+  `/scan` 0.8 Hz, the IMU starved). Use `udp`; the board then sends the LiDAR outside micro-ROS.
+- **`topic` on a serial link under 1.5 Mbaud:** refused the same way: the scan exhausts the link.
+  `topic` needs native USB or a UART at 1.5 Mbaud or more (the General Driver's 1.5 Mbaud, the
+  UNO Q's 4 Mbaud). On such a link the firmware reads the real LiDAR into `raw_scan`, an ESP32's
+  as well as the UNO Q's. Otherwise put the LiDAR on the robot computer (`serial`).
 - **`udp`:** the board sends to `lidar_ip`, which must be the robot computer's address on the
   robot's Wi-Fi, and nothing else may hold UDP 8889 there.
 
@@ -336,7 +338,7 @@ the watchdog, as in
 
 Each 1-Click run writes its own `logs/<stamp>/` next to the repo, with `logs/latest` and a
 top-level symlink per file (`logs/nav2.log` …), so a later run does not overwrite an earlier
-one. The file list: [[Running it from a shell|The-One-Click-Pipeline#running-it-from-a-shell]].
+one. Under Docker, `logs/` is the `cockpit-logs` volume (`/ws/logs` in the container). The file list: [[Running it from a shell|The-One-Click-Pipeline#running-it-from-a-shell]].
 
 ---
 
