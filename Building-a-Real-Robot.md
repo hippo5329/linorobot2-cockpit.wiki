@@ -8,11 +8,11 @@ compiled. Every board runs a prebuilt firmware image, and your robot's wiring an
 settings travel in a 4 KB [env block](The-Env-Partition-and-Prebuilt-Images) that the cockpit
 writes from your config.
 
-> **In This Guide:** [0 Parts](#step-0-what-you-need) · [1 Simulation first](#step-1-install-and-run-in-simulation-mode) · [2 Board alone](#step-2-connect-the-board-alone-and-check-micro-ros) · [3 Config](#step-3-create-your-robots-config) · [The tool](#the-tool-test-sensors-and-motors) · [4 IMU](#step-4-i2c-sensors-imu-and-magnetometer) · [5 Motors](#step-5-motors-and-encoders) · [6 Battery](#step-6-battery-sense) · [7 Chassis](#step-7-assemble-the-chassis-and-measure-it) · [8 LiDAR](#step-8-mount-the-lidar) · [9 First drive](#step-9-first-bringup-and-teleop) · [10 Magnetometer](#step-10-calibrate-the-magnetometer) · [11 SLAM & Nav2](#step-11-slam-and-nav2-on-the-real-robot) · [12 Stuck?](#step-12-when-you-are-stuck)
+> **In This Guide:** [0 Parts](#step-0-what-you-need) · [1 Simulation first](#step-1-install-and-run-in-simulation-mode) · [2 Board alone](#step-2-connect-the-board-alone-and-check-micro-ros) · [3 Config](#step-3-create-your-robots-config) · [The tool](#the-tool-test-sensors-and-motors) · [4 IMU](#step-4-i2c-sensors-imu-and-magnetometer) · [5 Motors](#step-5-motors-and-encoders) · [6 Battery](#step-6-battery-sense) · [7 Chassis](#step-7-assemble-the-chassis-and-measure-it) · [8 LiDAR](#step-8-mount-the-lidar) · [9 First drive](#step-9-first-bringup-and-teleop) · [Speeds vs LiDAR](#check-the-speeds-against-the-lidar) · [10 Magnetometer](#step-10-calibrate-the-magnetometer) · [11 SLAM & Nav2](#step-11-slam-and-nav2-on-the-real-robot) · [12 Stuck?](#step-12-when-you-are-stuck)
 
 ```mermaid
 flowchart LR
-    S["Simulation<br/>(bare board)"] --> B["Board alone<br/>micro-ROS"] --> I["IMU<br/>sensors"] --> M["Motors<br/>motor, enc"] --> V["Battery<br/>adc"] --> C["Chassis<br/>acc"] --> L["LiDAR<br/>scan"] --> D["Teleop"] --> N["SLAM + Nav2"]
+    S["Simulation<br/>(bare board)"] --> B["Board alone<br/>micro-ROS"] --> I["IMU<br/>sensors"] --> M["Motors<br/>motor, enc"] --> V["Battery<br/>adc"] --> C["Chassis<br/>acc"] --> L["LiDAR<br/>scan"] --> D["Teleop"] --> K["Speeds vs<br/>LiDAR"] --> N["SLAM + Nav2"]
 ```
 
 The rule behind the order: **simulation is for the bare board only.** Steps 1 and 2 run the
@@ -674,6 +674,69 @@ manoeuvres, each compared in sign and magnitude with the odometry (see
 invert wrong (back to step 5). A scan that rotates while the robot turns in place points to the
 LiDAR Yaw or the IMU orientation (steps 8 and 4). A health check with red rows:
 [[red rows|Troubleshooting#the-bringup-health-card-shows-red-rows-on-a-robot-that-is-clearly-publishing]].
+
+---
+
+## Check the speeds against the LiDAR
+
+Do this once the robot drives under teleop (step 9) and before any Nav2 goal (step 11), and again
+after you change a wheel, a track, a tyre, a motor, a driver or the kinematics in the config.
+
+**Why.** Odometry is the wheels' account: it counts what they turned, not what the floor gave
+back. A tyre a millimetre smaller than the config says, a track that scrubs sideways in a turn, a
+mecanum roller that slips: the wheels report the same speed either way, so odometry is wrong and
+nothing says so. Nav2 then overshoots its goals, or reaches the spot and never finishes the final
+turn. The room does not slip. `speed_check.py` drives a few short, mirrored steps and compares three
+accounts of each: what was **commanded**, what the **wheels** said (`odom/unfiltered`) and what the
+**LiDAR** saw, by matching every scan against the room.
+
+**Do:**
+1. Put the robot on the floor with **0.6 m clear all round** (it refuses to move otherwise) and
+   its full load on.
+2. Start the robot on the **Bringup** tab (tab 8) alone: no SLAM, no Nav2. Leave the **Teleop**
+   gamepad alone; anything else publishing `/cmd_vel` makes it refuse.
+3. In the directory with your `docker-compose.yml`:
+
+```bash
+docker compose exec -it cockpit python3 /ws/scripts/speed_check.py \
+    --params /config/<robot>_config.yaml
+```
+
+**What moves** (about 30 s, never more than ~0.4 m from where it starts, and back): forward then
+back at 0.10 and 0.20 m/s, a spin left then right at 0.5 and 1.0 rad/s, and on a mecanum base
+(`kinematics.base_type: mecanum`) left then right at 0.10 and 0.20 m/s. Each step lasts 2 s and is
+followed by its mirror image. The wheels stop on every exit; if the program dies, the firmware's
+`cmd_vel` timeout stops them. `--strafe` / `--no-strafe` override the sideways steps, `--need`
+the clearance.
+
+**Read it.** One row per step, then one verdict per motion:
+
+```text
+step               cmd     odom    LiDAR    gyro   LiDAR/odom  LiDAR/cmd  battery V (min)
+lin +0.20 m/s    +0.200  +0.201  +0.186     nan    0.925      0.930    11.21 (11.05)
+ang +1.00 rad/s  +1.000  +0.998  +0.840  +0.846    0.842      0.840    11.20 (10.98)
+...
+LINEAR  LiDAR/odom 0.925: the wheels over-read the floor by 7.5% -- set kinematics.wheel_diameter 0.1000 -> 0.0925
+ANGULAR LiDAR/odom 0.842 (0.910 once wheel_diameter is right): the body turns 91% of what the wheels say -- set kinematics.angular_scale 1.000 -> 1.099
+```
+
+- **odom vs cmd** says whether the speed loop follows the command; **LiDAR vs odom** says whether
+  the wheels tell the truth. The verdicts use LiDAR/odom.
+- **Within 3 %** (0.97 to 1.03) is fine: change nothing. That is about what the LiDAR resolves in
+  2 s.
+- **LINEAR** sets `kinematics.wheel_diameter`. It also scales every turn and strafe odometry
+  reports, so the other two verdicts are judged after it ("once wheel_diameter is right").
+- **ANGULAR** on a 2wd, 4wd or skid-steer base sets `kinematics.angular_scale` (tracks and
+  four-wheel skid bases scrub in a turn; a tracked TS100 needed about 1.24). **A mecanum base has
+  no angular scale:** it turns on (`lr_wheels_distance` + `fr_wheels_distance`) / 2, so measure
+  those two again; what a tape measure does not explain is roller slip.
+- **STRAFE** (mecanum) has no config key: sideways odometry comes from the wheel diameter alone.
+  A low ratio is roller slip: check the rollers turn freely and the wheels are mounted in the
+  right X pattern.
+- **GYRO** appears only when the IMU's turn rate disagrees with the room: the IMU, not the wheels.
+
+Change the config, write the env (**Flash MCU** on Hardware Tests: an env write, not a rebuild) and
+run it again until every verdict says fine.
 
 ---
 

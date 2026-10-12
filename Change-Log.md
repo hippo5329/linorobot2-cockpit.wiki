@@ -5,6 +5,14 @@ this page is the only one that records how it got there. Newest first.
 
 ## Unreleased (on `main`)
 
+**Speeds against the LiDAR**
+- **`scripts/speed_check.py`** drives short mirrored steps (forward/back, spins, and on a mecanum base
+  strafes) and compares the commanded speed, the wheels' odometry and the LiDAR's own track of the robot.
+  Its verdicts name the config change: `kinematics.wheel_diameter`, `kinematics.angular_scale` on 2wd and
+  skid-steer; a mecanum turn or strafe has no scale key, and it says so. It refuses to move without
+  0.6 m clear or while something else drives `/cmd_vel`. See
+  [[Check the speeds against the LiDAR|Building-a-Real-Robot#check-the-speeds-against-the-lidar]].
+
 **One tool**
 - **On the stand and on the floor:** `ramp <wheel>` finds each wheel's deadzone both ways with
   the robot lifted; every `motor` line flags `DIR WRONG` when a wheel counts against its power;

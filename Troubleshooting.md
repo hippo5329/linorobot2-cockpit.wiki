@@ -35,6 +35,7 @@ explains the topic.
 | **`SLAM: no map was published`, and `/scan` is fine** | SLAM lifecycle state or TF lookup | [Jump to Fix](#slam-no-map-was-published-and-scan-is-fine) |
 | **`Nav2 did not activate`** | Lifecycle manager service timeout race | [Jump to Fix](#nav2-did-not-activate) |
 | **Nav2 fails a goal leg, or ends "goal not reached"** | Goal tolerance, detour time, or a surviving pose | [Jump to Fix](#nav2-fails-a-goal-leg-or-the-run-ends-goal-not-reached) |
+| **Nav2 reaches the goal's spot but never finishes the final turn** (`Failed to make progress`, `Control loop missed its desired rate`) | Odometry scale, or a controller short of CPU | [Jump to Fix](#nav2-reaches-the-goals-spot-but-never-finishes-the-final-turn) |
 | **Two 1-Click runs fight over one robot** | A kept stack from the previous run | [Jump to Fix](#two-1-click-runs-fight-over-one-robot) |
 | **Map view draws the live scan at an angle to the walls** | Unanchored or uncalibrated heading | [Jump to Fix](#the-map-view-draws-the-live-scan-at-an-angle-to-the-walls-it-just-mapped) |
 | **Two robots interfere on one network** (or poses jump metres with no error) | Two stacks in one DDS domain on one subnet | [Jump to Fix](#two-robots-interfere-on-one-network) |
@@ -278,6 +279,23 @@ a goal behind the obstacle wall, each leg required to arrive within 180 s
   `the same run, simulated pose kept`. Before SLAM the pipeline checks the start pose
   (`[4.7/6] [POSE]`) and restarts the bringup if the robot is not at the origin, unless you pass
   `--no-pose-reset`; a board reboot also zeroes it.
+
+## Nav2 reaches the goal's spot but never finishes the final turn
+
+A leg ends a few centimetres from its goal but facing the wrong way ("home without its
+heading"), and `logs/nav2.log` shows `Failed to make progress`, a recovery (`Running backup`),
+then the same again until the leg times out.
+
+- **Check the speeds first:** run the
+  [[speed check|Building-a-Real-Robot#check-the-speeds-against-the-lidar]]. A robot that turns less
+  than its wheels say (a tracked or skid-steer base scrubbing, mecanum rollers slipping) makes the
+  controller's final turn crawl or stall. Correct `kinematics.wheel_diameter` and, on 2wd or
+  skid-steer, `kinematics.angular_scale` from its verdicts.
+- **`Control loop missed its desired rate of 20.0000 Hz. Current loop rate is 15 Hz`**, over and
+  over: the controller cannot keep up on this computer. The MPPI controller a mecanum base uses is
+  the heaviest; a small robot computer (a single-board Linux, the UNO Q's) runs it below rate, and a
+  slow loop turns a fine final rotation into an oscillation. Close what else runs on the robot
+  computer (a browser, the map viewer), and check its load with `top` during a goal.
 
 ## Two 1-Click runs fight over one robot
 
