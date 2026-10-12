@@ -26,8 +26,8 @@
 The **Arduino UNO Q** is the whole robot on one board. Its Qualcomm **QRB2210** is the robot
 computer that runs the cockpit's Docker stack, and its **STM32U585** is the base controller. The
 two are wired together on the board, so micro-ROS needs no cable: the MCU's LPUART1 is Linux's
-`/dev/ttyHS1`. Two **AT8236** dual H-bridges, wired to the UNO header, drive four mecanum wheels; an **Arduino
-Modulino Movement** (LSM6DSOX) on the Qwiic connector is the IMU. The LD19 is wired to the MCU,
+`/dev/ttyHS1`. Two **AT8236** dual H-bridges, wired to the UNO header, drive four mecanum wheels; the IMU is
+whatever answers the Qwiic connector, an **Arduino Modulino Movement** (LSM6DSOX) or a BNO085. The LD19 is wired to the MCU,
 which forwards its packets to the robot computer as `raw_scan`.
 
 ---
@@ -40,7 +40,7 @@ which forwards its packets to the robot computer as `raw_scan`.
 | 2 × AT8236 dual H-bridge module | Two-PWM, one board per axle; or any 3.3 V-logic driver from [the table below](#other-motor-drivers-and-shields) |
 | Four DC gear motors with quadrature encoders | Encoder outputs at 3.3 V, or level-shifted (A0/A1 are not 5 V tolerant) |
 | Four mecanum wheels | In the X pattern: seen from above, the rollers of the four wheels form an X |
-| Arduino Modulino Movement | LSM6DSOX on the Qwiic connector |
+| Arduino Modulino Movement, or a BNO085 breakout | On the Qwiic connector; found by the boot scan (`imu: AUTO`) |
 | LD19 LiDAR | TX to D0, 5 V and GND from the header |
 | Battery | For the motors through both AT8236 boards; the board itself runs from USB-C 5 V / 3 A or VIN 7–24 V |
 | A PC with Docker | To build the firmware (the board does not build it) |
@@ -75,7 +75,7 @@ runs them on a PC. So everything a board does, the UNO Q does:
 | **Robot computer** | Qualcomm QRB2210, 4 × Cortex-A53 2.0 GHz, 4 GB, 32 GB eMMC | Debian; runs Docker and the cockpit stack |
 | **Base controller** | STM32U585, Cortex-M33 160 MHz, 2 MB flash, 786 KB SRAM | 3.3 V I/O, 5 V tolerant except A0/A1 |
 | **Motor drivers** | 2 × AT8236 dual H-bridge | Two PWM inputs per motor, no enable (`driver_type: AT8236`, the two-PWM scheme, as on the Yahboom YB-EET01) |
-| **IMU** | Arduino Modulino Movement (ST LSM6DSOX) | Qwiic (the MCU's I2C4), 0x6A |
+| **IMU** | Arduino Modulino Movement (ST LSM6DSOX) or a BNO085 | Qwiic (the MCU's I2C4), 0x6A or 0x4A/0x4B; `AUTO`, nothing there = no IMU |
 | **LiDAR** | LD19 on the MCU | TX → D0 (USART1 RX), P5V → 5 V, GND; whole packets travel as `raw_scan`, about 15 % of the 4 Mbaud link together with odometry and the IMU |
 | **Power** | USB-C 5 V / 3 A, or VIN 7–24 V | The AT8236 boards' motor supply is separate (their own terminals) |
 
@@ -109,7 +109,8 @@ the on-board RGB LED3 is 20 (red), 21 (green), 22 (blue).
    line: an STM32 has one per pin *number* (PA3 and PB3 would collide).
 3. **Wheels:** motor *n* drives wheel *n* in the cockpit's
    [wheel order](Pin-Matrix-and-Wiring#wheel-order-convention); mount the mecanum wheels in the X pattern.
-4. **IMU:** the Modulino Movement on the Qwiic connector.
+4. **IMU:** the Modulino Movement (or a BNO085) on the Qwiic connector. Nothing to set: the boot
+   scan finds it.
 5. **LiDAR:** LD19 TX to D0, P5V to 5 V, GND to GND. Leave its PWM pin unconnected.
 
 ---

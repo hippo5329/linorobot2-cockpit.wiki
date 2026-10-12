@@ -34,7 +34,7 @@ chassis too; applied to a robot with its own chassis, it brings only the control
 | **MCU** | ESP32-WROOM-32E, 4 MB flash | CH340G USB serial, auto-reset on DTR/RTS |
 | **Motor driver** | 4 × TB67H450FNG | IN1/IN2 with PWM on both, no enable (`TB67H450`, the dual-PWM scheme); M1 and M2 used |
 | **Encoders** | none on the board | wired to the SPI-header pins 18/19 and 5/23 (3V3, GND, internal pull-ups) |
-| **IMU** | none | add one on the IIC headers; the heading then comes from it |
+| **IMU** | none fitted (`AUTO`) | add one on the IIC headers; the heading then comes from it; the boot scan finds it |
 | **Battery sense** | none | the DC jack (6-16 V) reaches no ADC pin; wire a divider to 34/35/36/39 for `/battery` |
 | **Supply** | DC 6-16 V | 5.5 × 2.1 mm jack |
 

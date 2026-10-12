@@ -297,6 +297,11 @@ wiring or its supply. Only the running motor's pair should change.
 > (step 7): datasheet figures are for a nominal voltage and an unloaded motor, not your pack.
 - `SPEED` is that wheel's top linear speed; `STOP` is how far it coasts to a stop.
 
+**One wheel at a time.** `tm_only=N` (motor 1-4) spins only that motor forward until a new env is
+written (or `tm_secs`, 120 s by default), printing its RPM and the `ENC POLL` line once a second,
+so you can walk round the robot, name the wheel and check its wiring. `tm_only=5` drives all four
+forward, each wheel's counted RPM beside its polled edges.
+
 **If not:**
 
 | Symptom | Fix |
@@ -365,7 +370,10 @@ smallest PWM that turns it, its step response, and whether the PID settles). Eve
 **all the wheels together, out and then back**, so the robot stays near where it started. Then it
 drives forward and back for one second each at full, half and quarter power, and spins
 counter-clockwise and clockwise at half that power. The gains, wheel size and drivetrain come
-from the env, so the numbers describe this robot, not the image. Each run prints:
+from the env, so the numbers describe this robot, not the image. A robot that would cover too much
+floor in a second takes a shorter run: `ta_ms` (300-1000 ms, 1000 by default) shortens each run
+phase and the identification step with it, and the `IDENT gains` line prints the step length
+(`step_ms`). Each run prints:
 
 ```text
 MAX PWM 1023.0 -1023.0
@@ -397,7 +405,10 @@ while it boots.
 
 **From the 1-Click.** `--test-acc` runs all of this on the floor for you, between the first map and
 the goals: it finds a clear metre all round, runs `test_acc`, drives back to where it started by the
-LiDAR, and finishes the run on the derived gains and limits. See
+LiDAR, and finishes the run on the derived gains and limits. `test_acc` runs instead of the base
+firmware, so no odometry is published while it runs: the 1-Click pauses SLAM's new measurements
+meanwhile, and once the robot is back sets the EKF to the pose it had before, so the next goal
+starts from where the robot really is. See
 [[the six stages|The-One-Click-Pipeline#the-six-stages]]. Without a log, the same report (and the **Base** tab's physics HUD)
 estimates the limits from the drivetrain model. `--test-acc` runs only on a Wi-Fi robot or the
 Sim MCU, mapping with SLAM (not `--map`); anywhere else the run reports it skipped. `test_acc` is
@@ -547,6 +558,12 @@ and [[the scan at an angle to the walls|Troubleshooting#the-map-view-draws-the-l
 | `test_motors` | step 5, again after setting CPR | each motor in turn, a quarter of full PWM (`tm_pct`), forward then reverse; RPM, the encoder lines polled directly, top speed, stopping distance | the wheels are simulated (`use_sim_wheel`) |
 | `adc_calibrate` | step 6 (classic ESP32 only) | DAC sweep into the battery ADC, stored lookup table | the battery is simulated (`use_sim_battery`) |
 | `test_acc` | step 7, robot on the floor | per-wheel identification, then full / half / quarter power runs | the wheels are simulated (`use_sim_wheel`) |
+
+**The tools use real parts only.** They run on a real robot, so `test_sensors`, `test_acc` and
+`test_motors` each scan the bus and start only the chips that answer: never a simulated IMU or
+magnetometer, and the simulated battery and barometer stay off whatever the config's simulation
+toggles say. A part that is not fitted prints `No IMU`, `No magnetometer`, `IMU ACC none (no IMU)`
+or `RANGE none`.
 
 **Running a tool.** Pick it on the **Hardware Tests** tab and flash it; the cockpit writes only
 the `app` key of the env block (4 KB, no rebuild) and the board reboots into the tool. From a

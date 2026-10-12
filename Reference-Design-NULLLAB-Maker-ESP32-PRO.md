@@ -34,7 +34,7 @@ chassis too; applied to a robot with its own chassis, it brings only the control
 | **MCU** | ESP32-WROOM-32E, 4 MB flash | CH340G USB serial, auto-reset on DTR/RTS |
 | **Motor driver** | 4 × RZ7889 | BI/FI with PWM on both, no enable (`RZ7889`, the dual-PWM scheme) |
 | **Encoders** | E0-E3 ports (PH2.0) | they supply 5 V; the ESP32 takes 3.3 V, so use open-collector or 3.3 V encoder outputs |
-| **IMU** | none | add one on the IIC headers |
+| **IMU** | none fitted (`AUTO`) | add one on the IIC headers; the boot scan finds it |
 | **Battery sense** | none | the DC jack (6-16 V) reaches no ADC pin |
 | **Supply** | DC 6-16 V | 5.5 × 2.1 mm jack |
 

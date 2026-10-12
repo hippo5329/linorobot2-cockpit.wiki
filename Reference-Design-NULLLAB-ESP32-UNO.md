@@ -33,7 +33,7 @@ chassis too; applied to a robot with its own chassis, it brings only the control
 | **MCU** | ESP32-D0WD-V3, 4 MB flash | CH340G USB serial, auto-reset on DTR/RTS |
 | **Motor driver** | AT8833 | IN1/IN2 with PWM on both, no enable (`AT8833`, the dual-PWM scheme), 1.2 A per channel |
 | **Encoders** | E0/E1 ports (GH1.25) | they supply 5 V; use open-collector or 3.3 V encoder outputs |
-| **IMU** | none | add one on the I2C headers |
+| **IMU** | none fitted (`AUTO`) | add one on the I2C headers; the boot scan finds it |
 | **Battery sense** | none | the DC jack (6-16 V) reaches no ADC pin |
 | **Supply** | DC 6-16 V | 5.5 × 2.1 mm jack, or USB-C |
 

@@ -39,7 +39,7 @@ Cytron's [Maker Pi RP2040 datasheet](https://www.mouser.com/pdfDocs/MAKER-PI-RP2
 | **MCU** | RP2040, 2 MB flash | native USB; no radio |
 | **Motor driver** | MX1508 | IN1/IN2 with PWM on both, no enable (`MX1508`, the dual-PWM scheme), 1 A per channel (1.5 A peak) |
 | **Encoders** | none on the board | Grove 2 (GP2/3) and Grove 3 (GP4/5), 3V3 and GND on each |
-| **IMU** | none | add one on Grove 4 (I2C0) |
+| **IMU** | none fitted (`AUTO`) | add one on Grove 4 (I2C0); the boot scan finds it |
 | **Battery sense** | GPIO 29, a 1:1 divider (VM/2) | `/battery` from the supply |
 | **Supply** | 3.6-6 V | USB, a 1S LiPo or VIN; the motors get the supply voltage: set **Drive & Motors** to the motors you fit |
 

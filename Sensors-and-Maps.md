@@ -20,6 +20,11 @@ never gets a simulated IMU in their place. A 9-axis IMU's magnetometer (ICM-2094
 sits behind the IMU and is used with it. A chip named explicitly that does not answer is
 still a fault: see [[Building a Real Robot|Building-a-Real-Robot#step-4-i2c-sensors-imu-and-magnetometer]].
 
+`NONE` is the one name the bus does not override: the board does not look for that sensor, and
+a chip on the bus is ignored. The reference designs name only the chips soldered on their
+boards; every add-on IMU, magnetometer, current sensor and barometer is `AUTO`, so a part
+plugged onto the bus is found at the next boot and an empty bus means none.
+
 ### IMUs: `sensors.imu`
 
 | `sensors.imu` | axes | I2C address | orientation in `imu/data` | notes |
@@ -58,7 +63,8 @@ before trusting it: [[Heading and Magnetometer Calibration|Heading-and-Magnetome
 ### No IMU
 
 An IMU is optional. Many ROS 2 robots map and navigate with wheel odometry and a LiDAR alone,
-and so can this one: set `sensors.imu: NONE` (Sensors tab, tab 4) with the simulated IMU off.
+and so can this one: leave `sensors.imu` at `AUTO` with nothing on the bus, or set it to `NONE`
+(Sensors tab, tab 4), with the simulated IMU off.
 The board then creates, reads and publishes nothing for an IMU, bringup leaves the IMU out of the
 EKF, and the 1-Click topic gate and the Bringup health card stop expecting `/imu/data`. The
 heading comes from the wheels, and SLAM corrects it against the scan. Wheel slip and an

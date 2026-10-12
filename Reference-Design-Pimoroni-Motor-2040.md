@@ -33,7 +33,7 @@ Pimoroni's board header, [`motor2040.hpp`](https://github.com/pimoroni/pimoroni-
 | **MCU** | RP2040, 2 MB flash | native USB; no radio |
 | **Motor driver** | 2 × DRV8833 | IN1/IN2 with PWM on both, no enable (`DRV8833`, the dual-PWM scheme); rated to 10.8 V, so check your motors' supply against it |
 | **Encoders** | four JST-SH ports | B = A + 1, as the RP2 PIO encoder needs: a reversed count is an invert |
-| **IMU** | none | add one on Qw/ST |
+| **IMU** | none fitted (`AUTO`) | add one on Qw/ST; the boot scan finds it |
 | **Battery sense** | GPIO 29 through the sense mux and a 10k / 3.9k divider | `gpio_out: 22=0,24=0,25=1` puts the mux on its voltage channel at boot |
 | **Status LED** | GPIO 16 | the sensor header's TRIG, nothing fitted; the board's own LED is a WS2812 on GPIO 18 |
 

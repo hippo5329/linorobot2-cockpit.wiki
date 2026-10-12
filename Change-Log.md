@@ -54,6 +54,21 @@ this page is the only one that records how it got there. Newest first.
 - **`/imu/data` must reach 20 Hz** in the topic check before SLAM and Nav2 (it was 7 Hz).
 
 **Fixes**
+- **Sensors are auto-detected.** The reference designs name only the chips soldered on their
+  boards; every add-on IMU, magnetometer, current sensor and barometer is `AUTO`, and so is the
+  UNO Q's Qwiic IMU (a Modulino Movement or a BNO085). An empty bus means no sensor, never a
+  simulated one; `NONE` still skips the scan.
+- **The diagnostic tools use real parts only.** `test_sensors`, `test_acc` and `test_motors` never
+  create a simulated IMU or magnetometer, and the simulated battery and barometer stay off in a
+  tool. With no IMU or magnetometer, `test_sensors` had reported a magnetometer "initialized
+  successfully" and `test_acc` a simulated IMU's acceleration; they now print `No IMU` /
+  `No magnetometer`, and `RANGE none` for a sonar that is not fitted. `test_motors` scans the
+  bus first, as the other two do.
+- **`test_acc` no longer sends the odometry off.** The 1-Click pauses SLAM while it runs and sets
+  the EKF back to its earlier pose once the robot is home; `/odom` had run off in a straight line
+  and the next Nav2 goal aborted. `ta_ms` shortens each run phase (300-1000 ms) for a fast robot.
+- **`test_motors tm_only=N`** spins one motor until the env changes (`tm_secs`, 120 s), so a
+  person can name the wheel; `tm_only=5` drives all four.
 - **Lyrical is the default ROS 2 distro** (the current LTS). Jazzy stays supported; set
   `ROS_DISTRO=jazzy` for it. Firmware profile names are unchanged.
 - **The topic check looks twice** at a core topic that is short or silent before failing it.
