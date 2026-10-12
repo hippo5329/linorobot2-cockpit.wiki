@@ -26,8 +26,14 @@ this page is the only one that records how it got there. Newest first.
   RP2, SWD on the UNO Q), runs commands or opens a terminal, sends `stop` on every exit, and goes
   back to `base`.
 - **The old tool names still work.** `app=test_motors` and the rest boot the tool and run their
-  command, so the Hardware Tests buttons and scripts are unchanged; one the config refuses boots the
-  robot firmware, as before.
+  command, so scripts are unchanged; one the config refuses boots the robot firmware, as before.
+- **Hardware Tests is the tool, in the page.** **Enter tool** restarts the board into its tool
+  (nothing written to the env) and the tab drives it: checks, a wheel picker with a power slider,
+  live readouts, the terminal, and a **STOP** that stops the motors (`stop`, and `lino-stop` on
+  Wi-Fi; Esc too; fixed at the bottom on a phone). Its **Stop** used to close only the Monitor. The
+  cockpit owns the session and the login (the page never holds the OTA password), keeps a drive
+  alive only while a page is open, and opens the Sim MCU's tool too. The per-test upload buttons and
+  the read-only Monitor are gone; **Back to robot** clears an `app=test_*` an older cockpit left.
 
 **New reference designs**
 - **Five more boards:** the NULLLAB [[Maker-ESP32|Reference-Design-NULLLAB-Maker-ESP32]] (2WD),

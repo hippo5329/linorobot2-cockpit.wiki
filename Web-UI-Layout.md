@@ -17,7 +17,7 @@ flowchart TD
             W3["3. Drive & Motors<br/>(H-Bridge & Inversion)"]
             W4["4. Sensors<br/>(I2C Probe, LiDAR, Battery)"]
             W5["5. Pin Matrix<br/>(GPIO Validation)"]
-            W6["6. Hardware Tests<br/>(Tools & Serial Monitor)"]
+            W6["6. Hardware Tests<br/>(the tool)"]
             W7["7. LiDAR / Scan<br/>(Laser Driver & Viewer)"]
             W8["8. Bringup<br/>(ROS 2 & Health Check)"]
             W9["9. Teleop<br/>(Virtual Gamepad)"]
@@ -185,7 +185,7 @@ The numbered tabs follow the order you build a robot in. The four tool tabs on t
 
 The firmware detects the IMU, magnetometer and barometer at boot, so swapping one needs no change here. What it cannot discover is your wiring: battery monitor, divider resistors, sonar pins.
 
-* **🤖 I2C Bus Probe** (**⚡ Auto-Detect Sensors**): runs the firmware's boot scan (WHO_AM_I) and shows what answered. It is a read-out, not a setting. The Sim MCU has no bus to probe.
+* **I2C bus scan** (**Scan I2C bus**): opens the tool, runs its `i2c` (the same WHO_AM_I scan the firmware runs at every boot), shows what answered as a table, and leaves the tool again. It is a read-out, not a setting: whatever is on the bus is what the robot firmware drives. The Sim MCU has no bus to probe.
 * **LiDAR & depth camera**: primary LiDAR model and optional depth camera (Intel RealSense D400, Luxonis OAK-D / Lite / Pro, Stereolabs ZED / Mini / 2 / 2i). Supported models: [[Which LiDAR|Sensors-and-Maps#which-lidar]], [[Depth camera|Sensors-and-Maps#depth-camera]].
 * **IMU & magnetometer**: IMU and magnetometer selects, hard-iron bias (X, Y, Z in µT) and **⚡ Run Calibration**. See [[Supported sensors|Sensors-and-Maps#supported-sensors]] and [[Calibrating the magnetometer|Heading-and-Magnetometer-Calibration#calibrating-the-magnetometer]].
 * **Battery**: mode (None, ADC resistor divider, INA219), capacity, nominal / cutoff / full voltage, sag dip threshold, and R1, R2 and filter capacitor for a divider.
@@ -205,31 +205,62 @@ The firmware detects the IMU, magnetometer and barometer at boot, so swapping on
 
 ---
 
-### Tab 6: Hardware Tests (`#tab-hw-tests`) — Flash-Free Hardware Diagnostics
+### Tab 6: Hardware Tests (`#tab-hw-tests`) — The Tool, Driven From the Page
 
 ![Tab 6: Hardware Tests](images/07_tab6_hardware_tests.png)
 
-The application image carries the base firmware and the tool, a command shell with every test ([[The tool|Building-a-Real-Robot#the-tool-test-sensors-and-motors]]). Each button below rewrites only the `app` key of the 4 KB [[env partition|The-Env-Partition-and-Prebuilt-Images#the-env-partition]]: the board reboots into the tool and runs that test at once.
+The tab drives [[the tool|Building-a-Real-Robot#the-tool-test-sensors-and-motors]], the firmware's own
+command shell for testing sensors and motors. Nothing is flashed to use it, and nothing is written
+to the env.
 
-* **Application**: one of
-
-  | App | The tool's command | What it does |
-  |---|---|---|
-  | `test_sensors` | `sensors` | Sensor diagnostics and I2C scan |
-  | `test_motors` | `motors` | Spins each motor in turn; direction and CPR check |
-  | `i2c_detect` | `i2c 5` | I2C bus probe with WHO_AM_I identification, every 5 s |
-  | `test_acc` | `acc` | Measures real acceleration and stopping distance |
-  | `adc_calibrate` | `adc` | ESP32 ADC DAC sweep and lookup table (boards with a DAC only) |
-  | `base` | — | The normal micro-ROS base controller |
-
-  **A button's test runs at every power-on** until you pick `base` and press **⚡ Flash MCU**: the button writes the `app` key, and the board boots the tool with that test each time. **⏹️ Stop** closes the Monitor; it does not stop the board. To stop a running test, type `stop` (or an empty line) in the tool, or send `lino-stop` to a Wi-Fi robot ([Stopping](Building-a-Real-Robot#stopping)).
-
-  **The tools run on real hardware only.** Each is refused when the part it tests is simulated or absent: `test_sensors` when no IMU, magnetometer or barometer is real, `test_motors` and `test_acc` when the wheels are simulated, `adc_calibrate` when the battery is. `i2c_detect` needs the robot's I2C bus: it is on by default for a real robot and refused (its button disabled) when the config assigns no I2C pins, as on a bare module. The flasher stops with `[TOOL REFUSED]` before writing; an env written another way boots the robot firmware instead and says why on serial, and a command typed at the tool is refused and the tool stays at its prompt.
-* **Base controller env and upload port**, with **⚡ Flash MCU**, **🔨 Build**, **📡 Monitor** (the board's serial console, read on the robot computer) and **⏹️ Stop**, plus a one-click upload button per app. **⚡ Flash MCU** writes the release image built for the stack's own ROS 2 distro (a lyrical stack gets the `-lyrical` image), then the env. On the Sim MCU there is no board to build, flash or monitor.
-* **A Wi-Fi robot off the cable** (an ESP32 / ESP32-S3 on the Wi-Fi transport, its USB port absent): **⚡ Flash MCU** and the app buttons write it **over the air**, found by its name, and **📡 Monitor** streams its syslog instead of a serial port, so a tool's output (which the firmware copies to syslog) appears live. See [[A Wi-Fi robot leaves the cable|Building-a-Real-Robot#a-wi-fi-robot-leaves-the-cable]].
-* **On the Arduino UNO Q** the same buttons work over the board's own lines: switching the app writes the env block over SWD (the board's OpenOCD, through `docker-compose.unoq.yml`), **⚡ Flash MCU** installs `unoq-<distro>` the same way, and **📡 Monitor** reads the tool's output on `/dev/ttyHS1`, the MCU's link to the board's Linux. There is nothing to build: the UNO Q's image is built with Zephyr and ships in the release.
-* **🔋 ESP32 ADC Calibration Studio**: DAC sweep into the battery ADC pin and a 4096-point correction table. See [[ADC Calibration|ADC-Calibration-ESP32]].
-* **🔌 Serial Debug Monitor**: opens a board's serial port from the browser (Web Serial; Chrome or Edge, on `localhost` or `https://`). It never flashes. Set **Baud** to the robot's serial speed (the Base tab) and it is a terminal for the tool: reset the board and type `tool` and Enter at the `[boot]` line ([Getting in](Building-a-Real-Robot#getting-in)).
+* **Header**: the robot, its link (USB serial or Wi-Fi), the state (`closed`, `in tool`,
+  `running motor` …) and its wheels (`2, real`, or `simulated`, read from the tool's `status`).
+* **Enter tool**: the cockpit restarts the board and catches its boot window (`tool` + Enter over
+  USB; on a Wi-Fi robot `lino-tool` and the terminal's login). The robot leaves micro-ROS while it
+  is in the tool. **Back to robot (base)** sends `stop` and `base`: the board restarts into the
+  robot firmware. If an older cockpit left a test's name in the env (`app=test_motors` …), Back to
+  robot also writes `app=base` (the env only, never a reflash), or that test would run again at
+  every power-on.
+* **Checks**: **Scan I2C** (`i2c`; the chips found show as a table; the button is hidden when the
+  config names no I2C bus), **Sensors** (`sensors`), **Encoder counts** (`enc`, motors off),
+  **All motors** with a power % (`motors`), **Accel profile** with its run phase in ms and a power
+  cap % (`acc`, on the floor), and **ADC sweep** (`adc`, only on a board with a DAC; elsewhere the
+  reason shows in its place).
+* **One wheel**: a top-down sketch of the robot (a 2WD shows wheels 1 and 2 only) and **all**,
+  **forward** / **reverse**, the power slider (sent as `set tm_pct` when you let go, so a turning
+  wheel changes speed at once), seconds (`0` = until Stop), **Run wheel** (`motor`) and
+  **Find deadzone** (`ramp`, with the robot lifted).
+* **Live readouts**: each wheel's RPM and encoder edges, the pack voltage and the IMU, from the
+  tool's `[TOOL_JSON]` line once a second.
+* **Terminal**: the tool's output, and a **Command** line for anything the buttons do not cover.
+  Every button types its command into the terminal, so what a button does is what you would type.
+  The cockpit checks each line against the tool's commands before sending it, and says why it
+  refuses one.
+* **■ STOP MOTORS (Esc)**: shows whenever a command runs, and Esc does the same anywhere on the
+  tab. It sends `stop`, and on a Wi-Fi robot the `lino-stop` datagram as well. On a phone it is
+  fixed full width at the bottom of the screen.
+* **A drive needs the page.** The cockpit keeps the board's link alive only while at least one
+  page with the tab is open: close the last one while a wheel turns and the cockpit sends `stop`.
+  The same robot's tool is shared by every open page.
+* **The login stays in the cockpit.** A Wi-Fi robot's OTA password is read on the server for
+  `lino-tool` and the terminal's challenge; the page never holds it.
+* **Refusals are shown in words.** A command the robot cannot run here (a wheel on simulated
+  wheels, `motor 3` on a 2WD, `i2c` without a bus) is answered by the tool in its own words in the
+  terminal, and the control that cannot work shows why beside it.
+* **The Sim MCU** opens a tool too: the cockpit starts the Sim MCU straight into it. Its wheels
+  and sensors are simulated, so its drives are refused and its sensors read `none`: the panel
+  can be learned with no board, and the refusals are the ones a real robot gives.
+* **The Arduino UNO Q** opens its tool when the cockpit runs on the board itself (its STM32 is on
+  `/dev/ttyHS1`); elsewhere the panel says so.
+* **Firmware image** (folded away): **Flash MCU** writes the release image built for the stack's
+  ROS 2 distro, then the env; **Build** compiles it. A Wi-Fi robot off the cable is written over
+  the air, found by its name ([[A Wi-Fi robot leaves the cable|Building-a-Real-Robot#a-wi-fi-robot-leaves-the-cable]]);
+  the UNO Q over SWD. On the Sim MCU there is no board to build or flash.
+* **🔋 ESP32 ADC Calibration Studio**: its **Run Hardware Calibration** runs the tool's `adc` and
+  draws the measured curve. See [[ADC Calibration|ADC-Calibration-ESP32]].
+* **Terminal on this computer's USB**: a board plugged into the computer running the browser
+  (Web Serial; Chrome or Edge, on `localhost` or `https://`), at the robot's serial speed. Reset
+  the board and type `tool` and Enter at the `[boot]` line ([Getting in](Building-a-Real-Robot#getting-in)).
 
 ---
 

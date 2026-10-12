@@ -116,8 +116,8 @@ instructions show.
 3. **Name your robot and select the kit's design.** Type a name in the header's
    [[Robot field|Web-UI-Layout#1-application-header]] and press Enter, then pick *Maker's Pet mini* under
    **Reference Designs** on **MCU & Sim** (tab 1). The design brings the kit's wiring and its defaults:
-   **Wi-Fi transport** (`udp4`) and **no I2C** (the kit has no I2C sensors, so `i2c_detect` and
-   `test_sensors` are refused on it). It also brings the kit's motors, wheels and chassis; if yours
+   **Wi-Fi transport** (`udp4`) and **no I2C** (the kit has no I2C sensors, so the tool's `i2c` is
+   refused on it and `sensors` reads `none`). It also brings the kit's motors, wheels and chassis; if yours
    differ, change them on **Base** (tab 2) and **Drive & Motors** (tab 3). Your robot is real from then on
    (**🔧 Real**).
 4. **Enter the Wi-Fi keys** in the **Secrets** tool tab: the network (SSID) and its password. With Wi-Fi
@@ -129,7 +129,7 @@ instructions show.
    and records its IP address when it first joins the network (shown as **Robot IP Address** on **MCU &
    Sim**). From then on the robot needs only its batteries:
    [[A Wi-Fi robot leaves the cable|Building-a-Real-Robot#a-wi-fi-robot-leaves-the-cable]].
-6. **Motors**, over Wi-Fi: lift the robot and run **`test_motors`** from **Hardware Tests** (tab 6); its
+6. **Motors**, over Wi-Fi: lift the robot and run **All motors** in the tool on **Hardware Tests** (tab 6); its
    output streams in **Monitor**. The left wheel (`MOTOR1`) then the right must go forward in `FWD` with a
    positive RPM; fix them with the invert flags on **Drive & Motors** (tab 3).
 7. **Battery:** start **Bringup** (tab 8) and compare `/battery` (from the 7:1 divider) with a multimeter.

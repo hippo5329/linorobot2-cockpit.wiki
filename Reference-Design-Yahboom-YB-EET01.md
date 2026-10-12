@@ -102,7 +102,7 @@ The order is [[Building a Real Robot|Building-a-Real-Robot]]'s; this page fills 
    you make is saved to it as you go.
    On a 2WD chassis, set the drivetrain to `2wd` on **Base** (tab 2) and the channel 3 and 4 pins
    to `-1`.
-4. **IMU:** run **`test_sensors`** on **Hardware Tests** (tab 6): it should report the ICM-42670-P
+4. **IMU:** run **Sensors** in the tool on **Hardware Tests** (tab 6): it should report the ICM-42670-P
    at `0x68`. Tilt the board: the axis that points up reads +9.8.
 5. **Motors:** lift the robot so the wheels spin freely and run **`test_motors`**. Each wheel in
    turn must go forward in `FWD` with a positive RPM. Fix a backwards wheel with its motor

@@ -141,9 +141,17 @@ whose IMU is missing still reaches `i2c` and `sensors`, the tests that say why.
 ### Getting in
 
 Don't try to catch 3 s by hand: the USB port appears only a moment after the board powers on, and
-opening it can reset an ESP32. **`lino_tool.py` restarts the board, types `tool` in its window
-and opens a terminal.** Stop the robot stack first (**Bringup ⏹**): its micro-ROS agent holds the
-port. Then, in the directory with your `docker-compose.yml`:
+opening it can reset an ESP32. Let the cockpit do it.
+
+**In the Web UI** (the easiest): open **Hardware Tests** (tab 6) and press **Enter tool**. The
+cockpit restarts the board, catches its window, and the tab becomes the tool: buttons for each
+test, a wheel picker, live readouts, the terminal, and a **STOP** that stops the motors
+([[Hardware Tests|Web-UI-Layout#tab-6-hardware-tests-tab-hw-tests--the-tool-driven-from-the-page]]).
+It works the same for a robot on USB and one on Wi-Fi. **Back to robot (base)** leaves.
+
+**From a terminal**, `lino_tool.py` restarts the board, types `tool` in its window and opens a
+terminal. Stop the robot stack first (**Bringup ⏹**): its micro-ROS agent holds the port. Then,
+in the directory with your `docker-compose.yml`:
 
 ```bash
 docker compose exec -it cockpit python3 /ws/scripts/lino_tool.py \
@@ -153,7 +161,7 @@ docker compose exec -it cockpit python3 /ws/scripts/lino_tool.py \
 - `--params` reads your robot's config: the board type, its serial speed and, for a Wi-Fi robot,
   its address and OTA password. Without it, name the board with `--env` (`esp32`, `esp32s3`,
   `pico`, `pico2`, `xrp`, `unoq`).
-- `--port` is the **Upload Serial Port** on the Hardware Tests tab.
+- `--port` is the board's serial port (the **Base & MCU** tab).
 - You get the `tool>` prompt. Type commands; **Ctrl-]** leaves. Type `base` before you leave, or
   add `--base`, or the board stays in the tool until it is reset.
 - Commands without a terminal: one `-c` each, `sleep N` waits between them:
@@ -162,9 +170,9 @@ docker compose exec -it cockpit python3 /ws/scripts/lino_tool.py \
   MCU over SWD: on the UNO Q, run it on the board itself with `--port /dev/ttyHS1 --env unoq`.
 - On every exit it sends `stop`: a wheel it started is never left turning.
 
-**By hand**, with the **🔌 Serial Debug Monitor** on Hardware Tests: set **Baud** to your robot's
-serial speed (the Base tab), **Open port**, reset the board, and type `tool` and Enter as soon as
-the `[boot]` line appears.
+**By hand**, with **Terminal on this computer's USB** on Hardware Tests (a board plugged into
+the computer running the browser): it opens at your robot's serial speed; **Open port…**, reset
+the board, and type `tool` and Enter as soon as the `[boot]` line appears.
 
 **A Wi-Fi robot off the cable** ([below](#a-wi-fi-robot-leaves-the-cable)): `lino_tool.py
 --params <robot>_config.yaml` with no `--port`. It sends `lino-tool` to the board's ping port; the
@@ -200,7 +208,8 @@ Everything else in the env is read once at boot: change it in the cockpit and pr
 ### Stopping
 
 `stop`, `s` or an **empty line** stops the running command at once: the motors go off and the
-prompt comes back. Keep a finger on Enter. A Wi-Fi robot also stops on the `lino-stop` datagram,
+prompt comes back. Keep a finger on Enter. In the Web UI, **■ STOP MOTORS** (or Esc) does it; it
+shows whenever a command runs, and closing the last page with the tab open stops a drive too. A Wi-Fi robot also stops on the `lino-stop` datagram,
 which needs no password:
 
 ```bash
@@ -241,13 +250,14 @@ driver uses, `i2c` the robot's I2C bus (both pins, or a fixed bus such as the UN
 
 ### Leaving it
 
-`base` restarts into the robot firmware. A power cycle does too, **unless the env's `app` names
-the tool**: the **Hardware Tests** buttons write `app=test_sensors`, `test_motors`, `test_acc`,
-`i2c_detect` or `adc_calibrate`, which boot the tool and run that test at once, and **every
-power-on runs that test again** until you pick `base` on Hardware Tests and press **⚡ Flash MCU**.
-`base` typed in such a tool leaves for one boot. An old name the config refuses (a simulated part)
-boots the robot firmware instead, and says why. `app=tool` with `tool_run=<command>` boots the tool
-running any command, for scripts.
+`base` (or **Back to robot** in the Web UI) restarts into the robot firmware, and so does a power
+cycle: entering the tool writes nothing to the env. The exception is an env whose `app` names the
+tool, which scripts write: `app=test_sensors`, `test_motors`, `test_acc`, `i2c_detect` or
+`adc_calibrate` boot the tool running that test, and **every power-on runs it again** until the
+env says `app=base`. **Back to robot** in the Web UI writes that for you when it finds one (the
+env only, never a reflash); `base` typed at the prompt leaves for one boot. An old name the config
+refuses (a simulated part) boots the robot firmware instead, and says why. `app=tool` with
+`tool_run=<command>` boots the tool running any command, for scripts.
 
 Programs read one tagged line a second instead of the text: `[TOOL_JSON] {...}` (the command, the
 wheel, power, RPM, encoder edges, battery; for `sensors`, the IMU, magnetometer, battery and
@@ -302,14 +312,14 @@ and every check below assumes it.
 ### Test it
 
 **Do:**
-1. In the [tool](#the-tool-test-sensors-and-motors), run **`i2c`** (on **Hardware Tests**, the
-   `i2c_detect` button). It needs the robot's I2C bus: SDA and SCL on the Pin Matrix, or a reference
+1. In the [tool](#the-tool-test-sensors-and-motors), run **`i2c`** (on **Hardware Tests**,
+   **Scan I2C**). It needs the robot's I2C bus: SDA and SCL on the Pin Matrix, or a reference
    design that brings them (the UNO Q names its fixed Qwiic bus). Without them it is refused, because
    it would scan a bus nobody wired. It prints the pins it scanned
    (`Scanning I2C bus (SDA:…, SCL:…, from the env)...`), one `[0x68] Device ACK received` line
    per address that answered, and an *Identified Hardware Matrix* naming each chip. The
-   **⚡ Auto-Detect Sensors** button on the Sensors tab runs the same probe.
-2. Run **`sensors`** (the `test_sensors` button). It shows what the boot scan found
+   **Scan I2C bus** card on the Sensors tab runs the same probe.
+2. Run **`sensors`** (**Sensors** on Hardware Tests). It shows what the boot scan found
    (`[+] IMU initialized successfully.`, again every 5 s), then once a second a line such as
 
    ```text
@@ -364,7 +374,7 @@ simulated in their place.
 ## Step 5: Motors and encoders
 
 > [!WARNING]
-> **Lift the robot so the wheels spin freely.** `test_motors` drives each motor at a quarter of
+> **Lift the robot so the wheels spin freely.** `motors` drives each motor at a quarter of
 > full PWM, so a wrong wire or a reversed motor shows before the wheel is going fast.
 
 ### The wheel order
@@ -415,7 +425,7 @@ MOTOR 1 FWD  RPM    45.2  BAT 11.90 V  ENC A/B  m1 412/412  m2 0/0  m3 0/0  m4 0
 `motor 3` on a 2WD is refused (`[tool] this robot has 2 wheels: motor 1 or 2, or all`); `motor all
 25` drives every wheel the robot has, each wheel's RPM in one line.
 
-**Then the whole drivetrain:** `motors` (the `test_motors` button on **Hardware Tests**, with
+**Then the whole drivetrain:** `motors` (**All motors** on **Hardware Tests**, with
 **📡 Monitor**). Each motor in turn runs forward for 8 seconds at a quarter of full PWM, the others
 stopped; then each in reverse; then it is done. A 2WD base runs motors 1 and 2; a 4WD or mecanum
 base runs all four. `motors 100` runs it at full power (the rated RPM check below).
@@ -455,7 +465,7 @@ wiring or its supply. Only the running motor's pair should change.
 
 > [!TIP]
 > **Verify the RPM with a laser tachometer.** It is the recommended check. Stick a small
-> reflective strip on the wheel, aim the tachometer at it while `test_motors` runs that motor,
+> reflective strip on the wheel, aim the tachometer at it while `motor` runs that wheel,
 > and compare its reading with the `RPM` column. They should agree within a few percent. If
 > they don't, `counts_per_rev` is wrong, and every speed and distance the robot reports is off
 > by the same factor. The tachometer is also the right way to measure **Rated motor max RPM**
@@ -494,7 +504,7 @@ R2 on the **Sensors** tab's Battery section, and save. `sensors` now prints a re
 Which pack, and how to wire it: [[Choosing a Battery|Choosing-a-Battery]].
 
 On a **classic ESP32**, calibrate the ADC: jumper the DAC pin to the battery-sense pin and run
-**`adc`** in the tool (the `adc_calibrate` button on Hardware Tests, (or **Run Hardware Calibration** in the ESP32 ADC
+**`adc`** in the tool (**ADC sweep** on Hardware Tests, or **Run Hardware Calibration** in the ESP32 ADC
 Calibration Studio). It sweeps the DAC, stores a lookup table in its own flash partition and
 prints an `[ADC_JSON]` curve that the cockpit draws. Remove the jumper afterwards. The full
 procedure: [[ADC Calibration (ESP32)|ADC-Calibration-ESP32]].
@@ -502,7 +512,8 @@ procedure: [[ADC Calibration (ESP32)|ADC-Calibration-ESP32]].
 **Check:** `BAT:` agrees with a multimeter on the pack.
 
 **If not:** recheck R1 / R2 and the pin. `adc` exists only on boards with a DAC (the classic
-ESP32); the `adc_calibrate` button on another board starts `base` and says so on serial. It is
+ESP32); on another board the panel shows no **ADC sweep** and says why, and `adc` typed is an
+unknown command. It is
 refused if the config still simulates the battery (step 3), or if the DAC or battery pin is a motor
 driver's pin.
 
@@ -527,13 +538,13 @@ battery.
 | Total robot mass, body and sensor placement | weigh the robot; measure the LiDAR and IMU positions from the axle midpoint |
 | Angular scale (`kinematics.angular_scale`) | tracks and skid-steer wheels scrub in a turn, so the body turns less than the wheels say. Turn the robot in place, compare the turn with the LiDAR or a mark on the floor, and enter wheels' turn ÷ body's turn (a tracked robot measured 1.24). A 2wd on tracks is a differential base and takes it too; wheels that do not scrub leave it at 1.0 |
 
-Run `test_motors` again: with the right CPR, `SPEED` matches the wheel's real top speed.
+Run `motors` again: with the right CPR, `SPEED` matches the wheel's real top speed.
 
 ### Find the real limits: `acc`
 
 `motors` measures free-spinning wheels. **`acc`** measures the loaded robot on the floor. **Give
 it a clear space of a few metres**, put it on the ground with its full load, and run `acc` in the
-[tool](#the-tool-test-sensors-and-motors) (the `test_acc` button on Hardware Tests). On a Wi-Fi
+[tool](#the-tool-test-sensors-and-motors) (**Accel profile** on Hardware Tests). On a Wi-Fi
 robot, test `lino_tool.py --params …` on the bench while it is still on the cable, then unplug.
 
 It says what it will do and waits 3 s, so you can stop it before anything moves:
@@ -643,8 +654,8 @@ This is the first time the whole robot runs, so everything must be wired and tes
 > drifts for the whole run.
 
 **Do:** check the Sensors tab once more: every simulation toggle is off. The header's badge reads
-**🔧 Real**: your pins make it a real robot, and 1-Click and Bringup run it in Real mode. Switch the board back to the robot firmware (pick `base` on the Hardware Tests tab and flash it;
-that also writes the env from your saved config). Start the stack on the **Bringup** tab (tab 8), then drive slowly with the virtual gamepad on
+**🔧 Real**: your pins make it a real robot, and 1-Click and Bringup run it in Real mode. Leave the tool (**Back to robot** on Hardware Tests) and write the env from your saved config
+(**Flash MCU** on Hardware Tests, Firmware image). Start the stack on the **Bringup** tab (tab 8), then drive slowly with the virtual gamepad on
 **Teleop** (tab 9), with the Map Viewer connected.
 
 **Check:**
@@ -692,11 +703,12 @@ The **MCU & Sim** tab (tab 1) shows both names of the robot on the network:
 
 **Unplugged**, the cockpit asks for the board: first at its IP address, then at `<name>.local`, then
 by a broadcast. The board answers with its banner (application, firmware build, `uid`); it also sends
-that banner to the cockpit's syslog every minute. **🚀 Start 1-Click**, **Flash**, and switching tools
-on **Hardware Tests** then write the board **over the air**, with its OTA password. Each write is
+that banner to the cockpit's syslog every minute. **🚀 Start 1-Click** and **Flash MCU** on **Hardware
+Tests** then write the board **over the air**, with its OTA password, and **Enter tool** reaches its
+tool over Wi-Fi. Each write is
 confirmed by the board itself after it reboots, and a board that answers as another `uid` is never
-written. A diagnostic tool's output comes back over syslog: **Monitor** on Hardware Tests streams it
-live, and a robot that does not answer stops the run with *not on USB and not heard on Wi-Fi*, never
+written. The tool's output comes to the Hardware Tests terminal over its Wi-Fi link (and to syslog as
+well), and a robot that does not answer stops the run with *not on USB and not heard on Wi-Fi*, never
 quietly falling back to the simulated MCU.
 
 > [!NOTE]

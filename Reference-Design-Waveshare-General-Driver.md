@@ -110,7 +110,7 @@ The order is [[Building a Real Robot|Building-a-Real-Robot]]'s; this page fills 
    robot's (MCU, pins, motor driver, sensors, link); a chassis you already set keeps its wheels,
    motors and Nav2 tuning. Your robot is real from then on: no simulated devices, and every change
    you make is saved to it as you go.
-4. **Sensors:** run **`test_sensors`** on **Hardware Tests** (tab 6). It should list the QMI8658, AK09918,
+4. **Sensors:** run **Sensors** in the tool on **Hardware Tests** (tab 6). It should list the QMI8658, AK09918,
    INA219 and BMP280 with live readings. Tilt the board: the accelerometer axis that points up reads +9.8.
 5. **Motors:** lift the robot so the wheels spin freely, wire one wheel, and run **`test_motors`**.
    The named wheel turns forward in `FWD` with a positive RPM. Fix a backwards wheel with its

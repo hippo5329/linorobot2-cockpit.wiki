@@ -143,6 +143,11 @@ useful on a board running older firmware: flash the **base** image once to updat
 
 ## The tool's messages
 
+**The robot runs a test at every power-on** (its wheels turn, or it prints a test's lines and never starts
+micro-ROS): its env's `app` names a test (`app=test_motors` …), written by a script or an older cockpit.
+On **Hardware Tests**, **Enter tool** and then **Back to robot**: the cockpit writes `app=base` (the env
+only, never a reflash). From a terminal: `flash_mcu.py --env-only --app base`.
+
 What the [tool](Building-a-Real-Robot#the-tool-test-sensors-and-motors) and `lino_tool.py` say, and what to do:
 
 | Message | Meaning, and the fix |

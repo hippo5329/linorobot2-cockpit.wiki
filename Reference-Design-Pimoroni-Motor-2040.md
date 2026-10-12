@@ -67,7 +67,7 @@ board does not come up on the release image, build and flash the plain `pico` fi
 3. **Name your robot and select the design.** Type a name in the header's
    [[Robot field|Web-UI-Layout#1-application-header]] and press Enter, then pick *Pimoroni Motor 2040* under
    **Reference Designs** on **MCU & Sim** (tab 1). Your robot is real from then on (**🔧 Real**).
-4. **Motors:** lift the robot and run **`test_motors`** from **Hardware Tests** (tab 6). Each wheel must go
+4. **Motors:** lift the robot and run **All motors** in the tool on **Hardware Tests** (tab 6). Each wheel must go
    forward in `FWD` with a positive RPM; fix them with the invert flags on **Drive & Motors** (tab 3).
 5. **LiDAR:** plug the LD19 into the robot computer and check the scan on **LiDAR / Scan** (tab 7).
 6. **First drive:** start **Bringup** (tab 8) and drive gently with **Teleop** (tab 9). With no IMU there is

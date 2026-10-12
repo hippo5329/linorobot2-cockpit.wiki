@@ -70,7 +70,7 @@ wheels do nothing. GPIO 2, 12 and 15 are strapping pins on motors 2-4, the vendo
    **Reference Designs** on **MCU & Sim** (tab 1). Your robot is real from then on (**🔧 Real**).
 4. **Enter the Wi-Fi keys** in the **Secrets** tool tab only if the robot uses the Wi-Fi transport (`udp4`).
    On USB serial the firmware never starts the radio: no Wi-Fi, no syslog, no OTA.
-5. **Motors:** lift the robot and run **`test_motors`** from **Hardware Tests** (tab 6). Each wheel must go
+5. **Motors:** lift the robot and run **All motors** in the tool on **Hardware Tests** (tab 6). Each wheel must go
    forward in `FWD` with a positive RPM; fix them with the invert flags on **Drive & Motors** (tab 3).
 6. **LiDAR:** plug the LD19 into the robot computer and check the scan on **LiDAR / Scan** (tab 7).
 7. **First drive:** start **Bringup** (tab 8) and drive gently with **Teleop** (tab 9). With no IMU there is

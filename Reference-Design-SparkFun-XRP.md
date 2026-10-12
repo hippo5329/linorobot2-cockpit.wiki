@@ -110,7 +110,7 @@ For a **4WD skid steer** or **mecanum** chassis, set the drivetrain on the **Bas
 the motor 3 and 4 rows above. Plug the rear-left motor into port 3 and the rear-right into port 4,
 following the [wheel order](Pin-Matrix-and-Wiring#wheel-order-convention). Every encoder pair has
 B = A + 1, which the RP2350's PIO quadrature reader needs. Set the rear motors' inversion from
-`test_motors`, not from this table.
+the tool's `motor` (its `DIR WRONG` flag), not from this table.
 
 > [!NOTE]
 > The pin map agrees across SparkFun's KiCad PCB, the pico-sdk board header, MicroPython's
@@ -131,13 +131,14 @@ B = A + 1, which the RP2350's PIO quadrature reader needs. Set the rear motors' 
    with the board; if yours differ, change them on **Base** (tab 2) and **Drive & Motors** (tab 3).
    Your robot is real from then on: no simulated devices, and every change you make is saved to it
    as you go.
-4. **Flash:** run `test_sensors` from **Hardware Tests** (tab 6). The first flash installs
-   `pico2-<distro>` and the XRP env, then the tool lists the LSM6DSOX on I2C1. If the flasher
+4. **Flash:** press **Flash MCU** on **Hardware Tests** (tab 6, Firmware image). The first flash
+   installs `pico2-<distro>` and the XRP env; then **Enter tool** and **Sensors**: the tool lists
+   the LSM6DSOX on I2C1. If the flasher
    reports that the board did not enter BOOTSEL (SparkFun's firmware may not answer the usual
    reset request), hold **BOOT**, tap **RESET**, release, and run it again.
-5. **Motors:** turn the battery switch on, lift the robot, run **`test_motors`**. The left wheel
+5. **Motors:** turn the battery switch on, lift the robot, run **`motors`** in the tool. The left wheel
    (`MOTOR1`) then the right must go forward in `FWD` with a positive RPM.
-6. **Battery:** `test_sensors` prints `BAT:` from the VIN divider; compare it with a multimeter.
+6. **Battery:** `sensors` prints `BAT:` from the VIN divider; compare it with a multimeter.
 7. **LiDAR:** mount the LD19 on the top plate with its zero facing forward, enter its position on
    **Base** (tab 2), and check it on **LiDAR / Scan** (tab 7).
 8. **First drive:** (the design made the robot real: the header's badge reads **🔧 Real**) flash `base`, start **Bringup** (tab 8) and drive

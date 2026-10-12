@@ -58,10 +58,9 @@ jumper afterwards and reconnect the battery divider.
 
 ## Running it
 
-On the **Hardware Tests** tab (tab 6), pick `adc_calibrate` and flash it, or press **Run
-Hardware Calibration** in the ESP32 ADC Calibration Studio card. The cockpit
-writes `app=adc_calibrate` to the env, the board reboots into the tool, sweeps, saves the LUT,
-and streams the `[ADC_JSON]` curve — which the cockpit draws as a chart (raw counts vs measured
+On the **Hardware Tests** tab (tab 6), enter the tool and press **ADC sweep**, or press **Run
+Hardware Calibration** in the ESP32 ADC Calibration Studio card. The tool runs `adc`: it
+sweeps, saves the LUT, and streams the `[ADC_JSON]` curve — which the cockpit draws as a chart (raw counts vs measured
 millivolts, with R², max deviation and the pins), the same visualisation the upstream config
 engine shows. When it finishes, switch back to the base app (another env write).
 

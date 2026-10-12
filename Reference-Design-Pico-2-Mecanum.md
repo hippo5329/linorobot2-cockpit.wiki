@@ -115,14 +115,14 @@ The order is [[Building a Real Robot|Building-a-Real-Robot]]'s; this page fills 
    robot's (MCU, pins, motor driver, sensors, link); a chassis you already set keeps its wheels,
    motors and Nav2 tuning. Your robot is real from then on: no simulated devices, and every change
    you make is saved to it as you go.
-4. **IMU:** run **`test_sensors`** on **Hardware Tests** (tab 6). It should report the ICM-20948 and its
+4. **IMU:** run **Sensors** in the tool on **Hardware Tests** (tab 6). It should report the ICM-20948 and its
    magnetometer, the INA219 and the BMP280. Tilt the robot: the axis that points up reads +9.8.
-5. **Motors:** lift the robot and run **`test_motors`**. Each wheel in turn must go forward in `FWD`
+5. **Motors:** lift the robot and run **`motors`** in the tool. Each wheel in turn must go forward in `FWD`
    with a positive RPM in its own column: 1 front-left, 2 front-right, 3 rear-left, 4 rear-right. Fix
    a backwards wheel with its motor **invert** (tab 3) and a negative RPM with its encoder **invert**.
-6. **Battery:** `test_sensors` prints `BAT:`; compare it with a multimeter.
+6. **Battery:** `sensors` prints `BAT:`; compare it with a multimeter.
 7. **Measure the chassis** and enter it on **Base** (tab 2): wheel diameter, track width, wheelbase,
-   motor RPM and encoder counts per wheel revolution. Then run **`test_acc`** on the floor
+   motor RPM and encoder counts per wheel revolution. Then run **`acc`** on the floor
    ([[step 7|Building-a-Real-Robot#step-7-assemble-the-chassis-and-measure-it]]).
 8. **Mount the LiDAR** on the centre line, zero facing forward. Enter its position on **Base** and
    check it on **LiDAR / Scan** (tab 7).
