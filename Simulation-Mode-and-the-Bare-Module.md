@@ -282,10 +282,11 @@ flowchart LR
 > [`[MIXED SIMULATION REFUSED]`](Troubleshooting#mixed-simulation-refused).
 
 So the robot's own config has every simulation toggle off from the moment it is created, and the
-build-up happens with the hardware test tools, not with the robot firmware. Each tool runs on the
-board by itself and tests one subsystem, so it works on a half-built robot: `test_sensors` for the
-IMU, magnetometer and battery, `test_motors` and `test_acc` for the motors and encoders,
-`adc_calibrate` for an ESP32's battery sense, and `i2c_detect` for the bus. Bringup, SLAM and
+build-up happens with the [tool](Building-a-Real-Robot#the-tool-test-sensors-and-motors), not with
+the robot firmware. Each of its commands runs on the board by itself and tests one subsystem, so it
+works on a half-built robot: `sensors` for the IMU, magnetometer and battery, `motor`, `enc`,
+`motors` and `acc` for the motors and encoders, `adc` for an ESP32's battery sense, and `i2c` for
+the bus. Bringup, SLAM and
 Nav2 run once everything is wired and tested, and the robot runs real. The steps
 are in [[Building a Real Robot|Building-a-Real-Robot]].
 

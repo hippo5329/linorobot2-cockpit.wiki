@@ -209,7 +209,7 @@ The firmware detects the IMU, magnetometer and barometer at boot, so swapping on
 
 ![Tab 6: Hardware Tests](images/07_tab6_hardware_tests.png)
 
-The application image carries the base firmware and the tool, a command shell with every test ([[The tool|Building-a-Real-Robot#the-tool]]). Each button below rewrites only the `app` key of the 4 KB [[env partition|The-Env-Partition-and-Prebuilt-Images#the-env-partition]]: the board reboots into the tool and runs that test at once.
+The application image carries the base firmware and the tool, a command shell with every test ([[The tool|Building-a-Real-Robot#the-tool-test-sensors-and-motors]]). Each button below rewrites only the `app` key of the 4 KB [[env partition|The-Env-Partition-and-Prebuilt-Images#the-env-partition]]: the board reboots into the tool and runs that test at once.
 
 * **Application**: one of
 
@@ -222,12 +222,14 @@ The application image carries the base firmware and the tool, a command shell wi
   | `adc_calibrate` | `adc` | ESP32 ADC DAC sweep and lookup table (boards with a DAC only) |
   | `base` | — | The normal micro-ROS base controller |
 
-  **The tools run on real hardware only.** Each is refused when the part it tests is simulated: `test_sensors` when the IMU is, `test_motors` and `test_acc` when the wheels are, `adc_calibrate` when the battery is. `i2c_detect` needs the robot's I2C bus: it is on by default for a real robot and refused (its button disabled) when the config assigns no I2C pins, as on a bare module. The flasher stops with `[TOOL REFUSED]` before writing, and the tool given such a command refuses it and stays at its prompt.
+  **A button's test runs at every power-on** until you pick `base` and press **⚡ Flash MCU**: the button writes the `app` key, and the board boots the tool with that test each time. **⏹️ Stop** closes the Monitor; it does not stop the board. To stop a running test, type `stop` (or an empty line) in the tool, or send `lino-stop` to a Wi-Fi robot ([Stopping](Building-a-Real-Robot#stopping)).
+
+  **The tools run on real hardware only.** Each is refused when the part it tests is simulated or absent: `test_sensors` when no IMU, magnetometer or barometer is real, `test_motors` and `test_acc` when the wheels are simulated, `adc_calibrate` when the battery is. `i2c_detect` needs the robot's I2C bus: it is on by default for a real robot and refused (its button disabled) when the config assigns no I2C pins, as on a bare module. The flasher stops with `[TOOL REFUSED]` before writing; an env written another way boots the robot firmware instead and says why on serial, and a command typed at the tool is refused and the tool stays at its prompt.
 * **Base controller env and upload port**, with **⚡ Flash MCU**, **🔨 Build**, **📡 Monitor** (the board's serial console, read on the robot computer) and **⏹️ Stop**, plus a one-click upload button per app. **⚡ Flash MCU** writes the release image built for the stack's own ROS 2 distro (a lyrical stack gets the `-lyrical` image), then the env. On the Sim MCU there is no board to build, flash or monitor.
 * **A Wi-Fi robot off the cable** (an ESP32 / ESP32-S3 on the Wi-Fi transport, its USB port absent): **⚡ Flash MCU** and the app buttons write it **over the air**, found by its name, and **📡 Monitor** streams its syslog instead of a serial port, so a tool's output (which the firmware copies to syslog) appears live. See [[A Wi-Fi robot leaves the cable|Building-a-Real-Robot#a-wi-fi-robot-leaves-the-cable]].
 * **On the Arduino UNO Q** the same buttons work over the board's own lines: switching the app writes the env block over SWD (the board's OpenOCD, through `docker-compose.unoq.yml`), **⚡ Flash MCU** installs `unoq-<distro>` the same way, and **📡 Monitor** reads the tool's output on `/dev/ttyHS1`, the MCU's link to the board's Linux. There is nothing to build: the UNO Q's image is built with Zephyr and ships in the release.
 * **🔋 ESP32 ADC Calibration Studio**: DAC sweep into the battery ADC pin and a 4096-point correction table. See [[ADC Calibration|ADC-Calibration-ESP32]].
-* **🔌 Serial Debug Monitor**: opens a board's serial port from the browser (Web Serial; Chrome or Edge, on `localhost` or `https://`). Monitoring only; it never flashes.
+* **🔌 Serial Debug Monitor**: opens a board's serial port from the browser (Web Serial; Chrome or Edge, on `localhost` or `https://`). It never flashes. Set **Baud** to the robot's serial speed (the Base tab) and it is a terminal for the tool: reset the board and type `tool` and Enter at the `[boot]` line ([Getting in](Building-a-Real-Robot#getting-in)).
 
 ---
 

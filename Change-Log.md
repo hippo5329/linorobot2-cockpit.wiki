@@ -8,17 +8,22 @@ this page is the only one that records how it got there. Newest first.
 **One tool**
 - **One firmware mode, and a tool behind it.** `base` waits 3 s at boot (`tool_wait`) for `tool` +
   Enter on the console, or `lino-tool` on a Wi-Fi robot's ping port, and otherwise starts
-  micro-ROS. The tool is a command shell: `i2c`, `sensors`, `motor <1-4|all> <pct> [secs]`,
-  `motors`, `acc`, `adc`, `set` / `get` (env values in RAM until reboot), `status`, `base`. `stop`,
-  `s` or an empty line stops a command. See [[The tool|Building-a-Real-Robot#the-tool]].
-- **Wi-Fi: a terminal and a guarded entry.** `lino-tool` asks for `md5(password:nonce)` when the
-  board has an OTA password; the tool then listens on TCP `term_port` (2323) behind the same
-  password. A dropped terminal stops a turning wheel. Pico W and Pico 2 W too.
+  micro-ROS. The tool is a command shell: `i2c`, `sensors`, `enc`, `motor <1-4|all> <pct> [secs]`,
+  `motors`, `acc [ms] [pct]`, `adc`, `set` / `get`, `status`, `base`. `stop`, `s` or an empty line
+  stops a command. See [[The tool|Building-a-Real-Robot#the-tool-test-sensors-and-motors]].
+- **New tests.** `enc` reads the encoders with the motors off (counts per revolution by hand);
+  `acc` says what it will do and waits 3 s, takes a power cap, and stops on a wheel turning against
+  its encoder; `motors` ends after one pass each way; every drive line shows the pack voltage.
+- **Wi-Fi: a terminal and a guarded entry.** `lino-tool` and the TCP terminal (2323) log in by
+  `md5(password:nonce)` over the OTA password, which never crosses the network; a board without one
+  refuses both. A drive started on the terminal stops when it goes quiet for 3 s. Pico W and Pico 2 W
+  robots get an OTA password at their first USB flash too.
 - **`scripts/lino_tool.py`** restarts the board into its tool window (EN on an ESP32, BOOTSEL on an
-  RP2), runs commands or opens a terminal, and goes back to `base`.
+  RP2, SWD on the UNO Q), runs commands or opens a terminal, sends `stop` on every exit, and goes
+  back to `base`.
 - **The old tool names still work.** `app=test_motors` and the rest boot the tool and run their
-  command, so the Hardware Tests buttons and scripts are unchanged; `tm_only` / `tm_secs` are now
-  `motor <n> <pct> [secs]`.
+  command, so the Hardware Tests buttons and scripts are unchanged; one the config refuses boots the
+  robot firmware, as before.
 
 **New reference designs**
 - **Five more boards:** the NULLLAB [[Maker-ESP32|Reference-Design-NULLLAB-Maker-ESP32]] (2WD),

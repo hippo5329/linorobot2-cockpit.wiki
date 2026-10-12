@@ -79,14 +79,15 @@ or the **ROS 2 distro's message ABI** — never about a particular robot.
   with every diagnostic ([[ADC Calibration|ADC-Calibration-ESP32]], sensor and motor tests, the
   drivetrain test, I2C scan). `base` waits a moment at boot for `tool` + Enter and otherwise starts
   micro-ROS, so reaching the tool needs no env write at all; see
-  [[The tool|Building-a-Real-Robot#the-tool]]. The tool runs on real hardware only. Its env keys:
+  [[The tool|Building-a-Real-Robot#the-tool-test-sensors-and-motors]]. The tool runs on real hardware only. Its env keys:
 
   | Key | Default | What it does |
   |---|---|---|
   | `app` | `base` | `tool` boots straight into the tool; the former tool names (`test_sensors`, `test_motors`, `test_acc`, `i2c_detect`, `adc_calibrate`) boot it and run their command |
   | `tool_run` | — | with `app=tool`, a command to run at boot (`acc 500`) |
-  | `tool_wait` | `3000` | ms `base` waits at boot for `tool`; `0` = no wait |
-  | `term_port` | `2323` | the tool's TCP terminal on a Wi-Fi robot (it asks the OTA password) |
+  | `tool_wait` | `3000` | ms `base` waits at boot for `tool`; `0` = no wait (config: `base_controller.tool_wait`) |
+  | `term_port` | `2323` | the tool's TCP terminal on a Wi-Fi robot, logged in by `md5(password:nonce)` over the OTA password; `0` = none (config: `telemetry.term_port`) |
+  | `tm_pct` `tm_only` `tm_secs` `ta_ms` `ta_pct` | — | the tests' own settings, which `set` changes at the tool's prompt until the next boot |
 
 ## Prebuilt images
 

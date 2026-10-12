@@ -12,11 +12,11 @@ in its place.
 
 > **On a board with no DAC, selecting it is nearly silent.** `adc_calibrate` is compiled
 > into the image only where there is a hardware DAC — the classic ESP32 and the ESP32-S2.
-> On an RP2040, RP2350, ESP32-S3, C3, C6 or H2 the application is not in the image at all,
-> so the board falls back to the robot firmware and says so once, at boot:
+> On an RP2040, RP2350, ESP32-S3, C3, C6 or H2 the tool has no `adc` command, so the board
+> falls back to the robot firmware and says so once, at boot:
 >
 > ```
-> [app] 'adc_calibrate' is not an application this image carries - starting the robot firmware instead.
+> [app] 'adc_calibrate' needs a hardware DAC, which this MCU does not have - the tools run on a real robot only. Starting the robot firmware instead.
 > ```
 >
 > Nobody is watching the serial port during a 4 KB env write, so what you see is a

@@ -26,6 +26,7 @@ explains the topic.
 | **The board reboots forever after a flash (SPI flash size assert)** | Image built for a larger flash than the chip | [Jump to Fix](#the-board-reboots-forever-after-a-flash-and-never-prints-a-banner) |
 | **An ESP32-S3 on native USB answers nothing after its first flash (`error -71`)** | USB pins still routed to the old firmware's controller | [Jump to Fix](#an-esp32-s3-on-native-usb-answers-nothing-after-its-first-flash) |
 | **A diagnostic tool "worked" but showed nothing** | Old firmware on the board | [Jump to Fix](#a-diagnostic-tool-worked-but-showed-nothing) |
+| **The tool: `busy`, `too slow`, `locked`, `stopped: …`, `SIGN WRONG`, `the board did not enter the tool` …** | The test tool and `lino_tool.py` | [Jump to Fix](#the-tools-messages) |
 | **The board connected but there are no topics / SLAM sees nothing** | micro-ROS transport / baud / boot banner | [Jump to Fix](#the-board-connected-but-there-are-no-topics--slam-sees-nothing) |
 | **`/scan` says NO DATA on a bare module** | Absent LiDAR port vs simulated LD19 | [Jump to Fix](#scan-says-no-data-on-a-bare-module) |
 | **A real LiDAR wired to the MCU gives no `/scan`, or a slow one** | `topic` over Wi-Fi or on a slow serial link, or `udp` to the wrong address | [Jump to Fix](#a-real-lidar-wired-to-the-mcu-gives-no-scan-or-a-slow-one) |
@@ -80,8 +81,9 @@ The hardware tools measure real hardware, so each is refused when the part it te
 simulated or absent in the robot config: `test_sensors` when no IMU, magnetometer or barometer is
 real, `test_motors` and `test_acc` when the wheels are simulated, `adc_calibrate` when the battery
 is, and `i2c_detect` when the config assigns no I2C pins and names no fixed bus (a bare module has
-none). A command typed at the tool gets the same check on the board: it is refused, and the
-tool stays at its prompt. **Fix:** select the robot's
+none). A former tool name written into the env another way boots the robot firmware instead and
+says why on serial. A command typed at the tool gets the same check on the board: it is refused,
+and the tool stays at its prompt. **Fix:** select the robot's
 reference design, which brings its I2C and motor pins, or describe the hardware as real in its
 config (`use_sim_imu`, `use_sim_wheel`, `use_sim_battery` false; I2C SDA/SCL on the Pin Matrix). The tools are listed under
 [[Hardware Tests|Web-UI-Layout#tab-6-hardware-tests-tab-hw-tests--flash-free-hardware-diagnostics]].
@@ -135,10 +137,38 @@ at the new one (or at `/dev/serial/by-path/`).
 
 ## A diagnostic tool "worked" but showed nothing
 
-The tools are applications inside the [one firmware image](The-Env-Partition-and-Prebuilt-Images),
-selected by the `app` env key. A tool that needs current firmware (e.g. the ADC calibrator's
-`[ADC_JSON]` line) prints nothing useful on a board running older firmware: flash the **base** image once to update
-every tool, then switch tools.
+The tests are commands of the tool inside the [one firmware image](The-Env-Partition-and-Prebuilt-Images).
+A test that needs current firmware (e.g. the ADC calibrator's `[ADC_JSON]` line) prints nothing
+useful on a board running older firmware: flash the **base** image once to update every test.
+
+## The tool's messages
+
+What the [tool](Building-a-Real-Robot#the-tool-test-sensors-and-motors) and `lino_tool.py` say, and what to do:
+
+| Message | Meaning, and the fix |
+|---|---|
+| `[lino_tool] the board did not enter the tool (is tool_wait 0, or is this firmware older?)` | No `[app] tool` after the restart. The firmware predates the tool (press **⚡ Flash MCU**), or the config sets `tool_wait` to 0. |
+| `[lino_tool] the reboot failed: nothing to catch` | The board could not be restarted: the port is wrong, or the robot stack still holds it (**Bringup ⏹**), or `--env` names another board. |
+| `[lino_tool] pyserial is missing: …` | Run it inside the cockpit's container: `docker compose exec -it cockpit python3 /ws/scripts/lino_tool.py …`. |
+| `[lino_tool] --env is needed to reboot the board over USB` | Give `--params <robot>_config.yaml`, or `--env esp32`, `esp32s3`, `pico`, `pico2`, `xrp` or `unoq`. |
+| `lino-tool denied (no OTA password: use USB)` | The board has no OTA password, so it takes no tool request over the network. Enter the tool on USB; a USB flash of a Wi-Fi robot gives it a password. |
+| `lino-tool busy (another request is pending)` | Someone else asked within the last 10 s. Try again. |
+| `[tool] no terminal on the network: this board has no OTA password` | As above: no password, no network terminal. |
+| `busy: another terminal is connected (an idle one closes after 2 min)` | One terminal at a time. A laptop that slept or a Wi-Fi blip can leave a session half open: it closes after 2 minutes without input. |
+| `wrong answer` / `too slow` | The login was not `md5(password:nonce)` within 10 s. Use `lino_tool.py --params …`: it answers with the robot's own password. |
+| `locked: too many wrong answers, try again shortly` | Three wrong answers from your address: wait 10 s. |
+| `[tool] idle 2 min: closing this terminal` | Nothing came from the terminal for 2 minutes. `lino_tool.py` sends a keep-alive; reconnect. |
+| `[tool] stopped: the terminal went quiet` | A drive started on the Wi-Fi terminal heard nothing for 3 s: the link dropped. Only `lino_tool.py` keeps a drive alive. |
+| `[tool] stopped: the console went quiet` | The console that started a drive (with `lino_tool.py`'s keep-alives) stopped: its ssh or USB session died. |
+| `[tool] busy: motor is running -- 'stop' first` | Stop the running command first (an empty line). |
+| `[tool] X is not a test setting -- change it in the cockpit and press Flash MCU` | `set` takes only `tm_pct`, `tm_only`, `tm_secs`, `ta_ms`, `ta_pct`. Everything else is read at boot. |
+| `[tool] this robot has 2 wheels: motor 1 or 2, or all` | A 2WD has motors 1 and 2. |
+| `[tool] 'motor' tests the wheels, and this robot's config simulates them …` | Turn the simulation off on the Sensors tab and press **⚡ Flash MCU** (Building a Real Robot, step 3). |
+| `[tool] 'adc' would drive the DAC pin, which a motor driver uses …` | Set `dac_pin` / `battery_pin` to free pins. |
+| `IDENT plant wheel=N SIGN WRONG: driven forward, its encoder reads -… rpm` | That wheel's motor or encoder is inverted: fix its invert (Building a Real Robot, step 5) and run `acc` again. |
+| `IDENT loop wheel=N RUNAWAY` | The closed loop drove that wheel flat out the wrong way: the same invert fault. |
+| `[sensors] IMU: none -- the config says 'sim' …` | The tool uses only chips that answer on the bus: the config simulates the IMU, or names one that is not there. |
+
 
 ## The board connected but there are no topics / SLAM sees nothing
 
