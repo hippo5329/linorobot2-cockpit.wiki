@@ -17,6 +17,7 @@
 
 ### Hardware & calibration
 * [[Building a Real Robot|Building-a-Real-Robot]]
+* [[Choosing a Battery|Choosing-a-Battery]]
 * [[Reference Designs|Reference-Designs]]
   * [[Waveshare General Driver|Reference-Design-Waveshare-General-Driver]]
   * [[Yahboom YB-EET01|Reference-Design-Yahboom-YB-EET01]]

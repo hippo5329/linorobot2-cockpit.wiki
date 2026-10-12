@@ -47,7 +47,7 @@ one needs, with cheaper motors and battery.
 | **Motors** | Brushed gear motors **with quadrature hall encoders**, e.g. 12 V, 150–200 RPM. Note the encoder PPR and the gear ratio from the datasheet; you need them in step 7 |
 | **IMU** | Optional. A 9-axis IMU with a magnetometer (ICM-20948), or a 6-axis IMU plus a separate magnetometer. A 6-axis part alone drifts in yaw. Without one the robot maps and navigates on its wheels and LiDAR. See [[Supported sensors|Sensors-and-Maps#supported-sensors]] and [[No IMU|Sensors-and-Maps#no-imu]] |
 | **LiDAR** | An LD19 is the easy choice. See [[Which LiDAR|Sensors-and-Maps#which-lidar]] |
-| **Battery** | A 3S Li-ion pack (12.6 V full) for 12 V motors, plus a resistor divider or an INA219 so the robot can report its voltage |
+| **Battery** | A 3S Li-ion pack (12.6 V full) for 12 V motors, plus a resistor divider or an INA219 so the robot can report its voltage. Which pack, and how to wire its rails: [[Choosing a Battery|Choosing-a-Battery]] |
 | **Robot computer** | A Raspberry Pi 5 or another arm64 / x86 computer that runs the cockpit on the robot. See [[Raspberry Pi 5|Installation-and-Docker#raspberry-pi-5-and-other-arm64-computers]] |
 | **Small parts** | 2 kΩ resistors for the I2C pull-ups, 220–470 µF low-ESR capacitors for the power rails, a 3.3 V regulator for the encoders and drivers' logic |
 
