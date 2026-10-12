@@ -11,13 +11,13 @@
 | | |
 |---|---|
 | Config | `unoq_config.yaml` |
-| Drivetrain | 4WD mecanum (holonomic; the shared default chassis) |
+| Drivetrain | 4WD mecanum on the **MC200** chassis kit (holonomic): 80 mm mecanum wheels, four 25 mm gear motors with Hall encoders |
 | Robot computer | The board's own Qualcomm QRB2210 (4 × Cortex-A53, Debian) |
 | MCU | The board's STM32U585 (Cortex-M33, 160 MHz), running Zephyr |
 | Firmware image | `unoq-jazzy` / `unoq-lyrical` release archives (`firmware.elf`, `firmware.bin`), flashed over SWD from the board itself; or built from `firmware/zephyr/unoq` |
 | micro-ROS link | The board's internal UART, `/dev/ttyHS1`, at 4 Mbaud |
 | LiDAR | LD19 on the MCU (D0), sent to the robot computer as `raw_scan` |
-| Status | ✅ 1-Click (SWD flash, env, Nav2, SLAM) and exploration in simulation mode on the board, jazzy and lyrical; ⬜ motors, encoders and a real LD19 not yet run |
+| Status | ✅ on a real MC200: Nav2 goals with SLAM and a real LD19, its speeds checked against the LiDAR; ✅ 1-Click and exploration in simulation mode on the board, jazzy and lyrical |
 
 ---
 
@@ -26,9 +26,27 @@
 The **Arduino UNO Q** is the whole robot on one board. Its Qualcomm **QRB2210** is the robot
 computer that runs the cockpit's Docker stack, and its **STM32U585** is the base controller. The
 two are wired together on the board, so micro-ROS needs no cable: the MCU's LPUART1 is Linux's
-`/dev/ttyHS1`. Two **AT8236** dual H-bridges, wired to the UNO header, drive four mecanum wheels; the IMU is
+`/dev/ttyHS1`. Two **AT8236** dual H-bridges, wired to the UNO header, drive the four mecanum wheels of
+an **MC200** chassis kit; the IMU is
 whatever answers the Qwiic connector, an **Arduino Modulino Movement** (LSM6DSOX) or a BNO085. The LD19 is wired to the MCU,
 which forwards its packets to the robot computer as `raw_scan`.
+
+**A kit design.** The design brings the MC200's chassis with it: picking it on a robot that has a
+chassis of its own replaces that chassis with the MC200's (change it afterwards on **Base** and
+**Drive & Motors** if yours differs). Its numbers were measured on a built MC200, not copied from
+the box:
+
+| | Value | How it was found |
+|---|---|---|
+| Wheel diameter | **0.075 m** (the wheels are 80 mm) | The [[speed check|Building-a-Real-Robot#check-the-speeds-against-the-lidar]]: the floor got 0.94 of what an 80 mm wheel says, the same at 0.10 and 0.20 m/s. Mecanum rollers touch the floor inside the wheel's outer edge, so the wheel rolls as a smaller one |
+| Wheel centres, left to right | **0.205 m** | 0.209 m from the kit's photo; the speed check's spin fits 0.205 + 0.095 best |
+| Wheel centres, front to rear | **0.095 m** | 0.096 m from the plate drawing's motor mounts. A mecanum robot turns on the *sum* of the two, so the LiDAR settles it: spin and forward then agree within 0.4 % |
+| Motor top speed | **177 rpm** on a 3S pack | Tachometer |
+| Encoder counts per wheel turn | **887** | Tachometer |
+| Body | 200 × 150 mm plate, 1.0 kg; 1.65 kg built | The kit's drawing; weighed |
+
+Your MC200 will be close but not identical: run the
+[[speed check|Building-a-Real-Robot#check-the-speeds-against-the-lidar]] on it before its first Nav2 goal.
 
 ---
 
@@ -38,8 +56,7 @@ which forwards its packets to the robot computer as `raw_scan`.
 |---|---|
 | Arduino UNO Q (4 GB recommended) | Nav2, SLAM and the stack used 50–80 % of its four cores and left ≥ 380 MB free on the 4 GB board |
 | 2 × AT8236 dual H-bridge module | Two-PWM, one board per axle; or any 3.3 V-logic driver from [the table below](#other-motor-drivers-and-shields) |
-| Four DC gear motors with quadrature encoders | Encoder outputs at 3.3 V, or level-shifted (A0/A1 are not 5 V tolerant) |
-| Four mecanum wheels | In the X pattern: seen from above, the rollers of the four wheels form an X |
+| An MC200 4WD mecanum chassis kit | 80 mm mecanum wheels, four 25 mm DC gear motors with Hall encoders (9–12 V), 200 × 150 mm plates. Encoder outputs at 3.3 V, or level-shifted (A0/A1 are not 5 V tolerant). Mount the wheels in the X pattern: seen from above, the rollers form an X |
 | Arduino Modulino Movement, or a BNO085 breakout | On the Qwiic connector; found by the boot scan (`imu: AUTO`) |
 | LD19 LiDAR | TX to D0, 5 V and GND from the header |
 | Battery | For the motors through both AT8236 boards; the board itself runs from USB-C 5 V / 3 A or VIN 7–24 V |
@@ -77,7 +94,8 @@ runs them on a PC. So everything a board does, the UNO Q does:
 | **Motor drivers** | 2 × AT8236 dual H-bridge | Two PWM inputs per motor, no enable (`driver_type: AT8236`, the two-PWM scheme, as on the Yahboom YB-EET01) |
 | **IMU** | Arduino Modulino Movement (ST LSM6DSOX) or a BNO085 | Qwiic (the MCU's I2C4), 0x6A or 0x4A/0x4B; `AUTO`, nothing there = no IMU |
 | **LiDAR** | LD19 on the MCU | TX → D0 (USART1 RX), P5V → 5 V, GND; whole packets travel as `raw_scan`, about 15 % of the 4 Mbaud link together with odometry and the IMU |
-| **Power** | USB-C 5 V / 3 A, or VIN 7–24 V | The AT8236 boards' motor supply is separate (their own terminals) |
+| **Chassis** | MC200 kit: 80 mm mecanum wheels (37 mm wide, 9 rollers), 25 mm gear motors with Hall encoders, 150 rpm ±10 % unloaded at 9 V | Measured: rolls as 75 mm, wheel centres 0.205 × 0.095 m, 177 rpm and 887 counts per wheel turn on a 3S pack |
+| **Power** | USB-C 5 V / 3 A, or VIN 7–24 V | The AT8236 boards' motor supply is separate (their own terminals); a 3S pack for the motors |
 
 ---
 
@@ -168,18 +186,18 @@ run (read back and compared), and resets the MCU into it. Then bringup, SLAM and
    Enter. For a first run with nothing wired, leave **Reference Designs** (MCU & Sim, tab 1) at
    **No design**: your robot is then a bare module of the UNO Q's STM32, every device simulated,
    and the header stays on **Sim**. Once the robot is wired, pick *Arduino UNO Q* under
-   **Reference Designs**: its controller side becomes your robot's, your chassis stays, and the
-   robot is real from then on (no simulated devices, **Real** mode).
+   **Reference Designs**: the board and the MC200 chassis become your robot's (it is a kit design),
+   and the robot is real from then on (no simulated devices, **Real** mode).
 6. **Press 🚀 Start 1-Click.** The run fetches `unoq-<distro>` for the robot image's distro, flashes
    it if the MCU holds another image, writes the env, and goes on to bringup, SLAM and Nav2. Its
    progress, stage by stage with times, is in `logs/latest/progress.log`.
 7. **The real robot:** select the *Arduino UNO Q* design on **MCU & Sim**. It brings the motor pins and the
    Qwiic I2C bus (so `i2c_detect` and `test_sensors` run), and the robot is real from then on
    (**🔧 Real**). Wire it as above and work through [[Building a Real Robot|Building-a-Real-Robot]] from step 4: IMU, motors
-   (`test_motors`), the chassis measurements, the LiDAR mount, then teleop and Nav2. The diagnostic
-   tools are on **Hardware Tests** (tab 6), as on any board: picking one writes the env over SWD
-   (`app=test_motors`) and resets the MCU into it, and **📡 Monitor** shows its output on
-   `/dev/ttyHS1`. The same text also lands in the firmware's RAM console, readable over SWD.
+   and encoders with the tool, the floor `acc` run, the
+   [[speed check against the LiDAR|Building-a-Real-Robot#check-the-speeds-against-the-lidar]], the
+   LiDAR mount, then teleop and Nav2. The tool is on **Hardware Tests** (tab 6), as on any board:
+   **Enter tool** restarts the MCU into it over SWD, and its terminal runs on `/dev/ttyHS1`.
 
 ### Flashing by hand
 
@@ -230,7 +248,15 @@ In simulation mode, with the STM32 as base controller and the stack on the QRB22
 - `/scan` ran at 10 Hz and the EKF's `/odom` at 50 Hz.
 - The board ran 50–80 % busy across its four cores, kept ≥ 380 MB available, and peaked at 69 °C.
 
-Motors, encoders and a real LD19 have not run yet.
+On a real MC200 (the robot computer and base controller on this board, a real LD19 on D0, a BNO085
+on Qwiic):
+- **Nav2 goals with SLAM:** 2 m out and back home, 20 of 20 legs in a 10-round-trip run.
+- **The speed check against the LiDAR** set its wheel diameter and wheel centres (the table at the
+  top). Forward, spin and strafe then agree with the LiDAR.
+- **The tool:** every wheel at 25 % (37–41 rpm, encoders matched), `ramp`, the IMU, the battery
+  (11.2 V), and `acc` lifted and on the floor at a 40 % cap, strafe run included.
+- **Watch for:** a cable on the floor is below the LiDAR's plane; Nav2 cannot see it and the robot
+  will try to drive over it.
 
 ---
 

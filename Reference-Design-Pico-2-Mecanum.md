@@ -15,7 +15,7 @@
 | | |
 |---|---|
 | Config | `pico2_mecanum_config.yaml` |
-| Drivetrain | 4WD mecanum (holonomic: `vx`, `vy`, `vyaw`) |
+| Drivetrain | 4WD mecanum on the **MC200** chassis kit (holonomic: `vx`, `vy`, `vyaw`) |
 | MCU | Raspberry Pi Pico 2 (RP2350); a Pico 2 W runs the same image |
 | Firmware image | `pico2-jazzy` / `pico2-lyrical` plus the design's env block |
 | micro-ROS link | USB serial (`/dev/ttyACM0`) |
@@ -28,8 +28,15 @@
 
 The project's 4-wheel omnidirectional reference: a Raspberry Pi Pico 2 drives four mecanum wheels
 through four AT8236 H-bridges and reads a 9-axis IMU. The LiDAR goes to the robot computer directly,
-so the MCU's pins and its micro-ROS link carry only the base. It uses the shared default chassis:
-measure and enter your own (step 7 below).
+so the MCU's pins and its micro-ROS link carry only the base.
+
+**A kit design, on the MC200 chassis** — the same kit, with the same numbers, as the
+[[Arduino UNO Q design|Reference-Design-Arduino-UNO-Q#overview]]. Picking it brings the MC200's
+chassis in, even on a robot with a chassis of its own. The numbers were measured on a built MC200:
+the 80 mm wheels roll as **0.075 m**, the wheel centres are **0.205 m** left to right and **0.095 m**
+front to rear, and the motors give **177 rpm** and **887 counts** per wheel turn on a 3S pack.
+Yours will be close but not identical: check it with the
+[[speed check against the LiDAR|Building-a-Real-Robot#check-the-speeds-against-the-lidar]] (step 7 below).
 
 ---
 
@@ -39,8 +46,7 @@ measure and enter your own (step 7 below).
 |---|---|
 | Raspberry Pi Pico 2 (or Pico 2 W) | The base controller |
 | 4 × AT8236 motor driver modules | Two-PWM, one per wheel; or two dual-channel boards |
-| 4 × DC gear motors with quadrature encoders | 12 V; encoder outputs at 3.3 V (or level-shifted) |
-| 4 mecanum wheels | Mounted in the X pattern: the rollers of the four wheels form an X seen from above |
+| An MC200 4WD mecanum chassis kit | 80 mm mecanum wheels, four 25 mm DC gear motors with Hall encoders (9–12 V; encoder outputs at 3.3 V, or level-shifted), 200 × 150 mm plates. Mount the wheels in the X pattern: the rollers form an X seen from above |
 | ICM-20948 breakout | 9-axis IMU with the AK09916 magnetometer inside |
 | INA219 and BMP280 breakouts | Optional: pack current and voltage, pressure and temperature |
 | HC-SR04+ (3.3 V version) | Optional: the firmware's forward collision stop |
@@ -111,19 +117,20 @@ The order is [[Building a Real Robot|Building-a-Real-Robot]]'s; this page fills 
    [[simulation mode|Simulation-Mode-and-the-Bare-Module]]. The run should end with a saved map.
 3. **Name your robot and apply the design.** Type a name for your robot in the header's
    [[Robot field|Web-UI-Layout#1-application-header]] and press Enter, then pick *Raspberry Pi Pico 2 mecanum (4WD, real hardware)* under
-   **Reference Designs** on **MCU & Sim** (tab 1). The board's controller side becomes your
-   robot's (MCU, pins, motor driver, sensors, link); a chassis you already set keeps its wheels,
-   motors and Nav2 tuning. Your robot is real from then on: no simulated devices, and every change
-   you make is saved to it as you go.
+   **Reference Designs** on **MCU & Sim** (tab 1). The board and the MC200 chassis become your
+   robot's (it is a kit design: MCU, pins, motor driver, sensors, link, wheels and motors). Your
+   robot is real from then on: no simulated devices, and every change you make is saved to it as
+   you go.
 4. **IMU:** run **Sensors** in the tool on **Hardware Tests** (tab 6). It should report the ICM-20948 and its
    magnetometer, the INA219 and the BMP280. Tilt the robot: the axis that points up reads +9.8.
 5. **Motors:** lift the robot and run **`motors`** in the tool. Each wheel in turn must go forward in `FWD`
    with a positive RPM in its own column: 1 front-left, 2 front-right, 3 rear-left, 4 rear-right. Fix
    a backwards wheel with its motor **invert** (tab 3) and a negative RPM with its encoder **invert**.
 6. **Battery:** `sensors` prints `BAT:`; compare it with a multimeter.
-7. **Measure the chassis** and enter it on **Base** (tab 2): wheel diameter, track width, wheelbase,
-   motor RPM and encoder counts per wheel revolution. Then run **`acc`** on the floor
-   ([[step 7|Building-a-Real-Robot#step-7-assemble-the-chassis-and-measure-it]]).
+7. **Check the chassis:** it comes in with the MC200's measured numbers. Run **`acc`** on the floor
+   ([[step 7|Building-a-Real-Robot#step-7-assemble-the-chassis-and-measure-it]]), then the
+   [[speed check against the LiDAR|Building-a-Real-Robot#check-the-speeds-against-the-lidar]];
+   correct the wheel diameter and wheel centres on **Base** (tab 2) if it says so.
 8. **Mount the LiDAR** on the centre line, zero facing forward. Enter its position on **Base** and
    check it on **LiDAR / Scan** (tab 7).
 9. **Calibrate the magnetometer** on the finished robot:

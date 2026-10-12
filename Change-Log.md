@@ -5,6 +5,12 @@ this page is the only one that records how it got there. Newest first.
 
 ## Unreleased (on `main`)
 
+**The Arduino UNO Q and Pico 2 mecanum designs on the MC200 chassis**
+- Both mecanum reference designs are **kits** now: they bring the MC200 4WD mecanum chassis (80 mm
+  wheels, 25 mm gear motors with Hall encoders) instead of the shared default chassis. The wheel diameter
+  (0.075 m: the 80 mm wheels roll as 75 mm) and wheel centres (0.205 × 0.095 m) were measured on a
+  built MC200 with the speed check against the LiDAR; rpm and encoder counts with a tachometer.
+
 **Speeds against the LiDAR**
 - **`scripts/speed_check.py`** drives short mirrored steps (forward/back, spins, and on a mecanum base
   strafes) and compares the commanded speed, the wheels' odometry and the LiDAR's own track of the robot.
