@@ -209,20 +209,20 @@ The firmware detects the IMU, magnetometer and barometer at boot, so swapping on
 
 ![Tab 6: Hardware Tests](images/07_tab6_hardware_tests.png)
 
-The application image carries the base firmware and every tool; the `app` key of the [[env partition|The-Env-Partition-and-Prebuilt-Images#the-env-partition]] picks which one boots, so switching tools rewrites only the 4 KB env block.
+The application image carries the base firmware and the tool, a command shell with every test ([[The tool|Building-a-Real-Robot#the-tool]]). Each button below rewrites only the `app` key of the 4 KB [[env partition|The-Env-Partition-and-Prebuilt-Images#the-env-partition]]: the board reboots into the tool and runs that test at once.
 
 * **Application**: one of
 
-  | App | What it does |
-  |---|---|
-  | `test_sensors` | Sensor diagnostics and I2C scan |
-  | `test_motors` | Spins each motor in turn; direction and CPR check |
-  | `i2c_detect` | I2C bus probe with WHO_AM_I identification |
-  | `test_acc` | Measures real acceleration and stopping distance |
-  | `adc_calibrate` | ESP32 ADC DAC sweep and lookup table (boards with a DAC only) |
-  | `base` | The normal micro-ROS base controller |
+  | App | The tool's command | What it does |
+  |---|---|---|
+  | `test_sensors` | `sensors` | Sensor diagnostics and I2C scan |
+  | `test_motors` | `motors` | Spins each motor in turn; direction and CPR check |
+  | `i2c_detect` | `i2c 5` | I2C bus probe with WHO_AM_I identification, every 5 s |
+  | `test_acc` | `acc` | Measures real acceleration and stopping distance |
+  | `adc_calibrate` | `adc` | ESP32 ADC DAC sweep and lookup table (boards with a DAC only) |
+  | `base` | — | The normal micro-ROS base controller |
 
-  **The tools run on real hardware only.** Each is refused when the part it tests is simulated: `test_sensors` when the IMU is, `test_motors` and `test_acc` when the wheels are, `adc_calibrate` when the battery is. `i2c_detect` needs the robot's I2C bus: it is on by default for a real robot and refused (its button disabled) when the config assigns no I2C pins, as on a bare module. The flasher stops with `[TOOL REFUSED]` before writing, and firmware given such an env boots `base` instead.
+  **The tools run on real hardware only.** Each is refused when the part it tests is simulated: `test_sensors` when the IMU is, `test_motors` and `test_acc` when the wheels are, `adc_calibrate` when the battery is. `i2c_detect` needs the robot's I2C bus: it is on by default for a real robot and refused (its button disabled) when the config assigns no I2C pins, as on a bare module. The flasher stops with `[TOOL REFUSED]` before writing, and the tool given such a command refuses it and stays at its prompt.
 * **Base controller env and upload port**, with **⚡ Flash MCU**, **🔨 Build**, **📡 Monitor** (the board's serial console, read on the robot computer) and **⏹️ Stop**, plus a one-click upload button per app. **⚡ Flash MCU** writes the release image built for the stack's own ROS 2 distro (a lyrical stack gets the `-lyrical` image), then the env. On the Sim MCU there is no board to build, flash or monitor.
 * **A Wi-Fi robot off the cable** (an ESP32 / ESP32-S3 on the Wi-Fi transport, its USB port absent): **⚡ Flash MCU** and the app buttons write it **over the air**, found by its name, and **📡 Monitor** streams its syslog instead of a serial port, so a tool's output (which the firmware copies to syslog) appears live. See [[A Wi-Fi robot leaves the cable|Building-a-Real-Robot#a-wi-fi-robot-leaves-the-cable]].
 * **On the Arduino UNO Q** the same buttons work over the board's own lines: switching the app writes the env block over SWD (the board's OpenOCD, through `docker-compose.unoq.yml`), **⚡ Flash MCU** installs `unoq-<distro>` the same way, and **📡 Monitor** reads the tool's output on `/dev/ttyHS1`, the MCU's link to the board's Linux. There is nothing to build: the UNO Q's image is built with Zephyr and ships in the release.

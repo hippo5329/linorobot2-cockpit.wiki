@@ -260,10 +260,9 @@ Power the motors straight from the battery, not through a regulator.
 
 **Do:** on **Hardware Tests**, run **`test_motors`** and open **📡 Monitor**. Each motor in turn runs
    forward for 8 seconds at a quarter of full PWM, the others stopped; after all of them, the same
-   in reverse. A 2WD base runs motors 1 and 2; a 4WD or mecanum base runs all four. For full power
-   (the rated RPM check below), build the env with `tm_pct` set and write it:
-   `python3 scripts/mcu_env.py build --params <robot>_config.yaml --set app=test_motors --set tm_pct=100 --out tm.bin`,
-   then `python3 scripts/flash_mcu.py --env <env> --port <port> --env-only --env-bin tm.bin`.
+   in reverse. A 2WD base runs motors 1 and 2; a 4WD or mecanum base runs all four. At the
+   [tool's prompt](#the-tool) the same run is `motors`, and `motors 100` runs it at full power
+   (the rated RPM check below).
 
 **Check:** once a second it prints the four encoder readings, in motor order:
 
@@ -297,10 +296,11 @@ wiring or its supply. Only the running motor's pair should change.
 > (step 7): datasheet figures are for a nominal voltage and an unloaded motor, not your pack.
 - `SPEED` is that wheel's top linear speed; `STOP` is how far it coasts to a stop.
 
-**One wheel at a time.** `tm_only=N` (motor 1-4) spins only that motor forward until a new env is
-written (or `tm_secs`, 120 s by default), printing its RPM and the `ENC POLL` line once a second,
-so you can walk round the robot, name the wheel and check its wiring. `tm_only=5` drives all four
-forward, each wheel's counted RPM beside its polled edges.
+**One wheel at a time.** At the [tool's prompt](#the-tool), `motor 1 25` spins motor 1 forward at
+25 % until you type `stop` (or for 120 s; `motor 1 25 10` for 10 s), printing its RPM and the
+`ENC POLL` line once a second, so you can walk round the robot, name the wheel and check its
+wiring. A minus power runs it in reverse; `motor all 25` drives all four, each wheel's counted
+RPM beside its polled edges. `set tm_pct 50` while it runs changes its power.
 
 **If not:**
 
@@ -371,7 +371,7 @@ smallest PWM that turns it, its step response, and whether the PID settles). Eve
 drives forward and back for one second each at full, half and quarter power, and spins
 counter-clockwise and clockwise at half that power. The gains, wheel size and drivetrain come
 from the env, so the numbers describe this robot, not the image. A robot that would cover too much
-floor in a second takes a shorter run: `ta_ms` (300-1000 ms, 1000 by default) shortens each run
+floor in a second takes a shorter run: `acc 500` (300-1000 ms, 1000 by default; the env key `ta_ms`) shortens each run
 phase and the identification step with it, and the `IDENT gains` line prints the step length
 (`step_ms`). Each run prints:
 
@@ -399,7 +399,7 @@ python3 scripts/drivetrain_report.py --params <robot>_config.yaml --from-test-ac
 reached.
 
 **Stopping it.** On a Wi-Fi robot, send `lino-stop` to the board's ping port (UDP 3233): it halts
-the motors at once and answers `lino-stop ok`; the tool stays stopped until a new env is written.
+the motors at once and answers `lino-stop ok`; the tool is back at its prompt. On the console, `stop`, `s` or an empty line does the same.
 The motors are also held off from the first line of the firmware's startup, so a robot never drives
 while it boots.
 
@@ -549,36 +549,61 @@ and [[the scan at an angle to the walls|Troubleshooting#the-map-view-draws-the-l
 
 ## Step 12: When you are stuck
 
-### The test tools at a glance
+### The tool
 
-| Tool | Run it at | What it does | Refused while |
-|---|---|---|---|
-| `i2c_detect` | step 4, whenever a chip goes missing | scans the I2C bus and names each chip | the config assigns no I2C pins and names no fixed bus |
-| `test_sensors` | step 4, again after each sensor | IMU, magnetometer, battery, range and barometer, once a second | no IMU, magnetometer or barometer is real |
-| `test_motors` | step 5, again after setting CPR | each motor in turn, a quarter of full PWM (`tm_pct`), forward then reverse; RPM, the encoder lines polled directly, top speed, stopping distance | the wheels are simulated (`use_sim_wheel`) |
-| `adc_calibrate` | step 6 (classic ESP32 only) | DAC sweep into the battery ADC, stored lookup table | the battery is simulated (`use_sim_battery`) |
-| `test_acc` | step 7, robot on the floor | per-wheel identification, then full / half / quarter power runs | the wheels are simulated (`use_sim_wheel`) |
+The firmware has one mode. After every boot, `base` waits 3 s (`tool_wait`, in ms; 0 = no wait)
+before it starts micro-ROS. Type **`tool`** and Enter on the board's console in that time, or send
+`lino-tool` to a Wi-Fi robot's ping port, and the board stays in the **tool**: a command shell on
+its console. Each test is a command:
 
-**The tools use real parts only.** They run on a real robot, so `test_sensors`, `test_acc` and
-`test_motors` each scan the bus and start only the chips that answer: never a simulated IMU or
-magnetometer, and the simulated battery and barometer stay off whatever the config's simulation
-toggles say. A part that is not fitted prints `No IMU`, `No magnetometer`, `IMU ACC none (no IMU)`
-or `RANGE none`.
+| Command | Run it at | What it does |
+|---|---|---|
+| `i2c [secs]` | step 4, whenever a chip goes missing | scans the I2C bus and names each chip; with `secs`, again every `secs` until stop |
+| `sensors` | step 4, again after each sensor | IMU, magnetometer, battery, range and barometer, once a second, until stop |
+| `motor <1-4\|all> <pct> [secs]` | step 5 | one wheel (or all four) at `pct` % power, minus = reverse, until stop (120 s at most unless `secs` says) |
+| `motors [pct]` | step 5, again after setting CPR | each motor in turn, forward then reverse, 8 s each (a quarter of full PWM unless `pct`); RPM, the encoder lines polled directly, top speed, stopping distance |
+| `adc` | step 6 (classic ESP32 only) | DAC sweep into the battery ADC, stored lookup table |
+| `acc [ms]` | step 7, robot on the floor | per-wheel identification, then full / half / quarter power runs (each run phase `ms`, 300-1000) |
+| `set <key> <value>` | any time | changes an env value until the next boot (`set <key>` alone clears it); a running command sees it at once |
+| `get [key]` | any time | one env value, or all of them |
+| `status` | any time | what the board found and what is running |
+| `base` | when done | restarts into the robot firmware (also `exit`, `reboot`) |
 
-**Running a tool.** Pick it on the **Hardware Tests** tab and flash it; the cockpit writes only
-the `app` key of the env block (4 KB, no rebuild) and the board reboots into the tool. From a
-shell:
+**Stop** a running command with `stop`, `s` or an empty line; a Wi-Fi robot also takes the
+`lino-stop` datagram. The motors go off and the prompt comes back. A command that drives the
+wheels is refused when the env simulates them (`motor`, `motors`, `acc`), `adc` when it simulates the
+battery, and `i2c` when the env assigns no I2C pins and names no fixed bus.
+
+**The tool uses real parts only.** It scans the bus once at boot and starts only the chips that
+answer: never a simulated IMU or magnetometer, and the simulated battery and barometer stay off
+whatever the config's simulation toggles say. A part that is not fitted prints `No IMU`,
+`No magnetometer`, `IMU ACC none (no IMU)` or `RANGE none`.
+
+**From a shell**, `scripts/lino_tool.py` restarts the board, catches its window and drives it:
 
 ```bash
-python3 scripts/flash_mcu.py --env <board> --port <port> --params <robot>_config.yaml --app test_motors --env-only
+# USB: an interactive terminal (Ctrl-] leaves)
+python3 scripts/lino_tool.py --port /dev/ttyACM0 --env pico2
+
+# commands, then back to base; `sleep N` waits, `stop` stops the running command
+python3 scripts/lino_tool.py --port /dev/ttyUSB0 --env esp32 --params <robot>_config.yaml \
+    -c i2c -c "motor 1 25" -c "sleep 5" -c stop --base
+
+# Wi-Fi: found by its config, as an over-the-air flash finds it
+python3 scripts/lino_tool.py --params <robot>_config.yaml -c sensors -c "sleep 3" -c stop --base
 ```
 
-Switch back with `--app base` when you are done: until then the board runs the tool, not the
-robot. The boot banner's `app=` is the only proof a switch took. Your robot's config simulates
-nothing, so a tool is refused only when the robot lacks the part it tests. A `❌ [TOOL REFUSED]`
-from the flasher means that part is missing or simulated in the config (step 3); nothing is
-written. An env written another way makes the board start `base`
-and say why on serial.
+On USB it restarts an ESP32 through EN and an RP2 through BOOTSEL. On Wi-Fi, `lino-tool` is
+guarded like OTA: a board with an OTA password answers with a one-time nonce, and only the
+answer `md5(password:nonce)` within 10 s takes it out of micro-ROS. The tool then listens on TCP
+`term_port` (2323) and asks for the same password; one terminal at a time
+(`nc 192.168.1.20 2323` works too). If the terminal drops while a wheel is turning, the wheels stop.
+
+Leaving the tool needs no env write: `base`, or a power cycle. The old application names
+(`app=test_sensors`, `test_motors`, `test_acc`, `i2c_detect`, `adc_calibrate`) still boot the
+tool and run their command at once, for scripts that write them; `app=tool` with `tool_run=<command>`
+does the same for any command. A `❌ [TOOL REFUSED]` from the flasher means the part that tool
+tests is missing or simulated in the config (step 3); nothing is written.
 See [`[TOOL REFUSED]`](Troubleshooting#tool-refused).
 
 ### Where to look

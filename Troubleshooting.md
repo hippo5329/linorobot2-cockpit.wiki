@@ -80,8 +80,8 @@ The hardware tools measure real hardware, so each is refused when the part it te
 simulated or absent in the robot config: `test_sensors` when no IMU, magnetometer or barometer is
 real, `test_motors` and `test_acc` when the wheels are simulated, `adc_calibrate` when the battery
 is, and `i2c_detect` when the config assigns no I2C pins and names no fixed bus (a bare module has
-none). An env written some other way gets the same check on the
-board, which then boots `base` instead and says so on serial. **Fix:** select the robot's
+none). A command typed at the tool gets the same check on the board: it is refused, and the
+tool stays at its prompt. **Fix:** select the robot's
 reference design, which brings its I2C and motor pins, or describe the hardware as real in its
 config (`use_sim_imu`, `use_sim_wheel`, `use_sim_battery` false; I2C SDA/SCL on the Pin Matrix). The tools are listed under
 [[Hardware Tests|Web-UI-Layout#tab-6-hardware-tests-tab-hw-tests--flash-free-hardware-diagnostics]].

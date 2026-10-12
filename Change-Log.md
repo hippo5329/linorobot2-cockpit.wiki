@@ -5,6 +5,21 @@ this page is the only one that records how it got there. Newest first.
 
 ## Unreleased (on `main`)
 
+**One tool**
+- **One firmware mode, and a tool behind it.** `base` waits 3 s at boot (`tool_wait`) for `tool` +
+  Enter on the console, or `lino-tool` on a Wi-Fi robot's ping port, and otherwise starts
+  micro-ROS. The tool is a command shell: `i2c`, `sensors`, `motor <1-4|all> <pct> [secs]`,
+  `motors`, `acc`, `adc`, `set` / `get` (env values in RAM until reboot), `status`, `base`. `stop`,
+  `s` or an empty line stops a command. See [[The tool|Building-a-Real-Robot#the-tool]].
+- **Wi-Fi: a terminal and a guarded entry.** `lino-tool` asks for `md5(password:nonce)` when the
+  board has an OTA password; the tool then listens on TCP `term_port` (2323) behind the same
+  password. A dropped terminal stops a turning wheel. Pico W and Pico 2 W too.
+- **`scripts/lino_tool.py`** restarts the board into its tool window (EN on an ESP32, BOOTSEL on an
+  RP2), runs commands or opens a terminal, and goes back to `base`.
+- **The old tool names still work.** `app=test_motors` and the rest boot the tool and run their
+  command, so the Hardware Tests buttons and scripts are unchanged; `tm_only` / `tm_secs` are now
+  `motor <n> <pct> [secs]`.
+
 **New reference designs**
 - **Five more boards:** the NULLLAB [[Maker-ESP32|Reference-Design-NULLLAB-Maker-ESP32]] (2WD),
   [[Maker-ESP32 PRO|Reference-Design-NULLLAB-Maker-ESP32-PRO]] (mecanum or 4WD) and

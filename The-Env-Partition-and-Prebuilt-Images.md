@@ -75,10 +75,18 @@ or the **ROS 2 distro's message ABI** — never about a particular robot.
   the Wi-Fi transport takes both the application and the env block over ArduinoOTA, with its own
   OTA password; each write is confirmed by the next boot's banner (`git=`, `envcrc=`). See
   [[A Wi-Fi robot leaves the cable|Building-a-Real-Robot#a-wi-fi-robot-leaves-the-cable]].
-- **A swiss-army image.** The one image carries the base firmware *and* every diagnostic tool
-  ([[ADC Calibration|ADC-Calibration-ESP32]], sensor/motor tests, I2C scan). The `app` env key
-  chooses which boots — switching tools is an env write, no rebuild. The tools run on real
-  hardware only; see [[Hardware Tests|Web-UI-Layout#tab-6-hardware-tests-tab-hw-tests--flash-free-hardware-diagnostics]].
+- **A swiss-army image.** The one image carries the base firmware *and* the tool, a command shell
+  with every diagnostic ([[ADC Calibration|ADC-Calibration-ESP32]], sensor and motor tests, the
+  drivetrain test, I2C scan). `base` waits a moment at boot for `tool` + Enter and otherwise starts
+  micro-ROS, so reaching the tool needs no env write at all; see
+  [[The tool|Building-a-Real-Robot#the-tool]]. The tool runs on real hardware only. Its env keys:
+
+  | Key | Default | What it does |
+  |---|---|---|
+  | `app` | `base` | `tool` boots straight into the tool; the former tool names (`test_sensors`, `test_motors`, `test_acc`, `i2c_detect`, `adc_calibrate`) boot it and run their command |
+  | `tool_run` | — | with `app=tool`, a command to run at boot (`acc 500`) |
+  | `tool_wait` | `3000` | ms `base` waits at boot for `tool`; `0` = no wait |
+  | `term_port` | `2323` | the tool's TCP terminal on a Wi-Fi robot (it asks the OTA password) |
 
 ## Prebuilt images
 
