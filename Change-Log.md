@@ -6,6 +6,10 @@ this page is the only one that records how it got there. Newest first.
 ## Unreleased (on `main`)
 
 **One tool**
+- **On the stand and on the floor:** `ramp <wheel>` finds each wheel's deadzone both ways with
+  the robot lifted; every `motor` line flags `DIR WRONG` when a wheel counts against its power;
+  a mecanum robot's `acc` adds a strafe run for its sideways limits; `acc` stops a drive whose
+  terminal goes quiet for 2 s.
 - **One firmware mode, and a tool behind it.** `base` waits 3 s at boot (`tool_wait`) for `tool` +
   Enter on the console, or `lino-tool` on a Wi-Fi robot's ping port, and otherwise starts
   micro-ROS. The tool is a command shell: `i2c`, `sensors`, `enc`, `motor <1-4|all> <pct> [secs]`,

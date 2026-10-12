@@ -166,6 +166,9 @@ What the [tool](Building-a-Real-Robot#the-tool-test-sensors-and-motors) and `lin
 | `[tool] 'motor' tests the wheels, and this robot's config simulates them …` | Turn the simulation off on the Sensors tab and press **⚡ Flash MCU** (Building a Real Robot, step 3). |
 | `[tool] 'adc' would drive the DAC pin, which a motor driver uses …` | Set `dac_pin` / `battery_pin` to free pins. |
 | `IDENT plant wheel=N SIGN WRONG: driven forward, its encoder reads -… rpm` | That wheel's motor or encoder is inverted: fix its invert (Building a Real Robot, step 5) and run `acc` again. |
+| `MOTOR N FWD … DIR WRONG (motor or encoder inverted)` | The wheel counts against its power. Under `enc`, turn it forward by hand: counting up means the motor is inverted, down means the encoder is (Building a Real Robot, step 5). |
+| `RAMP motor N FWD: nothing moved up to 40 %` | The wheel did not turn at all: check the motor's supply, its driver channel and its wires; `ramp N 80` tries higher. |
+| `IDENT loop wheel=N RUNAWAY: full power, turning against the setpoint` | `acc` stopped a wheel its PID was driving the wrong way: fix that wheel's invert, then run `acc` again. |
 | `IDENT loop wheel=N RUNAWAY` | The closed loop drove that wheel flat out the wrong way: the same invert fault. |
 | `[sensors] IMU: none -- the config says 'sim' …` | The tool uses only chips that answer on the bus: the config simulates the IMU, or names one that is not there. |
 

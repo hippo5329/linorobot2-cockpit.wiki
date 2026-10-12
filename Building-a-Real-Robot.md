@@ -182,6 +182,7 @@ gives it one, on an ESP32, ESP32-S3, Pico W or Pico 2 W.
 | `i2c [secs]` | step 4, whenever a chip goes missing | scans the I2C bus and names each chip; with `secs`, again every `secs` until stop |
 | `sensors` | step 4, again after each sensor | IMU, magnetometer, battery, range and barometer, once a second, until stop |
 | `enc` | step 5, setting CPR | each encoder's count, motors off: turn a wheel by hand |
+| `ramp <wheel> [max]` | step 5, robot lifted | that wheel's power from 0 up by 1 % every 250 ms, forward then reverse: the % that first turns it each way (up to `max`, 40 % by default) |
 | `motor <1-4\|all> <pct> [secs]` | step 5, naming each wheel | one wheel (or every wheel the robot has) at `pct` % power, minus = reverse; 120 s, or `secs` (`0` = until stop) |
 | `motor` | — | the wheel the env names (`tm_only`), as scripts write it |
 | `motors [pct]` | step 5, again after setting CPR | each wheel forward 8 s, then each in reverse, then done; a quarter of full power unless `pct` |
@@ -207,8 +208,9 @@ echo -n lino-stop | nc -u -w1 <robot-ip> 3233
 docker compose exec cockpit python3 /ws/scripts/lino_tool.py --ip <robot-ip> --stop
 ```
 
-A drive started on the Wi-Fi terminal stops when the terminal goes quiet for 3 s, or goes away:
-`lino_tool.py` sends a keep-alive every second, so only a lost link stops it. A console that has
+A drive started on the Wi-Fi terminal stops when the terminal goes quiet for 3 s (2 s during
+`acc`, which drives at up to full power), or goes away: `lino_tool.py` sends a keep-alive every
+250 ms, so only a lost link stops it. A console that has
 sent `lino_tool.py`'s keep-alives gets the same rule; a person typing in a terminal program sends
 none, and is never stopped for not typing. The line says what stopped it:
 
@@ -437,6 +439,14 @@ wiring or its supply. Only the running motor's pair should change.
 
 - The wheel that turns is the one named (`MOTOR1` = front-left), and it turns the way that
   would drive the robot **forward** during `FWD`, backward during `REV`.
+- `DIR WRONG (motor or encoder inverted)` on a `motor` line: the wheel counts against the power
+  it was given. Turn the wheel by hand under `enc`: if forward counts up, the motor is inverted
+  (`pins.motorN.invert`); if it counts down, the encoder is.
+- `ENC POLL` samples each line about every 100 µs plus the reads in between, so it undercounts
+  past roughly 4000 changes a second per line: measure at the default 25 %, not at 100 %.
+- **The deadzone, per wheel:** `ramp 1` with the robot lifted raises wheel 1's power a percent at
+  a time and prints `RAMP motor 1 FWD: turns at 9 %` and the same in reverse. A wheel that needs
+  much more than the others has a tight gearbox or a weak driver channel.
 - `nan` in a `SPEED … STOP` line: that wheel never turned.
 - Only that motor's column moves, **positive** in `FWD`, negative in `REV`.
 - At full power (`tm_pct=100`) the RPM is close to the motor's rated no-load RPM at your battery
@@ -562,8 +572,9 @@ distance to stop   0.02 m
 
 A spin run prints its distance to stop in `rad`. The spin runs depend on step 5: a wrong invert flag shows up here as a robot that drives instead
 of turning. `IMU ACC` is the IMU chip's own X axis: on a rotated mount (`geometry.imu` set rather
-than the board remounted) it is the wrong axis. `acc` never strafes, so a mecanum robot's sideways
-limits come from the drivetrain model. Save the serial output to a file and feed it to the
+than the board remounted) it is the wrong axis. On a mecanum base `acc` adds a strafe run at half power, left
+then right, printed after the straight runs as `MAX PWM strafe` and its own `MAX VEL` block: its
+`y` column is the robot's sideways speed. Save the serial output to a file and feed it to the
 drivetrain report, which turns it
 into Nav2 velocity and acceleration limits and PID gains:
 
