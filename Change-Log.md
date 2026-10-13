@@ -5,7 +5,7 @@ this page is the only one that records how it got there. Newest first.
 
 Releases are the cockpit's `rc-YYYYMMDD.N` tags.
 
-## Unreleased (on `main`)
+## rc-20261013.2 — 2026-10-13
 
 - **The first pin turns the simulation off.** A pin made a bare module a real robot, and Real mode
   ignored its simulation flags, but the saved config kept them: the Sensors tab still ticked them,
