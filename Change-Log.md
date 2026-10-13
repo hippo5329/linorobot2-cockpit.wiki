@@ -5,6 +5,13 @@ this page is the only one that records how it got there. Newest first.
 
 Releases are the cockpit's `rc-YYYYMMDD.N` tags.
 
+## rc-20261013.3 — 2026-10-13
+
+- **A Pico flash gets the time its image needs.** picotool's load was stopped after a fixed 20 s.
+  The RP2040 image is 1.34 MB and takes 23 s on a slow USB host controller, so the load was killed
+  part-way and the board was left in BOOTSEL with half its flash erased. A load now gets 60 s plus
+  60 s per MB of image, and the flash log says how long it took.
+
 ## rc-20261013.2 — 2026-10-13
 
 - **The first pin turns the simulation off.** A pin made a bare module a real robot, and Real mode
