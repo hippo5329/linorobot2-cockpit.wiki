@@ -50,7 +50,7 @@ chassis too; applied to a robot with its own chassis, it brings only the control
 | **Motor 4 (rear right) A / B** | 14 / 15 | M3, DIP switch on Motor |
 | **Encoder 1-4 A / B** | 18/19, 5/23, 35/36, 34/39 | E0-E3; 34-39 have no internal pull-ups |
 | **I2C SDA / SCL** | 21 / 22 | IIC and OLED headers |
-| **Status LED** | 33 | a servo header pin with nothing fitted (GPIO 2 is motor 2) |
+| **Status LED** | none (`led: -1`) | the board has no user LED: its two yellow LEDs are the CH340's TX/RX activity lights, which no GPIO drives (GPIO 2 is motor 2) |
 
 The DIP switch SW1 must be on **Motor**: on IO, GPIO 17, 12, 14 and 15 are header pins and the rear
 wheels do nothing. GPIO 2, 12 and 15 are strapping pins on motors 2-4, the vendor's own wiring through

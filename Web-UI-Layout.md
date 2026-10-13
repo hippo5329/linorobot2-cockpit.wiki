@@ -163,9 +163,9 @@ The numbered tabs follow the order you build a robot in. The four tool tabs on t
   | `BTS7960` | 2 (dual PWM, RPWM + LPWM) | BTS7960 modules; a DRV8833 has its own option below |
   | `DRV8411A` | 2 (dual PWM) | SparkFun XRP |
   | `BDC30P` | 2 (dual PWM, IN1 + IN2) | Maker's Pet BDC-30P |
-  | `TB67H450` | 2 (dual PWM, IN1 + IN2) | NULLLAB Maker-ESP32 |
+  | `TB67H450` | 2 (dual PWM, IN1 + IN2) | — |
   | `RZ7889` | 2 (dual PWM, BI + FI) | NULLLAB Maker-ESP32 PRO |
-  | `AT8833` | 2 (dual PWM, IN1 + IN2) | NULLLAB ESP32-UNO |
+  | `AT8833` | 2 (dual PWM, IN1 + IN2) | — |
   | `DRV8833` | 2 (dual PWM, IN1 + IN2) | Pimoroni Motor 2040 |
   | `MX1508` | 2 (dual PWM, IN1 + IN2) | Cytron Maker Pi RP2040 |
   | `GENERIC_2_IN` | 3 (PWM enable + IN_A + IN_B) | L298N, TB6612FNG with STBY, VNH5019 |

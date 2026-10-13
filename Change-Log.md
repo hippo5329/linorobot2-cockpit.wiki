@@ -5,6 +5,23 @@ this page is the only one that records how it got there. Newest first.
 
 Releases are the cockpit's `rc-YYYYMMDD.N` tags.
 
+## rc-20261013.4 — 2026-10-13
+
+- **An RP2 board says which radio it has.** Every RP2 image is built for the W boards, so a plain
+  Pico also enumerates as a Pico W and looks like one to the firmware. The boot banner now ends
+  with `radio=`: the wireless chip's number, revision and factory MAC when it answers
+  (`radio=cyw43439r5:…`), `none` when the board has no radio, or `noanswer` when one was assumed
+  and nothing answered.
+- **The flash checks it against the config.** A W config (`picow`, `pico2w`, `xrp`) on a board
+  whose radio did not answer stops with `[NO RADIO]`; a plain config (`pico`, `pico2`) on a W
+  stops with `[IS A W]`, because a plain Pico's LED pin is the W's radio chip-select line.
+- **The 1200-baud reset asks which board it is touching.** Before every reset into the
+  bootloader, the flasher reads the serial number behind the port, not only at the start of a
+  flash. A retry after the ports were renumbered can no longer reboot another board.
+- **Reference designs:** the NULLLAB Maker-ESP32 and ESP32-UNO are removed.
+  The [[Maker-ESP32 PRO|Reference-Design-NULLLAB-Maker-ESP32-PRO]] stays, now with `led: -1`:
+  the board has no user LED.
+
 ## rc-20261013.3 — 2026-10-13
 
 - **A Pico flash gets the time its image needs.** picotool's load was stopped after a fixed 20 s.
@@ -175,9 +192,9 @@ The first release this log has a tag for; it also holds everything in the releas
 whose tag was retired.
 
 **New reference designs**
-- **Five more boards:** the NULLLAB [[Maker-ESP32|Reference-Design-NULLLAB-Maker-ESP32]] (2WD),
+- **Five more boards:** the NULLLAB Maker-ESP32 (2WD),
   [[Maker-ESP32 PRO|Reference-Design-NULLLAB-Maker-ESP32-PRO]] (mecanum or 4WD) and
-  [[ESP32-UNO|Reference-Design-NULLLAB-ESP32-UNO]] (2WD), the
+  ESP32-UNO (2WD), the
   [[Pimoroni Motor 2040|Reference-Design-Pimoroni-Motor-2040]] (mecanum or 4WD) and the
   [[Cytron Maker Pi RP2040|Reference-Design-Cytron-Maker-Pi-RP2040]] (2WD). Their motor drivers
   (`TB67H450`, `RZ7889`, `AT8833`, `DRV8833`, `MX1508`) select the dual-PWM scheme.
