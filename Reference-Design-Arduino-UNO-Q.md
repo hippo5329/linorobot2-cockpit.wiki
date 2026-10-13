@@ -1,4 +1,4 @@
-# Reference Design: Arduino UNO Q (experimental)
+# Reference Design: Arduino UNO Q
 
 > [Overview](#overview) · [What you need](#what-you-need) · [Firmware](#firmware-the-same-firmware-on-zephyr) · [Hardware](#key-hardware-specifications) · [Wiring](#wiring) · [Setup](#setup-step-by-step) · [Other motor drivers](#other-motor-drivers-and-shields) · [Status](#status)
 
