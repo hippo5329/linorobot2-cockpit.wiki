@@ -110,10 +110,13 @@ simulated; what you have proved is the board-to-ROS path.
 3. Fill the tabs in order: **Base** (tab 2: drive type, rough dimensions for now), **Drive &
    Motors** (tab 3: motor driver type), **Sensors** (tab 4), **Pin Matrix** (tab 5: every GPIO).
    The tab-by-tab reference is [[Web UI Layout|Web-UI-Layout#4-the-11-workflow-tabs]].
-4. Turn **every simulation toggle off** on the **Sensors** tab (tab 4): the simulated IMU,
-   magnetometer, wheels, battery, barometer (`use_sim_env`), LiDAR, sonar and depth camera. This config describes the real
-   robot, and it stays all real. A robot built from a reference design already has them off, and
-   it runs real.
+4. Check that **every simulation toggle is off** on the **Sensors** tab (tab 4): the simulated IMU,
+   magnetometer, wheels, battery, barometer (`use_sim_env`), LiDAR, sonar and depth camera. The
+   first pin you assign does this for you: the robot stops being a bare module, the cockpit turns
+   every one of them off and says so in the log. This config describes the real robot, and it
+   stays all real. A robot built from a reference design already has them off. To go back to
+   simulation, **↩ Back to a bare module** unassigns every pin
+   ([Simulation Mode](Simulation-Mode-and-the-Bare-Module#back-to-a-bare-module)).
 5. Open **🔌 Wiring Table** on the Pin Matrix tab and wire from that chart:
    [[The wiring chart|Pin-Matrix-and-Wiring#the-wiring-chart]].
 

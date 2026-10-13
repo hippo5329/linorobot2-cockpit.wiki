@@ -3,7 +3,30 @@
 What changed between releases. Every other page of this wiki describes the cockpit as it is;
 this page is the only one that records how it got there. Newest first.
 
-Releases are the cockpit's `rc-YYYYMMDD.N` tags. Nothing has landed on `main` since rc-20261012.5.
+Releases are the cockpit's `rc-YYYYMMDD.N` tags.
+
+## Unreleased (on `main`)
+
+- **The first pin turns the simulation off.** A pin made a bare module a real robot, and Real mode
+  ignored its simulation flags, but the saved config kept them: the Sensors tab still ticked them,
+  **Flash MCU** wrote them into the env, the tool refused the wheels as simulated, and with simulated
+  wheels every motor pin went to -1. A save that makes the robot real now turns every simulated
+  device off and logs which ones; simulation cannot be switched back on for a real robot.
+- **↩ Back to a bare module**: a real robot back to the bare module of its board, every pin
+  unassigned and every device simulated, keeping its name, chassis and tuning.
+
+## rc-20261013.1 — 2026-10-13
+
+- **Simulated wheels drive no real wheel.** With the wheels simulated, the env written to a board
+  sets every motor and encoder pin to -1, so no real motor can turn.
+- **The hard-iron bias from the Sensors tab reaches the board**, converted from µT to tesla; before,
+  only a local build read it, and unconverted.
+- **The Pico 2 mecanum design names its magnetometer `ICM20948`**, the driver; `AK09916` is the chip
+  inside it and no driver.
+- **The Sim MCU tool tests start the host firmware as the backend does**; in the robot image they
+  could not load it.
+- The serial-port and runtime hints name the **MCU & Sim** tab; the board-mismatch line no longer
+  mentions app switches.
 
 ## rc-20261012.5 — 2026-10-12
 

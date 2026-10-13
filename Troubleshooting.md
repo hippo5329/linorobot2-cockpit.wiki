@@ -101,7 +101,8 @@ on real wheels reports turns nothing measured. The odometry, the EKF and SLAM ar
 a different robot, so nothing such a run measures or maps means anything. The cockpit refuses it
 rather than run it.
 
-**Fix:** a real robot simulates nothing. Turn every simulation toggle off on the **Sensors** tab
+**Fix:** a real robot simulates nothing. The web UI turns the simulation off when the first pin is
+assigned; a config edited by hand can still mix. Turn every simulation toggle off on the **Sensors** tab
 (tab 4), name the real IMU (`AUTO`, or `NONE` for a robot without one), and run in **Real** mode. Or run the whole robot in
 **Sim** mode, which simulates every part. The message names the real and the simulated parts it
 found. The diagnostic tools are not judged by this rule: each tests one real part of a half-built

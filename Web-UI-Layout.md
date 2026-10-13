@@ -117,7 +117,7 @@ The numbered tabs follow the order you build a robot in. The four tool tabs on t
 
 * **Microcontroller discovery**: the detected silicon (`RP2350`, `RP2040`, `ESP32`, `ESP32-S3`), its device node (e.g. `/dev/ttyACM0`), and **🔄 Re-scan Hardware**. On an Arduino UNO Q the cockpit reads the board it runs on and reports its on-board `STM32U585` on `/dev/ttyHS1`; that MCU is never on USB, so the board is not taken for one with nothing attached.
 * **Reference Designs** (`#preset-select`): **No design** (a bare module of the board, every device simulated), or one of the shipped [[reference designs|Reference-Designs]], grouped by MCU with the current MCU's group first. Every design is offered whatever board is plugged in. Picking one applies it to **your named robot**: the design's controller side (MCU, board, pins, motor driver, sensors, link) becomes the robot's, and the robot's own chassis and Nav2 tuning stay. A robot still on the default chassis takes the design's, and a kit (the XRP, the Maker's Pet) brings its own motors, wheels and body, which you can change afterwards. The robot is then real: Sim mode and the Sim MCU are disabled for it. The list comes from the cockpit's `config/reference/`, so a new design appears here the day it ships.
-* **Sim Mode preview card**: simulated `/odom` (50 Hz), `/imu/data` (50 Hz) and `/scan` (10 Hz), with **⚡ Make it a real robot: pick a reference design, or assign its pins** and **🚀 Jump to SLAM / Nav2 Preview**. See [[Simulation Mode & the Bare Module|Simulation-Mode-and-the-Bare-Module]].
+* **Sim Mode preview card**: simulated `/odom` (50 Hz), `/imu/data` (50 Hz) and `/scan` (10 Hz), with **⚡ Make it a real robot: pick a reference design, or assign its pins** and **🚀 Jump to SLAM / Nav2 Preview**. On a real robot the first button is replaced by **↩ Back to a bare module: unassign every pin** ([Back to a bare module](Simulation-Mode-and-the-Bare-Module#back-to-a-bare-module)). See [[Simulation Mode & the Bare Module|Simulation-Mode-and-the-Bare-Module]].
 * **Microcontroller Target & Serial Connection**:
   - Base Controller (`#cfg-mcu`): `pico2`, `pico2w`, `pico`, `picow`, `xrp` (SparkFun XRP Controller, RP2350B), `esp32`, `esp32s3`, `unoq` (Arduino UNO Q: its on-board STM32U585, flashed over SWD), `sim` (Sim MCU: the firmware runs on the robot computer, nothing to flash).
   - micro-ROS serial port, e.g. `/dev/ttyACM0`.
@@ -190,7 +190,7 @@ The firmware detects the IMU, magnetometer and barometer at boot, so swapping on
 * **IMU & magnetometer**: IMU and magnetometer selects, hard-iron bias (X, Y, Z in µT) and **⚡ Run Calibration**. See [[Supported sensors|Sensors-and-Maps#supported-sensors]] and [[Calibrating the magnetometer|Heading-and-Magnetometer-Calibration#calibrating-the-magnetometer]].
 * **Battery**: mode (None, ADC resistor divider, INA219), capacity, nominal / cutoff / full voltage, sag dip threshold, and R1, R2 and filter capacitor for a divider.
 * **Environmental & range sensors**: barometer (Auto, BMP280, BME280, Off), depth camera, HC-SR04 sonar on `/sonar` (disabled by default).
-* **Simulation toggles**: simulated IMU, magnetometer, wheels, LD19, depth camera, barometer, sonar and battery, for a bench board without the real part.
+* **Simulation toggles**: simulated IMU, magnetometer, wheels, LD19, depth camera, barometer, sonar and battery, on a bare module. The first pin assigned turns them all off (a real robot simulates nothing), and they come back with **↩ Back to a bare module**.
 
 ---
 
@@ -202,6 +202,7 @@ The firmware detects the IMU, magnetometer and barometer at boot, so swapping on
 * **Hardware Safety Inspector**: live error and warning count against the selected controller's limits (strapping pins, input-only pins, SPI flash pins, duplicates). See [[Per-MCU validation|Pin-Matrix-and-Wiring#per-mcu-validation]].
 * **⚡ Smart Auto-Assign**: fills in valid pins for the selected board.
 * **🔌 Wiring Table**: the wiring chart from the *saved* config, with **📋 Copy Markdown** and **⬇ Download .md**. See [[The wiring chart|Pin-Matrix-and-Wiring#the-wiring-chart]].
+* **↩ Back to a bare module** (a real robot only): unassigns every pin but the LED and simulates every device again, keeping the robot's chassis and tuning. See [[Back to a bare module|Simulation-Mode-and-the-Bare-Module#back-to-a-bare-module]].
 
 ---
 

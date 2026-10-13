@@ -24,7 +24,8 @@ off, and it runs in **Real** mode only (the cockpit refuses Sim mode and the Sim
 **No design** picked and **no pin assigned**, your robot is a bare module of the board that is plugged
 in, with every device simulated: that is how to try the stack before anything is wired. A bare module
 has no pin assigned but the onboard LED. Assign one (a motor, an encoder, I2C, the battery) and it is a
-real robot like a design-based one: no simulation, and its board is needed. The Sim MCU robot (`bare_sim`) runs
+real robot like a design-based one: its simulated devices are turned off, and its board is needed.
+**↩ Back to a bare module** takes it back, every pin unassigned. The Sim MCU robot (`bare_sim`) runs
 with no board at all.
 
 The 1-Click flashes the matching release image and writes your robot's wiring into the

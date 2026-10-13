@@ -49,6 +49,21 @@ battery, the sonar), the robot is no longer a bare module but a real robot: Sim 
 its board is needed. The one other pin a bare module may use is the one that carries a *simulated*
 LiDAR out, as the GenDrv sends its simulated LD19 out its LiDAR line.
 
+**The first pin turns the simulation off.** When a save makes the robot real, the cockpit turns
+every simulated device off in its config (wheels, IMU, magnetometer, LiDAR, sonar, barometer,
+battery, depth camera), unticks them on the Sensors tab and logs which ones. Nothing is left half
+simulated: the env Flash MCU writes, the tool's checks and the 1-Click all see the same real robot.
+
+### Back to a bare module
+
+**↩ Back to a bare module** (on **MCU & Sim** beside **⚡ Make it a real robot**, and on **Pin
+Matrix**) appears on a real robot. After a confirmation it unassigns every pin but the onboard LED,
+simulates every device again, drops the reference design and puts the link back on USB serial:
+the robot is the bare module of its own board. It keeps its name, its chassis (kinematics,
+geometry, Nav2, EKF and SLAM tuning), its serial port, its ROS domain and its network names, so
+assigning the pins again later starts from the same robot. **No design** in the design picker is
+different: it rebuilds the robot from the board's template, chassis included.
+
 There is no Sim/Real switch: the robot decides. A bare module runs in Sim mode, and the header's badge
 says **🧪 Simulation**; a robot with a design or a pin runs in Real mode (**🔧 Real**).
 
