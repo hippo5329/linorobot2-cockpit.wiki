@@ -38,7 +38,7 @@ the box:
 
 | | Value | How it was found |
 |---|---|---|
-| Wheel diameter | **0.075 m** (the wheels are 80 mm) | The [[speed check|Building-a-Real-Robot#check-the-speeds-against-the-lidar]]: the floor got 0.94 of what an 80 mm wheel says, the same at 0.10 and 0.20 m/s. Mecanum rollers touch the floor inside the wheel's outer edge, so the wheel rolls as a smaller one |
+| Wheel diameter | **0.075 m** (the wheels are 80 mm) | The [speed check](Building-a-Real-Robot#check-the-speeds-against-the-lidar): the floor got 0.94 of what an 80 mm wheel says, the same at 0.10 and 0.20 m/s. Mecanum rollers touch the floor inside the wheel's outer edge, so the wheel rolls as a smaller one |
 | Wheel centres, left to right | **0.205 m** | 0.209 m from the kit's photo; the speed check's spin fits 0.205 + 0.095 best |
 | Wheel centres, front to rear | **0.095 m** | 0.096 m from the plate drawing's motor mounts. A mecanum robot turns on the *sum* of the two, so the LiDAR settles it: spin and forward then agree within 0.4 % |
 | Motor top speed | **177 rpm** on a 3S pack | Tachometer |

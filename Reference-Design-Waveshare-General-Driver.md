@@ -44,7 +44,7 @@ your own chassis (step 7 below).
 | One jumper wire (female–female) | From **LIDAR** to **IO4** on the middle header: the one wire the board needs |
 | Two USB-C cables | The board's **USB** port (micro-ROS) and its **LiDAR** port (the scan) to the robot computer |
 | 3S battery (12.6 V full) | Into the board's power input; the board regulates its own 5 V and 3.3 V |
-| Robot computer | A Raspberry Pi 5 or any arm64/x86 computer running the cockpit ([[Installation & Docker\|Installation-and-Docker]]) |
+| Robot computer | A Raspberry Pi 5 or any arm64/x86 computer running the cockpit ([Installation & Docker](Installation-and-Docker)) |
 | Chassis | Any 2WD base: the board mounts on M3 standoffs |
 
 ---
@@ -57,7 +57,7 @@ your own chassis (step 7 below).
 | **USB bridge** | Silicon Labs CP2102N, `/dev/ttyUSB0` | micro-ROS at **1.5 Mbaud**: four sensors at 50 Hz need more than a bare DevKit's 921600 |
 | **Motor driver** | Toshiba TB6612FNG | Driven the two-PWM way (`driver_type: BTS7960`); `PWMA` / `PWMB` are held high as the enable |
 | **IMU** | QMI8658 (6-axis) | I2C, found by probing the bus |
-| **Magnetometer** | AK09918 | Gives the EKF an absolute heading; see [[Heading & Magnetometer Calibration\|Heading-and-Magnetometer-Calibration]] |
+| **Magnetometer** | AK09918 | Gives the EKF an absolute heading; see [Heading & Magnetometer Calibration](Heading-and-Magnetometer-Calibration) |
 | **Current / barometer** | INA219 / BMP280 | `/battery`, `/pressure`, `/temperature` |
 | **LiDAR** | LD19 on the LiDAR connector, 230400 baud | The board's **LiDAR** USB-C port has its own bridge on that line: the robot computer reads the stream there (`/dev/ttyUSB1`) with the LD19 driver. The ESP32 reaches the same line through the IO4 jumper |
 

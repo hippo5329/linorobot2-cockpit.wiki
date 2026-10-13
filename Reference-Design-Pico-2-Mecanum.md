@@ -52,8 +52,8 @@ Yours will be close but not identical: check it with the
 | HC-SR04+ (3.3 V version) | Optional: the firmware's forward collision stop |
 | LD19 LiDAR + its USB adapter | Into the robot computer |
 | 3S Li-ion pack (12.6 V full) | Plus a 30 kΩ / 7.5 kΩ divider to GP26 |
-| Robot computer | A Raspberry Pi 5 or any arm64/x86 computer running the cockpit ([[Installation & Docker\|Installation-and-Docker]]) |
-| Perfboard, 2 kΩ I2C pull-ups, 220–470 µF capacitors | See [[Building a Real Robot\|Building-a-Real-Robot#step-0-what-you-need]] |
+| Robot computer | A Raspberry Pi 5 or any arm64/x86 computer running the cockpit ([Installation & Docker](Installation-and-Docker)) |
+| Perfboard, 2 kΩ I2C pull-ups, 220–470 µF capacitors | See [Building a Real Robot](Building-a-Real-Robot#step-0-what-you-need) |
 
 ---
 

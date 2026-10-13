@@ -45,14 +45,14 @@ flowchart LR
 
 | I want to… | Read |
 |---|---|
-| Install it | [[Installation & Docker\|Installation-and-Docker]] |
-| Get from a fresh install to a saved map, step by step | [[Web UI Guide\|Web-UI-Guide#quick-start-web-ui-walkthrough-beginners]] |
-| Use a commercial board or kit | [[Reference Designs\|Reference-Designs]] |
-| Build my own robot, step by step | [[Building a Real Robot\|Building-a-Real-Robot]] |
-| Test my sensors and motors | **Hardware Tests** (tab 6) → **Enter tool**; how it works: [[The tool\|Building-a-Real-Robot#the-tool-test-sensors-and-motors]] |
-| Check my robot's speeds against its LiDAR | [[Check the speeds against the LiDAR\|Building-a-Real-Robot#check-the-speeds-against-the-lidar]] |
-| Wire my own robot | [[Pin Matrix & Wiring\|Pin-Matrix-and-Wiring]] |
-| Fix an error | [[Troubleshooting\|Troubleshooting]] (search for the exact message) |
+| Install it | [Installation & Docker](Installation-and-Docker) |
+| Get from a fresh install to a saved map, step by step | [Web UI Guide](Web-UI-Guide#quick-start-web-ui-walkthrough-beginners) |
+| Use a commercial board or kit | [Reference Designs](Reference-Designs) |
+| Build my own robot, step by step | [Building a Real Robot](Building-a-Real-Robot) |
+| Test my sensors and motors | **Hardware Tests** (tab 6) → **Enter tool**; how it works: [The tool](Building-a-Real-Robot#the-tool-test-sensors-and-motors) |
+| Check my robot's speeds against its LiDAR | [Check the speeds against the LiDAR](Building-a-Real-Robot#check-the-speeds-against-the-lidar) |
+| Wire my own robot | [Pin Matrix & Wiring](Pin-Matrix-and-Wiring) |
+| Fix an error | [Troubleshooting](Troubleshooting) (search for the exact message) |
 
 Every page is also in the sidebar.
 

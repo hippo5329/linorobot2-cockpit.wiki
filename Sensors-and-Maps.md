@@ -39,7 +39,7 @@ plugged onto the bus is found at the next boot and an empty bus means none.
 | `ICM42670` | 6 | 0x68 / 0x69 | on-board AHRS | ICM-42670-P; the Yahboom YB-EET01 V2.0's IMU |
 | `BNO085` | 9 | 0x4A / 0x4B | **on-chip fusion** (game rotation vector); on-board AHRS with `mag: BNO085` | `BNO080` and `BNO086` too: one driver for the BNO08x family |
 | `BNO055` | 9 | 0x28 / 0x29 | on-board AHRS | read in AMG mode (raw accel, gyro, field); its magnetometer is `BNO055` |
-| `SIM` | 6 | — | on-board AHRS | simulated, a typical real part's noise; see [[Simulation Mode\|Simulation-Mode-and-the-Bare-Module]] |
+| `SIM` | 6 | — | on-board AHRS | simulated, a typical real part's noise; see [Simulation Mode](Simulation-Mode-and-the-Bare-Module) |
 | `NONE` | — | — | — | no `imu/data` |
 
 The on-board AHRS fuses gyro and accelerometer (and the magnetometer, when there is one) on the

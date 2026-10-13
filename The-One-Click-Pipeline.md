@@ -113,7 +113,7 @@ Useful flags:
 |---|---|
 | `--robot NAME` | use `<config>/NAME_config.yaml` (default `bare_sim`, the Sim MCU robot) |
 | `--controller ENV` | override the base controller / `pio_env` (`pico2`, `esp32`, `gendrv`, …); default: the robot config's own. Without `--robot` it also selects the config (`<ENV>_config.yaml`, or the one whose `base_controller.name` matches) |
-| `--controller sim` | the **Sim MCU**: the firmware runs on the robot computer, nothing is built or flashed (see [[Simulation Mode|Simulation-Mode-and-the-Bare-Module#the-whole-stack-with-no-board-at-all-the-sim-mcu]]) |
+| `--controller sim` | the **Sim MCU**: the firmware runs on the robot computer, nothing is built or flashed (see [Simulation Mode](Simulation-Mode-and-the-Bare-Module#the-whole-stack-with-no-board-at-all-the-sim-mcu)) |
 | `--mode {sim,auto,real}` | `sim` (default) forces every simulated-sensor flag on, `real` forces them off, `auto` lets the config decide |
 | `--distro {jazzy,lyrical,rolling,auto}` | ROS 2 distribution (default: `$ROS_DISTRO`, else the one installed under `/opt/ros`) |
 | `--firmware {auto,build,prebuilt}` | where the image comes from (default `auto`) |
@@ -130,7 +130,7 @@ Useful flags:
 | `--goal-round-trips N` | round trips to the goal and back (default 4; `0` = one goal) |
 | `--goal-timeout S` | seconds per goal leg (default 180 when the goal must be reached or round trips are on, which is the default; 25 for a single goal that need not be reached) |
 | `--no-nav2` | SLAM only, no Nav2 |
-| `--map FILE.yaml` | navigate on a saved map: `map_server` + AMCL instead of SLAM, starting at the map's origin (see [[Sensors and Maps|Sensors-and-Maps#navigating-on-a-saved-map]]) |
+| `--map FILE.yaml` | navigate on a saved map: `map_server` + AMCL instead of SLAM, starting at the map's origin (see [Sensors and Maps](Sensors-and-Maps#navigating-on-a-saved-map)) |
 | `--world {wall,rooms,map}` | the simulated world: one room with the obstacle wall (default), four rooms joined by doors (for exploration), or a saved map |
 | `--world-map FILE.yaml` | the saved map the simulator raycasts as the world (`--world map`) |
 | `--topics-only` | stop after the topic gate and the drive suite: no SLAM, Nav2 or map (the real-sensor run) |

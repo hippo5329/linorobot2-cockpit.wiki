@@ -38,7 +38,7 @@ size, track, axle distance, RPM and encoder counts for the chassis the board is 
 | Four DC gear motors with quadrature encoders | Into the four motor-with-encoder ports; two for a 2WD chassis |
 | Oradar MS200 (bundled) or LD19 | Into the LiDAR header |
 | 2S Li-Po | The board's battery divider is scaled for 2S |
-| Robot computer | A computer on the same Wi-Fi running the cockpit: a Raspberry Pi 5 or any arm64/x86 machine ([[Installation & Docker\|Installation-and-Docker]]). It does not ride on the robot |
+| Robot computer | A computer on the same Wi-Fi running the cockpit: a Raspberry Pi 5 or any arm64/x86 machine ([Installation & Docker](Installation-and-Docker)). It does not ride on the robot |
 
 ---
 

@@ -15,8 +15,7 @@
   `/lino1/cmd_vel`, with frames `lino1/odom`, `lino1/base_footprint`, `lino1/base_link`,
   `lino1/imu_link` and `lino1/sonar_link`. Both matter:
   a prefixed topic holding a bare frame names something absent from the robot's own TF tree,
-  and its EKF will drop the message without a word. Because the prefix lives in the [[env
-  partition|The-Env-Partition-and-Prebuilt-Images#the-env-partition]], setting it is a 4 KB
+  and its EKF will drop the message without a word. Because the prefix lives in the [[env partition|The-Env-Partition-and-Prebuilt-Images#the-env-partition]], setting it is a 4 KB
   write — no rebuild.
 - **The host stack** (bringup, SLAM, Nav2) runs under the matching ROS namespace and prefixes
   its TF frames, so the EKF, SLAM and Nav2 all refer to *this* robot's topics and frames.

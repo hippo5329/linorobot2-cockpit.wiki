@@ -37,7 +37,7 @@ and weight rather than the shared default chassis. Its Nav2 speed limits are the
 | SparkFun XRP kit (the "Beta" or the current RP2350B kit) | Controller, chassis, two encoder gearmotors, wheels, battery holder |
 | 4 × AA batteries | Into the kit's holder and barrel jack |
 | LD19 LiDAR + its USB adapter | Into the robot computer, mounted on the kit's top plate |
-| Robot computer | A Raspberry Pi 5 or any arm64/x86 computer running the cockpit ([[Installation & Docker\|Installation-and-Docker]]). On the small XRP chassis it usually rides on a deck above the kit |
+| Robot computer | A Raspberry Pi 5 or any arm64/x86 computer running the cockpit ([Installation & Docker](Installation-and-Docker)). On the small XRP chassis it usually rides on a deck above the kit |
 | USB-C cable | XRP Controller to the robot computer |
 
 ---

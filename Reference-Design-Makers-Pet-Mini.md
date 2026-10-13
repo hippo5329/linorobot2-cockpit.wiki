@@ -39,7 +39,7 @@ constant comes from the vendor's own firmware config (`kaiaai/firmware`, `config
 | Maker's Pet 120 mm build pack | BDC-30P board, two N20 encoder gearmotors, 43 mm wheels, the LD14P, the 3D-printed body |
 | ESP32 30-pin DevKit | Plugs into the BDC-30P |
 | 6 × AA, or 2 × 18650 | 7.2 V empty, 9.9 V full |
-| Robot computer | Any computer on the same Wi-Fi running the cockpit ([[Installation & Docker\|Installation-and-Docker]]); it does not ride on the robot |
+| Robot computer | Any computer on the same Wi-Fi running the cockpit ([Installation & Docker](Installation-and-Docker)); it does not ride on the robot |
 | A 2.4 GHz Wi-Fi network | The ESP32 and the robot computer on the same network |
 
 ---
