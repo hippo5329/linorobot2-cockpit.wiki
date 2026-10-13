@@ -6,7 +6,7 @@
 This is the idea the whole cockpit is built on, and what makes prebuilt firmware worth
 shipping.
 
-> **In This Guide:** [The 4 KB Env Flash Partition](#the-env-partition) · [Why Env Partitions Matter](#what-this-buys-you) · [Silicon vs Flash ID Checking](#what-this-buys-you) · [Prebuilt Firmware Images & Fetching](#prebuilt-images) · [Where Config YAML Lives](#where-your-config-lives)
+> **In This Guide:** [The 4 KB Env Flash Partition](#the-env-partition) · [Why Env Partitions Matter](#what-this-buys-you) · [Prebuilt Firmware Images & Fetching](#prebuilt-images) · [Where Config YAML Lives](#where-your-config-lives)
 
 ## The problem with compiling a robot's facts in
 
@@ -59,7 +59,7 @@ or the **ROS 2 distro's message ABI** — never about a particular robot.
   env over the air); on the Wi-Fi transport it adds `ip=`, and also sends the line to syslog and
   answers a UDP `lino?` with it.
 
-  The last key says **what was identified**, and the two are never mixed:
+  The identity key says **what was identified**, and the two are never mixed:
 
   | key | identifies | boards |
   |---|---|---|
@@ -97,7 +97,7 @@ and Docker images for the ROS 2 stack. The cockpit fetches the right one for you
 ```bash
 python3 scripts/fetch_prebuilt.py pico2-jazzy       # a profile always names its distro
 python3 scripts/fetch_prebuilt.py pico2             # a PlatformIO env is accepted too (jazzy)
-python3 scripts/fetch_prebuilt.py esp32-lyrical --version rc-YYYYMMDD
+python3 scripts/fetch_prebuilt.py esp32-lyrical --version rc-YYYYMMDD.N
 ```
 
 The **Arduino UNO Q**'s STM32U585 has its own pair, `unoq-jazzy` and `unoq-lyrical`, built

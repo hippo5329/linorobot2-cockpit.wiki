@@ -1,7 +1,7 @@
 # Installation & Docker
 
 Everything runs on the **robot computer** — the Linux machine your board is plugged into.
-Any Linux works (Raspberry Pi OS, Debian, Ubuntu, Fedora, Arch); ROS 2 and every tool run
+Any 64-bit Linux with Docker or Podman works; ROS 2 and every tool run
 inside the container, so the machine only has to provide a 64-bit kernel, the USB bus and a
 container engine.
 
@@ -31,8 +31,14 @@ to `jazzy` for the Jazzy image (Lyrical, the current LTS, is the default).
 `install_docker.sh` installs Docker Engine (rootless) **only** when the machine has neither
 Docker nor Podman, and never replaces one you already have. It uses Docker's own apt repository
 (`docker-ce` plus `docker-ce-rootless-extras`), not Ubuntu's `docker.io`, which cannot run
-rootless. Run it as your normal user, not as root. With Podman, use `podman compose` or
-`podman-compose`.
+rootless. Run it as your normal user, not as root. It automates Debian, Ubuntu and their derivatives
+(Raspberry Pi OS) only; on any other distro install Docker by
+[its own guide](https://docs.docker.com/engine/install/), or use Podman (`podman compose` or
+`podman-compose`).
+
+On an **Arduino UNO Q** the stack runs on the board with a compose override,
+`docker compose -f docker-compose.yml -f docker-compose.unoq.yml up -d`, after a one-time
+boot-line setup: see [[Setup, step by step|Reference-Design-Arduino-UNO-Q#setup-step-by-step]].
 
 ## The access token
 

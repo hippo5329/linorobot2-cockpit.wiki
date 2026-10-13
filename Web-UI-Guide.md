@@ -64,7 +64,7 @@ Assign the GPIOs, clear every error the safety inspector reports, and print the 
 ---
 
 ### Step 7: Tab 6 — Hardware Tests
-Boot a test tool on a real board to check motors, encoders and sensors before ROS; tools are refused for simulated parts. See [[Tab 6: Hardware Tests|Web-UI-Layout#tab-6-hardware-tests-tab-hw-tests--flash-free-hardware-diagnostics]].
+Enter the tool to check motors, encoders and sensors before ROS. Drives are refused on simulated wheels. See [[Tab 6: Hardware Tests|Web-UI-Layout#tab-6-hardware-tests-tab-hw-tests--the-tool-driven-from-the-page]].
 
 ---
 

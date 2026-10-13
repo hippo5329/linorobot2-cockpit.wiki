@@ -3,7 +3,9 @@
 What changed between releases. Every other page of this wiki describes the cockpit as it is;
 this page is the only one that records how it got there. Newest first.
 
-## Unreleased (on `main`)
+Releases are the cockpit's `rc-YYYYMMDD.N` tags. Nothing has landed on `main` since rc-20261012.5.
+
+## rc-20261012.5 — 2026-10-12
 
 **The Arduino UNO Q and Pico 2 mecanum designs on the MC200 chassis**
 - Both mecanum reference designs are **kits** now: they bring the MC200 4WD mecanum chassis (80 mm
@@ -18,6 +20,21 @@ this page is the only one that records how it got there. Newest first.
   skid-steer; a mecanum turn or strafe has no scale key, and it says so. It refuses to move without
   0.6 m clear or while something else drives `/cmd_vel`. See
   [[Check the speeds against the LiDAR|Building-a-Real-Robot#check-the-speeds-against-the-lidar]].
+
+**Sensors**
+- **BNO085: the gyro reads in rad/s.** The SparkFun driver already returns rad/s, and the cockpit
+  converted it from degrees again, so `/imu/data`'s angular velocity was 57.3 times too small.
+- **The BNO series is one chip in two roles.** A BNO080/085/086 serves as the IMU and, with
+  `mag: BNO085`, as the magnetometer too. Without its field the chip's own game rotation vector is
+  the orientation; with it, the board's AHRS fuses gyro, acceleration and the field, with
+  `mag_bias` / `mag_soft` applied, and the chip's own magnetometer calibration is off. A **BNO055**
+  driver (AMG mode, fused on the board) joins it, as an IMU and as a magnetometer. See
+  [[Supported sensors|Sensors-and-Maps#supported-sensors]].
+
+**Documentation**
+- The Arduino UNO Q is no longer marked experimental.
+
+## rc-20261012.4 — 2026-10-12
 
 **One tool**
 - **On the stand and on the floor:** `ramp <wheel>` finds each wheel's deadzone both ways with
@@ -44,10 +61,88 @@ this page is the only one that records how it got there. Newest first.
 - **Hardware Tests is the tool, in the page.** **Enter tool** restarts the board into its tool
   (nothing written to the env) and the tab drives it: checks, a wheel picker with a power slider,
   live readouts, the terminal, and a **STOP** that stops the motors (`stop`, and `lino-stop` on
-  Wi-Fi; Esc too; fixed at the bottom on a phone). Its **Stop** used to close only the Monitor. The
+  Wi-Fi; Esc too; above the console bar on a phone). Its **Stop** used to close only the Monitor. The
   cockpit owns the session and the login (the page never holds the OTA password), keeps a drive
   alive only while a page is open, and opens the Sim MCU's tool too. The per-test upload buttons and
   the read-only Monitor are gone; **Back to robot** clears an `app=test_*` an older cockpit left.
+
+**Fixes**
+- **The Sim MCU's tool opens on a stack started without `ROS_DISTRO`.** The tool panel's fallback
+  distro is Lyrical, the default, as everywhere else.
+- **The header fits a phone.** At 390 px the header's reference stack pushed the page sideways.
+
+## rc-20261012.3 — 2026-10-12
+
+- **A LAN mirror of the firmware.** With `COCKPIT_FIRMWARE_MIRROR` set (comma-separated base URLs
+  laid out as `<base>/<tag>/<asset>`), `fetch_prebuilt.py` tries each mirror before GitHub, with a
+  10 s timeout; the archive is checked against its manifest either way. The compose file passes the
+  variable to the cockpit.
+- **`app=base` is the robot firmware, not a tool.** The tools' real-parts-only rule had reached the
+  robot firmware too: its simulated IMU, battery and barometer went off and every board faulted
+  seconds into each micro-ROS session.
+
+## rc-20261012.2 — 2026-10-12
+
+- **Sensors are auto-detected.** The reference designs name only the chips soldered on their
+  boards; every add-on IMU, magnetometer, current sensor and barometer is `AUTO`, and so is the
+  UNO Q's Qwiic IMU (a Modulino Movement or a BNO085). An empty bus means no sensor, never a
+  simulated one; `NONE` still skips the scan.
+- **The diagnostic tools use real parts only.** `test_sensors`, `test_acc` and `test_motors` never
+  create a simulated IMU or magnetometer, and the simulated battery and barometer stay off in a
+  tool. `test_motors` scans the bus first, as the other two do.
+
+## rc-20261012.1 — 2026-10-12
+
+- **A tool with no IMU says so.** With no IMU or magnetometer, `test_sensors` had reported a
+  magnetometer "initialized successfully" and `test_acc` a simulated IMU's acceleration; they now
+  print `No IMU` / `No magnetometer`, and `RANGE none` for a sonar that is not fitted.
+- **`test_acc` no longer sends the odometry off.** The 1-Click pauses SLAM while it runs and sets
+  the EKF back to its earlier pose once the robot is home; `/odom` had run off in a straight line
+  and the next Nav2 goal aborted. `ta_ms` shortens each run phase (300-1000 ms) for a fast robot.
+- **`test_motors tm_only=N`** spins one motor until the env changes (`tm_secs`, 120 s), so a
+  person can name the wheel; `tm_only=5` drives all four.
+
+## rc-20261011.4 — 2026-10-11
+
+- **Lyrical is the default ROS 2 distro** (the current LTS). Jazzy stays supported; set
+  `ROS_DISTRO=jazzy` for it. Firmware profile names are unchanged.
+- **The topic check looks twice** at a core topic that is short or silent before failing it.
+- **SLAM that misses its activation is activated** until it is active, so a stuck SLAM no longer
+  leaves Nav2 without a map.
+- **UNO Q: the battery reads right** (the ADC pin was left a digital input: about 20 % low), and
+  **`test_motors` counts its encoders** (it found the board's four counters taken).
+- **`test_motors` runs at a quarter of full PWM** by default (`tm_pct`) and polls the encoder lines
+  directly (`ENC POLL`).
+
+## rc-20261011.3 — 2026-10-11
+
+- **The simulated depth camera takes the configured camera's optics.** A robot with an Astra Pro
+  is simulated with its 58.4° view and 0.6 m near limit; it was a D435 whatever the config named.
+- **`/imu/data` must reach 20 Hz** in the topic check before SLAM and Nav2 (it was 7 Hz).
+- **The UNO Q boots its firmware after a power cycle.** With `arduino-router` off, the STM32's
+  BOOT0 line floated and it started its ROM bootloader. The 1-Click sets the boot lines before
+  every flash, and `lino-stm32-boot.service` sets them at boot.
+- **The Yahboom YB-EET01 runs without a robot computer:** micro-ROS over Wi-Fi, and its LiDAR
+  forwarded over UDP from the board's LiDAR header.
+
+## rc-20261011.2 — 2026-10-11
+
+- **The Astra Pro streams.** Orbbec's driver crashed inside the image's OpenNI2 when the camera
+  opened, so it never gave depth. The installer now also keeps the OpenNI2 library from Orbbec's
+  SDK, and the camera runs on it; the depth topics are `depth_raw/image` and
+  `depth_raw/camera_info`. Run `install_orbbec_openni2.py` again: the old install is not used.
+- **Lyrical: no more stall at the goal on 2wd and skid steer.** Nav2's rotation shim fought the
+  final turn to the goal's heading, so a goal sometimes took 20-25 s more or aborted with the
+  robot turned. The shim now makes that turn itself (`rotate_to_goal_heading`), as on Jazzy.
+- **A Nav2 run comes home facing the way it started.** The leg home is judged on heading as well
+  as position, and waits for Nav2 to finish its last turn.
+- **The NULLLAB boards' CH340G runs at 1.5 Mbaud**, the rate the ESP32 firmware already carries on
+  the General Driver's bridge; 921,600 left half of it unused.
+
+## rc-20261010.2 — 2026-10-10
+
+The first release this log has a tag for; it also holds everything in the release of 2026-09-27,
+whose tag was retired.
 
 **New reference designs**
 - **Five more boards:** the NULLLAB [[Maker-ESP32|Reference-Design-NULLLAB-Maker-ESP32]] (2WD),
@@ -64,7 +159,7 @@ this page is the only one that records how it got there. Newest first.
   and turn are measured by scan matching and compared with odometry's, and the run names the
   `wheel_diameter` and `kinematics.angular_scale` that would match. See
   [[odometry against the room|The-One-Click-Pipeline#odometry-against-the-room]].
-- **A DDS domain per robot.** `base_controller.domain_id` (the Hardware tab's **ROS Domain ID**)
+- **A DDS domain per robot.** `base_controller.domain_id` (**ROS Domain ID** on MCU & Sim)
   reaches the board's env, the Sim MCU, the 1-Click and every Web UI command. See
   [[a domain each|Multi-Robot-Namespacing#or-a-domain-each]].
 - **A board's identity is read from a whole banner line.** A read that stopped inside the uid
@@ -93,49 +188,11 @@ this page is the only one that records how it got there. Newest first.
 - **A real LiDAR on an ESP32 as `/raw_scan`**, for a LiDAR wired to the board on a fast cable.
 - **LiDAR Link** on the Hardware tab: serial, topic or udp, offering only what the robot's link can
   carry. `topic` over Wi-Fi is refused.
-- **The simulated depth camera takes the configured camera's optics.** A robot with an Astra Pro
-  is simulated with its 58.4° view and 0.6 m near limit; it was a D435 whatever the config named.
-- **`/imu/data` must reach 20 Hz** in the topic check before SLAM and Nav2 (it was 7 Hz).
+- **BNO085:** `/imu/data` publishes the chip's own fused orientation, gyro and acceleration at
+  50 Hz. Before this fix the BNO085 never reached `/imu/data`. The driver also re-arms its
+  reports when the chip resets and restarts it after 3 s of silence.
 
 **Fixes**
-- **Sensors are auto-detected.** The reference designs name only the chips soldered on their
-  boards; every add-on IMU, magnetometer, current sensor and barometer is `AUTO`, and so is the
-  UNO Q's Qwiic IMU (a Modulino Movement or a BNO085). An empty bus means no sensor, never a
-  simulated one; `NONE` still skips the scan.
-- **The diagnostic tools use real parts only.** `test_sensors`, `test_acc` and `test_motors` never
-  create a simulated IMU or magnetometer, and the simulated battery and barometer stay off in a
-  tool. With no IMU or magnetometer, `test_sensors` had reported a magnetometer "initialized
-  successfully" and `test_acc` a simulated IMU's acceleration; they now print `No IMU` /
-  `No magnetometer`, and `RANGE none` for a sonar that is not fitted. `test_motors` scans the
-  bus first, as the other two do.
-- **`test_acc` no longer sends the odometry off.** The 1-Click pauses SLAM while it runs and sets
-  the EKF back to its earlier pose once the robot is home; `/odom` had run off in a straight line
-  and the next Nav2 goal aborted. `ta_ms` shortens each run phase (300-1000 ms) for a fast robot.
-- **`test_motors tm_only=N`** spins one motor until the env changes (`tm_secs`, 120 s), so a
-  person can name the wheel; `tm_only=5` drives all four.
-- **Lyrical is the default ROS 2 distro** (the current LTS). Jazzy stays supported; set
-  `ROS_DISTRO=jazzy` for it. Firmware profile names are unchanged.
-- **The topic check looks twice** at a core topic that is short or silent before failing it.
-- **SLAM that misses its activation is activated** until it is active, so a stuck SLAM no longer
-  leaves Nav2 without a map.
-- **UNO Q: the battery reads right** (the ADC pin was left a digital input: about 20 % low), and
-  **`test_motors` counts its encoders** (it found the board's four counters taken).
-- **`test_motors` runs at a quarter of full PWM** by default (`tm_pct`) and polls the encoder lines
-  directly (`ENC POLL`).
-- **The UNO Q boots its firmware after a power cycle.** With `arduino-router` off, the STM32's
-  BOOT0 line floated and it started its ROM bootloader. The 1-Click sets the boot lines before
-  every flash, and `lino-stm32-boot.service` sets them at boot.
-- **The Yahboom YB-EET01 runs without a robot computer:** micro-ROS over Wi-Fi, and its LiDAR
-  forwarded over UDP from the board's LiDAR header.
-- **The Astra Pro streams.** Orbbec's driver crashed inside the image's OpenNI2 when the camera
-  opened, so it never gave depth. The installer now also keeps the OpenNI2 library from Orbbec's
-  SDK, and the camera runs on it; the depth topics are `depth_raw/image` and
-  `depth_raw/camera_info`. Run `install_orbbec_openni2.py` again: the old install is not used.
-- **Lyrical: no more stall at the goal on 2wd and skid steer.** Nav2's rotation shim fought the
-  final turn to the goal's heading, so a goal sometimes took 20-25 s more or aborted with the
-  robot turned. The shim now makes that turn itself (`rotate_to_goal_heading`), as on Jazzy.
-- **A Nav2 run comes home facing the way it started.** The leg home is judged on heading as well
-  as position, and waits for Nav2 to finish its last turn.
 - **A topics-only check moves nothing.** `--topics-only --no-drive-test` still sent a "mapping
   rotation" to the base. The spin now belongs to the Nav2 step only (Nav2 skipped while SLAM maps);
   a topics-only run runs no SLAM and never spins.
@@ -228,7 +285,7 @@ this page is the only one that records how it got there. Newest first.
   installs `unoq-<distro>`, and **📡 Monitor** reads `/dev/ttyHS1`. The UNO Q is in the Base
   Controller list, the cockpit recognises the board it runs on (it no longer switched a UNO Q to the
   Sim MCU), and its 4,000,000 baud survives a load and a save (Save used to write 921,600 over it).
-  See [[Tab 6|Web-UI-Layout#tab-6-hardware-tests-tab-hw-tests--flash-free-hardware-diagnostics]].
+  See [[Tab 6|Web-UI-Layout#tab-6-hardware-tests-tab-hw-tests--the-tool-driven-from-the-page]].
 - **⚡ Flash MCU follows the stack's distro.** On a lyrical stack it flashed the jazzy image, for
   every board; it now flashes the `-lyrical` one.
 - **The 1-Click flashes the Arduino UNO Q.** Its STM32 is written over SWD from the board's own
@@ -273,7 +330,7 @@ this page is the only one that records how it got there. Newest first.
   [[Simulation Mode & the Bare Module|Simulation-Mode-and-the-Bare-Module#where-the-virtual-room-is-raycast]].
 - The diagnostic tools run on a **real robot only**, judged per tool: `test_sensors` is refused
   when the IMU is simulated, `test_motors` and `test_acc` when the wheels are, `adc_calibrate`
-  when the battery is; `i2c_detect` runs anywhere. The flasher stops with `[TOOL REFUSED]`
+  when the battery is. The flasher stops with `[TOOL REFUSED]`
   before writing, and the firmware boots the robot application instead. Before this,
   `test_sensors` on a simulated IMU printed meaningless numbers.
 - A prebuilt image **download that times out stops the run** with `DOWNLOAD TIMEOUT`. It no
@@ -312,11 +369,6 @@ this page is the only one that records how it got there. Newest first.
   not one controller's SDA and SCL is still rejected by the pin check, and the firmware reports
   it instead of halting.
 
-**Sensors**
-- **BNO085:** `/imu/data` publishes the chip's own fused orientation, gyro and acceleration at
-  50 Hz. Before this fix the BNO085 never reached `/imu/data`. The driver also re-arms its
-  reports when the chip resets and restarts it after 3 s of silence.
-
 **Wireless**
 - `ota_password` for ArduinoOTA: config engine, env partition, firmware and the Config Studio.
 
@@ -325,6 +377,10 @@ this page is the only one that records how it got there. Newest first.
   card's tab links are drawn in the accent colour, and that card has its accent bar.
 - Save and import results in Config Studio and Setup are green on success and red on failure,
   and the Syslog panel's packet count and last sender are coloured.
+- MCU & Sim and Base are separate tabs; the header shows the build and git versions.
+- Any reference design can be chosen whatever board is plugged in; actions that write to a board
+  check the plugged MCU first.
+- New Cockpit HUD logo.
 
 **Images**
 - The robot image records the commit it was built from: the OCI `org.opencontainers.image.revision`
@@ -337,14 +393,12 @@ this page is the only one that records how it got there. Newest first.
 **Documentation**
 - `logs/<run>/progress.log` tracks a 1-Click run: each stage with its time, every failure, and a
   heartbeat while a stage lasts. See [[Logs|The-One-Click-Pipeline#logs]].
-- Each reference design now has its own page with a photo, a wiring diagram, a parts list and a
-  step-by-step setup; [[Reference Designs|Reference-Designs]] is the index.
+- Each reference design now has its own page with its pins and a step-by-step setup;
+  [[Reference Designs|Reference-Designs]] is the index.
 - [[Sensors and Maps|Sensors-and-Maps#supported-sensors]] lists every supported IMU,
   magnetometer and other sensor in tables.
 - [[Technical Details|Technical-Details]] states that RP2 boards run micro-ROS over USB serial
-  and use Wi-Fi for syslog and OTA only.
-
-## rc-20260927.3 — 2026-09-27
+  with the radio off.
 
 **Navigation and mapping**
 - Nav2 follows upstream's own defaults: composition on both distros, 0.70 m inflation, MPPI's
@@ -370,12 +424,17 @@ this page is the only one that records how it got there. Newest first.
   image and enabled at boot from the env partition.
 - The DDS domain comes from the env partition.
 - A Pico W's LED is arduino-pico pin 64.
-
-**Web UI**
-- MCU & Sim and Base are separate tabs; the header shows the build and git versions.
-- Any reference design can be chosen whatever board is plugged in; actions that write to a board
-  check the plugged MCU first.
-- New Cockpit HUD logo.
+- **The IMU is fused on the board.** The firmware's AHRS publishes `/imu/data` with its
+  orientation; madgwick and `/imu/data_raw` are gone, and the EKF on the robot computer reads
+  `/imu/data`.
+- **Simulation is `sim`, not `fake`**, the ROS 2 word: `fake_wheel` is `sim_wheel`, `fake_ld19`
+  `sim_ld19`, `--mode fake` `--mode sim`, and so on through the env keys and the firmware. The
+  config migrator renames `use_fake_*` to `use_sim_*`, and the 1-Click says so first.
+- **Two robots on one network.** With `topic_prefix` the board puts the prefix on every frame_id
+  it stamps as well as every topic name, and the launcher keys each params section by the node's
+  full name: under a namespace the EKF had matched neither, started with no inputs and published
+  nothing. The simulated sonar's messages also carry their frame (it was empty). See
+  [[Multi-Robot Namespacing|Multi-Robot-Namespacing]].
 
 **Pipeline**
 - A 1-Click run stops the stack the previous run kept, restarts a SLAM or Nav2 that hung in its

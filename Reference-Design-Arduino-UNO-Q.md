@@ -60,14 +60,14 @@ Your MC200 will be close but not identical: run the
 | Arduino Modulino Movement, or a BNO085 breakout | On the Qwiic connector; found by the boot scan (`imu: AUTO`) |
 | LD19 LiDAR | TX to D0, 5 V and GND from the header |
 | Battery | For the motors through both AT8236 boards; the board itself runs from USB-C 5 V / 3 A or VIN 7–24 V |
-| A PC with Docker | To build the firmware (the board does not build it) |
+| A PC with Docker (optional) | Only to build the firmware yourself: the 1-Click fetches the release image, and the board does not build it |
 
 ---
 
 ## Firmware: the same firmware, on Zephyr
 
 PlatformIO cannot build for the UNO Q's MCU, so the firmware is built with **Zephyr** and micro-ROS's
-Zephyr module. It is not a port: `src/main.cpp` and every library are compiled unchanged against a
+Zephyr module. It is not a port: `firmware/src/main.cpp` and every library are compiled unchanged against a
 small Arduino layer (`firmware/zephyr/unoq/fw`), the way the [Sim MCU](Home#supported-microcontrollers)
 runs them on a PC. So everything a board does, the UNO Q does:
 - simulation mode with every simulated sensor;
@@ -185,18 +185,18 @@ run (read back and compared), and resets the MCU into it. Then bringup, SLAM and
 5. **Name your robot** in the header's [[Robot field|Web-UI-Layout#1-application-header]] and press
    Enter. For a first run with nothing wired, leave **Reference Designs** (MCU & Sim, tab 1) at
    **No design**: your robot is then a bare module of the UNO Q's STM32, every device simulated,
-   and the header stays on **Sim**. Once the robot is wired, pick *Arduino UNO Q* under
-   **Reference Designs**: the board and the MC200 chassis become your robot's (it is a kit design),
-   and the robot is real from then on (no simulated devices, **Real** mode).
+   and the header's badge stays on **🧪 Simulation**. The design comes in step 7, once the robot
+   is wired.
 6. **Press 🚀 Start 1-Click.** The run fetches `unoq-<distro>` for the robot image's distro, flashes
    it if the MCU holds another image, writes the env, and goes on to bringup, SLAM and Nav2. Its
    progress, stage by stage with times, is in `logs/latest/progress.log`.
-7. **The real robot:** select the *Arduino UNO Q* design on **MCU & Sim**. It brings the motor pins and the
-   Qwiic I2C bus (so `i2c_detect` and `test_sensors` run), and the robot is real from then on
-   (**🔧 Real**). Wire it as above and work through [[Building a Real Robot|Building-a-Real-Robot]] from step 4: IMU, motors
-   and encoders with the tool, the floor `acc` run, the
-   [[speed check against the LiDAR|Building-a-Real-Robot#check-the-speeds-against-the-lidar]], the
-   LiDAR mount, then teleop and Nav2. The tool is on **Hardware Tests** (tab 6), as on any board:
+7. **The real robot:** wire it as above, then select the *Arduino UNO Q* design under **Reference
+   Designs** on **MCU & Sim**. The board and the MC200 chassis become your robot's (it is a kit
+   design): the motor pins and the Qwiic I2C bus (so the tool's `i2c` and `sensors` run), and the
+   robot is real from then on (**🔧 Real**). Work through [[Building a Real Robot|Building-a-Real-Robot]]
+   from step 4: IMU, motors and encoders with the tool, the floor `acc` run, the LiDAR mount, teleop,
+   the [[speed check against the LiDAR|Building-a-Real-Robot#check-the-speeds-against-the-lidar]],
+   then Nav2. The tool is on **Hardware Tests** (tab 6), as on any board:
    **Enter tool** restarts the MCU into it over SWD, and its terminal runs on `/dev/ttyHS1`.
 
 ### Flashing by hand

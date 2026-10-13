@@ -3,10 +3,10 @@
 > [Overview](#overview) · [What you need](#what-you-need) · [Design highlights](#design-highlights) · [Wiring](#wiring) · [Setup](#setup-step-by-step) · [Status](#status)
 
 <table><tr>
-<td width="62%"><img src="images/robot_mecanum_hardware.jpg" alt="The project's 4WD mecanum robot: Raspberry Pi 5, LD19 LiDAR and camera on a mecanum chassis, the base-controller perfboard under an acrylic deck"/></td>
+<td width="62%"><img src="images/robot_mecanum_hardware.jpg" alt="A 4WD mecanum robot with the same parts on another chassis: Raspberry Pi 5, LD19 LiDAR and camera, the base-controller perfboard under an acrylic deck"/></td>
 <td><img src="images/refdesign_pico2_board.jpg" alt="Raspberry Pi Pico 2, top view"/></td>
 </tr><tr>
-<td><sub>The project's 4WD mecanum robot: a Raspberry Pi 5 robot computer, an LD19 and a camera, with the base-controller perfboard under the deck.</sub></td>
+<td><sub>The same parts on another mecanum chassis (not the MC200 kit this design brings): a Raspberry Pi 5 robot computer, an LD19 and a camera, with the base-controller perfboard under the deck.</sub></td>
 <td><sub>Raspberry Pi Pico 2. Photo: Profpcde, <a href="https://commons.wikimedia.org/wiki/File:Top_view_of_a_Raspberry_Pi_Pico_2_microcontroller_board.jpg">Wikimedia Commons</a>, CC0.</sub></td>
 </tr></table>
 
@@ -36,7 +36,7 @@ chassis in, even on a robot with a chassis of its own. The numbers were measured
 the 80 mm wheels roll as **0.075 m**, the wheel centres are **0.205 m** left to right and **0.095 m**
 front to rear, and the motors give **177 rpm** and **887 counts** per wheel turn on a 3S pack.
 Yours will be close but not identical: check it with the
-[[speed check against the LiDAR|Building-a-Real-Robot#check-the-speeds-against-the-lidar]] (step 7 below).
+[[speed check against the LiDAR|Building-a-Real-Robot#check-the-speeds-against-the-lidar]] (step 11 below).
 
 ---
 
@@ -116,7 +116,7 @@ The order is [[Building a Real Robot|Building-a-Real-Robot]]'s; this page fills 
    **🚀 Start 1-Click** to flash the release image and run the whole robot in
    [[simulation mode|Simulation-Mode-and-the-Bare-Module]]. The run should end with a saved map.
 3. **Name your robot and apply the design.** Type a name for your robot in the header's
-   [[Robot field|Web-UI-Layout#1-application-header]] and press Enter, then pick *Raspberry Pi Pico 2 mecanum (4WD, real hardware)* under
+   [[Robot field|Web-UI-Layout#1-application-header]] and press Enter, then pick *Raspberry Pi Pico 2 on the MC200 mecanum kit (4WD, real hardware)* under
    **Reference Designs** on **MCU & Sim** (tab 1). The board and the MC200 chassis become your
    robot's (it is a kit design: MCU, pins, motor driver, sensors, link, wheels and motors). Your
    robot is real from then on: no simulated devices, and every change you make is saved to it as
@@ -127,19 +127,21 @@ The order is [[Building a Real Robot|Building-a-Real-Robot]]'s; this page fills 
    with a positive RPM in its own column: 1 front-left, 2 front-right, 3 rear-left, 4 rear-right. Fix
    a backwards wheel with its motor **invert** (tab 3) and a negative RPM with its encoder **invert**.
 6. **Battery:** `sensors` prints `BAT:`; compare it with a multimeter.
-7. **Check the chassis:** it comes in with the MC200's measured numbers. Run **`acc`** on the floor
-   ([[step 7|Building-a-Real-Robot#step-7-assemble-the-chassis-and-measure-it]]), then the
-   [[speed check against the LiDAR|Building-a-Real-Robot#check-the-speeds-against-the-lidar]];
-   correct the wheel diameter and wheel centres on **Base** (tab 2) if it says so.
+7. **Check the chassis:** it comes in with the MC200's measured numbers. Run **`acc`** in the tool on
+   the floor ([[step 7|Building-a-Real-Robot#step-7-assemble-the-chassis-and-measure-it]]).
 8. **Mount the LiDAR** on the centre line, zero facing forward. Enter its position on **Base** and
    check it on **LiDAR / Scan** (tab 7).
 9. **Calibrate the magnetometer** on the finished robot:
    [[Calibrating the magnetometer|Heading-and-Magnetometer-Calibration#calibrating-the-magnetometer]].
-10. **First drive:** (the design made the robot real: the header's badge reads **🔧 Real**) flash `base` from Hardware Tests, start **Bringup**
+10. **First drive:** (the design made the robot real: the header's badge reads **🔧 Real**) leave the
+    tool with **Back to robot (base)** so the board runs the robot firmware, start **Bringup**
     (tab 8) and drive with **Teleop** (tab 9). On a mecanum base the stick's sideways axis strafes:
     the robot must slide left without turning. If it turns or drives diagonally, a wheel's invert or
     its position in the wheel order is wrong.
-11. **SLAM and Nav2:** on **Operations** (tab 11) press **▶ Start 1-Click Pipeline**
+11. **Speed check:** run the [[speed check against the LiDAR|Building-a-Real-Robot#check-the-speeds-against-the-lidar]]
+    (on mecanum it adds sideways steps); correct the wheel diameter and wheel centres on **Base** (tab 2) if it says so,
+    before the first Nav2 goal.
+12. **SLAM and Nav2:** on **Operations** (tab 11) press **▶ Start 1-Click Pipeline**
     (the robot runs real).
 
 ---
@@ -148,7 +150,7 @@ The order is [[Building a Real Robot|Building-a-Real-Robot]]'s; this page fills 
 
 The Pico 2 board this design runs on passes the bench matrix in simulation mode: Nav2 goals behind a
 wall and the eight drive manoeuvres including strafing, on jazzy and lyrical, in all three
-drivetrains. This exact config has not yet driven the robot in the photo.
+drivetrains. This exact config has not yet driven a real robot.
 
 ---
 

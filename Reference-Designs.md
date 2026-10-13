@@ -38,8 +38,9 @@ built one subsystem at a time, each proved by its own tool:
 1. **Run the board as a bare module, in simulation mode.** Plug the board in alone, keep **No design**,
    and press **🚀 Start 1-Click** ([[step 2|Building-a-Real-Robot#step-2-connect-the-board-alone-and-check-micro-ros]]).
    Every device is simulated and no pin is assigned, so nothing can be driven or damaged; what you
-   prove is the board, its link and micro-ROS. A bare module has no I2C pins, so `i2c_detect` and the
-   other hardware tools are refused here: there is nothing real for them to test yet.
+   prove is the board, its link and micro-ROS. A bare module has no I2C pins and simulates its wheels
+   and battery, so the tool's `i2c` finds no bus and its drive and battery commands are refused here:
+   there is nothing real for them to test yet.
 2. **Name your robot and select its reference design** on **MCU & Sim** (tab 1). The design brings the
    board's real wiring: its **I2C bus** and its **motor**, encoder, battery and LiDAR pins. The robot is
    real from here on (**🔧 Real**), and the tools that test its hardware are enabled.
@@ -48,21 +49,24 @@ built one subsystem at a time, each proved by its own tool:
    gives the board its network, and it is refused without them (`[NO WI-FI KEYS]`). The bare module before
    it ran over USB serial and needed none.
 3. **Build it up, one subsystem at a time** ([[Building a Real Robot|Building-a-Real-Robot]], from step 4):
-   `i2c_detect` and `test_sensors` for the I2C sensors, `test_motors` for the motors and encoders,
-   `adc_calibrate` for the battery (ESP32), `test_acc` once the chassis is assembled, then the LiDAR,
-   the first bringup and teleop, and SLAM and Nav2.
+   in the tool on **Hardware Tests** (tab 6), `i2c` and `sensors` for the I2C sensors, `motor`,
+   `motors` and `enc` for the motors and encoders, `adc` for the battery (ESP32), and `acc` on the
+   floor once the chassis is assembled; then the LiDAR, the first bringup and teleop, the
+   [[speed check against the LiDAR|Building-a-Real-Robot#check-the-speeds-against-the-lidar]], and
+   SLAM and Nav2.
 4. **A Wi-Fi design (an ESP32 or ESP32-S3 on `udp4`)** is flashed over USB once and then leaves the
    cable: the tools, bringup, teleop, SLAM and Nav2 all run over Wi-Fi, and every later write goes
    over the air. See [[A Wi-Fi robot leaves the cable|Building-a-Real-Robot#a-wi-fi-robot-leaves-the-cable]].
 
-Each design has its own page with a photo, a wiring diagram, a parts list and a step-by-step setup:
+Each design has its own page with its pins and a step-by-step setup; most also have a photo, a wiring
+diagram and a parts list:
 
 | Design | Drivetrain | MCU | Motor driver | IMU | LiDAR | micro-ROS link | Firmware image | Config | On real hardware |
 |---|---|---|---|---|---|---|---|---|---|
 | [[Waveshare General Driver\|Reference-Design-Waveshare-General-Driver]] | 2WD | [ESP32](Home#supported-microcontrollers) | [TB6612FNG](Pin-Matrix-and-Wiring#motor-driver-schemes), driven two-PWM | [QMI8658](Sensors-and-Maps#supported-sensors) + AK09918 mag | [LD19](Sensors-and-Maps#which-lidar) via `LIDAR_RXD` | USB serial (CP2102N, 1.5 Mbaud) or Wi-Fi | `esp32-<distro>` | `gendrv_config.yaml` | ✅ bench board, serial and Wi-Fi |
-| [[Yahboom YB-EET01 V2.0\|Reference-Design-Yahboom-YB-EET01]] | 4WD skid steer | [ESP32-S3](Home#supported-microcontrollers) | [AT8236](Pin-Matrix-and-Wiring#motor-driver-schemes) | [ICM-42670-P](Sensors-and-Maps#supported-sensors) | [MS200](Sensors-and-Maps#which-lidar) (bundled) or LD19 on MCU UART1 | USB serial (CP2102, `console: uart0`) or Wi-Fi | `esp32s3-<distro>` | `yb_eet01_config.yaml` | ✅ bench board, Nav2 over Wi-Fi |
+| [[Yahboom YB-EET01 V2.0\|Reference-Design-Yahboom-YB-EET01]] | 4WD skid steer | [ESP32-S3](Home#supported-microcontrollers) | [AT8236](Pin-Matrix-and-Wiring#motor-driver-schemes) | [ICM-42670-P](Sensors-and-Maps#supported-sensors) | [MS200](Sensors-and-Maps#which-lidar) (bundled) or LD19 on MCU UART1 | Wi-Fi (`udp4`); USB (CP2102, `console: uart0`) for the first flash | `esp32s3-<distro>` | `yb_eet01_config.yaml` | ✅ bench board, Nav2 over Wi-Fi |
 | [[Pico 2 Mecanum\|Reference-Design-Pico-2-Mecanum]] | 4WD mecanum, MC200 kit | [Pico 2 (RP2350)](Home#supported-microcontrollers) | 4 × [AT8236](Pin-Matrix-and-Wiring#motor-driver-schemes) | [ICM-20948](Sensors-and-Maps#supported-sensors) (9-axis) | [LD19](Sensors-and-Maps#which-lidar) on the robot computer's USB | USB serial | `pico2-<distro>` | `pico2_mecanum_config.yaml` | ⬜ config builds; the robot has not run it yet |
-| [[SparkFun XRP Kit\|Reference-Design-SparkFun-XRP]] | 2WD | [XRP Controller (RP2350B)](Home#supported-microcontrollers) | [DRV8411A](Pin-Matrix-and-Wiring#motor-driver-schemes) | [LSM6DSOX](Sensors-and-Maps#supported-sensors) | [LD19](Sensors-and-Maps#which-lidar) on the robot computer's USB | USB serial | `pico2-<distro>` + XRP env | `xrp_config.yaml` | ⬜ build-verified; kit not yet run |
+| [[SparkFun XRP Kit\|Reference-Design-SparkFun-XRP]] | 2WD | [XRP Controller (RP2350B)](Home#supported-microcontrollers) | [DRV8411A](Pin-Matrix-and-Wiring#motor-driver-schemes) | [LSM6DSOX](Sensors-and-Maps#supported-sensors) | [LD19](Sensors-and-Maps#which-lidar) on the robot computer's USB | USB serial | `pico2-<distro>` + XRP env | `xrp_config.yaml` | ⬜ flashed on a real XRP Controller; topics and IMU pass, motors not yet driven |
 | [[Arduino UNO Q\|Reference-Design-Arduino-UNO-Q]] | 4WD mecanum, MC200 kit | [UNO Q's STM32U585](Home#supported-microcontrollers), on Zephyr | 2 × [AT8236](Pin-Matrix-and-Wiring#motor-driver-schemes), two-PWM | Qwiic, `AUTO`: Modulino Movement ([LSM6DSOX](Sensors-and-Maps#supported-sensors)) or [BNO085](Sensors-and-Maps#supported-sensors) | [LD19](Sensors-and-Maps#which-lidar) on the MCU (D0), sent as `raw_scan` | The board's internal UART, 4 Mbaud | `unoq-<distro>`, flashed over SWD by the 1-Click | `unoq_config.yaml` | ✅ Nav2/SLAM on a real MC200 with a real LD19; speeds checked against the LiDAR |
 | [[Maker's Pet Mini\|Reference-Design-Makers-Pet-Mini]] | 2WD | [ESP32](Home#supported-microcontrollers) | [BDC-30P](Pin-Matrix-and-Wiring#motor-driver-schemes) | none | [LD14P](Sensors-and-Maps#which-lidar) on the MCU, over Wi-Fi | Wi-Fi (`udp4`) | `esp32-<distro>` + kit env | `makerspet_mini_config.yaml` | ⬜ vendor config; kit not yet run |
 | [[NULLLAB Maker-ESP32\|Reference-Design-NULLLAB-Maker-ESP32]] | 2WD | [ESP32](Home#supported-microcontrollers) | 4 × [TB67H450](Pin-Matrix-and-Wiring#motor-driver-schemes) | none | [LD19](Sensors-and-Maps#which-lidar) on the robot computer's USB | USB serial (CH340G); syslog and OTA only on the Wi-Fi transport (`udp4`) | `esp32-<distro>` | `nulllab_esp32_config.yaml` | ⬜ vendor documentation; not yet run |
@@ -95,8 +99,9 @@ publishes no photo under a licence this wiki can use.</sub>
 
 ## Choosing parts for your own build
 
-- **Motor driver:** a two-PWM driver (AT8236, BTS7960, DRV8411A, BDC-30P) needs two pins per motor
-  instead of three. The comparison is in [[Pin Matrix & Wiring|Pin-Matrix-and-Wiring#motor-driver-schemes]].
+- **Motor driver:** a two-PWM driver (AT8236, BTS7960, DRV8411A, BDC-30P, TB67H450, RZ7889, AT8833,
+  DRV8833, MX1508) needs two pins per motor
+  instead of three, plus an optional enable it holds high. The comparison is in [[Pin Matrix & Wiring|Pin-Matrix-and-Wiring#motor-driver-schemes]].
 - **IMU:** a 9-axis IMU with a magnetometer (ICM-20948) holds its heading; a 6-axis one drifts in yaw.
   See [[Sensors & Maps|Sensors-and-Maps#supported-sensors]].
 - **Where the LiDAR goes:** on the robot computer's USB keeps the micro-ROS link for the base (Pico 2

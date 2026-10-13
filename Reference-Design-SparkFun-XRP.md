@@ -17,7 +17,7 @@
 | Firmware image | `pico2-jazzy` / `pico2-lyrical` (the Pico 2 W release) plus the XRP env block |
 | micro-ROS link | USB serial (`/dev/ttyACM0`) |
 | LiDAR | LD19 on the robot computer's USB (`/dev/ttyUSB0`, 230400 baud) |
-| Status | ⬜ build-verified; no kit has run yet |
+| Status | ⬜ flashed on a real XRP Controller: topics and the LSM6DSOX check pass; motors not yet driven |
 
 ---
 
@@ -54,8 +54,8 @@ the RP2350B, and the cockpit writes the XRP's own wiring into its env block when
 | `i2c_sda` / `i2c_scl` | 38 / 39 | The IMU's bus: an I2C1 pair, so the firmware runs `Wire` on I2C1 |
 | `battery_pin` | 46 | The VIN divider, on ADC6 |
 
-Pick **SparkFun XRP Controller** as the base controller and the cockpit does the rest: it downloads
-`pico2-<distro>`, flashes it with picotool, and writes this env.
+Applying the design does the rest: the cockpit downloads `pico2-<distro>`, flashes it with picotool,
+and writes this env.
 
 ---
 
@@ -134,25 +134,30 @@ the tool's `motor` (its `DIR WRONG` flag), not from this table.
 4. **Flash:** press **Flash MCU** on **Hardware Tests** (tab 6, Firmware image). The first flash
    installs `pico2-<distro>` and the XRP env; then **Enter tool** and **Sensors**: the tool lists
    the LSM6DSOX on I2C1. If the flasher
-   reports that the board did not enter BOOTSEL (SparkFun's firmware may not answer the usual
-   reset request), hold **BOOT**, tap **RESET**, release, and run it again.
+   reports that the board did not enter BOOTSEL (SparkFun's MicroPython does not answer the usual
+   1200-baud reset), either run `import machine; machine.bootloader()` in its REPL, or hold **BOOT**,
+   tap **RESET** and release; then flash again. Once our firmware is on it, later flashes need neither.
 5. **Motors:** turn the battery switch on, lift the robot, run **`motors`** in the tool. The left wheel
-   (`MOTOR1`) then the right must go forward in `FWD` with a positive RPM.
+   (`MOTOR 1`) then the right must go forward in `FWD` with a positive RPM.
 6. **Battery:** `sensors` prints `BAT:` from the VIN divider; compare it with a multimeter.
 7. **LiDAR:** mount the LD19 on the top plate with its zero facing forward, enter its position on
    **Base** (tab 2), and check it on **LiDAR / Scan** (tab 7).
-8. **First drive:** (the design made the robot real: the header's badge reads **🔧 Real**) flash `base`, start **Bringup** (tab 8) and drive
+8. **First drive:** (the design made the robot real: the header's badge reads **🔧 Real**) leave the tool with
+   **Back to robot (base)** so the board runs the robot firmware, start **Bringup** (tab 8) and drive
    gently with **Teleop** (tab 9). The kit is slow by design: 0.19 m/s at most.
-9. **SLAM and Nav2:** on **Operations** (tab 11) press **▶ Start 1-Click Pipeline**
+9. **Speed check:** run the [[speed check against the LiDAR|Building-a-Real-Robot#check-the-speeds-against-the-lidar]]
+   and put its ratios into the config before the first Nav2 goal.
+10. **SLAM and Nav2:** on **Operations** (tab 11) press **▶ Start 1-Click Pipeline**
    (the robot runs real).
 
 ---
 
 ## Status
 
-Build-verified: the image, the env block and the pin map are checked against SparkFun's sources,
-and the Pico 2 W image this kit runs passes the bench matrix in simulation mode. No XRP kit has run
-yet.
+Flashed on a real XRP Controller: the Pico 2 W release image with the XRP env publishes `/odom` at
+about 49 Hz and `/imu/data` at 50 Hz, and the tool's `sensors` finds the LSM6DSOX and reads gravity.
+The image, the env block and the pin map are checked against SparkFun's sources, and the Pico 2 W
+image passes the bench matrix in simulation mode. Not yet run: the motors, the LiDAR and a Nav2 goal.
 
 ---
 

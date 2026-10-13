@@ -25,8 +25,8 @@ flowchart LR
 
 - **One click from a bare board to a saved map.** The cockpit detects the MCU, flashes prebuilt micro-ROS
   firmware, writes the robot's settings into the board's 4 KB `env` partition, starts `micro_ros_agent`,
-  checks every topic's rate, brings up SLAM Toolbox and Nav2, maps the room, saves the map and finishes
-  with an eight-manoeuvre drive test, all from a browser. See [[The One-Click Pipeline|The-One-Click-Pipeline]].
+  checks every topic's rate, brings up SLAM Toolbox and Nav2, maps the room, runs an eight-manoeuvre drive
+  test and saves the map, all from a browser. See [[The One-Click Pipeline|The-One-Click-Pipeline]].
 - **Runs before you wire anything.** A bare $5 board, or no board at all (the Sim MCU), runs the real firmware
   with simulated motors, IMU and LiDAR, including DC-motor physics and battery sag, so the whole navigation
   stack is qualified before you solder. See [[Simulation Mode & the Bare Module|Simulation-Mode-and-the-Bare-Module]].

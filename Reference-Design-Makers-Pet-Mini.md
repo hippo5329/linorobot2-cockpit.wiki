@@ -109,7 +109,7 @@ instructions show.
 
 1. **Install the cockpit** on a computer on the robot's Wi-Fi: [[Installation & Docker|Installation-and-Docker]].
 2. **Run the bare module first, in simulation mode:** plug the DevKit in by USB. The header detects it as
-   an **ESP32** and selects its bare module (`bare_esp32`, serial, everything simulated); keep **No
+   an **ESP32** and creates a robot `lino_esp32`, a bare module of the board (serial, everything simulated); keep **No
    design** and press **🚀 Start 1-Click**
    ([[step 2|Building-a-Real-Robot#step-2-connect-the-board-alone-and-check-micro-ros]]). This proves the
    board and micro-ROS. No Wi-Fi keys are needed yet: the bare module runs over USB serial.
@@ -130,16 +130,18 @@ instructions show.
    Sim**). From then on the robot needs only its batteries:
    [[A Wi-Fi robot leaves the cable|Building-a-Real-Robot#a-wi-fi-robot-leaves-the-cable]].
 6. **Motors**, over Wi-Fi: lift the robot and run **All motors** in the tool on **Hardware Tests** (tab 6); its
-   output streams in **Monitor**. The left wheel (`MOTOR1`) then the right must go forward in `FWD` with a
+   output streams in the tool's terminal. The left wheel (`MOTOR 1`) then the right must go forward in `FWD` with a
    positive RPM; fix them with the invert flags on **Drive & Motors** (tab 3).
 7. **Battery:** start **Bringup** (tab 8) and compare `/battery` (from the 7:1 divider) with a multimeter.
    On a classic ESP32 the ADC benefits from [[ADC Calibration|ADC-Calibration-ESP32]].
 8. **LiDAR:** on **LiDAR / Scan** (tab 7), check that the LD14P spins after boot (the firmware sends its
    start command) and that the scan matches the room. The body sets its position; set **LiDAR Yaw** on
    **Base** (tab 2) if the scan is rotated.
-9. **First drive:** start **Bringup** (tab 8) and drive gently with **Teleop** (tab 9). With no IMU there
+9. **First drive:** leave the tool with **Back to robot (base)**, start **Bringup** (tab 8) and drive gently with **Teleop** (tab 9). With no IMU there
    is no `/imu/data`, and the health check says so.
-10. **SLAM and Nav2:** press **🚀 Start 1-Click**. The robot is small and slow (0.14 m/s at most): give it
+10. **Speed check:** run the [[speed check against the LiDAR|Building-a-Real-Robot#check-the-speeds-against-the-lidar]]
+    and put its ratios into the config before the first Nav2 goal.
+11. **SLAM and Nav2:** press **🚀 Start 1-Click**. The robot is small and slow (0.14 m/s at most): give it
     a small room.
 
 ---

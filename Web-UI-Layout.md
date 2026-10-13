@@ -70,7 +70,7 @@ The header is fixed above all tabs and holds the global status and controls.
 * **About** (`#btn-about-cockpit`): version, supported MCUs and ROS 2 distros, licence and links.
 
 ### Robot Configuration & Bringup Controls
-* **🤖 Robot** (`#hdr-robot-name`): **your robot**, one `<name>_config.yaml` in the config directory (`~/linorobot2-config/` by default). Type a new name and press Enter to create it from what is on screen; from then on every selection and every action saves to it. There is no Save button: the indicator beside the name says where it stands, *✓ Saved*, *… saving*, *⚠ Not saved* (click to retry, for example after the pin check refused a pin), or *✎ Name your robot*. Beside it, a badge says what the robot is: **🧪 Simulation** for a bare module (no pin assigned but the LED: every device simulated), **🔧 Real** for a robot built from a design or with any pin assigned. It is not a switch: 1-Click and Bringup run the robot in the mode it implies, and a design or a pin is how it becomes real. The caret (`#btn-robot-menu`) lists your robots and the Sim MCU robot (`bare_sim`). Reference designs are not in this list: they are applied to your robot from **MCU & Sim** (tab 1). When a board is detected and you have not named a robot, the cockpit creates one for it, **`lino_<mcu>`** (`lino_esp32`, `lino_unoq`): a bare module of that board, every device simulated, yours to rename. With no board and no robot of yours selected, it runs the Sim MCU robot (`bare_sim`); a robot of yours, real or a bare module, stays selected.
+* **🤖 Robot** (`#hdr-robot-name`): **your robot**, one `<name>_config.yaml` in the config directory (`~/linorobot2-config/` by default). Type a new name and press Enter to create it from what is on screen; from then on every selection and every action saves to it. Nothing waits for a Save (the **💾 Save MCU settings** buttons on tab 1 only write the pending changes at once): the indicator beside the name says where it stands, *✓ Saved*, *… saving*, *⚠ Not saved* (click to retry, for example after the pin check refused a pin), or *✎ Name your robot*. Beside it, a badge says what the robot is: **🧪 Simulation** for a bare module (no pin assigned but the LED: every device simulated), **🔧 Real** for a robot built from a design or with any pin assigned. It is not a switch: 1-Click and Bringup run the robot in the mode it implies, and a design or a pin is how it becomes real. The caret (`#btn-robot-menu`) lists your robots and the Sim MCU robot (`bare_sim`). Reference designs are not in this list: they are applied to your robot from **MCU & Sim** (tab 1). When a board is detected and you have not named a robot, the cockpit creates one for it, **`lino_<mcu>`** (`lino_esp32`, `lino_unoq`): a bare module of that board, every device simulated, yours to rename. With no board and no robot of yours selected, it runs the Sim MCU robot (`bare_sim`); a robot of yours, real or a bare module, stays selected.
 * **⎇ Branch** (`#hdr-git-branch`): the git branch of the config directory, which is its own git repository. Enter switches branch; the caret (`#btn-branch-menu`) lists local branches.
 * **`= name`** (`#btn-branch-to-name`): sets the branch to the robot name and checks it out.
 * **🚀 Start 1-Click** (`#btn-header-start-pipeline`): runs the [[One-Click Pipeline|The-One-Click-Pipeline]] from any tab.
@@ -94,7 +94,7 @@ The header is fixed above all tabs and holds the global status and controls.
 
 Full-width, directly under the header:
 
-* **Board mismatch** (`#hdr-mcu-mismatch`, red): the robot's config builds for different silicon than the board on the bus (e.g. the config is a `pico2` and the bus has an `esp32`). Flashing, the 1-Click run and app switches are refused with a warning and nothing is sent; `flash_mcu.py` refuses on its own as well.
+* **Board mismatch** (`#hdr-mcu-mismatch`, red): the robot's config builds for different silicon than the board on the bus (e.g. the config is a `pico2` and the bus has an `esp32`). Flash and 1-Click are refused with a warning and nothing is sent; `flash_mcu.py` refuses on its own as well.
 * **No board** (`#hdr-no-board`, amber): no microcontroller is on the bus. Unless you picked a controller yourself, a generated `bare_<board>` robot gives way to the `bare_sim` robot (the Sim MCU); a robot of yours, real or a bare module, stays selected. When a board is plugged in the cockpit switches back to the previous robot if that is the same silicon, otherwise to the plugged board's `lino_<mcu>` robot.
 
 ---
@@ -117,7 +117,7 @@ The numbered tabs follow the order you build a robot in. The four tool tabs on t
 
 * **Microcontroller discovery**: the detected silicon (`RP2350`, `RP2040`, `ESP32`, `ESP32-S3`), its device node (e.g. `/dev/ttyACM0`), and **🔄 Re-scan Hardware**. On an Arduino UNO Q the cockpit reads the board it runs on and reports its on-board `STM32U585` on `/dev/ttyHS1`; that MCU is never on USB, so the board is not taken for one with nothing attached.
 * **Reference Designs** (`#preset-select`): **No design** (a bare module of the board, every device simulated), or one of the shipped [[reference designs|Reference-Designs]], grouped by MCU with the current MCU's group first. Every design is offered whatever board is plugged in. Picking one applies it to **your named robot**: the design's controller side (MCU, board, pins, motor driver, sensors, link) becomes the robot's, and the robot's own chassis and Nav2 tuning stay. A robot still on the default chassis takes the design's, and a kit (the XRP, the Maker's Pet) brings its own motors, wheels and body, which you can change afterwards. The robot is then real: Sim mode and the Sim MCU are disabled for it. The list comes from the cockpit's `config/reference/`, so a new design appears here the day it ships.
-* **Sim Mode preview card**: simulated `/odom` (50 Hz), `/imu/data` (50 Hz) and `/scan` (10 Hz), with buttons to switch Sim Mode off or jump to the SLAM & Nav tab. See [[Simulation Mode & the Bare Module|Simulation-Mode-and-the-Bare-Module]].
+* **Sim Mode preview card**: simulated `/odom` (50 Hz), `/imu/data` (50 Hz) and `/scan` (10 Hz), with **⚡ Make it a real robot: pick a reference design, or assign its pins** and **🚀 Jump to SLAM / Nav2 Preview**. See [[Simulation Mode & the Bare Module|Simulation-Mode-and-the-Bare-Module]].
 * **Microcontroller Target & Serial Connection**:
   - Base Controller (`#cfg-mcu`): `pico2`, `pico2w`, `pico`, `picow`, `xrp` (SparkFun XRP Controller, RP2350B), `esp32`, `esp32s3`, `unoq` (Arduino UNO Q: its on-board STM32U585, flashed over SWD), `sim` (Sim MCU: the firmware runs on the robot computer, nothing to flash).
   - micro-ROS serial port, e.g. `/dev/ttyACM0`.
@@ -214,7 +214,7 @@ command shell for testing sensors and motors. Nothing is flashed to use it, and 
 to the env.
 
 * **Header**: the robot, its link (USB serial or Wi-Fi), the state (`closed`, `in tool`,
-  `running motor` …) and its wheels (`2, real`, or `simulated`, read from the tool's `status`).
+  `running motor` …) and its wheels (`2, real`, `4, simulated` …, read from the tool's `status`).
 * **Enter tool**: the cockpit restarts the board and catches its boot window (`tool` + Enter over
   USB; on a Wi-Fi robot `lino-tool` and the terminal's login). The robot leaves micro-ROS while it
   is in the tool. **Back to robot (base)** sends `stop` and `base`: the board restarts into the
@@ -229,7 +229,7 @@ to the env.
 * **One wheel**: a top-down sketch of the robot (a 2WD shows wheels 1 and 2 only) and **all**,
   **forward** / **reverse**, the power slider (sent as `set tm_pct` when you let go, so a turning
   wheel changes speed at once), seconds (`0` = until Stop), **Run wheel** (`motor`) and
-  **Find deadzone** (`ramp`, with the robot lifted).
+  **Find deadzone (ramp)** (`ramp`, with the robot lifted).
 * **Live readouts**: each wheel's RPM and encoder edges, the pack voltage and the IMU, from the
   tool's `[TOOL_JSON]` line once a second.
 * **Terminal**: the tool's output, and a **Command** line for anything the buttons do not cover.

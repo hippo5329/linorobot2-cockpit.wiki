@@ -46,7 +46,7 @@ watches `/battery` and shuts down a little above the BMS cutoff does it.
 
 | Rail | From | Feeds |
 |---|---|---|
-| **Drive** | the pack directly, 9.0–12.6 V | the motor drivers (rated for 12 V: TB6612FNG, DRV8833 / DRV8871, AT8236, L298N) |
+| **Drive** | the pack directly, 9.0–12.6 V | the motor drivers (rated for 12 V: AT8236, BTS7960, TB6612FNG) |
 | **Logic** | the pack through a 5 V buck converter | the micro-ROS board, the LiDAR and the robot computer |
 
 Add 220–470 µF capacitors on the power lines close to the motor drivers
@@ -58,10 +58,10 @@ On the **Sensors** tab (tab 4), Battery section:
 
 | Field | 3S lithium-ion |
 |---|---|
-| Full voltage | 12.6 V |
-| Nominal voltage | 11.1 V |
-| Cutoff voltage | 9.0–9.3 V (your BMS's cutoff) |
-| Capacity | the pack's Ah (5.0 for a 50E pack) |
+| Max Full Voltage (100% V) | 12.6 V |
+| Nominal Voltage (V) | 11.1 V |
+| Min Cutoff Voltage (0% V) | 9.0–9.3 V (your BMS's cutoff) |
+| Rated Battery Capacity (Ah) | the pack's Ah (5.0 for a 50E pack) |
 
 Then wire the battery sense, a resistor divider or an INA219, and check the reading against a
 multimeter: [[Building a Real Robot, step 6|Building-a-Real-Robot#step-6-battery-sense]]. The

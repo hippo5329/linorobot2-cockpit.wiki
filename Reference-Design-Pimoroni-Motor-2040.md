@@ -70,9 +70,11 @@ board does not come up on the release image, build and flash the plain `pico` fi
 4. **Motors:** lift the robot and run **All motors** in the tool on **Hardware Tests** (tab 6). Each wheel must go
    forward in `FWD` with a positive RPM; fix them with the invert flags on **Drive & Motors** (tab 3).
 5. **LiDAR:** plug the LD19 into the robot computer and check the scan on **LiDAR / Scan** (tab 7).
-6. **First drive:** start **Bringup** (tab 8) and drive gently with **Teleop** (tab 9). With no IMU there is
+6. **First drive:** leave the tool with **Back to robot (base)**, start **Bringup** (tab 8) and drive gently with **Teleop** (tab 9). With no IMU there is
    no `/imu/data`, and the health check says so.
-7. **SLAM and Nav2:** press **🚀 Start 1-Click**.
+7. **Speed check:** run the [[speed check against the LiDAR|Building-a-Real-Robot#check-the-speeds-against-the-lidar]]
+   and put its ratios into the config before the first Nav2 goal.
+8. **SLAM and Nav2:** press **🚀 Start 1-Click**.
 
 ---
 

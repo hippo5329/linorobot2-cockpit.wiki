@@ -57,7 +57,7 @@ Linorobot2 Cockpit splits responsibilities strictly between the **Robot Computer
 │ • 50 Hz closed-loop PID motor control & kinematics (2WD/4WD/Mecanum)   │
 │ • Sensor drivers (IMU, Magnetometer, Barometer, INA219 / ADC battery)  │
 │ • Optional forward hazard stop (HC-SR04, below ROS)                    │
-│ • Diagnostic applications selectable via env without recompilation     │
+│ • A test tool in the same image, reached at boot without an env write  │
 └────────────────────────────────────────────────────────────────────────┘
 ```
 
@@ -89,8 +89,9 @@ python3 scripts/flash_mcu.py --prebuilt pico2-jazzy --port /dev/ttyACM0 \
 python3 scripts/flash_mcu.py --env pico2w --port /dev/ttyACM0 \
     --params ~/linorobot2-config/pico2_mecanum_config.yaml --env-only
 
-# Switch application to I2C bus scanner without rebuilding
-python3 scripts/flash_mcu.py --env pico2w --port /dev/ttyACM0 --app i2c_detect --env-only
+# Open the board's test tool, scan the I2C bus, and go back to the robot firmware
+python3 scripts/lino_tool.py --env pico2 --port /dev/ttyACM0 \
+    --params ~/linorobot2-config/pico2_mecanum_config.yaml -c i2c --base
 ```
 
 ---
@@ -191,7 +192,7 @@ Inside containers:
 
 ### Composed Nav2 Lifecycle Management
 Linorobot2 Cockpit runs Nav2 in a single composed container to minimize inter-process communication overhead on embedded computers (Raspberry Pi 5):
-- Composed nodes: `controller_server`, `smoother_server`, `planner_server`, `behavior_server`, `bt_navigator`, `waypoint_follower`, `velocity_smoother`, `collision_monitor`, `docking_server`, `lifecycle_manager_navigation`.
+- Composed nodes: `controller_server`, `smoother_server`, `planner_server`, `behavior_server`, `bt_navigator`, `waypoint_follower`, `velocity_smoother`, `collision_monitor`, `docking_server`, `lifecycle_manager_navigation`, and on Lyrical `route_server` and `following_server` too (the launcher reads the list from the installed Nav2).
 - **Bond Heartbeat Timeout & Intra-Process Composition**:
   In a single-threaded composed container (`component_container --isolated --executor-type single-threaded`), all Nav2 servers share a single execution thread. During bursty global costmap inflation or route calculation, the shared thread is occupied, starving periodic bond heartbeat callbacks. In upstream Nav2, this caused `lifecycle_manager_navigation` to falsely assume a server was down (`SERVER velocity_smoother IS DOWN`) and trigger a stack reset—under which `route_server` hit a known upstream cleanup crash (SIGSEGV).
   Because all servers run within the exact same process space, process-level lifecycle bonds across threads are redundant. Linorobot2 Cockpit configures `bond_timeout: 0.0` and `bond_heartbeat_period: 0.0` (in launch actions and parameters), which instructs `nav2_lifecycle_manager` to skip bond timers entirely, ensuring stable long-term continuous navigation.
@@ -310,7 +311,7 @@ Linorobot2 Cockpit maintains two downstream forks to address critical bugs in up
 
 1. **[`hippo5329/micro_ros_platformio`](https://github.com/hippo5329/micro_ros_platformio)**:
    - *Problem*: Upstream clones micro-ROS repositories by branch at build time, mapping newer distros to unpinned `rolling` branches. This introduced unbounded memory growth that overflowed ESP32 `dram0_0_seg`.
-   - *Fix*: Strictly pins each micro-ROS dependency to stable distro release tags. The 1024-byte transport MTU is the cockpit's own setting, in `firmware/atomic.meta`.
+   - *Fix*: Strictly pins each micro-ROS dependency to stable distro release tags. The 1024-byte transport MTU is the cockpit's own setting, in `firmware/atomic.meta` (the RP2 builds) and `firmware/esp32.meta` (the ESP32 family).
 2. **[`hippo5329/ldlidar_stl_ros2`](https://github.com/hippo5329/ldlidar_stl_ros2)**:
    - *Problem*: Upstream LD19 driver only supports serial TTY connections. Networked LiDARs or micro-ROS UDP streams fail with serial initialization errors.
    - *Fix*: Adds `comm_mode: udp_server`, `server_ip`, `server_port`, and `raw_scan_topic` subscription modes.

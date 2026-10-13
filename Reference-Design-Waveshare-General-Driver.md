@@ -61,8 +61,8 @@ your own chassis (step 7 below).
 | **Current / barometer** | INA219 / BMP280 | `/battery`, `/pressure`, `/temperature` |
 | **LiDAR** | LD19 on the LiDAR connector, 230400 baud | The board's **LiDAR** USB-C port has its own bridge on that line: the robot computer reads the stream there (`/dev/ttyUSB1`) with the LD19 driver. The ESP32 reaches the same line through the IO4 jumper |
 
-All four sensors are compiled into the image and found by probing the I2C bus; the names in the
-config are only the fallback for a board that cannot be read.
+All four sensors are compiled into the image and found by probing the I2C bus: a chip that answers
+is used whatever the config names, and a chip the config names that does not answer is an error.
 
 ---
 
@@ -112,23 +112,26 @@ The order is [[Building a Real Robot|Building-a-Real-Robot]]'s; this page fills 
    you make is saved to it as you go.
 4. **Sensors:** run **Sensors** in the tool on **Hardware Tests** (tab 6). It should list the QMI8658, AK09918,
    INA219 and BMP280 with live readings. Tilt the board: the accelerometer axis that points up reads +9.8.
-5. **Motors:** lift the robot so the wheels spin freely, wire one wheel, and run **`test_motors`**.
-   The named wheel turns forward in `FWD` with a positive RPM. Fix a backwards wheel with its
+5. **Motors:** lift the robot so the wheels spin freely, wire one wheel, and run **`motor 1`** in the tool
+   (**Run wheel** on the panel). The named wheel turns forward in `FWD` with a positive RPM. Fix a backwards wheel with its
    motor **invert** (tab 3) and a negative RPM with its encoder **invert**, then wire the other wheel.
    The full symptom table is [[step 5|Building-a-Real-Robot#step-5-motors-and-encoders]].
 6. **Battery:** the INA219 reports the pack voltage and current on its own; check `BAT:` in
-   `test_sensors` against a multimeter.
+   the tool's `sensors` against a multimeter.
 7. **Measure the chassis** and enter it on **Base** (tab 2): wheel diameter, track width, motor
-   RPM and encoder counts per wheel revolution. Then run **`test_acc`** on the floor to get the
+   RPM and encoder counts per wheel revolution. Then run **`acc`** in the tool on the floor to get the
    real speed and acceleration limits ([[step 7|Building-a-Real-Robot#step-7-assemble-the-chassis-and-measure-it]]).
 8. **Mount the LiDAR** on the centre line with its zero mark facing forward, enter its position on
    **Base**, and check it on **LiDAR / Scan** (tab 7).
 9. **Calibrate the magnetometer** on the finished robot:
    [[Calibrating the magnetometer|Heading-and-Magnetometer-Calibration#calibrating-the-magnetometer]].
-10. **First drive:** (the design made the robot real: the header's badge reads **🔧 Real**) flash `base` from Hardware Tests, start **Bringup**
+10. **First drive:** (the design made the robot real: the header's badge reads **🔧 Real**) leave the
+    tool with **Back to robot (base)** so the board runs the robot firmware, start **Bringup**
     (tab 8) and drive gently with **Teleop** (tab 9). `/odom/unfiltered` and `/imu/data` should run
     near 50 Hz and `/scan` near 10 Hz.
-11. **SLAM and Nav2:** on **Operations** (tab 11) press **▶ Start 1-Click Pipeline** (the robot
+11. **Speed check:** run the [[speed check against the LiDAR|Building-a-Real-Robot#check-the-speeds-against-the-lidar]]
+    and put its ratios into the config before the first Nav2 goal.
+12. **SLAM and Nav2:** on **Operations** (tab 11) press **▶ Start 1-Click Pipeline** (the robot
     runs real), in a small room, next to the robot.
 
 **Over Wi-Fi instead:** set `transport: udp4` on **MCU & Sim**, fill in the **Secrets** tool tab
@@ -143,7 +146,7 @@ critical section would block the core that runs the Wi-Fi stack.
 The LD19's TX goes to `LIDAR_RXD` (GPIO 4, a jumper from **LIDAR** to **IO4**; see Wiring above).
 How its scan reaches the robot computer is `lidar.comm_mode`, and the choice follows the robot:
 
-| The robot | `comm_mode` | Measured on a real LD19 (2026-10-08) |
+| The robot | `comm_mode` | Measured on a real LD19 |
 |---|---|---|
 | A robot computer on board, LiDAR on its own USB port | `serial` (`lidar.serial_port`, e.g. `/dev/ttyUSB1`; not the MCU's port) | the usual robot |
 | **No robot computer**: micro-ROS over Wi-Fi | `udp` | 10 Hz, 456 points a revolution, every packet intact (CRC) |
@@ -151,7 +154,7 @@ How its scan reaches the robot computer is `lidar.comm_mode`, and the choice fol
 
 **`topic` over Wi-Fi does not carry a real LD19**: the scan floods the micro-ROS session (`/scan`
 came at 0.8 Hz and the IMU at 3.4 Hz), so it is refused. Use `udp`. The **LiDAR Link** selector on
-the Hardware tab offers only the links the robot's own link can carry; see
+**Pin Matrix** (tab 5) offers only the links the robot's own link can carry; see
 [[How the scan reaches the robot computer|Sensors-and-Maps#how-the-scan-reaches-the-robot-computer-lidarcomm_mode]].
 
 The battery reads low by the board's input diode: the INA219 sits after it, about 0.65 V below the

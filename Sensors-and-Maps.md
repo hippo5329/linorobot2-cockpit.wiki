@@ -37,13 +37,15 @@ plugged onto the bus is found at the next boot and an empty bus means none.
 | `LSM6DSOX` | 6 | 0x6A / 0x6B | on-board AHRS | |
 | `ICM20948` | 9 | 0x68 / 0x69 | on-board AHRS | its AK09916 magnetometer is reached through the IMU's aux bus |
 | `ICM42670` | 6 | 0x68 / 0x69 | on-board AHRS | ICM-42670-P; the Yahboom YB-EET01 V2.0's IMU |
-| `BNO085` | 9 | 0x4A / 0x4B | **on-chip fusion** (game rotation vector) | BNO080 too; the on-board AHRS stands aside |
+| `BNO085` | 9 | 0x4A / 0x4B | **on-chip fusion** (game rotation vector); on-board AHRS with `mag: BNO085` | `BNO080` and `BNO086` too: one driver for the BNO08x family |
+| `BNO055` | 9 | 0x28 / 0x29 | on-board AHRS | read in AMG mode (raw accel, gyro, field); its magnetometer is `BNO055` |
 | `SIM` | 6 | — | on-board AHRS | simulated, a typical real part's noise; see [[Simulation Mode\|Simulation-Mode-and-the-Bare-Module]] |
 | `NONE` | — | — | — | no `imu/data` |
 
 The on-board AHRS fuses gyro and accelerometer (and the magnetometer, when there is one) on the
-microcontroller at 50 Hz, so `imu/data` arrives with an orientation. A BNO055 (0x28 / 0x29) is
-recognised on the bus and reported, but has no driver: the configured IMU is kept.
+microcontroller at 50 Hz, so `imu/data` arrives with an orientation. A BNO08x fuses on the chip
+only while its own field is unused; with `mag: BNO085` the board's AHRS fuses its gyro,
+acceleration and field, so the robot's magnetometer calibration (`mag_bias`, `mag_soft`) applies.
 
 ### Which IMU: prefer one with a magnetometer
 
@@ -70,7 +72,7 @@ EKF, and the 1-Click topic gate and the Bringup health card stop expecting `/imu
 heading comes from the wheels, and SLAM corrects it against the scan. Wheel slip and an
 uncalibrated track width show up as heading error, so measure the wheels well
 ([[Building a Real Robot|Building-a-Real-Robot#step-7-assemble-the-chassis-and-measure-it]]).
-`test_sensors` is refused on such a robot: there is no IMU for it to test. A robot without an
+The tool's `sensors` says `No IMU` on such a robot. A robot without an
 IMU has no magnetometer either (`mag: NONE`): with no orientation, a field has nothing to anchor.
 
 No IMU suits a **2WD** base. Skid-steer and mecanum wheels slip as they turn, so a heading taken
@@ -89,7 +91,9 @@ can be tested in simulation as it will run.
 | `AK8963` | 0x0C | inside an MPU9250 |
 | `AK8975` | 0x0C | inside an MPU9150 |
 | `AK09918` | 0x0C | |
-| `ICM20948` | through the IMU | the AK09916 inside an ICM-20948 |
+| `ICM20948` | through the IMU | the AK09916 inside an ICM-20948: name it `ICM20948`, not `AK09916` |
+| `BNO085` | 0x4A / 0x4B | the field of a BNO080/085/086 (`BNO080` and `BNO086` too), the same chip as the IMU; the board's AHRS fuses it |
+| `BNO055` | 0x28 / 0x29 | the field of a BNO055, the same chip as the IMU; the board's AHRS fuses it |
 | `SIM` | — | simulated field |
 | `NONE` | — | no `imu/mag`, and no absolute heading |
 

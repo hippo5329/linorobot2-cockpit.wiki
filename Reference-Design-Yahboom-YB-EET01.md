@@ -38,7 +38,7 @@ size, track, axle distance, RPM and encoder counts for the chassis the board is 
 | Four DC gear motors with quadrature encoders | Into the four motor-with-encoder ports; two for a 2WD chassis |
 | Oradar MS200 (bundled) or LD19 | Into the LiDAR header |
 | 2S Li-Po | The board's battery divider is scaled for 2S |
-| Robot computer | A Raspberry Pi 5 or any arm64/x86 computer running the cockpit ([[Installation & Docker\|Installation-and-Docker]]) |
+| Robot computer | A computer on the same Wi-Fi running the cockpit: a Raspberry Pi 5 or any arm64/x86 machine ([[Installation & Docker\|Installation-and-Docker]]). It does not ride on the robot |
 
 ---
 
@@ -59,7 +59,7 @@ size, track, axle distance, RPM and encoder counts for the chassis the board is 
 
 | Function | GPIO | Inversion / notes |
 |---|---|---|
-| **Motor 1 (front-left) IN A / IN B** | 4 / 5 | `invert: false`. Yahboom's own 2WD firmware inverts channel 1; check every wheel with `test_motors` |
+| **Motor 1 (front-left) IN A / IN B** | 4 / 5 | `invert: false`. Yahboom's own 2WD firmware inverts channel 1; check every wheel with the tool's `motor` |
 | **Motor 2 (front-right) IN A / IN B** | 15 / 16 | |
 | **Motor 3 (rear-left) / Motor 4 (rear-right)** | 9 / 10, 13 / 14 | `-1` for a 2WD chassis |
 | **Encoder 1 A / B** | 6 / 7 | Front-left |
@@ -95,7 +95,7 @@ The order is [[Building a Real Robot|Building-a-Real-Robot]]'s; this page fills 
    Press **🚀 Start 1-Click** to flash the release image and run the whole robot in
    [[simulation mode|Simulation-Mode-and-the-Bare-Module]]. The run should end with a saved map.
 3. **Name your robot and apply the design.** Type a name for your robot in the header's
-   [[Robot field|Web-UI-Layout#1-application-header]] and press Enter, then pick *Yahboom microROS Control Board (YB-EET01)* under
+   [[Robot field|Web-UI-Layout#1-application-header]] and press Enter, then pick *Yahboom microROS Control Board (YB-EET01-V2.0, ESP32-S3), 4WD skid steer* under
    **Reference Designs** on **MCU & Sim** (tab 1). The board's controller side becomes your
    robot's (MCU, pins, motor driver, sensors, link); a chassis you already set keeps its wheels,
    motors and Nav2 tuning. Your robot is real from then on: no simulated devices, and every change
@@ -104,21 +104,24 @@ The order is [[Building a Real Robot|Building-a-Real-Robot]]'s; this page fills 
    to `-1`.
 4. **IMU:** run **Sensors** in the tool on **Hardware Tests** (tab 6): it should report the ICM-42670-P
    at `0x68`. Tilt the board: the axis that points up reads +9.8.
-5. **Motors:** lift the robot so the wheels spin freely and run **`test_motors`**. Each wheel in
+5. **Motors:** lift the robot so the wheels spin freely and run **`motors`** in the tool. Each wheel in
    turn must go forward in `FWD` with a positive RPM. Fix a backwards wheel with its motor
    **invert** (tab 3) and a negative RPM with its encoder **invert**. Yahboom's own 2WD firmware
    inverts channel 1, so expect to set at least one flag.
-6. **Battery:** `test_sensors` prints `BAT:`; compare it with a multimeter on the pack. The ESP32-S3
-   has no DAC, so `adc_calibrate` does not apply.
+6. **Battery:** the tool's `sensors` prints `BAT:`; compare it with a multimeter on the pack. The
+   ESP32-S3 has no DAC, so the tool's `adc` does not apply.
 7. **Measure the chassis** and enter it on **Base**: wheel diameter, track width, wheelbase, motor
-   RPM and encoder counts per wheel revolution. Then run **`test_acc`** on the floor
+   RPM and encoder counts per wheel revolution. Then run **`acc`** in the tool on the floor
    ([[step 7|Building-a-Real-Robot#step-7-assemble-the-chassis-and-measure-it]]).
 8. **Mount the LiDAR** with its zero facing forward and enter its position and yaw on **Base**. On the
    MS200 the zero is the arrow on the top cover and the connector points to 90°. Check the scan on
    **LiDAR / Scan** (tab 7).
-9. **First drive:** (the design made the robot real: the header's badge reads **🔧 Real**) flash `base` from Hardware Tests, start **Bringup**
+9. **First drive:** (the design made the robot real: the header's badge reads **🔧 Real**) leave the
+   tool with **Back to robot (base)** so the board runs the robot firmware, start **Bringup**
    (tab 8) and drive gently with **Teleop** (tab 9).
-10. **SLAM and Nav2:** on **Operations** (tab 11) press **▶ Start 1-Click Pipeline**
+10. **Speed check:** run the [[speed check against the LiDAR|Building-a-Real-Robot#check-the-speeds-against-the-lidar]]
+    and put its ratios into the config before the first Nav2 goal.
+11. **SLAM and Nav2:** on **Operations** (tab 11) press **▶ Start 1-Click Pipeline**
     (the robot runs real).
 
 **Over Wi-Fi:** the design sets `transport: udp4` and `lidar.comm_mode: udp`. Fill in the

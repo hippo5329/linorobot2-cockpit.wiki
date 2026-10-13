@@ -73,9 +73,11 @@ wheels do nothing. GPIO 2, 12 and 15 are strapping pins on motors 2-4, the vendo
 5. **Motors:** lift the robot and run **All motors** in the tool on **Hardware Tests** (tab 6). Each wheel must go
    forward in `FWD` with a positive RPM; fix them with the invert flags on **Drive & Motors** (tab 3).
 6. **LiDAR:** plug the LD19 into the robot computer and check the scan on **LiDAR / Scan** (tab 7).
-7. **First drive:** start **Bringup** (tab 8) and drive gently with **Teleop** (tab 9). With no IMU there is
+7. **First drive:** leave the tool with **Back to robot (base)**, start **Bringup** (tab 8) and drive gently with **Teleop** (tab 9). With no IMU there is
    no `/imu/data`, and the health check says so.
-8. **SLAM and Nav2:** press **🚀 Start 1-Click**.
+8. **Speed check:** run the [[speed check against the LiDAR|Building-a-Real-Robot#check-the-speeds-against-the-lidar]]
+   and put its ratios into the config before the first Nav2 goal.
+9. **SLAM and Nav2:** press **🚀 Start 1-Click**.
 
 ---
 

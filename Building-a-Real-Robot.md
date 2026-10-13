@@ -79,10 +79,10 @@ or damaged.
 **Do:**
 1. Plug the board into the robot computer by USB. The header names the silicon (`RP2350`,
    `ESP32`, …) and selects that board's default robot, `lino_<mcu>` (a bare module of it).
-2. Press **🚀 Start 1-Click**. A bare module runs simulated; the header badge shows **🧪 Simulation**.
+2. For an ESP32 on Wi-Fi, fill in the **Secrets** tool tab (Wi-Fi and agent address).
+3. Press **🚀 Start 1-Click**. A bare module runs simulated; the header badge shows **🧪 Simulation**.
    The run flashes the release image if the board needs it, writes the env block, starts the
    agent and bringup, and checks the topic rates.
-3. For an ESP32 on Wi-Fi, fill in the **Secrets** tool tab first (Wi-Fi and agent address).
 
 **Check:** the flasher prints `Board reports: … app=base`, and the **Bringup** tab's health check
 shows `/odom/unfiltered`, `/imu/data` and `/scan` publishing (near 50, 50 and 10 Hz). The data is
@@ -161,7 +161,7 @@ docker compose exec -it cockpit python3 /ws/scripts/lino_tool.py \
 - `--params` reads your robot's config: the board type, its serial speed and, for a Wi-Fi robot,
   its address and OTA password. Without it, name the board with `--env` (`esp32`, `esp32s3`,
   `pico`, `pico2`, `xrp`, `unoq`).
-- `--port` is the board's serial port (the **Base & MCU** tab).
+- `--port` is the board's serial port (the **MCU & Sim** tab, tab 1).
 - You get the `tool>` prompt. Type commands; **Ctrl-]** leaves. Type `base` before you leave, or
   add `--base`, or the board stays in the tool until it is reset.
 - Commands without a terminal: one `-c` each, `sleep N` waits between them:
@@ -245,7 +245,7 @@ and the tool stays at its prompt:
 [tool] 'motor' tests the wheels, and this robot's config simulates them -- the tool runs on real parts only. Turn the simulation off on the Sensors tab and press Flash MCU.
 ```
 
-`motor`, `motors` and `acc` need real wheels, `adc` a real battery sense and a DAC pin that no motor
+`motor`, `motors`, `ramp` and `acc` need real wheels, `adc` a real battery sense and a DAC pin that no motor
 driver uses, `i2c` the robot's I2C bus (both pins, or a fixed bus such as the UNO Q's Qwiic).
 
 ### Leaving it
@@ -327,8 +327,9 @@ and every check below assumes it.
      BAT:  0.00V | RANGE:  0.00m
    ```
 
-   (an IMU that fuses on-chip, such as the BNO085, shows `RPY [deg]` in place of `MAG`; its yaw is
-   the chip's own fusion). With no IMU the line says `ACC none (no IMU)`, and with no battery sense
+   (a chip that fuses on its own, a BNO085 with **Magnetometer** `NONE`, shows `RPY [deg]` in
+   place of `MAG`; its yaw is the chip's game rotation vector. With `mag: BNO085` it shows `MAG`
+   like any other: the board's AHRS does that fusing, and it does not run in the tool). With no IMU the line says `ACC none (no IMU)`, and with no battery sense
    `BAT: none (no battery sense)`: zeros would read as a broken part.
 
 The firmware finds the IMU and magnetometer by probing the bus, so the chip names in the config
@@ -361,8 +362,6 @@ simulated in their place.
   check SDA/SCL are not swapped, the pull-ups, power and ground.
 - An axis has the wrong sign or the wrong axis carries gravity: the part is rotated. Remount it,
   or set `geometry.imu` (above).
-- `[TOOL REFUSED]` from the flasher: a simulation toggle is still on in your robot's config. Turn
-  them all off (step 3).
 - Don't run the robot (Bringup) yet. On a real robot the robot firmware treats a configured IMU
   that does not answer as fatal (the LED flashes **3 times** in a loop; 4 times: the
   magnetometer), so a robot without one must say **NONE** (above). Typing `tool` at boot is fine:
@@ -425,8 +424,8 @@ MOTOR 1 FWD  RPM    45.2  BAT 11.90 V  ENC A/B  m1 412/412  m2 0/0  m3 0/0  m4 0
 `motor 3` on a 2WD is refused (`[tool] this robot has 2 wheels: motor 1 or 2, or all`); `motor all
 25` drives every wheel the robot has, each wheel's RPM in one line.
 
-**Then the whole drivetrain:** `motors` (**All motors** on **Hardware Tests**, with
-**📡 Monitor**). Each motor in turn runs forward for 8 seconds at a quarter of full PWM, the others
+**Then the whole drivetrain:** `motors` (**All motors** on **Hardware Tests**). Each motor in
+turn runs forward for 8 seconds at a quarter of full PWM, the others
 stopped; then each in reverse; then it is done. A 2WD base runs motors 1 and 2; a 4WD or mecanum
 base runs all four. `motors 100` runs it at full power (the rated RPM check below).
 
@@ -448,7 +447,8 @@ stays 0** is the counting; **lines that never change while the wheel turns** is 
 wiring or its supply. Only the running motor's pair should change.
 
 - The wheel that turns is the one named (`MOTOR1` = front-left), and it turns the way that
-  would drive the robot **forward** during `FWD`, backward during `REV`.
+  would drive the robot **forward** during `FWD`, backward during `REV`. Only that motor's column
+  moves, **positive** in `FWD`, negative in `REV`.
 - `DIR WRONG (motor or encoder inverted)` on a `motor` line: the wheel counts against the power
   it was given. Turn the wheel by hand under `enc`: if forward counts up, the motor is inverted
   (`pins.motorN.invert`); if it counts down, the encoder is.
@@ -457,8 +457,8 @@ wiring or its supply. Only the running motor's pair should change.
 - **The deadzone, per wheel:** `ramp 1` with the robot lifted raises wheel 1's power a percent at
   a time and prints `RAMP motor 1 FWD: turns at 9 %` and the same in reverse. A wheel that needs
   much more than the others has a tight gearbox or a weak driver channel.
-- `nan` in a `SPEED … STOP` line: that wheel never turned.
-- Only that motor's column moves, **positive** in `FWD`, negative in `REV`.
+- `SPEED` is that wheel's top linear speed; `STOP` is how far it coasts to a stop. `nan` in a
+  `SPEED … STOP` line: that wheel never turned.
 - At full power (`tm_pct=100`) the RPM is close to the motor's rated no-load RPM at your battery
   voltage; at the default quarter it is well below it. A reading 2×, 4× or 30× off what the
   tachometer shows means `counts_per_rev` is wrong (step 7).
@@ -470,7 +470,6 @@ wiring or its supply. Only the running motor's pair should change.
 > they don't, `counts_per_rev` is wrong, and every speed and distance the robot reports is off
 > by the same factor. The tachometer is also the right way to measure **Rated motor max RPM**
 > (step 7): datasheet figures are for a nominal voltage and an unloaded motor, not your pack.
-- `SPEED` is that wheel's top linear speed; `STOP` is how far it coasts to a stop.
 
 **Counts per revolution with `enc`.** `enc` keeps the motors off and prints each encoder's count
 once a second (`ENC  m1 1234 (+120)  m2 0 (+0) …`). Turn the wheel **forward** by hand: its count
@@ -489,18 +488,19 @@ count's change divided by ten is the wheel's `counts_per_rev`. With a laser tach
 | The RPM appears in another motor's column | the encoders are swapped between wheels |
 | The column stays at 0 | encoder power, ground or pins |
 | The wheel turns one way only, or invert changes nothing | a missing ground between the microcontroller and the motor driver |
-| `[TOOL REFUSED]` | a simulation toggle is still on in your robot's config (step 3) |
+| `[tool] 'motor' tests the wheels, and this robot's config simulates them …` | a simulation toggle is still on in your robot's config (step 3) |
 
 Each change is an env write, not a rebuild: change the setting (it is saved as you go), press
-**⚡ Flash MCU** (env only), and enter the tool again. The board reboots into `base` after an env
+**Flash MCU** (it writes the env with the image), and enter the tool again. The board reboots into `base` after an env
 write; on a Wi-Fi robot that is the over-the-air write, then `lino_tool.py` again.
 
 ---
 
 ## Step 6: Battery sense
 
-**Do:** wire the divider to an ADC pin (or fit an INA219 on the I2C bus), enter the pin and R1 /
-R2 on the **Sensors** tab's Battery section, and save. `sensors` now prints a real `BAT:` voltage.
+**Do:** wire the divider to an ADC pin (or fit an INA219 on the I2C bus). On the **Sensors** tab's
+Battery section pick the **Battery Monitoring Mode** (ADC divider or INA219) and, for a divider,
+enter R1 and R2; set the **Battery ADC Pin** on **Pin Matrix**; save. `sensors` now prints a real `BAT:` voltage.
 Which pack, and how to wire it: [[Choosing a Battery|Choosing-a-Battery]].
 
 On a **classic ESP32**, calibrate the ADC: jumper the DAC pin to the battery-sense pin and run
@@ -525,14 +525,15 @@ Mount everything as it will run. Mount the boards on standoffs, add 220–470 µ
 power lines close to the motor drivers, and keep the magnetometer away from the motors and
 battery.
 
-**Measure and enter** on the **Base** tab (tab 2), then save:
+**Measure and enter** on the **Base** tab (tab 2), then save (the angular scale has no field
+there: set it in **Config Studio**):
 
 | Field (config key) | What to measure |
 |---|---|
 | Wheel diameter (`kinematics.wheel_diameter`) | the tyre's outside diameter, metres |
 | Track width (`kinematics.lr_wheels_distance`) | centre to centre of the left and right wheels |
 | Wheelbase (`kinematics.fr_wheels_distance`) | centre to centre of the front and rear axles (4WD and mecanum only) |
-| Rated motor max RPM (`kinematics.max_rpm`) | the motor's no-load RPM at its operating voltage: measure it with a laser tachometer during `test_motors` |
+| Rated motor max RPM (`kinematics.max_rpm`) | the motor's no-load RPM at its operating voltage: measure it with a laser tachometer while `motor` runs that wheel |
 | Encoder CPR (`kinematics.counts_per_rev`) | counts per **wheel** revolution: encoder PPR × 4 (quadrature) × gear ratio. Or give `encoder_ppr` and `gear_ratio` and the cockpit multiplies |
 | Operating / max power voltage | the voltage the RPM is rated at, and what your pack actually delivers (the top speed is scaled by their ratio) |
 | Total robot mass, body and sensor placement | weigh the robot; measure the LiDAR and IMU positions from the axle midpoint |
@@ -553,7 +554,9 @@ It says what it will do and waits 3 s, so you can stop it before anything moves:
 acc: every wheel at up to 100 % power for about 84 s, out and back -- keep 2 m clear. 'stop' (or an empty line) stops it. Starting in 3 s.
 ```
 
-`acc 1000 50` caps every step and run at 50 % power: a first floor run on a fast robot. It takes
+`acc 1000 50` caps every step and run at 50 % power: a first floor run on a fast robot. Typed,
+`acc` defaults to 100 %; the **Accel profile** button sends its **power cap %** field, 50 unless
+you change it. It takes
 about 35 s plus 48 run phases (12 runs of 4: out, coast, back, coast): 84 s at 1000 ms, 55 s at
 `acc 400`.
 
@@ -590,8 +593,11 @@ drivetrain report, which turns it
 into Nav2 velocity and acceleration limits and PID gains:
 
 ```bash
-python3 scripts/drivetrain_report.py --params <robot>_config.yaml --from-test-acc test_acc.log --write
+docker compose exec -it cockpit python3 /ws/scripts/drivetrain_report.py \
+    --params /config/<robot>_config.yaml --from-test-acc /config/test_acc.log --write
 ```
+
+(save the log in the config directory, which the container sees as `/config`).
 
 `--write` writes the derived limits back into the config and records the measurement under
 `kinematics.step_response`. A measured robot's Nav2 speed limits follow the speed it actually
@@ -661,13 +667,21 @@ This is the first time the whole robot runs, so everything must be wired and tes
 **Check:**
 - The health check shows `/odom/unfiltered` and `/imu/data` near 50 Hz (a robot without an IMU
   has no `/imu/data`, and its row says so), `/scan` near 10 Hz, and
-  the `odom → base_footprint → laser` TF chain complete.
+  the `odom → base_link → laser` TF chain complete.
 - Push the stick **forward**: the robot drives forward and its pose in the Map Viewer moves the
   same way. Turn **left**: the robot turns counter-clockwise and the drawn pose agrees.
 - The scan stays still against the room while the robot turns in place.
 
-`scripts/drive_suite.py --config <robot>_config.yaml` checks the same thing by numbers: eight
-manoeuvres, each compared in sign and magnitude with the odometry (see
+`drive_suite.py` checks the same thing by numbers: eight manoeuvres, each compared in sign and
+magnitude with the odometry. On a real robot pass `--real` (there is no simulated room to steer
+around), and on a **Lyrical** stack the message type, which subscribes `TwistStamped` only:
+
+```bash
+docker compose exec -it cockpit python3 /ws/scripts/drive_suite.py \
+    --config /config/<robot>_config.yaml --real geometry_msgs/msg/TwistStamped
+```
+
+Give it a few metres of clear floor (see
 [[Proving the base actually moves|The-One-Click-Pipeline#proving-the-base-actually-moves]]).
 
 **If not:** a robot that drives backward or spins when told to go straight has a motor or encoder
@@ -785,9 +799,10 @@ quietly falling back to the simulated MCU.
 
 Calibrate on the finished robot, with the battery, motors and wiring in their final places:
 the hard-iron offset belongs to this chassis. Run the standard
-`robot_calibration magnetometer_calibration` (or **⚡ Run Calibration** on the Sensors tab), put
-the three numbers into `base_controller.imu_tuning.mag_bias`, save and re-deploy; it is an env
-write, not a reflash. The procedure and its traps:
+`robot_calibration magnetometer_calibration`, put the three numbers into
+`base_controller.imu_tuning.mag_bias` (Config Studio), save and re-deploy; it is an env write, not a
+reflash. **⚡ Run Calibration** on the Sensors tab runs the bare node, without the relay or (on
+Lyrical) `rotation_manual` that its two traps need, so follow the procedure by hand:
 [[Calibrating the magnetometer|Heading-and-Magnetometer-Calibration#calibrating-the-magnetometer]].
 
 **Check:** in a long mapping run the live scan stays aligned with the walls it mapped.

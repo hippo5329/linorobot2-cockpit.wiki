@@ -40,7 +40,7 @@ several-degree gap is one of the links in the chain below.
 |---|---|---|
 | The field is measured | firmware | `/imu/mag`, published whether the chip is real or simulated |
 | The hard iron is removed | `base_controller.imu_tuning.mag_bias` -> the `mag_bias` env key | see [calibration](#calibrating-the-magnetometer) below |
-| Field becomes an orientation | the board's own AHRS (`firmware/common/lib/imu/ahrs.h`) | on whenever a magnetometer is fitted *or* simulated; ENU, fixed in the firmware |
+| Field becomes an orientation | the board's own AHRS (`firmware/common/lib/imu/ahrs.h`) | on whenever a magnetometer is fitted *or* simulated, a BNO085's own field included; ENU, fixed in the firmware |
 | The EKF is told to believe it | `ekf.imu0_config` in your robot config | index **5** — absolute yaw — true |
 
 ### The board fuses the orientation, in ENU
@@ -48,7 +48,9 @@ several-degree gap is one of the links in the chain below.
 The board runs the orientation filter itself: it holds gyro, accel and field in one cycle, with
 nothing to synchronise, and publishes `/imu/data` with its orientation. There is no `/imu/data_raw` and
 no filter node on the robot computer. `/imu/mag` is still published, because the calibration below needs it.
-A BNO085 keeps its own on-chip fusion.
+A BNO085 (or BNO080 / BNO086) with `mag: NONE` publishes the chip's own game rotation vector
+instead; with `mag: BNO085` its field is read like any other magnetometer, `mag_bias` and
+`mag_soft_iron` are applied, and the board's AHRS fuses gyro, accel and that field.
 
 The frame is **ENU**: x east, **y north**, z up. That is the frame the simulated field points
 along, and it is fixed in the firmware, not a parameter, so no upstream default can turn every
@@ -113,8 +115,8 @@ include it: install the `robot_calibration` package first.
 ros2 run robot_calibration magnetometer_calibration
 ```
 
-It turns the robot in place, fits an ellipsoid to the field it sees, and prints the centre
-of that ellipsoid. Put the three numbers into your robot config:
+On Jazzy it turns the robot in place (on Lyrical, see the first trap below), fits an
+ellipsoid to the field it sees, and prints the centre of that ellipsoid. Put the three numbers into your robot config:
 
 ```yaml
 base_controller:
@@ -130,7 +132,8 @@ horizontal readings trace an ellipse instead of a circle (a tracked robot measur
 heading twice a turn that no bias removes). The fit's 2×2 correction for x and y goes in
 `imu_tuning.mag_soft_iron`, as four numbers or `[[a, b], [c, d]]`. It is applied after `mag_bias`,
 before the board's own orientation filter; z is left alone, because a turn on the floor cannot see
-it. The identity is never written. Then write the env: enter the bias on the Sensors tab (it is saved as you go) and re-deploy in the cockpit,
+it. The identity is never written. Enter both in **Config Studio** as `base_controller.imu_tuning`
+(`mag_bias` in tesla, as the node prints it), then write the env: **Flash MCU** on Hardware Tests (it writes the env with the image),
 `scripts/flash_mcu.py --params <robot>_config.yaml --env-only`, or the one-click pipeline.
 No reflash is needed: `mag_bias` lives in the 4 KB env partition like every other robot
 setting.

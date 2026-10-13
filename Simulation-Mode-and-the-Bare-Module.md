@@ -118,7 +118,7 @@ than only what somebody overrode. The equations are in
 
 **This is why simulation mode can fail a robot that a ramp would have passed.** Four driven wheels
 load the pack harder than two; a motor rated above its pack never reaches its rated speed; and
-a Nav2 limit that a real base could not meet shows up on the bench instead of in October.
+a Nav2 limit that a real base could not meet shows up on the bench instead of on the floor.
 
 ### Ask what the motors can do, without flashing anything
 
@@ -128,15 +128,14 @@ python3 scripts/drivetrain_report.py --params config/reference/gendrv_config.yam
 
 gives the top speed, the acceleration from rest and once the pack has sagged, the rotation
 radius **with the rule that produced it**, and whether the Nav2 limits in that same config are
-asking for more than the robot has. It also prints what `test_acc` *would* measure, by running
+asking for more than the robot has. It also prints what the tool's `acc` *would* measure, by running
 the model on that tool's own 20 ms sampling — so the numbers you would have flashed a board for
-are available from the config alone. On a simulated-wheel board `test_acc` itself is refused
-(`[TOOL REFUSED]`), because a table of simulator numbers is what people tune a velocity smoother
-from.
+are available from the config alone. On simulated wheels the tool's `acc` itself refuses to
+run, because a table of simulator numbers is what people would tune a velocity smoother from.
 
 Nav2's velocity limits and `max_rpm_ratio` are **derived** from this on save; set
 `kinematics.auto_nav2_limits: false` to tune by hand. The margin is measured rather than assumed:
-a 2.5% rise in one yaw ceiling can take a drivetrain from ten green legs to seven.
+a 2.5% rise in one yaw ceiling is enough to make a drivetrain miss Nav2 goals it otherwise reaches.
 
 ## The whole stack, with no board at all: the Sim MCU
 
@@ -290,11 +289,13 @@ the bus. Bringup, SLAM and
 Nav2 run once everything is wired and tested, and the robot runs real. The steps
 are in [[Building a Real Robot|Building-a-Real-Robot]].
 
-Each tool is refused (`[TOOL REFUSED]`) while the config simulates the subsystem it tests: a
-simulated IMU is synthesised by the firmware, so a real one on the bus would be ignored and the
-numbers would mean nothing. On a real robot's config nothing is simulated and no tool is refused.
-Because it is [one image with the facts in the env](The-Env-Partition-and-Prebuilt-Images),
-switching between the tools and the robot firmware is a 4 KB env write, not a reflash.
+A command that tests a simulated part is refused in the tool's own words, `[tool] 'motor' tests
+the wheels, and this robot's config simulates them`: `motor`, `motors`, `ramp` and `acc` on
+simulated wheels, `adc` on a simulated battery. The tool uses real parts only, so `sensors`
+reports what is really on the bus, never a simulated IMU. On a real robot's config nothing is
+simulated and nothing is refused. The tool is in [the one image](The-Env-Partition-and-Prebuilt-Images),
+so reaching it needs no env write and no reflash: type `tool` at boot (or press **Enter tool** on
+Hardware Tests), and `base` goes back to the robot firmware.
 
 ## What simulation mode does not test
 

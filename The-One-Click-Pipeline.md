@@ -81,7 +81,7 @@ own pins and kinematics. A `bare_<board>` config is regenerated from its rule on
    first runs on **half** the config's speed and acceleration limits while the map is built
    (by exploration, or what SLAM sees before the goals). Then **`[6.2/6] [TEST_ACC]`**: Nav2
    stops, the robot is inched (up to 1.5 m) to where nothing is within `--test-acc-clearance`
-   (1.0 m), and that scan is kept; [`test_acc`](Building-a-Real-Robot#find-the-real-limits-test_acc)
+   (1.0 m), and that scan is kept; [`test_acc`](Building-a-Real-Robot#find-the-real-limits-acc)
    runs over Wi-Fi, its results read from the board's syslog, and the board is always stopped
    (`lino-stop`) and put back to the base application afterwards; the robot drives back to the
    kept scan by matching the LiDAR against it (its odometry saw none of `test_acc`); and the
@@ -162,6 +162,7 @@ and each file also has a top-level symlink (`logs/nav2.log` and so on).
 | `slam.log`, `slam2.log` | SLAM Toolbox, and its one restart |
 | `nav2.log`, `nav2_retry.log` | Nav2, and its one restart |
 | `explore_lite.log` | frontier exploration (the default Nav2 stage) |
+| `test_acc.log` | the drivetrain measurement, with `--test-acc` |
 | `drive.log` | the mapping spin that runs when Nav2 is skipped, or after a failed drive suite |
 
 ## After it finishes

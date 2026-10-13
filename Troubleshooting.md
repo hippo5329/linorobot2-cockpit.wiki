@@ -87,7 +87,7 @@ says why on serial. A command typed at the tool gets the same check on the board
 and the tool stays at its prompt. **Fix:** select the robot's
 reference design, which brings its I2C and motor pins, or describe the hardware as real in its
 config (`use_sim_imu`, `use_sim_wheel`, `use_sim_battery` false; I2C SDA/SCL on the Pin Matrix). The tools are listed under
-[[Hardware Tests|Web-UI-Layout#tab-6-hardware-tests-tab-hw-tests--flash-free-hardware-diagnostics]].
+[[Hardware Tests|Web-UI-Layout#tab-6-hardware-tests-tab-hw-tests--the-tool-driven-from-the-page]].
 
 ## `[MIXED SIMULATION REFUSED]`
 
@@ -147,13 +147,14 @@ useful on a board running older firmware: flash the **base** image once to updat
 **The robot runs a test at every power-on** (its wheels turn, or it prints a test's lines and never starts
 micro-ROS): its env's `app` names a test (`app=test_motors` …), written by a script or an older cockpit.
 On **Hardware Tests**, **Enter tool** and then **Back to robot**: the cockpit writes `app=base` (the env
-only, never a reflash). From a terminal: `flash_mcu.py --env-only --app base`.
+only, never a reflash). From a terminal:
+`flash_mcu.py --params <robot>_config.yaml --port <tty> --env-only --app base`.
 
 What the [tool](Building-a-Real-Robot#the-tool-test-sensors-and-motors) and `lino_tool.py` say, and what to do:
 
 | Message | Meaning, and the fix |
 |---|---|
-| `[lino_tool] the board did not enter the tool (is tool_wait 0, or is this firmware older?)` | No `[app] tool` after the restart. The firmware predates the tool (press **⚡ Flash MCU**), or the config sets `tool_wait` to 0. |
+| `[lino_tool] the board did not enter the tool (is tool_wait 0, or is this firmware older?)` | No `[app] tool` after the restart. The firmware predates the tool (press **Flash MCU**), or the config sets `tool_wait` to 0. |
 | `[lino_tool] the reboot failed: nothing to catch` | The board could not be restarted: the port is wrong, or the robot stack still holds it (**Bringup ⏹**), or `--env` names another board. |
 | `[lino_tool] pyserial is missing: …` | Run it inside the cockpit's container: `docker compose exec -it cockpit python3 /ws/scripts/lino_tool.py …`. |
 | `[lino_tool] --env is needed to reboot the board over USB` | Give `--params <robot>_config.yaml`, or `--env esp32`, `esp32s3`, `pico`, `pico2`, `xrp` or `unoq`. |
@@ -169,13 +170,12 @@ What the [tool](Building-a-Real-Robot#the-tool-test-sensors-and-motors) and `lin
 | `[tool] busy: motor is running -- 'stop' first` | Stop the running command first (an empty line). |
 | `[tool] X is not a test setting -- change it in the cockpit and press Flash MCU` | `set` takes only `tm_pct`, `tm_only`, `tm_secs`, `ta_ms`, `ta_pct`. Everything else is read at boot. |
 | `[tool] this robot has 2 wheels: motor 1 or 2, or all` | A 2WD has motors 1 and 2. |
-| `[tool] 'motor' tests the wheels, and this robot's config simulates them …` | Turn the simulation off on the Sensors tab and press **⚡ Flash MCU** (Building a Real Robot, step 3). |
-| `[tool] 'adc' would drive the DAC pin, which a motor driver uses …` | Set `dac_pin` / `battery_pin` to free pins. |
+| `[tool] 'motor' tests the wheels, and this robot's config simulates them …` | Turn the simulation off on the Sensors tab and press **Flash MCU** (Building a Real Robot, step 3). |
+| `[tool] 'adc' would drive the DAC pin, which a motor driver uses …` (or `the battery pin`) | That pin is one of the motor driver's: set `dac_pin` / `battery_pin` to free pins. |
 | `IDENT plant wheel=N SIGN WRONG: driven forward, its encoder reads -… rpm` | That wheel's motor or encoder is inverted: fix its invert (Building a Real Robot, step 5) and run `acc` again. |
 | `MOTOR N FWD … DIR WRONG (motor or encoder inverted)` | The wheel counts against its power. Under `enc`, turn it forward by hand: counting up means the motor is inverted, down means the encoder is (Building a Real Robot, step 5). |
 | `RAMP motor N FWD: nothing moved up to 40 %` | The wheel did not turn at all: check the motor's supply, its driver channel and its wires; `ramp N 80` tries higher. |
 | `IDENT loop wheel=N RUNAWAY: full power, turning against the setpoint` | `acc` stopped a wheel its PID was driving the wrong way: fix that wheel's invert, then run `acc` again. |
-| `IDENT loop wheel=N RUNAWAY` | The closed loop drove that wheel flat out the wrong way: the same invert fault. |
 | `[sensors] IMU: none -- the config says 'sim' …` | The tool uses only chips that answer on the bus: the config simulates the IMU, or names one that is not there. |
 
 
@@ -340,7 +340,7 @@ network.
 
 A robot on the Wi-Fi transport (an ESP32 or ESP32-S3 with `transport: udp4`, such as the Maker's
 Pet mini) gets its network at its first flash, and then leaves the cable. With no Wi-Fi network
-set, or the seeded placeholder `YOUR_WIFI_SSID`, the 1-Click, **⚡ Flash MCU** and the flasher stop
+set, or the seeded placeholder `YOUR_WIFI_SSID`, the 1-Click, **Flash MCU** and the flasher stop
 before writing anything. **Fix:** enter the network and its password in the **Secrets** tool tab,
 then run the 1-Click again. A bare module runs over USB serial and needs none.
 
