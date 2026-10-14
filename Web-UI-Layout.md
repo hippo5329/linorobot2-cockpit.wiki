@@ -248,8 +248,8 @@ to the env.
   Every button types its command into the terminal, so what a button does is what you would type.
   The cockpit checks each line against the tool's commands before sending it, and says why it
   refuses one. **The board answers every command** in words -- `ok: motor 1 40 3 (running)`,
-  `fail: motor 3 40 -- this robot has 2 wheels …`, then `done: …` or `stopped: … (why)` when a
-  running one ends -- shown in the terminal and the status line; no answer in 2 s is said too.
+  `fail: motor 3 40 -- this robot has 2 wheels …`, then `done: …`, `fail: … -- why` or
+  `stopped: … (why)` when a running one ends -- shown in the terminal and the status line; no answer in 2 s is said too.
 * **■ STOP MOTORS (Esc)**: shows whenever a command runs, and Esc does the same anywhere on the
   tab. It sends `stop`, and on a Wi-Fi robot the `lino-stop` datagram as well. On a phone it is
   fixed full width at the bottom of the screen.

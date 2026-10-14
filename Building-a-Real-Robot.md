@@ -269,7 +269,9 @@ in your hands; the text stays at once a second.
 
 **Every command is answered**, in words, as the first thing the board says about it: `ok` when
 it took the command, `fail` and why when it did not; a command that keeps running answers again
-when it ends, `done` or `stopped` and why.
+when it ends: `done` when it did its work, `fail` and why when it ended without doing it (`acc` on
+simulated wheels, a halt on a wheel turning against its encoder), `stopped` and why when you
+stopped it.
 
 ```text
 tool> motor 1 40 3
@@ -283,6 +285,9 @@ ok: sensors 10 (running)
 tool> stop
 ok: stop (stopping)
 stopped: sensors 10 (you typed stop)
+tool> acc 500 30
+ok: acc 500 30 (running)
+fail: acc 500 30 -- the wheels are simulated (sim_wheel=1): nothing to measure
 ```
 
 `status`, `get` and `help` answer `ok` after their output. The Web UI shows each answer in its
