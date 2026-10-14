@@ -297,6 +297,13 @@ then the same again until the leg times out.
   the heaviest; a small robot computer (a single-board Linux, the UNO Q's) runs it below rate, and a
   slow loop turns a fine final rotation into an oscillation. Close what else runs on the robot
   computer (a browser, the map viewer), and check its load with `top` during a goal.
+- **A tracked or skid-steer robot circles at the goal**, spinning whole turns before the leg
+  ends: turning in place moves its centre (the tracks slip), out of `xy_goal_tolerance`, and the
+  controller then turns to face a goal point a few centimetres away, which moves it again. Set
+  `xy_goal_tolerance` above that drift (0.15 m on a small tracked chassis).
+- **It stops 20–30° past the goal heading**: the controller turns at
+  `rotate_to_heading_angular_vel` right up to the goal heading and the base coasts on. Lower it
+  in the `FollowPath` block (0.5 rad/s on a small tracked chassis).
 
 ## Two 1-Click runs fight over one robot
 

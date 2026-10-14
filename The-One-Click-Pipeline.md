@@ -82,7 +82,9 @@ whose values have changed since counts as not done. `--skip-bringup-check` runs 
    at x = 2.0, and back home. Every leg must plan around the wall and arrive, with 180 s per
    leg. The leg home must also end facing the start heading within `--home-yaw-tolerance`, and
    it waits for Nav2 to report the goal done (or for the robot to hold inside both bounds for
-   15 s).
+   15 s). The heading is judged once the robot has stopped turning (held within 0.5° for 1 s,
+   8 s at most), not when Nav2 reports success: Nav2's goal checker fires while the robot is
+   still turning, and a tracked robot can coast 20–30° past the goal heading.
 
    **With `--test-acc`** the drivetrain is measured between the initial map and the goals. Nav2
    first runs on **half** the config's speed and acceleration limits while the map is built

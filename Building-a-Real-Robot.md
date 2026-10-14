@@ -308,10 +308,14 @@ only about parts your robot really has: no magnetometer, no magnetometer check.
 | 1 | Sensors | robot in your hands | **① Hold still**, then **② Turn and shake**: a live table (accelerometer, gyro, magnetometer, roll/pitch/yaw, each axis's span) and a 10 s plot | `robot_bringup.py sensors` | gravity reads 8.8 to 10.8 m/s² at rest, and every real IMU and magnetometer changes as the robot moves |
 | 2 | Battery | a multimeter on the pack | **Read the board**, type the meter's reading, **Compare**; an ADC divider gets a new R1 (**Save**) | `robot_bringup.py battery --measured 11.62` | an ADC divider within 2 % of the meter; a current monitor within 1 V (behind an input diode it reads about 0.6 V low) |
 | 3 | Motors | wheels lifted | per wheel **Spin forward**, then say which way it turned; the invert flags it needs are offered (**Save**), or set them yourself with the boxes | `robot_bringup.py motors` | every wheel turns forward on a forward command and its encoder counts up |
-| 4 | Wheel speed | wheels lifted, a laser tachometer | per wheel **Run** at full power, type the tachometer's RPM, **Compute**: `counts_per_rev` and `max_rpm` (**Save**); or count turns by hand | `robot_bringup.py rpm` / `cpr-turns` | the encoder's RPM agrees with the tachometer within 2 % |
+| 4 | Wheel speed | wheels lifted, a laser tachometer | per wheel **Run** at full power, type the tachometer's RPM (the wheel keeps running until you have), **Compute**: `counts_per_rev` and `max_rpm` (**Save**); or count turns by hand | `robot_bringup.py rpm` / `cpr-turns` | the encoder's RPM agrees with the tachometer within 2 %; a new `max_rpm` is the measurement itself, not a failure |
 | 5 | LiDAR | robot started (Bringup tab) | **Check the LiDAR** | `robot_bringup.py lidar` | the scan comes at its rate (60 % of the model's at least), with returns in 75 % of the circle |
 | 6 | Speeds | on the floor, 0.6 m clear | **Speed check** | `robot_bringup.py speed` | the LiDAR's speeds agree with the wheels' within 5 % |
-| 7 | `test_acc` | on the floor, 1.0 m clear, Wi-Fi | **Run test_acc** (tick the box to keep the gains) | `robot_bringup.py acc [--write]` | `test_acc` finished and the robot is back where it started, by the LiDAR |
+| 7 | `test_acc` | on the floor, 1.0 m clear, Wi-Fi (the results come by the board's syslog) | **Run test_acc** (tick the box to keep the gains) | `robot_bringup.py acc [--write]` | `test_acc` finished and the robot is back where it started, by the LiDAR |
+
+**`test_acc` waits to hear the board first.** Its results reach the cockpit only through the
+board's syslog, and a board at rest sends one line a minute, so the step can wait up to 65 s for
+it before anything moves. It refuses to start the motors if nothing arrives.
 
 **Saving a calibration** writes the value into your robot's config (the file before it is kept in
 `state/bringup/`) and then the board's env (4 KB, no reflash): the tool closes for the write, and

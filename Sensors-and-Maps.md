@@ -230,10 +230,19 @@ geometry:
 
 **A depth camera as the only scan** is the weakest setup for SLAM. A narrow view against a wall
 gives the scan matcher little to work with, and SLAM can snap to a wrong match and lose the map.
-In simulation, with the Astra Pro as the only scan, it did so in 3 of 6 exploration runs; the
-wider D435 does it less often. Fitted beside a LiDAR, the camera does not feed SLAM at all
-(`camera/scan` above), so a LiDAR plus a camera is the setup to choose for a robot that must keep
-its map.
+So a scan that sees less than 270° (a depth camera, or a LiDAR masked by the robot's own body)
+gets stricter matching, from the robot config's `slam.narrow_fov_overrides` block:
+
+- each scan is searched within ±0.15 m and ±10° of where the odometry puts it, so the match
+  cannot jump to the edge of a wider window;
+- a scan that matches nothing is not retried at wider angles (`use_response_expansion: false`),
+  so the map cannot turn 30–70° in one step onto the wrong wall;
+- a loop is closed only on a strong match within 2 m.
+
+A full 360° LiDAR keeps SLAM Toolbox's defaults. Even with these settings, the narrower the view,
+the more often SLAM loses the map: the D435 holds it better than the Astra Pro. Fitted beside a
+LiDAR, the camera does not feed SLAM at all (`camera/scan` above), so a LiDAR plus a camera is
+the setup to choose for a robot that must keep its map.
 
 ## Navigating on a saved map
 

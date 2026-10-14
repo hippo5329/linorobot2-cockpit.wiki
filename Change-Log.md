@@ -5,6 +5,36 @@ this page is the only one that records how it got there. Newest first.
 
 Releases are the cockpit's `rc-YYYYMMDD.N` tags.
 
+## rc-20261014.2 — 2026-10-14
+
+- **Real-robot bring-up.** A checklist on **Hardware Tests** and on the command line
+  (`robot_bringup.py`) takes a new robot from its first power-on to its first 1-Click:
+  sensors, battery, motors, wheel speed, LiDAR, then speeds and `test_acc` on the floor. The
+  1-Click holds a real robot until steps 1 to 5 have passed. See
+  [[the checklist|Building-a-Real-Robot]].
+- **The board's tool answers every command in words:** `ok`, `fail` and why, then `done` or
+  `stopped` when a running command ends. A command that ends without doing its work says
+  `fail`.
+- **The Sim MCU's walkthrough mode** (`COCKPIT_TOOL_SIM_WALK=1`): its wheel, IMU and
+  magnetometer models let every bring-up panel and tool command be tried with no board.
+- **Wheel speed:** the wheel keeps running while you read the tachometer (it used to stop within
+  seconds of the question), and a new `max_rpm` no longer fails the step.
+- **`test_acc` waits up to 65 s** for the board's first syslog line before it refuses: a board at
+  rest sends one a minute, and the old 30 s window refused healthy boards.
+- **SLAM on a narrow scan** (a depth camera, a masked LiDAR) searches ±0.15 m, not ±0.25 m, and
+  never retries a failed match at wider angles. Both had made the map jump: by the window's
+  width, or by 30–70° onto the wrong wall. See
+  [[Sensors and Maps|Sensors-and-Maps#depth-camera]].
+- **The Nav2 goal test judges the home heading where the robot stops**, not where Nav2's goal
+  checker fired mid-turn. A tracked robot reported at +6.5° came to rest at −27°.
+
+## rc-20261014.1 — 2026-10-14
+
+- **Collision monitor: `base_shift_correction` is off in every design.** On a slow robot
+  computer the scans arrive ahead of the odometry transform, the shift's lookup at each scan's
+  stamp failed, and every failure stopped the robot (`Failed to make progress`). At 0.25 m/s and
+  10 Hz scans the uncorrected shift is at most 2.5 cm.
+
 ## rc-20261013.4 — 2026-10-13
 
 - **An RP2 board says which radio it has.** Every RP2 image is built for the W boards, so a plain
