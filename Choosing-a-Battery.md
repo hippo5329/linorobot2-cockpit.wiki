@@ -48,6 +48,9 @@ watches `/battery` and shuts down a little above the BMS cutoff does it.
 |---|---|---|
 | **Drive** | the pack directly, 9.0–12.6 V | the motor drivers (rated for 12 V: AT8236, BTS7960, TB6612FNG) |
 | **Logic** | the pack through a 5 V buck converter | the micro-ROS board, the LiDAR and the robot computer |
+| **Encoders** | the 5 V logic rail through a 3.3 V LDO of their own | the wheel encoders, never the board's 3.3 V pin |
+
+The drive rail never goes through a regulator. Why, and why the encoders get 3.3 V: [[Power the motors and encoders|Building-a-Real-Robot#power-the-motors-and-encoders]].
 
 Add 220–470 µF capacitors on the power lines close to the motor drivers
 ([[Building a Real Robot|Building-a-Real-Robot#step-7-assemble-the-chassis-and-measure-it]]).

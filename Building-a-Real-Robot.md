@@ -49,7 +49,7 @@ one needs, with cheaper motors and battery.
 | **LiDAR** | An LD19 is the easy choice. See [Which LiDAR](Sensors-and-Maps#which-lidar) |
 | **Battery** | A 3S Li-ion pack (12.6 V full) for 12 V motors, plus a resistor divider or an INA219 so the robot can report its voltage. Which pack, and how to wire its rails: [Choosing a Battery](Choosing-a-Battery) |
 | **Robot computer** | A Raspberry Pi 5 or another arm64 / x86 computer that runs the cockpit on the robot. See [Raspberry Pi 5](Installation-and-Docker#raspberry-pi-5-and-other-arm64-computers) |
-| **Small parts** | 2 kΩ resistors for the I2C pull-ups, 220–470 µF low-ESR capacitors for the power rails, a 3.3 V regulator for the encoders and drivers' logic |
+| **Small parts** | 2 kΩ resistors for the I2C pull-ups, 220–470 µF low-ESR capacitors for the power rails, a separate 3.3 V LDO regulator for the encoders (never the microcontroller's or robot computer's 3.3 V pin; see [Power the motors and encoders](#power-the-motors-and-encoders)) |
 
 ---
 
@@ -468,12 +468,29 @@ right motor wired the same as its left partner usually turns backwards; that is 
 `invert` flags are for ([[Wheel-order convention|Pin-Matrix-and-Wiring#wheel-order-convention]]).
 Each encoder must be paired with its own motor: `encoder1` on the wheel `motor1` drives.
 
+### Power the motors and encoders
+
+Three rules, each of which has cost a board:
+
+- **Never feed motor power from a regulator.** The motor driver's supply comes straight from the
+  pack (through the switch and a fuse), not through a buck converter or an LDO. A motor starting,
+  stalling or reversing draws more current than a regulator gives, and its spikes reset or damage
+  everything else on that rail.
+- **Feed the encoders 3.3 V, not 5 V.** A Hall encoder's outputs swing to its own supply, and most
+  boards here are not 5 V tolerant: the Pico (RP2040) and the ESP32 take no more than 3.3 V on any
+  pin, and the Pico 2's RP2350 tolerates 5 V on its digital pins only while it is powered, and never
+  on its ADC pins. An encoder that needs 5 V needs a level shifter on each output.
+- **Give the encoders a 3.3 V LDO of their own,** fed from the 5 V logic rail, with its ground
+  joined to the board's. Not the microcontroller's 3.3 V pin and not the robot computer's: the
+  encoder cables run beside the motor wires and carry their noise straight back into whatever
+  supplies them.
+
 ### Wire one side at a time
 
 Wire the motor driver and `motor1` with `encoder1` first; when that wheel tests correctly, add
 the next. Check your motor's 6-pin encoder header against its datasheet (the pin order differs
-between makers). Hall encoders usually run on 3.3 V; one with 5 V outputs needs a level shifter.
-Power the motors straight from the battery, not through a regulator.
+between makers). Power the encoders and motors as in
+[[Power the motors and encoders|Building-a-Real-Robot#power-the-motors-and-encoders]].
 
 ### Test
 

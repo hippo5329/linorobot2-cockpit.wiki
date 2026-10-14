@@ -124,7 +124,8 @@ the on-board RGB LED3 is 20 (red), 21 (green), 22 (blue).
    the UNO Q's GND, its motor supply to the battery.
    These eight header pins are the ones with PWM in this firmware.
 2. **Encoders:** front-left A/B to D2/D4, front-right to D7/D8, rear-left to D13/A4, rear-right to
-   A5/D5, powered from 3.3 V. The pairs are chosen so that no two encoder pins share an interrupt
+   A5/D5, powered from a 3.3 V LDO of their own (not the UNO Q's 3.3 V pin; see
+   [[Power the motors and encoders|Building-a-Real-Robot#power-the-motors-and-encoders]]). The pairs are chosen so that no two encoder pins share an interrupt
    line: an STM32 has one per pin *number* (PA3 and PB3 would collide).
 3. **Wheels:** motor *n* drives wheel *n* in the cockpit's
    [wheel order](Pin-Matrix-and-Wiring#wheel-order-convention); mount the mecanum wheels in the X pattern.

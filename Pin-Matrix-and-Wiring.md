@@ -20,6 +20,15 @@ such as the ICM-20948: [[Supported sensors|Sensors-and-Maps#supported-sensors]];
 [[Heading & Magnetometer Calibration|Heading-and-Magnetometer-Calibration]].
 
 
+## Power and the encoder pins
+
+The Pin Matrix checks which pins you use, not what you feed them. Three wiring rules it cannot
+see: motor power comes straight from the pack, never from a regulator; encoders run on 3.3 V,
+because the Pico and the ESP32 are not 5 V tolerant (the Pico 2 only partly); and that 3.3 V comes
+from an LDO of the encoders' own, not the board's 3.3 V pin, because the encoder cables carry the
+motors' noise. Details:
+[[Power the motors and encoders|Building-a-Real-Robot#power-the-motors-and-encoders]].
+
 ## Per-MCU validation
 
 Every pin you assign is checked against a per-MCU catalogue (`scripts/pin_catalog.py`) that
