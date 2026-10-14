@@ -24,7 +24,7 @@ such as the ICM-20948: [[Supported sensors|Sensors-and-Maps#supported-sensors]];
 
 The Pin Matrix checks which pins you use, not what you feed them. Three wiring rules it cannot
 see: motor power comes straight from the pack, never from a regulator; encoders run on 3.3 V,
-because the Pico and the ESP32 are not 5 V tolerant (the Pico 2 only partly); and that 3.3 V comes
+because the Pico, the Pico 2 and the ESP32 are not 5 V tolerant; and that 3.3 V comes
 from an LDO of the encoders' own, not the board's 3.3 V pin, because the encoder cables carry the
 motors' noise. Details:
 [[Power the motors and encoders|Building-a-Real-Robot#power-the-motors-and-encoders]].

@@ -477,9 +477,8 @@ Three rules, each of which has cost a board:
   stalling or reversing draws more current than a regulator gives, and its spikes reset or damage
   everything else on that rail.
 - **Feed the encoders 3.3 V, not 5 V.** A Hall encoder's outputs swing to its own supply, and most
-  boards here are not 5 V tolerant: the Pico (RP2040) and the ESP32 take no more than 3.3 V on any
-  pin, and the Pico 2's RP2350 tolerates 5 V on its digital pins only while it is powered, and never
-  on its ADC pins. An encoder that needs 5 V needs a level shifter on each output.
+  boards here are not 5 V tolerant: the Pico, the Pico 2 and the ESP32 take no more than 3.3 V on
+  any pin. An encoder that needs 5 V needs a level shifter on each output.
 - **Give the encoders a 3.3 V LDO of their own,** fed from the 5 V logic rail, with its ground
   joined to the board's. Not the microcontroller's 3.3 V pin and not the robot computer's: the
   encoder cables run beside the motor wires and carry their noise straight back into whatever
