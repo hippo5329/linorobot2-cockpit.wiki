@@ -8,7 +8,7 @@ compiled. Every board runs a prebuilt firmware image, and your robot's wiring an
 settings travel in a 4 KB [env block](The-Env-Partition-and-Prebuilt-Images) that the cockpit
 writes from your config.
 
-> **In This Guide:** [0 Parts](#step-0-what-you-need) · [1 Simulation first](#step-1-install-and-run-in-simulation-mode) · [2 Board alone](#step-2-connect-the-board-alone-and-check-micro-ros) · [3 Config](#step-3-create-your-robots-config) · [The tool](#the-tool-test-sensors-and-motors) · [4 IMU](#step-4-i2c-sensors-imu-and-magnetometer) · [5 Motors](#step-5-motors-and-encoders) · [6 Battery](#step-6-battery-sense) · [7 Chassis](#step-7-assemble-the-chassis-and-measure-it) · [8 LiDAR](#step-8-mount-the-lidar) · [9 First drive](#step-9-first-bringup-and-teleop) · [Speeds vs LiDAR](#check-the-speeds-against-the-lidar) · [10 Magnetometer](#step-10-calibrate-the-magnetometer) · [11 SLAM & Nav2](#step-11-slam-and-nav2-on-the-real-robot) · [12 Stuck?](#step-12-when-you-are-stuck)
+> **In This Guide:** [0 Parts](#step-0-what-you-need) · [1 Simulation first](#step-1-install-and-run-in-simulation-mode) · [2 Board alone](#step-2-connect-the-board-alone-and-check-micro-ros) · [3 Config](#step-3-create-your-robots-config) · [The tool](#the-tool-test-sensors-and-motors) · [Bring-up checklist](#the-bring-up-checklist) · [4 IMU](#step-4-i2c-sensors-imu-and-magnetometer) · [5 Motors](#step-5-motors-and-encoders) · [6 Battery](#step-6-battery-sense) · [7 Chassis](#step-7-assemble-the-chassis-and-measure-it) · [8 LiDAR](#step-8-mount-the-lidar) · [9 First drive](#step-9-first-bringup-and-teleop) · [Speeds vs LiDAR](#check-the-speeds-against-the-lidar) · [10 Magnetometer](#step-10-calibrate-the-magnetometer) · [11 SLAM & Nav2](#step-11-slam-and-nav2-on-the-real-robot) · [12 Stuck?](#step-12-when-you-are-stuck)
 
 ```mermaid
 flowchart LR
@@ -264,7 +264,72 @@ refuses (a simulated part) boots the robot firmware instead, and says why. `app=
 
 Programs read one tagged line a second instead of the text: `[TOOL_JSON] {...}` (the command, the
 wheel, power, RPM, encoder edges, battery; for `sensors`, the IMU, magnetometer, battery and
-range).
+range). `sensors 10` sends that line ten times a second (1 to 20), so readings follow a robot turned
+in your hands; the text stays at once a second.
+
+**Every command is answered**, in words, as the first thing the board says about it: `ok` when
+it took the command, `fail` and why when it did not; a command that keeps running answers again
+when it ends, `done` or `stopped` and why.
+
+```text
+tool> motor 1 40 3
+ok: motor 1 40 3 (running)
+MOTOR 1 FWD  RPM    45.2  BAT 11.90 V  ENC A/B  m1 412/412  m2 0/0  m3 0/0  m4 0/0
+done: motor 1 40 3
+tool> motor 3 40
+fail: motor 3 40 -- this robot has 2 wheels: motor 1 or 2, or all
+tool> sensors 10
+ok: sensors 10 (running)
+tool> stop
+ok: stop (stopping)
+stopped: sensors 10 (you typed stop)
+```
+
+`status`, `get` and `help` answer `ok` after their output. The Web UI shows each answer in its
+terminal and its status line, and `lino_tool.py` prints it and exits 3 when the board refused a
+command. **No answer in 2 s** is said too: on firmware that answers, it means the link is in
+trouble, and a drive command that went unanswered is stopped.
+
+---
+
+## The bring-up checklist
+
+A real robot is brought up one checked step at a time, and the cockpit keeps the record. The
+steps are the ones below (steps 4 to 8 and the floor checks), in this order, and each one asks
+only about parts your robot really has: no magnetometer, no magnetometer check.
+
+| # | Step | Where | Web UI: Hardware Tests, **Real-robot bring-up** | Command line | Passes when |
+|---|---|---|---|---|---|
+| 1 | Sensors | robot in your hands | **① Hold still**, then **② Turn and shake**: a live table (accelerometer, gyro, magnetometer, roll/pitch/yaw, each axis's span) and a 10 s plot | `robot_bringup.py sensors` | gravity reads 8.8 to 10.8 m/s² at rest, and every real IMU and magnetometer changes as the robot moves |
+| 2 | Battery | a multimeter on the pack | **Read the board**, type the meter's reading, **Compare**; an ADC divider gets a new R1 (**Save**) | `robot_bringup.py battery --measured 11.62` | an ADC divider within 2 % of the meter; a current monitor within 1 V (behind an input diode it reads about 0.6 V low) |
+| 3 | Motors | wheels lifted | per wheel **Spin forward**, then say which way it turned; the invert flags it needs are offered (**Save**), or set them yourself with the boxes | `robot_bringup.py motors` | every wheel turns forward on a forward command and its encoder counts up |
+| 4 | Wheel speed | wheels lifted, a laser tachometer | per wheel **Run** at full power, type the tachometer's RPM, **Compute**: `counts_per_rev` and `max_rpm` (**Save**); or count turns by hand | `robot_bringup.py rpm` / `cpr-turns` | the encoder's RPM agrees with the tachometer within 2 % |
+| 5 | LiDAR | robot started (Bringup tab) | **Check the LiDAR** | `robot_bringup.py lidar` | the scan comes at its rate (60 % of the model's at least), with returns in 75 % of the circle |
+| 6 | Speeds | on the floor, 0.6 m clear | **Speed check** | `robot_bringup.py speed` | the LiDAR's speeds agree with the wheels' within 5 % |
+| 7 | `test_acc` | on the floor, 1.0 m clear, Wi-Fi | **Run test_acc** (tick the box to keep the gains) | `robot_bringup.py acc [--write]` | `test_acc` finished and the robot is back where it started, by the LiDAR |
+
+**Saving a calibration** writes the value into your robot's config (the file before it is kept in
+`state/bringup/`) and then the board's env (4 KB, no reflash): the tool closes for the write, and
+you run the step again to confirm. Nothing on the command line is written until you answer yes.
+
+**The 1-Click waits for steps 1 to 5.** On a robot with real wheels the 1-Click refuses to move it
+until they have passed (`[BRINGUP REQUIRED]`, with the missing steps); a pass whose values have
+changed since (a new `counts_per_rev`, a different LiDAR) counts as not done. Steps 6 and 7 are
+then the 1-Click's own business too: **Measure the drivetrain first (test_acc)** in its options,
+and the goal for your room in **Goal X / Goal Y**. **Run without a complete bring-up** (or
+`--skip-bringup-check`) overrides the hold, at your own risk.
+
+**Try it with no board.** A cockpit started with `COCKPIT_TOOL_SIM_WALK=1` runs the Sim MCU's
+tool in its walkthrough mode: its wheel model turns and counts, its IMU and magnetometer read a
+robot standing still, so every panel and every tool command can be tried before a board is
+wired (the Sensors step fails there, honestly: nobody can turn a Sim MCU). On the command line the
+same is `lino_tool.py --sim --walk --params <config> -c "motor 1 40 3"` and `robot_bringup.py
+--sim --walk motors`. It exists on the Sim MCU only; a real board's tool always uses real parts.
+
+`python3 scripts/robot_bringup.py status` prints the checklist (run it in the cockpit container:
+`docker compose exec -it cockpit python3 /ws/scripts/robot_bringup.py status`); a step done in the
+Web UI shows there, and the other way round. `robot_bringup.py mark <step> skip` records a step you
+decided to skip, with your reason in `--summary`.
 
 ---
 

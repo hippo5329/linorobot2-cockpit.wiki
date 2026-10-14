@@ -32,6 +32,13 @@ select a `bare_<board>` robot, or copy one from `config/reference/` over it and 
 own pins and kinematics. A `bare_<board>` config is regenerated from its rule on every run
 (`[0/6]`).
 
+**A real robot is held until its bring-up is done.** A robot with real wheels moves only once the
+bench steps of its [[bring-up checklist|Building-a-Real-Robot#the-bring-up-checklist]] have
+passed -- sensors, battery, motors, wheel speed and LiDAR, for the parts it has. Until then the
+run stops before anything starts, with `[BRINGUP REQUIRED]` and one line per missing step; a pass
+whose values have changed since counts as not done. `--skip-bringup-check` runs anyway.
+`--topics-only` moves nothing and is never held, nor is a robot whose wheels are simulated.
+
 1. **`[1/6] [CONFIG]`** Generates the C fallback header from the robot's YAML. Nothing is
    written to the board yet. (The URDF is generated later, by the bringup, into `generated/`
    next to your config.)
@@ -114,6 +121,7 @@ Useful flags:
 | `--robot NAME` | use `<config>/NAME_config.yaml` (default `bare_sim`, the Sim MCU robot) |
 | `--controller ENV` | override the base controller / `pio_env` (`pico2`, `esp32`, `gendrv`, …); default: the robot config's own. Without `--robot` it also selects the config (`<ENV>_config.yaml`, or the one whose `base_controller.name` matches) |
 | `--controller sim` | the **Sim MCU**: the firmware runs on the robot computer, nothing is built or flashed (see [Simulation Mode](Simulation-Mode-and-the-Bare-Module#the-whole-stack-with-no-board-at-all-the-sim-mcu)) |
+| `--skip-bringup-check` | move a real robot even though its bring-up checklist is not complete |
 | `--mode {sim,auto,real}` | `sim` (default) forces every simulated-sensor flag on, `real` forces them off, `auto` lets the config decide |
 | `--distro {jazzy,lyrical,rolling,auto}` | ROS 2 distribution (default: `$ROS_DISTRO`, else the one installed under `/opt/ros`) |
 | `--firmware {auto,build,prebuilt}` | where the image comes from (default `auto`) |

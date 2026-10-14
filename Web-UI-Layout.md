@@ -214,6 +214,17 @@ The tab drives [[the tool|Building-a-Real-Robot#the-tool-test-sensors-and-motors
 command shell for testing sensors and motors. Nothing is flashed to use it, and nothing is written
 to the env.
 
+* **Real-robot bring-up** (the card at the top): the [[bring-up checklist|Building-a-Real-Robot#the-bring-up-checklist]],
+  one panel per step -- **Sensors** (① hold still, ② turn and shake: a live table of the
+  accelerometer, gyro, magnetometer and roll/pitch/yaw with each axis's span, and a 10 s plot),
+  **Battery** (the board's reading against a multimeter; an ADC divider's new R1 is offered),
+  **Motors** (each wheel: **Spin forward**, then say which way it turned; the invert flags it
+  needs are offered, or set them with the boxes), **Wheel speed** (each wheel's encoder RPM
+  against a laser tachometer: `counts_per_rev` and `max_rpm`; or count turns by hand),
+  **LiDAR**, **Speeds** and **test_acc** (the robot started; the last two drive it). Each step
+  shows passed, failed, to do or config changed; the pill at the top says whether the 1-Click may
+  move the robot. **Save** writes a calibration into the config and the board's env.
+
 * **Header**: the robot, its link (USB serial or Wi-Fi), the state (`closed`, `in tool`,
   `running motor` …) and its wheels (`2, real`, `4, simulated` …, read from the tool's `status`).
 * **Enter tool**: the cockpit restarts the board and catches its boot window (`tool` + Enter over
@@ -223,7 +234,7 @@ to the env.
   robot also writes `app=base` (the env only, never a reflash), or that test would run again at
   every power-on.
 * **Checks**: **Scan I2C** (`i2c`; the chips found show as a table; the button is hidden when the
-  config names no I2C bus), **Sensors** (`sensors`), **Encoder counts** (`enc`, motors off),
+  config names no I2C bus), **Sensors** (`sensors 10`: readings ten times a second), **Encoder counts** (`enc`, motors off),
   **All motors** with a power % (`motors`), **Accel profile** with its run phase in ms and a power
   cap % (`acc`, on the floor), and **ADC sweep** (`adc`, only on a board with a DAC; elsewhere the
   reason shows in its place).
@@ -231,12 +242,14 @@ to the env.
   **forward** / **reverse**, the power slider (sent as `set tm_pct` when you let go, so a turning
   wheel changes speed at once), seconds (`0` = until Stop), **Run wheel** (`motor`) and
   **Find deadzone (ramp)** (`ramp`, with the robot lifted).
-* **Live readouts**: each wheel's RPM and encoder edges, the pack voltage and the IMU, from the
-  tool's `[TOOL_JSON]` line once a second.
+* **Live readouts**: each wheel's RPM and encoder edges, the pack voltage, the IMU (roll/pitch/yaw
+  or acceleration), the gyro, the magnetometer and the range, from the tool's `[TOOL_JSON]` line.
 * **Terminal**: the tool's output, and a **Command** line for anything the buttons do not cover.
   Every button types its command into the terminal, so what a button does is what you would type.
   The cockpit checks each line against the tool's commands before sending it, and says why it
-  refuses one.
+  refuses one. **The board answers every command** in words -- `ok: motor 1 40 3 (running)`,
+  `fail: motor 3 40 -- this robot has 2 wheels …`, then `done: …` or `stopped: … (why)` when a
+  running one ends -- shown in the terminal and the status line; no answer in 2 s is said too.
 * **■ STOP MOTORS (Esc)**: shows whenever a command runs, and Esc does the same anywhere on the
   tab. It sends `stop`, and on a Wi-Fi robot the `lino-stop` datagram as well. On a phone it is
   fixed full width at the bottom of the screen.
@@ -251,6 +264,10 @@ to the env.
 * **The Sim MCU** opens a tool too: the cockpit starts the Sim MCU straight into it. Its wheels
   and sensors are simulated, so its drives are refused and its sensors read `none`: the panel
   can be learned with no board, and the refusals are the ones a real robot gives.
+  **Walkthrough mode** (a cockpit started with `COCKPIT_TOOL_SIM_WALK=1`, for trying the pages
+  and every tool command): the Sim MCU's tool takes its own models as its parts -- the wheel model
+  turns and counts, the IMU and magnetometer read a robot standing still, the battery its
+  simulated pack. It exists on the Sim MCU only; a real board's tool always uses real parts.
 * **The Arduino UNO Q** opens its tool when the cockpit runs on the board itself (its STM32 is on
   `/dev/ttyHS1`); elsewhere the panel says so.
 * **Firmware image** (folded away): **Flash MCU** writes the release image built for the stack's
@@ -309,6 +326,11 @@ Frontier exploration is not started here; it is a checkbox on the Operations tab
 ### Tab 11: Operations (`#tab-cockpit`) — 1-Click Autonomous Pipeline
 
 * **Pipeline settings**: base controller, explore duration, simulated world (From Config, Rooms, Wall, Saved Map, plus the map path), **Autonomous Frontier Exploration** (on by default; unticked passes `--no-explore`, which drives round trips to a fixed Nav2 goal instead), **Skip Nav2** (`--no-nav2`), **Auto-update firmware when stale** (on by default) and **Force firmware update**. There is no mode to pick: the robot's config decides it (a bare module runs simulated; a design or any assigned pin runs real), and the header badge shows it.
+* **A real robot** (real wheels) shows its own options: the bring-up state, **Goal X / Goal Y**
+  (your room's goal; the simulated world's is (3.0, 0.0)), **Measure the drivetrain first
+  (test_acc)**, and **Run without a complete bring-up**. Until the
+  [[bring-up checklist|Building-a-Real-Robot#the-bring-up-checklist]]'s bench steps have passed,
+  the 1-Click does not start and says which steps are missing.
 * **▶ Start 1-Click Pipeline** and **⏹ Abort**. What each stage does, in order: [[The six stages|The-One-Click-Pipeline#the-six-stages]].
 * **ROS 2 Topic Echo & Rate Gate**: audits `/odom` (min 10 Hz), `/imu/data` (min 20 Hz) and `/scan` (min 5 Hz) and their frame IDs, as `scripts/verify_topics.py` does before SLAM and Nav2.
 * **📡 UDP Syslog Server**: collects logs over UDP from Wi-Fi boards (port 5140 by default, `telemetry.syslog_port` in `secrets.yaml`).
