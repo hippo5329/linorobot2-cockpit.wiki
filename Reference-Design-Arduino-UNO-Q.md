@@ -26,8 +26,8 @@
 The **Arduino UNO Q** is the whole robot on one board. Its Qualcomm **QRB2210** is the robot
 computer that runs the cockpit's Docker stack, and its **STM32U585** is the base controller. The
 two are wired together on the board, so micro-ROS needs no cable: the MCU's LPUART1 is Linux's
-`/dev/ttyHS1`. Two **AT8236** dual H-bridges, wired to the UNO header, drive the four mecanum wheels of
-an **MC200** chassis kit; the IMU is
+`/dev/ttyHS1`. A **Wheeltec D24A** four-channel motor driver (two TB6612FNG), wired to the UNO header,
+drives the four mecanum wheels of an **MC200** chassis kit; the IMU is
 whatever answers the Qwiic connector, an **Arduino Modulino Movement** (LSM6DSOX) or a BNO085. The LD19 is wired to the MCU,
 which forwards its packets to the robot computer as `raw_scan`.
 
@@ -55,11 +55,11 @@ Your MC200 will be close but not identical: run the
 | Part | Notes |
 |---|---|
 | Arduino UNO Q (4 GB recommended) | Nav2, SLAM and the stack used 50–80 % of its four cores and left ≥ 380 MB free on the 4 GB board |
-| 2 × AT8236 dual H-bridge module | Two-PWM, one board per axle; or any 3.3 V-logic driver from [the table below](#other-motor-drivers-and-shields) |
+| Wheeltec D24A four-channel motor driver | Two TB6612FNG on one board, driven two-PWM; or any 3.3 V-logic driver from [the table below](#other-motor-drivers-and-shields) |
 | An MC200 4WD mecanum chassis kit | 80 mm mecanum wheels, four 25 mm DC gear motors with Hall encoders (9–12 V), 200 × 150 mm plates. Encoder outputs at 3.3 V, or level-shifted (A0/A1 are not 5 V tolerant). Mount the wheels in the X pattern: seen from above, the rollers form an X |
 | Arduino Modulino Movement, or a BNO085 breakout | On the Qwiic connector; found by the boot scan (`imu: AUTO`) |
 | LD19 LiDAR | TX to D0, 5 V and GND from the header |
-| Battery | For the motors through both AT8236 boards; the board itself runs from USB-C 5 V / 3 A or VIN 7–24 V |
+| Battery | For the motors through the D24A; the board itself runs from USB-C 5 V / 3 A or VIN 7–24 V |
 | A PC with Docker (optional) | Only to build the firmware yourself: the 1-Click fetches the release image, and the board does not build it |
 
 ---
@@ -91,11 +91,11 @@ runs them on a PC. So everything a board does, the UNO Q does:
 |---|---|---|
 | **Robot computer** | Qualcomm QRB2210, 4 × Cortex-A53 2.0 GHz, 4 GB, 32 GB eMMC | Debian; runs Docker and the cockpit stack |
 | **Base controller** | STM32U585, Cortex-M33 160 MHz, 2 MB flash, 786 KB SRAM | 3.3 V I/O, 5 V tolerant except A0/A1 |
-| **Motor drivers** | 2 × AT8236 dual H-bridge | Two PWM inputs per motor, no enable (`driver_type: AT8236`, the two-PWM scheme, as on the Yahboom YB-EET01) |
+| **Motor driver** | Wheeltec D24A: four channels, two Toshiba TB6612FNG, on-board regulation | Driven the two-PWM way (`driver_type: AT8236`, the two-PWM scheme): `PWMA`/`PWMB` and `STBY` held high, so the config gives no enable pin; IN1 and IN2 carry the PWM, as on the [Waveshare General Driver](Reference-Design-Waveshare-General-Driver) |
 | **IMU** | Arduino Modulino Movement (ST LSM6DSOX) or a BNO085 | Qwiic (the MCU's I2C4), 0x6A or 0x4A/0x4B; `AUTO`, nothing there = no IMU |
 | **LiDAR** | LD19 on the MCU | TX → D0 (USART1 RX), P5V → 5 V, GND; whole packets travel as `raw_scan`, about 15 % of the 4 Mbaud link together with odometry and the IMU |
 | **Chassis** | MC200 kit: 80 mm mecanum wheels (37 mm wide, 9 rollers), 25 mm gear motors with Hall encoders, 150 rpm ±10 % unloaded at 9 V | Measured: rolls as 75 mm, wheel centres 0.205 × 0.095 m, 177 rpm and 887 counts per wheel turn on a 3S pack |
-| **Power** | USB-C 5 V / 3 A, or VIN 7–24 V | The AT8236 boards' motor supply is separate (their own terminals); a 3S pack for the motors |
+| **Power** | USB-C 5 V / 3 A, or VIN 7–24 V | The D24A's motor supply is separate (its own terminals); a 3S pack for the motors |
 
 ---
 
@@ -106,10 +106,10 @@ the on-board RGB LED3 is 20 (red), 21 (green), 22 (blue).
 
 | Function | Header | STM32 | Notes |
 |---|---|---|---|
-| **Motor 1 (front-left) A / B** | D9 / D10 | PB8 / PB9 | AT8236 #1 AIN1 / AIN2; TIM4 CH3 / CH4, 20 kHz |
-| **Motor 2 (front-right) A / B** | D3 / D6 | PB0 / PB1 | AT8236 #1 BIN1 / BIN2; TIM3 CH3 / CH4 |
-| **Motor 3 (rear-left) A / B** | A2 / A3 | PA6 / PA7 | AT8236 #2 AIN1 / AIN2; TIM3 CH1 / CH2 |
-| **Motor 4 (rear-right) A / B** | D11 / D12 | PB15 / PB14 | AT8236 #2 BIN1 / BIN2; TIM15 CH2 / CH1 |
+| **Motor 1 (front-left) A / B** | D9 / D10 | PB8 / PB9 | D24A TB6612 #1 AIN1 / AIN2; TIM4 CH3 / CH4, 20 kHz |
+| **Motor 2 (front-right) A / B** | D3 / D6 | PB0 / PB1 | D24A TB6612 #1 BIN1 / BIN2; TIM3 CH3 / CH4 |
+| **Motor 3 (rear-left) A / B** | A2 / A3 | PA6 / PA7 | D24A TB6612 #2 AIN1 / AIN2; TIM3 CH1 / CH2 |
+| **Motor 4 (rear-right) A / B** | D11 / D12 | PB15 / PB14 | D24A TB6612 #2 BIN1 / BIN2; TIM15 CH2 / CH1 |
 | **Encoder 1 A / B** | D2 / D4 | PB3 / PA12 | Pin interrupts, ×4 quadrature; EXTI 3 / 12 |
 | **Encoder 2 A / B** | D7 / D8 | PB2 / PB4 | EXTI 2 / 4 |
 | **Encoder 3 A / B** | D13 / A4 | PB13 / PC1 | EXTI 13 / 1 |
@@ -119,8 +119,9 @@ the on-board RGB LED3 is 20 (red), 21 (green), 22 (blue).
 | **Battery sense** | A0 | PA4 | Through a divider to ≤ 3.3 V: A0 is **not** 5 V tolerant. Unset until fitted |
 | **Status LED** | LED3 green (21) | PH11 | Active low |
 
-1. **Motor drivers:** AT8236 #1 (front axle) AIN1, AIN2, BIN1, BIN2 to D9, D10, D3, D6; AT8236 #2
-   (rear axle) to A2, A3, D11, D12. Both GNDs to the UNO Q's GND, both motor supplies to the battery.
+1. **Motor driver:** the D24A's first TB6612 (front axle) AIN1, AIN2, BIN1, BIN2 to D9, D10, D3, D6;
+   its second (rear axle) to A2, A3, D11, D12. Hold both chips' PWMA, PWMB and STBY high. Its GND to
+   the UNO Q's GND, its motor supply to the battery.
    These eight header pins are the ones with PWM in this firmware.
 2. **Encoders:** front-left A/B to D2/D4, front-right to D7/D8, rear-left to D13/A4, rear-right to
    A5/D5, powered from 3.3 V. The pairs are chosen so that no two encoder pins share an interrupt
@@ -223,7 +224,8 @@ from the config. What decides the fit is the input scheme:
 
 | Shield | Driver | Fit |
 |---|---|---|
-| **AT8236** dual H-bridge | two-PWM | This design |
+| **Wheeltec D24A** (2 × TB6612FNG) | 4 channels, two-PWM with PWMA/PWMB high | This design |
+| **AT8236** dual H-bridge | two-PWM | Drop-in: the same scheme and pins, one board per axle |
 | **Cytron MDD3A** (module) | 2 × 3 A, 4–16 V, two-PWM | Drop-in: the same scheme and pins |
 | **Pololu DRV8835 Dual Motor Driver Shield** | 2 × 1.2 A, 2–11 V | Small motors; IN/IN mode is two-PWM |
 | **Pololu Dual TB9051FTG / Dual G2 shields** | 2.6 A to 20 A+ | Larger robots; set their logic level to the board's IOREF |

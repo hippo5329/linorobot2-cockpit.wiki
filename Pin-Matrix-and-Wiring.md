@@ -64,7 +64,7 @@ how many pins each motor needs — and on a microcontroller, pins are the budget
 
 | `driver_type` | Parts | Pins per motor | How it steers |
 |---|---|---|---|
-| `AT8236`, `BTS7960`, `DRV8411A`, `BDC30P`, `TB67H450`, `RZ7889`, `AT8833`, `DRV8833`, `MX1508` — **recommended** | AT8236 (Arduino UNO Q), BTS7960, DRV8833 (Pimoroni Motor 2040), DRV8411A (SparkFun XRP), Maker's Pet BDC-30P, TB67H450 (NULLLAB Maker-ESP32), RZ7889 (Maker-ESP32 PRO), AT8833 (ESP32-UNO), MX1508 (Cytron Maker Pi RP2040), a TB6612 with PWMA/PWMB held high | **2** | IN A and IN B carry the **complementary PWM**: one side drives, the other rests, and swapping them reverses the motor. Every name in this row selects the same firmware scheme |
+| `AT8236`, `BTS7960`, `DRV8411A`, `BDC30P`, `TB67H450`, `RZ7889`, `AT8833`, `DRV8833`, `MX1508` — **recommended** | AT8236 (Yahboom YB-EET01), BTS7960, DRV8833 (Pimoroni Motor 2040), DRV8411A (SparkFun XRP), Maker's Pet BDC-30P, TB67H450 (NULLLAB Maker-ESP32), RZ7889 (Maker-ESP32 PRO), AT8833 (ESP32-UNO), MX1508 (Cytron Maker Pi RP2040), a TB6612 with PWMA/PWMB held high (Waveshare General Driver, Wheeltec D24A on the Arduino UNO Q) | **2** | IN A and IN B carry the **complementary PWM**: one side drives, the other rests, and swapping them reverses the motor. Every name in this row selects the same firmware scheme |
 | `GENERIC_2_IN` | L298N, TB6612 with STBY, VNH5019 | **3** | IN A and IN B are plain direction lines and a third pin carries the PWM |
 | `GENERIC_1_IN` | Cytron MD10C / MD30C | 2 | one direction line and one PWM |
 | `ESC` | brushless controllers | 1 | a servo-style pulse |
@@ -86,7 +86,7 @@ The chip decides the losses; the wiring decides the scheme. A TB6612 runs either
 | **Protection** | cycle-by-cycle current limit, thermal shutdown | thermal shutdown | none: a stalled wheel burns it |
 | **Scheme** | two-PWM (`IN1`/`IN2`) | `GENERIC_2_IN` (`PWMA` + `AIN1` + `AIN2`, `STBY` high), or two-PWM with `PWMA`/`PWMB` held high as the enable | `GENERIC_2_IN` (`ENA` + `IN1` + `IN2`) |
 | **GPIOs, 4 motors** | 8 (+1 shared enable, if wired) | 12, or 8 (+1) two-PWM | 12 |
-| **Used by** | Yahboom YB-EET01, Pico 2 Mecanum | Waveshare General Driver Board (two-PWM) | legacy hobby kits |
+| **Used by** | Yahboom YB-EET01, Pico 2 Mecanum | Waveshare General Driver Board, Wheeltec D24A on the Arduino UNO Q (both two-PWM) | legacy hobby kits |
 
 > [!NOTE]
 > In the two-PWM scheme the config's **`pwm` pin is not a PWM pin**. If you give one, the
