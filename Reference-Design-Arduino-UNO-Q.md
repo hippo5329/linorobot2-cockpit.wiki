@@ -90,7 +90,7 @@ runs them on a PC. So everything a board does, the UNO Q does:
 | Component | Specification | Notes |
 |---|---|---|
 | **Robot computer** | Qualcomm QRB2210, 4 × Cortex-A53 2.0 GHz, 4 GB, 32 GB eMMC | Debian; runs Docker and the cockpit stack |
-| **Base controller** | STM32U585, Cortex-M33 160 MHz, 2 MB flash, 786 KB SRAM | 3.3 V I/O, 5 V tolerant except A0/A1 |
+| **Base controller** | STM32U585, Cortex-M33 160 MHz, 2 MB flash, 786 KB SRAM | 3.3 V I/O, mostly 5 V tolerant, except some of the A pins (A0/A1 among them) |
 | **Motor driver** | Wheeltec D24A: four channels, two Toshiba TB6612FNG, on-board regulation | Driven the two-PWM way (`driver_type: AT8236`, the two-PWM scheme): `PWMA`/`PWMB` and `STBY` held high, so the config gives no enable pin; IN1 and IN2 carry the PWM, as on the [Waveshare General Driver](Reference-Design-Waveshare-General-Driver) |
 | **IMU** | Arduino Modulino Movement (ST LSM6DSOX) or a BNO085 | Qwiic (the MCU's I2C4), 0x6A or 0x4A/0x4B; `AUTO`, nothing there = no IMU |
 | **LiDAR** | LD19 on the MCU | TX → D0 (USART1 RX), P5V → 5 V, GND; whole packets travel as `raw_scan`, about 15 % of the 4 Mbaud link together with odometry and the IMU |

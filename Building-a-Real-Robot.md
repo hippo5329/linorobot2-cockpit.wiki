@@ -479,7 +479,8 @@ Three rules, each of which has cost a board:
 - **Feed the encoders 3.3 V, not 5 V.** A Hall encoder's outputs swing to its own supply, and most
   boards here are not 5 V tolerant: the Pico, the Pico 2 and the ESP32 take no more than 3.3 V on
   any pin. An encoder that needs 5 V needs a level shifter on each output. Some boards do take
-  5 V on their pins (many STM32 pins, the UNO Q's except A0/A1; the old 5 V Arduinos), but 3.3 V
+  5 V on their pins (the UNO Q's STM32 on most of them, though not on some of its A pins; the old
+  5 V Arduinos), but 3.3 V
   encoders work on every board, so wire them that way anyway.
 - **Give the encoders a 3.3 V LDO of their own,** fed from the 5 V logic rail, with its ground
   joined to the board's. Not the microcontroller's 3.3 V pin and not the robot computer's: the
