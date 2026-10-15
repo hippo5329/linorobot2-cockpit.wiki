@@ -312,12 +312,12 @@ only about parts your robot really has: no magnetometer, no magnetometer check.
 | # | Step | Where | Web UI: Hardware Tests, **Real-robot bring-up** | Command line | Passes when |
 |---|---|---|---|---|---|
 | 1 | Sensors | robot in your hands | **① Hold still**, then **② Turn and shake**: a live table (accelerometer, gyro, magnetometer, roll/pitch/yaw, each axis's span) and a 10 s plot | `robot_bringup.py sensors` | gravity reads 8.8 to 10.8 m/s² at rest, and every real IMU and magnetometer changes as the robot moves |
-| 2 | Battery | a multimeter on the pack | **Read the board**, type the meter's reading, **Compare**; an ADC divider gets a new R1 (**Save**) | `robot_bringup.py battery --measured 11.62` | an ADC divider within 2 % of the meter; a current monitor within 1 V (behind an input diode it reads about 0.6 V low) |
+| 2 | Battery | a multimeter on the pack | **Read the board**, type the meter's reading, **Compare**; an ADC divider gets a new R1 (**Save**) | `robot_bringup.py battery --measured 11.62` | an ADC divider within 2 % of the meter; a current monitor within 1 V (behind an input diode it reads about 0.6 V low); and the reading lies inside the config's `pins.battery` `min_v`..`max_v` (a range for fewer cells than the pack fails) |
 | 3 | Motors | wheels lifted | per wheel **Spin forward**, then say which way it turned; the invert flags it needs are offered (**Save**), or set them yourself with the boxes | `robot_bringup.py motors` | every wheel turns forward on a forward command and its encoder counts up |
-| 4 | Wheel speed | wheels lifted, a laser tachometer | per wheel **Run** at full power, type the tachometer's RPM (the wheel keeps running until you have), **Compute**: `counts_per_rev` and `max_rpm` (**Save**); or count turns by hand | `robot_bringup.py rpm` / `cpr-turns` | the encoder's RPM agrees with the tachometer within 2 %; a new `max_rpm` is the measurement itself, not a failure |
-| 5 | LiDAR | robot started (Bringup tab) | **Check the LiDAR** | `robot_bringup.py lidar` | the scan comes at its rate (60 % of the model's at least), with returns in 75 % of the circle |
-| 6 | Speeds | on the floor, 0.6 m clear | **Speed check** | `robot_bringup.py speed` | the LiDAR's speeds agree with the wheels' within 5 % |
-| 7 | `test_acc` | on the floor, 1.0 m clear; Wi-Fi (the results come by the board's syslog) or serial (on the board's port, the agent paused) | **Run test_acc** (tick the box to keep the gains) | `robot_bringup.py acc [--write]` | `test_acc` finished and the robot is back where it started, by the LiDAR |
+| 4 | Wheel speed | wheels lifted, a laser tachometer | per wheel **Run** at full power, type the tachometer's RPM (the wheel keeps running until you have), **Compute**: `counts_per_rev` and `max_rpm` (**Save**); or count turns by hand | `robot_bringup.py rpm` / `cpr-turns` | the encoder's RPM agrees with the tachometer within 2 %; a new `max_rpm` is the measurement itself, not a failure; every wheel asked about is measured (a wheel that does not turn fails the step) |
+| 5 | LiDAR | robot started (Bringup tab) | **Check the LiDAR** | `robot_bringup.py lidar` | the scan keeps 80 % of the model's rate in its worst 5 s (the motion guard's floor), with returns in 75 % of the circle |
+| 6 | Speeds | on the floor, the robot's radius + 0.45 m clear | **Speed check** | `robot_bringup.py speed` | the LiDAR's speeds agree with the wheels' within 5 %, none of them is negative, and the gyro's turn rate agrees with the LiDAR's within 10 % (each move is stopped by the LiDAR) |
+| 7 | `test_acc` | on the floor, 1.0 m clear (more for a fast robot); Wi-Fi (the results come by the board's syslog) or serial (on the board's port, the agent paused) | **Run test_acc** (tick the box to keep the gains) | `robot_bringup.py acc [--write]` | `test_acc` finished and the robot is back where it started, by the LiDAR |
 
 **The Speeds step passes within 5 %**, while `speed_check.py`'s own verdicts call a ratio "fine"
 only within 3 %: between the two the step passes and the check still prints the change that would
@@ -735,7 +735,7 @@ accounts of each: what was **commanded**, what the **wheels** said (`odom/unfilt
 **LiDAR** saw, by matching every scan against the room.
 
 **Do:**
-1. Put the robot on the floor with **0.6 m clear all round** (it refuses to move otherwise) and
+1. Put the robot on the floor with **its radius + 0.45 m clear all round** (it refuses to move otherwise) and
    its full load on.
 2. Start the robot on the **Bringup** tab (tab 8) alone: no SLAM, no Nav2. Leave the **Teleop**
    gamepad alone; anything else publishing `/cmd_vel` makes it refuse.
@@ -788,8 +788,9 @@ run it again until every verdict says fine.
 
 Run this last of the floor checks, in the checklist's order: the LiDAR (step 8), then the
 [speed check](#check-the-speeds-against-the-lidar), then `acc`. `motors` measures free-spinning
-wheels. **`acc`** measures the loaded robot on the floor. **Give it 1.0 m clear all round**: the
-checklist's `test_acc` step and the 1-Click check that by the LiDAR and refuse with less. The
+wheels. **`acc`** measures the loaded robot on the floor. **Give it 1.0 m clear all round**, more
+for a fast robot (its radius plus one full-power second at top speed): the checklist's `test_acc`
+step and the 1-Click work that out, check it by the LiDAR and refuse with less. The
 firmware's own line below says 2 m; give it that where you can. Put it on the ground with its full
 load, and run `acc` in the
 [tool](#the-tool-test-sensors-and-motors) (**Accel profile** on Hardware Tests). On a Wi-Fi
@@ -927,11 +928,11 @@ Lyrical) `rotation_manual` that its two traps need, so follow the procedure by h
 ## Step 11: SLAM and Nav2 on the real robot
 
 **Do:** on the **Operations** tab (tab 11) press **▶ Start 1-Click Pipeline**. There is no mode
-to pick: the robot's config decides it (on the command line, a real robot takes `--mode real`). A bare module runs simulated; a robot built from a design,
+to pick: the robot's config decides it, on the command line too. A bare module runs simulated; a robot built from a design,
 or with any pin assigned, runs real. The header badge shows which (**🔧 Real** here).
 The real space replaces the simulated world. Start in a small room with a clear floor and stay
 next to the robot. Before anything drives it, the run checks the LiDAR's whole circle for
-0.40 m of room and inches the robot slowly clear if it is short (`[4.8/6] [CLEARANCE]`). You can also run SLAM and Navigation by hand on **SLAM & Nav** (tab 10) and
+0.40 m of room (more for a robot of radius over 0.25 m) and inches the robot slowly clear if it is short (`[4.8/6] [CLEARANCE]`). You can also run SLAM and Navigation by hand on **SLAM & Nav** (tab 10) and
 save the map there. What each stage checks: [[The six stages|The-One-Click-Pipeline#the-six-stages]].
 
 **Check:** the topic gate passes, SLAM publishes a map, the robot explores and returns, and the

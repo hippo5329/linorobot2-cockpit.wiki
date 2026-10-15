@@ -252,12 +252,16 @@ reflash): a bring-up step's **Save**, and **Back to robot** when the env names a
   refuses one. **The board answers every command** in words -- `ok: motor 1 40 3 (running)`,
   `fail: motor 3 40 -- this robot has 2 wheels …`, then `done: …`, `fail: … -- why` or
   `stopped: … (why)` when a running one ends -- shown in the terminal and the status line; no answer in 2 s is said too.
-* **■ STOP MOTORS (Esc)**: shows whenever a command runs, and Esc does the same anywhere on the
-  tab. It sends `stop`, and on a Wi-Fi robot the `lino-stop` datagram as well. On a phone it is
-  fixed full width at the bottom of the screen.
+* **■ STOP MOTORS (Esc)**: shows whenever a command runs, on every tab, and Esc does the same
+  anywhere on the page. It sends `stop` to the robot whose tool is open (not whichever robot the
+  header shows), and on a Wi-Fi robot the `lino-stop` datagram as well; when the stop did not
+  reach the board it says so in red (**STOP FAILED -- press Esc / unplug the motors' power**).
+  While the tool is open the header will not switch robots. On a phone it is fixed full width at
+  the bottom of the screen, and the page leaves room under it.
 * **A drive needs the page.** The cockpit keeps the board's link alive only while at least one
   page with the tab is open: close the last one while a wheel turns and the cockpit sends `stop`.
-  The same robot's tool is shared by every open page.
+  The same robot's tool is shared by every open page: a page that finds it already open says so
+  (**Back to robot** ends it).
 * **The login stays in the cockpit.** A Wi-Fi robot's OTA password is read on the server for
   `lino-tool` and the terminal's challenge; the page never holds it.
 * **Refusals are shown in words.** A command the robot cannot run here (a wheel on simulated
@@ -328,16 +332,36 @@ Frontier exploration is not started here; it is a checkbox on the Operations tab
 
 ### Tab 11: Operations (`#tab-cockpit`) — 1-Click Autonomous Pipeline
 
-* **Pipeline settings**: base controller, explore duration, simulated world (From Config, Rooms, Wall, Saved Map, plus the map path), **Autonomous Frontier Exploration** (on by default; unticked passes `--no-explore`, which drives round trips to a fixed Nav2 goal instead), **Skip Nav2** (`--no-nav2`), **Auto-update firmware when stale** (on by default) and **Force firmware update**. There is no mode to pick: the robot's config decides it (a bare module runs simulated; a design or any assigned pin runs real), and the header badge shows it.
-* **A real robot** (real wheels) shows its own options: the bring-up state, **Goal X / Goal Y**
-  (your room's goal; the simulated world's is (3.0, 0.0)), **Measure the drivetrain first
-  (test_acc)** (on by default; serial and Wi-Fi robots), and **Run without a complete bring-up**. Until the
+* **Pipeline settings**: base controller, **Mapping spin (s), when Nav2 is skipped** (shown only with **Skip Nav2**), simulated world (From Config, Rooms, Wall, Saved Map, plus the map path; the Sim MCU only), **Autonomous Frontier Exploration** (on by default; unticked passes `--no-explore`, which drives round trips to a fixed Nav2 goal instead), **Skip Nav2** (`--no-nav2`), **Auto-update firmware when stale** (on by default) and **Force firmware update**. There is no mode to pick: the robot's config decides it (a bare module runs simulated; a design or any assigned pin runs real), and the header badge shows it.
+* **A real robot** (real wheels) shows its own options: the bring-up state, **Measure the drivetrain
+  first (test_acc)** (on by default; serial and Wi-Fi robots), and **Run without a complete
+  bring-up**, which asks first and names the missing steps. Until the
   [[bring-up checklist|Building-a-Real-Robot#the-bring-up-checklist]]'s bench steps have passed,
   the 1-Click does not start and says which steps are missing. Once it starts, a real robot is
-  bounded by the clearance check (nothing within 0.40 m, inching clear, and a look around a
-  LiDAR's blind sector before the room is judged) and by the motion guard, which stops every goal
-  on a slow or stale scan or a flat battery: [[The six stages|The-One-Click-Pipeline#the-six-stages]].
-* **▶ Start 1-Click Pipeline** and **⏹ Abort**. What each stage does, in order: [[The six stages|The-One-Click-Pipeline#the-six-stages]].
+  bounded by the clearance check (inching clear, and a look around a LiDAR's blind sector before
+  the room is judged) and by the motion guard, which stops the run on a slow or stale scan or a
+  flat battery: [[The six stages|The-One-Click-Pipeline#the-six-stages]].
+* **Run options** (collapsed; an empty field keeps the pipeline's default, and the start line
+  echoes what was passed):
+  * **What to run**: **Full mission**, **Topics + drive manoeuvres** (`--topics-only`) or
+    **Topics only, nothing moves** (`--topics-only --no-drive-test`); **Skip the drive
+    manoeuvres** (`--no-drive-test`); **Map the room (SLAM)** or **Use a saved map (AMCL)** with a
+    map from `maps/` (`--map`; exploration and `test_acc` are off then, and the robot must start
+    at the map's origin); **Save map as** (`--map-output maps/<name>`).
+  * **Exploration** (while exploration is ticked): **Time limit (s)** (`--explore-timeout`, 900),
+    **Minimum map area** (`--explore-min-area`), and on a real robot **Goals may leave the
+    starting room** (`--explore-beyond-room`).
+  * **Fixed goal** (while exploration is off): **Goal X / Goal Y** (a real robot's room goal; the
+    simulated world's is (3.0, 0.0)), **Round trips** (`--goal-round-trips`, 0 = one way),
+    **The goal must be reached** (`--require-goal`), **Goal tolerance** and **Home heading
+    tolerance** (in degrees here, sent in radians).
+  * **Room safety** (a real robot): **Clearance before moving** (`--clearance`; 0 asks first),
+    **Creep slowly to find room** (unticked: `--no-inch`), **Inch at most** (`--inch-max`) and
+    **test_acc needs (m) all round** (`--test-acc-clearance`).
+* **▶ Start 1-Click Pipeline** and **⏹ Abort**. A real robot asks first: it moves by itself within
+  a few minutes, and with `test_acc` at full power. While a run is going, **Abort** shows in the
+  header too, and a second Start is refused (one run at a time; the board's tool and a run also
+  refuse each other). What each stage does, in order: [[The six stages|The-One-Click-Pipeline#the-six-stages]].
 * **ROS 2 Topic Echo & Rate Gate**: audits `/odom` (min 10 Hz), `/imu/data` (min 20 Hz) and `/scan` (min 5 Hz) and their frame IDs, as `scripts/verify_topics.py` does before SLAM and Nav2.
 * **📡 UDP Syslog Server**: collects logs over UDP from Wi-Fi boards (port 5140 by default, `telemetry.syslog_port` in `secrets.yaml`).
 * **🗺️ Saved SLAM Maps Gallery**: the maps in `maps/`.

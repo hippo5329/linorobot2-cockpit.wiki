@@ -66,10 +66,10 @@ different: it rebuilds the robot from the board's template, chassis included.
 
 The Web UI has no Sim/Real switch: the robot decides. A bare module runs in Sim mode, and the header's badge
 says **🧪 Simulation**; a robot with a design or a pin runs in Real mode (**🔧 Real**), and the page
-passes that mode to 1-Click and Bringup. The command line asks instead: `one_click_pipeline.py`
-takes `--mode {sim,auto,real}` and defaults to `sim`, which a real robot refuses before anything
-starts (`[SIM REFUSED]`), so a real robot's command line needs `--mode real` (or `auto`, which lets
-the config decide). See [[Running it from a shell|The-One-Click-Pipeline#running-it-from-a-shell]].
+passes that mode to 1-Click and Bringup. The command line does the same with no `--mode`:
+`one_click_pipeline.py` runs a real robot in `auto` (the config decides) and everything else in
+`sim`. `--mode {sim,auto,real}` overrides it, and a real robot asked for `sim` is refused before
+anything starts (`[SIM REFUSED]`). See [[Running it from a shell|The-One-Click-Pipeline#running-it-from-a-shell]].
 
 In Sim mode **every device is simulated by default**, and you can switch any of them off on the
 **Sensors** tab: no IMU, no magnetometer, no barometer, no battery sensor, no sonar, no LiDAR. A

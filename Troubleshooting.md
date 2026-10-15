@@ -380,9 +380,9 @@ then the same again until the leg times out.
 ## `[SIM REFUSED]`
 
 The selected robot is real (a reference design, built from one, or with any pin assigned), and the
-run asked for Sim mode or the Sim MCU. A real robot simulates nothing, so nothing was started. The
-command line defaults to `--mode sim`: **Fix:** add `--mode real`
-(`python3 scripts/one_click_pipeline.py --robot <robot> --mode real`) and run it on its own board.
+run asked for Sim mode or the Sim MCU. A real robot simulates nothing, so nothing was started.
+**Fix:** leave `--mode` out (a real robot then runs in `auto`) or give `--mode real`, and run it
+on its own board.
 To simulate, select a generated robot instead: the board's bare module (`bare_<mcu>`) or the Sim
 MCU (`bare_sim`).
 
@@ -398,10 +398,11 @@ bring-up** (`--skip-bringup-check`) overrides it at your own risk. `--topics-onl
 ## `The room is short of` / `CLEARANCE_REFUSED`
 
 Before SLAM, Nav2 or `test_acc` moves a real robot, the LiDAR's whole circle must show nothing
-within the clearance (0.40 m; 1.0 m for `test_acc`), and the robot is inched clear when it can be.
-`❌ The room is short of 0.40 m. Nothing else moves the robot.` follows a `CLEARANCE_REFUSED:`
-line that says why: no step improved the room, the inching reached its limit (`--inch-max`), or a
-LiDAR's blind sector could not be looked at. **Fix:** carry the robot to open floor and run again;
+within the clearance (0.40 m, or the robot's radius + 0.15 m when that is more; for `test_acc`
+1.0 m, or more for a fast robot), and the robot is inched clear when it can be.
+`❌ The room is short of 0.40 m. Nothing else moves the robot: carry it to …` follows a `CLEARANCE_REFUSED:`
+line that says why: no step improved the room, the inching reached its limit (`--inch-max`), a
+LiDAR's blind sector could not be looked at, or `/odom` or the scan stopped during a move. **Fix:** carry the robot to open floor and run again;
 `--clearance 0` skips the check. See [[The six stages|The-One-Click-Pipeline#the-six-stages]].
 
 ## `NOTHING MOVES`
@@ -416,8 +417,10 @@ robot may move (logs/motion_guard.log)`. **Fix:** as for the next entry; read
 
 On a real robot the motion guard watches every exploration and goal leg. It trips, cancels every
 goal and ends the legs, when the scan falls under 80 % of the LiDAR model's rate over 5 s or is
-more than 1 s old (a LiDAR short of power slows before it stops), or when the battery, where the
-board measures a percentage, falls under 5 % (10 % to start). **Fix:** charge the pack, check the
+more than 1 s old (2 s for a LiDAR forwarded over Wi-Fi; a LiDAR short of power slows before it
+stops), or when the battery falls under 5 % (10 % to start): the board's percentage, or its
+voltage placed between `pins.battery` `min_v` and `max_v` where it reports none, as a median over
+3 s. After a trip `test_acc` is not run either. **Fix:** charge the pack, check the
 LiDAR's power and cable, and run again. A goal whose plan ends outside the room the LiDAR saw at
 the start (less 0.30 m) is only cancelled and reported, not a trip; `--explore-beyond-room` allows
 such goals for a robot meant to cross rooms. See

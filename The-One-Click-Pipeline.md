@@ -59,13 +59,16 @@ whose values have changed since counts as not done. `--skip-bringup-check` runs 
    with the agent down for over 3 s, which the firmware counts as a new run and answers by
    zeroing the simulated pose (`--no-pose-reset` skips this; a real base is never touched).
    Then **`[4.8/6] [CLEARANCE]`** on a real robot with a LiDAR: before SLAM, Nav2 or `test_acc`
-   moves it, the LiDAR's **whole circle** must show nothing within `--clearance` (0.40 m). A
+   moves it, the LiDAR's **whole circle** must show nothing within `--clearance` (0.40 m, or the
+   robot's radius + 0.15 m when that is more). Returns inside the robot's own outline (its Nav2
+   radius less 5 cm) are the robot itself and are left out. A
    [[mask|Sensors-and-Maps#masking-the-robot-out-of-its-own-scan]] does not hide anything from
    this check: it reads the unmasked `scan_raw`. When something is nearer, the robot is
    **inched** out of the way: 5 cm at a time at 0.05 m/s, each step the one that most increases
    the nearest distance, with the robot's circle (Nav2's `robot_radius`) kept off the path it
    sweeps, straight steps only when it is too close to turn on the spot, every step stopped by
-   the LiDAR. It gives up after `--inch-max` (0.6 m) and the run ends there, with nothing else
+   the LiDAR. Every move stops at once when `/odom` or the scan stops coming (0.3 s and 0.5 s
+   old). It gives up after `--inch-max` (0.6 m) and the run ends there, with nothing else
    moved. `--no-inch` stops instead of inching; a `--topics-only` run only reports. A simulated
    robot skips the step unless `--clearance` is given.
 
@@ -78,7 +81,9 @@ whose values have changed since counts as not done. `--skip-bringup-check` runs 
    against the first, until every bearing has been seen; turns back to its heading; and
    retraces the move over the ground it has just swept, whether the look worked or not. A turn
    is refused when anything is already inside its circle and stops if a return comes into it.
-   The robot ends where it was put, with the whole circle judged. A `--topics-only` run does
+   The retrace backs into the blind sector, so it runs only when the turn back ended within 5°
+   of the heading; otherwise the robot stays on the open spot and the run says so. The robot
+   ends where it was put, with the whole circle judged. A `--topics-only` run does
    not turn: it names the unseen sectors as not judged.
 5. **`[5/6] [SLAM]`** Launches SLAM Toolbox and waits for `/map`. If none comes in 40 s it asks
    the node its lifecycle state: an `inactive` node is activated, and a node that answers
@@ -98,11 +103,17 @@ whose values have changed since counts as not done. `--skip-bringup-check` runs 
    8 s at most), not when Nav2 reports success: Nav2's goal checker fires while the robot is
    still turning, and a tracked robot can coast 20–30° past the goal heading.
 
-   **On a real robot a motion guard watches every exploration and goal leg.** Before anything
-   moves and throughout: the scan must keep 80 % of the LiDAR model's rate over 5 s (a LiDAR
-   short of power slows down before it stops) and never be more than 1 s old, and the battery,
-   where the board measures a percentage, must hold 10 % to start and 5 % after. A trip cancels
-   every goal and ends the legs with the reason (`MOTION GUARD STOPPED THE GOALS: …`; see [[Troubleshooting|Troubleshooting#motion-guard-stopped-the-goals]]). A goal
+   **On a real robot a motion guard watches from the moment Nav2 is up** -- `test_acc`,
+   exploration and every goal leg. Before anything moves and throughout: the scan must keep
+   80 % of the LiDAR model's rate over 5 s (a LiDAR short of power slows down before it stops;
+   a model the cockpit does not know is held to the rate it showed while the guard got ready),
+   the same floor as the bring-up's LiDAR step, and never be older than 1 s (3 scan periods for
+   a slow LiDAR, 2 s for one forwarded over Wi-Fi). The battery must hold 10 % to start and 5 %
+   after: the board's percentage, or, where it reports none, its voltage placed between the
+   config's `pins.battery` `min_v` and `max_v`, judged on the median of 3 s so a moment's sag
+   under acceleration is not a trip; a robot with neither is said to be not judged. After a
+   trip, `test_acc` is not run, exploration is stopped at once, any goal Nav2 accepts is
+   cancelled as it is accepted, and the run ends with the reason (`MOTION GUARD STOPPED THE GOALS: …`; see [[Troubleshooting|Troubleshooting#motion-guard-stopped-the-goals]]). A goal
    whose plan ends outside the outline of the room the LiDAR saw at the start (less 0.30 m) is
    cancelled and reported, not a trip: an explorer chasing a frontier through a gap drives the
    robot into the wall. `--explore-beyond-room` lifts that for a robot meant to cross rooms.
@@ -111,7 +122,9 @@ whose values have changed since counts as not done. `--skip-bringup-check` runs 
    first runs on **half** the config's speed and acceleration limits while the map is built
    (by exploration, or what SLAM sees before the goals). Then **`[6.2/6] [TEST_ACC]`**: Nav2
    stops, the robot is inched (up to 1.5 m, after the same look round a blind sector) to where
-   nothing is within `--test-acc-clearance` (1.0 m), and that scan is kept;
+   nothing is within the room `test_acc` needs, and that scan is kept. That room is
+   `--test-acc-clearance` (1.0 m) or, for a fast robot, more: its radius plus the distance one
+   full-power second at its top speed carries it (with 0.1 s of coasting and 5 cm);
    [`test_acc`](Building-a-Real-Robot#find-the-real-limits-acc) runs at full power: on a Wi-Fi
    robot its results come by the board's syslog and `lino-stop` halts it; on a serial robot
    (the UNO Q, or an ESP32 or RP2 on USB) the tool's console is the micro-ROS port itself, the
@@ -122,9 +135,13 @@ whose values have changed since counts as not done. `--skip-bringup-check` runs 
    home's spot and from `test_acc`'s own count of the move (by its gyro and by its wheels), so
    a robot left 0.4 m off and turned 60° is found. A first fix that is weak or that another pose
    fits nearly as well stops the drive with nothing moved. A mecanum base slides home with its
-   heading held and turns last, closed on `/odom`. Then the
+   heading held and turns last, closed on `/odom`; where its LiDAR is blind, the way home is
+   judged against what the start scan saw there. Once home, the EKF is set to the pose of that
+   start scan. Then the
    PID gains and Nav2 limits are derived from the measurement, as
-   `drivetrain_report.py --from-test-acc` does. The rest of the run uses them, the new gains are
+   `drivetrain_report.py --from-test-acc` does: the speed it reached, an acceleration no higher
+   than the measured step's (0.9 of the top speed over its time to 90 %), and on a mecanum
+   base a sideways limit of 0.8 of the forward one. The rest of the run uses them, the new gains are
    written to the board, and **`[6.3/6] [NAV2]`** restarts Nav2 on the measured limits. The Web UI's 1-Click runs this step by default
 (**Measure the drivetrain first (test_acc)**, ticked); the command line runs it only with
 `--test-acc`. Your
@@ -145,15 +162,15 @@ python3 scripts/one_click_pipeline.py --controller pico2 --distro jazzy
 python3 scripts/one_click_pipeline.py --controller gendrv --firmware prebuilt --no-nav2
 python3 scripts/one_click_pipeline.py --robot my_robot --no-explore --shutdown-when-done
 python3 scripts/one_click_pipeline.py --robot my_robot --map maps/one_click_map.yaml
-python3 scripts/one_click_pipeline.py --robot my_robot --mode real                 # a real robot
-python3 scripts/one_click_pipeline.py --robot my_robot --mode real --topics-only --no-drive-test
+python3 scripts/one_click_pipeline.py --robot my_robot                             # a real robot: auto
+python3 scripts/one_click_pipeline.py --robot my_robot --topics-only --no-drive-test
 ```
 
-The command line runs in Sim mode unless told otherwise (`--mode sim` is the default). A real
-robot (a reference design, a robot built from one, or any robot with a pin assigned) simulates
-nothing, so a run that asks for Sim mode, or for the Sim MCU, is refused before anything starts:
-`[SIM REFUSED] '<robot>' is ... a real robot, which simulates nothing`. Give it `--mode real` ([[SIM REFUSED|Troubleshooting#sim-refused]]).
-The Web UI's 1-Click passes the mode for you.
+With no `--mode`, the robot decides, as in the Web UI: a real robot (a reference design, a
+robot built from one, or any robot with a pin assigned) runs in `auto`, everything else in
+`sim`. A real robot simulates nothing, so a run that asks for Sim mode, or for the Sim MCU, is
+refused before anything starts: `[SIM REFUSED] '<robot>' is ... a real robot, which simulates
+nothing`. Leave `--mode` out, or give `--mode real` ([[SIM REFUSED|Troubleshooting#sim-refused]]).
 
 Useful flags:
 
@@ -163,7 +180,7 @@ Useful flags:
 | `--controller ENV` | override the base controller / `pio_env` (`pico2`, `esp32`, `gendrv`, …); default: the robot config's own. Without `--robot` it also selects the config (`<ENV>_config.yaml`, or the one whose `base_controller.name` matches) |
 | `--controller sim` | the **Sim MCU**: the firmware runs on the robot computer, nothing is built or flashed (see [Simulation Mode](Simulation-Mode-and-the-Bare-Module#the-whole-stack-with-no-board-at-all-the-sim-mcu)) |
 | `--skip-bringup-check` | move a real robot even though its bring-up checklist is not complete |
-| `--mode {sim,auto,real}` | `sim` (default) forces every simulated-sensor flag on, `real` forces them off, `auto` lets the config decide. A real robot under `sim` is refused (`[SIM REFUSED]`): pass `--mode real` |
+| `--mode {sim,auto,real}` | `sim` forces every simulated-sensor flag on, `real` forces them off, `auto` lets the config decide (a robot with real wheels then runs with the room check, the motion guard and the bring-up hold). Default: `auto` for a real robot, `sim` for the rest. A real robot under `sim` is refused (`[SIM REFUSED]`) |
 | `--distro {jazzy,lyrical,rolling,auto}` | ROS 2 distribution (default: `$ROS_DISTRO`, else the one installed under `/opt/ros`) |
 | `--firmware {auto,build,prebuilt}` | where the image comes from (default `auto`) |
 | `--flash` | write the app even if the probe says the board is up to date |
@@ -186,11 +203,11 @@ Useful flags:
 | `--topics-only` | stop after the topic gate and the drive suite: no SLAM, Nav2 or map (the real-sensor run) |
 | `--no-pose-reset` | don't return a simulated robot to the origin before SLAM |
 | `--no-drive-test` | skip the drive suite |
-| `--clearance M` | nothing within M metres of a real robot before anything moves it (default 0.40; `0` skips the check; given on a simulated robot, the check runs there too) |
+| `--clearance M` | nothing within M metres of a real robot before anything moves it (default 0.40 m, or the robot's radius + 0.15 m when that is more; `0` skips the check; given on a simulated robot, the check runs there too) |
 | `--no-inch` | when the room is short of `--clearance`, stop instead of inching the robot clear |
 | `--inch-max M` | give up inching after M metres (default 0.60) |
 | `--test-acc` | measure the drivetrain between the initial map and the goals, and finish the run on the gains and limits derived from it (a real robot on serial or Wi-Fi, or the Sim MCU) |
-| `--test-acc-clearance M` | the room `test_acc` needs all round (default 1.0) |
+| `--test-acc-clearance M` | the least room `test_acc` needs all round (default 1.0; a fast robot is asked for more: its radius plus one full-power second at top speed) |
 | `--shutdown-when-done` | tear the stack down when finished (default: leave it running) |
 | `--skip-mcu-check` | flash even when the USB bus says the board is different silicon than the config builds for |
 | `--host-laser` | Sim mode: `/scan` from the robot computer's simulated laser instead of the board's emulator, for a board whose link cannot carry its simulated scan (an ESP32 or ESP32-S3 on serial with no LiDAR bridge); refused on a real robot |

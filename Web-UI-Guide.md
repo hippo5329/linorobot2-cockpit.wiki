@@ -35,7 +35,7 @@ Open `http://<robot-computer>:8000` with the access token once; see [[The access
 > Once you've seen the run, go through the numbered tabs (1–11) below to describe your own hardware.
 
 > [!WARNING]
-> **On a real robot the 1-Click moves the robot by itself.** A real robot (built from a reference design, or with any pin assigned) is held until steps 1 to 5 of the **Real-robot bring-up** card on Hardware Tests have passed: sensors, battery, motors, wheel speed and LiDAR, for the parts it has ([[The bring-up checklist|Building-a-Real-Robot#the-bring-up-checklist]]). Once they have, the run drives it: SLAM, exploration and the goals. **Measure the drivetrain first (test_acc)** on the Operations tab is ticked by default, and `test_acc` drives every wheel at **full power**, with 1.0 m clear all round. Put the robot on open floor and stay next to it.
+> **On a real robot the 1-Click moves the robot by itself.** A real robot (built from a reference design, or with any pin assigned) is held until steps 1 to 5 of the **Real-robot bring-up** card on Hardware Tests have passed: sensors, battery, motors, wheel speed and LiDAR, for the parts it has ([[The bring-up checklist|Building-a-Real-Robot#the-bring-up-checklist]]). Once they have, the run drives it: SLAM, exploration and the goals. **Measure the drivetrain first (test_acc)** on the Operations tab is ticked by default, and `test_acc` drives every wheel at **full power**, with 1.0 m clear all round (more for a fast robot). Start asks you to confirm before a real robot's run, and **⏹ Abort** shows in the header while it goes. Put the robot on open floor and stay next to it.
 
 The header's controls, status chips and settings drawer: [[Application Header|Web-UI-Layout#1-application-header]].
 
