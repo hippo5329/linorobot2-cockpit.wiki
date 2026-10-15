@@ -102,7 +102,7 @@ whose values have changed since counts as not done. `--skip-bringup-check` runs 
    moves and throughout: the scan must keep 80 % of the LiDAR model's rate over 5 s (a LiDAR
    short of power slows down before it stops) and never be more than 1 s old, and the battery,
    where the board measures a percentage, must hold 10 % to start and 5 % after. A trip cancels
-   every goal and ends the legs with the reason (`MOTION GUARD STOPPED THE GOALS: …`). A goal
+   every goal and ends the legs with the reason (`MOTION GUARD STOPPED THE GOALS: …`; see [[Troubleshooting|Troubleshooting#motion-guard-stopped-the-goals]]). A goal
    whose plan ends outside the outline of the room the LiDAR saw at the start (less 0.30 m) is
    cancelled and reported, not a trip: an explorer chasing a frontier through a gap drives the
    robot into the wall. `--explore-beyond-room` lifts that for a robot meant to cross rooms.
@@ -152,7 +152,7 @@ python3 scripts/one_click_pipeline.py --robot my_robot --mode real --topics-only
 The command line runs in Sim mode unless told otherwise (`--mode sim` is the default). A real
 robot (a reference design, a robot built from one, or any robot with a pin assigned) simulates
 nothing, so a run that asks for Sim mode, or for the Sim MCU, is refused before anything starts:
-`[SIM REFUSED] '<robot>' is ... a real robot, which simulates nothing`. Give it `--mode real`.
+`[SIM REFUSED] '<robot>' is ... a real robot, which simulates nothing`. Give it `--mode real` ([[SIM REFUSED|Troubleshooting#sim-refused]]).
 The Web UI's 1-Click passes the mode for you.
 
 Useful flags:
