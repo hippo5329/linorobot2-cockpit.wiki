@@ -335,4 +335,4 @@ the walls is a heading problem, covered in
 
 ---
 
-Next: [[Pin Matrix & Wiring|Pin-Matrix-and-Wiring]] when you start wiring real hardware.
+Next: [[The One-Click Pipeline|The-One-Click-Pipeline]], or [[Building a Real Robot|Building-a-Real-Robot]] when you start wiring real hardware.

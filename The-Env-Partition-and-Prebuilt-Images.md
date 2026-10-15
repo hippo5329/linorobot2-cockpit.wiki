@@ -164,4 +164,4 @@ block are all generated from it. It is never inside this repo.
 
 ---
 
-Next: [[Multi-Robot Namespacing|Multi-Robot-Namespacing]], or [[Troubleshooting|Troubleshooting]].
+Next: [[Technical Details|Technical-Details]], or [[Troubleshooting|Troubleshooting]].

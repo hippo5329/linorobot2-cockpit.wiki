@@ -223,4 +223,4 @@ journalctl -t wifi-watchdog                  # every reconnect it made
 
 ---
 
-Next: [[The One-Click Pipeline|The-One-Click-Pipeline]].
+Next: [[Web UI Guide, step 1|Web-UI-Guide#step-1-open-the-cockpit--try-1-click-first]] (the Sim MCU, with no board), then your board's page under [[Reference Designs|Reference-Designs]], or [[Building a Real Robot|Building-a-Real-Robot]] for a robot of your own.

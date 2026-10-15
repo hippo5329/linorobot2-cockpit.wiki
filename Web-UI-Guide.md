@@ -110,3 +110,7 @@ The other tool tabs (Secrets, Config Studio, Install): [[The 4 Tool Tabs|Web-UI-
 * [[The One-Click Pipeline|The-One-Click-Pipeline]]
 * [[Simulation Mode & the Bare Module|Simulation-Mode-and-the-Bare-Module]]
 * [[Pin Matrix & Wiring Tables|Pin-Matrix-and-Wiring]]
+
+---
+
+Next: [[Web UI Layout|Web-UI-Layout]] (every tab, field and button).

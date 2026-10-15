@@ -319,3 +319,7 @@ Linorobot2 Cockpit maintains two downstream forks to address critical bugs in up
 2. **[`hippo5329/ldlidar_stl_ros2`](https://github.com/hippo5329/ldlidar_stl_ros2)**:
    - *Problem*: Upstream LD19 driver only supports serial TTY connections. Networked LiDARs or micro-ROS UDP streams fail with serial initialization errors.
    - *Fix*: Adds `comm_mode: udp_server`, `server_ip`, `server_port`, and `raw_scan_topic` subscription modes.
+
+---
+
+Next: [[Troubleshooting|Troubleshooting]].

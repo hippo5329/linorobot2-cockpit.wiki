@@ -73,4 +73,4 @@ simulation mode, follow these values.
 
 ---
 
-[[Building a Real Robot|Building-a-Real-Robot]] · [[Reference Designs|Reference-Designs]] · [[ADC Calibration (ESP32)|ADC-Calibration-ESP32]]
+[[Building a Real Robot|Building-a-Real-Robot]] · [[ADC Calibration (ESP32)|ADC-Calibration-ESP32]] · Next: [[Reference Designs|Reference-Designs]]

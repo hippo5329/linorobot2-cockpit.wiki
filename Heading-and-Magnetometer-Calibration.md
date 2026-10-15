@@ -238,3 +238,7 @@ a chip without one, the age is simply reported as unknown rather than guessed at
 - [[Simulation Mode & the Bare Module|Simulation-Mode-and-the-Bare-Module]] — what the simulated sensors are
 - [[Troubleshooting|Troubleshooting]]
 - [linorobot2_hardware wiki](https://github.com/hippo5329/linorobot2_hardware/wiki) — the upstream EKF settings
+
+---
+
+Next: [[ADC Calibration (ESP32)|ADC-Calibration-ESP32]].

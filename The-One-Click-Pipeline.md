@@ -285,4 +285,4 @@ two agree by construction; on a real robot it is the calibration check.
 
 ---
 
-Next: [[Web UI Guide|Web-UI-Guide]], or [[Simulation Mode & the Bare Module|Simulation-Mode-and-the-Bare-Module]] to try it with nothing wired.
+Next: [[Sensors, LiDAR & Maps|Sensors-and-Maps]], or [[Simulation Mode & the Bare Module|Simulation-Mode-and-the-Bare-Module]] to try it with nothing wired.

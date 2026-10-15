@@ -961,4 +961,4 @@ commands, stopping, and leaving it.
 
 ---
 
-Back to [[Home]] · Next: [[Pin Matrix & Wiring|Pin-Matrix-and-Wiring]].
+Back to [[Home]] · Next: [[Choosing a Battery|Choosing-a-Battery]], then [[Reference Designs|Reference-Designs]] and [[Pin Matrix & Wiring|Pin-Matrix-and-Wiring]].

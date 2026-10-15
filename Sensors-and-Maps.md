@@ -298,3 +298,7 @@ base_controller:
 
 The simulated LiDAR, sonar and depth camera all see these walls, and the simulated robot can't
 drive through them.
+
+---
+
+Next: [[Multi-Robot Namespacing|Multi-Robot-Namespacing]].

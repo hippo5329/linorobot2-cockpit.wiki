@@ -392,3 +392,7 @@ The output console sits below every tab:
 * [[The One-Click Pipeline|The-One-Click-Pipeline]] — what the 1-Click run does, stage by stage.
 * [[Pin Matrix & Wiring|Pin-Matrix-and-Wiring]] — pin validation and wiring.
 * [[Simulation Mode & the Bare Module|Simulation-Mode-and-the-Bare-Module]] — running with simulated hardware.
+
+---
+
+Next: [[Simulation Mode & the Bare Module|Simulation-Mode-and-the-Bare-Module]].
