@@ -16,7 +16,7 @@
 |---|---|
 | Config | `pico2_mecanum_config.yaml` |
 | Drivetrain | 4WD mecanum on the **MC200** chassis kit (holonomic: `vx`, `vy`, `vyaw`) |
-| MCU | Raspberry Pi Pico 2 (RP2350); a Pico 2 W runs the same image |
+| MCU | Raspberry Pi Pico 2 (RP2350). A Pico 2 W takes the same image but needs **Base Controller** `pico2w` (`base_controller.mcu`): the flasher reads the board's `radio=` and refuses a W under the plain `pico2` config (`[IS A W]`) |
 | Firmware image | `pico2-jazzy` / `pico2-lyrical` plus the design's env block |
 | micro-ROS link | USB serial (`/dev/ttyACM0`) |
 | LiDAR | LD19 on the robot computer's USB (`/dev/ttyUSB0`, 230400 baud) |
@@ -44,7 +44,7 @@ Yours will be close but not identical: check it with the
 
 | Part | Notes |
 |---|---|
-| Raspberry Pi Pico 2 (or Pico 2 W) | The base controller |
+| Raspberry Pi Pico 2 | The base controller. A Pico 2 W works with **Base Controller** set to `pico2w` (otherwise `[IS A W]`) |
 | 4 × AT8236 motor driver modules | Two-PWM, one per wheel; or two dual-channel boards |
 | An MC200 4WD mecanum chassis kit | 80 mm mecanum wheels, four 25 mm DC gear motors with Hall encoders (9–12 V; encoder outputs at 3.3 V, or level-shifted), 200 × 150 mm plates. Mount the wheels in the X pattern: the rollers form an X seen from above |
 | ICM-20948 breakout | 9-axis IMU with the AK09916 magnetometer inside |

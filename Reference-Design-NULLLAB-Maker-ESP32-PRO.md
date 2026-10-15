@@ -10,7 +10,7 @@
 | Firmware image | `esp32-jazzy` / `esp32-lyrical` plus the design's env block |
 | micro-ROS link | USB serial (CH340G, 1.5 Mbaud; the chip runs to 2 Mbaud); syslog and OTA run only on the Wi-Fi transport (`udp4`) |
 | LiDAR | LD19 on the robot computer's USB (`/dev/ttyUSB1`, 230400 baud) |
-| Status | ⬜ from the vendor's documentation; not yet run on a board |
+| Status | ⬜ the bare module runs on the bench; motors and encoders not yet driven |
 
 ---
 
@@ -83,8 +83,9 @@ wheels do nothing. GPIO 2, 12 and 15 are strapping pins on motors 2-4, the vendo
 
 ## Status
 
-The pin map is from the vendor's documentation and passes the pin check and the env generator. It has
-not run on a board yet: motor and encoder directions are confirmed the first time one is flashed and driven.
+The pin map is from the vendor's documentation and passes the pin check and the env generator. The
+board itself runs on the bench as a bare module (nothing wired). Its motors and encoders have not been
+driven yet: their directions are confirmed the first time a built robot is driven.
 
 ---
 

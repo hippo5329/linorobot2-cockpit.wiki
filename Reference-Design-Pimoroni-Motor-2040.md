@@ -55,6 +55,8 @@ boot whether a radio is fitted by reading GPIO 25 and the ADC on GPIO 29 -- this
 misread starts the Wi-Fi driver on GPIO 23/24/25/29, which a board with no radio does not answer. If the
 board does not come up on the release image, build and flash the plain `pico` firmware instead.
 
+The boot banner's `radio=` says what the board answered: `radio=none` when the core found no W, `radio=noanswer(<rc>)` when it guessed a W and nothing answered, `radio=cyw43439r5:<MAC>` only on a real W. The flasher checks it against this design's `mcu: pico`: a board whose radio answers is refused as `[IS A W]` (use the `picow` controller), and a W controller on a board whose radio does not answer is refused as `[NO RADIO]`.
+
 ---
 
 ## Setup, step by step

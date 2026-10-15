@@ -55,7 +55,7 @@ your own chassis (step 7 below).
 |---|---|---|
 | **MCU** | ESP32-WROOM-32 (dual Xtensa LX6, 240 MHz) | Wi-Fi on the Wi-Fi transport (micro-ROS, syslog, OTA); off on serial |
 | **USB bridge** | Silicon Labs CP2102N, `/dev/ttyUSB0` | micro-ROS at **1.5 Mbaud**: four sensors at 50 Hz need more than a bare DevKit's 921600 |
-| **Motor driver** | Toshiba TB6612FNG | Driven the two-PWM way (`driver_type: BTS7960`); `PWMA` / `PWMB` are held high as the enable |
+| **Motor driver** | Toshiba TB6612FNG | Driven the two-PWM way (`driver_type: BTS7960`); `PWMA` / `PWMB` are held high as the enable. `driver_type` names the firmware's drive scheme, not the chip: `BTS7960` is the two-PWM scheme, where IN A and IN B carry the PWM and the config's `pwm` pin is an enable held high. That is how this board's TB6612 is wired (`PWMA`/`PWMB` on GPIO 25/26), so two PWM pins per motor drive it |
 | **IMU** | QMI8658 (6-axis) | I2C, found by probing the bus |
 | **Magnetometer** | AK09918 | Gives the EKF an absolute heading; see [Heading & Magnetometer Calibration](Heading-and-Magnetometer-Calibration) |
 | **Current / barometer** | INA219 / BMP280 | `/battery`, `/pressure`, `/temperature` |
@@ -102,35 +102,51 @@ The order is [[Building a Real Robot|Building-a-Real-Robot]]'s; this page fills 
 1. **Install the cockpit** on the robot computer: [[Installation & Docker|Installation-and-Docker]].
 2. **Prove the bare board first.** Plug in the board alone (no motors, no LiDAR). The header names the
    silicon (`ESP32`) and picks `lino_esp32`, a bare module of it. Press **🚀 Start 1-Click**: it flashes the release
-   image, writes the env and runs the whole robot in [[simulation mode|Simulation-Mode-and-the-Bare-Module]].
-   The run should end with a saved map. With nothing wired, nothing can be damaged.
+   image, writes the env and runs the board in [[simulation mode|Simulation-Mode-and-the-Bare-Module]].
+   A bare ESP32 has no LiDAR line to carry its simulated scan, so this run proves the topics and the
+   eight drive manoeuvres and stops there, with no SLAM, Nav2 or map
+   (`No /scan: … Topics and drive only -- no SLAM, no Nav2.`). With nothing wired, nothing can be damaged.
 3. **Name your robot and apply the design.** Type a name for your robot in the header's
    [[Robot field|Web-UI-Layout#1-application-header]] and press Enter, then pick *Linorobot2 Differential Drive Autonomy Platform* (the General Driver design) under
    **Reference Designs** on **MCU & Sim** (tab 1). The board's controller side becomes your
    robot's (MCU, pins, motor driver, sensors, link); a chassis you already set keeps its wheels,
    motors and Nav2 tuning. Your robot is real from then on: no simulated devices, and every change
    you make is saved to it as you go.
-4. **Sensors:** run **Sensors** in the tool on **Hardware Tests** (tab 6). It should list the QMI8658, AK09918,
-   INA219 and BMP280 with live readings. Tilt the board: the accelerometer axis that points up reads +9.8.
-5. **Motors:** lift the robot so the wheels spin freely, wire one wheel, and run **`motor 1`** in the tool
-   (**Run wheel** on the panel). The named wheel turns forward in `FWD` with a positive RPM. Fix a backwards wheel with its
-   motor **invert** (tab 3) and a negative RPM with its encoder **invert**, then wire the other wheel.
-   The full symptom table is [[step 5|Building-a-Real-Robot#step-5-motors-and-encoders]].
-6. **Battery:** the INA219 reports the pack voltage and current on its own; check `BAT:` in
-   the tool's `sensors` against a multimeter.
+
+**Steps 4 to 11 run on the Real-robot bring-up card** on **Hardware Tests** (tab 6); what each card
+step checks is in [[The bring-up checklist|Building-a-Real-Robot#the-bring-up-checklist]]. Use the
+card, not commands typed into the tool: the card records each pass, and the 1-Click will not move a
+real robot until card steps 1 to 5 (sensors, battery, motors, wheel speed, LiDAR) have passed
+(`[BRINGUP REQUIRED]`). The same tests typed by hand record nothing.
+
+**Before any motor test:** connect the pack. USB powers only the ESP32; the TB6612, the motors and
+the LD19 need the battery. Lift the robot so its wheels spin freely. To stop a wheel, press
+**■ STOP MOTORS** (or Esc) on the page, or send an empty line in the terminal.
+
+4. **Sensors** (card step 1): **① Hold still**, then **② Turn and shake**. The table should show the
+   QMI8658 and AK09918 changing as the robot moves, and gravity near 9.8 m/s² at rest.
+5. **Motors** (card step 3), wheels lifted: wire one wheel, press **Spin forward** for it and say which
+   way it turned. The card offers the motor or encoder **invert** it needs (**Save**). Then wire the
+   other wheel. The full symptom table is [[step 5|Building-a-Real-Robot#step-5-motors-and-encoders]].
+6. **Battery** (card step 2): **Read the board**, type a multimeter's reading of the pack, **Compare**.
+   The INA219 sits after the board's input diode and reads about 0.65 V low; a current monitor passes
+   within 1 V (see [below](#a-real-ld19-on-the-general-driver) for the `min_v` / `max_v` to set).
 7. **Measure the chassis** and enter it on **Base** (tab 2): wheel diameter, track width, motor
-   RPM and encoder counts per wheel revolution. Then run **`acc`** in the tool on the floor to get the
-   real speed and acceleration limits ([[step 7|Building-a-Real-Robot#step-7-assemble-the-chassis-and-measure-it]]).
+   RPM and encoder counts per wheel revolution ([[step 7|Building-a-Real-Robot#step-7-assemble-the-chassis-and-measure-it]]).
+   Then **Wheel speed** (card step 4), wheels lifted, with a laser tachometer (or by counting turns by hand).
 8. **Mount the LiDAR** on the centre line with its zero mark facing forward, enter its position on
-   **Base**, and check it on **LiDAR / Scan** (tab 7).
+   **Base**, and check it on **LiDAR / Scan** (tab 7). Then start **Bringup** (tab 8) on the pack and
+   run **Check the LiDAR** (card step 5).
 9. **Calibrate the magnetometer** on the finished robot:
    [[Calibrating the magnetometer|Heading-and-Magnetometer-Calibration#calibrating-the-magnetometer]].
 10. **First drive:** (the design made the robot real: the header's badge reads **🔧 Real**) leave the
     tool with **Back to robot (base)** so the board runs the robot firmware, start **Bringup**
     (tab 8) and drive gently with **Teleop** (tab 9). `/odom/unfiltered` and `/imu/data` should run
     near 50 Hz and `/scan` near 10 Hz.
-11. **Speed check:** run the [[speed check against the LiDAR|Building-a-Real-Robot#check-the-speeds-against-the-lidar]]
-    and put its ratios into the config before the first Nav2 goal.
+11. **On the floor:** **Speed check** (card step 6, 0.6 m clear; it is the
+    [[speed check against the LiDAR|Building-a-Real-Robot#check-the-speeds-against-the-lidar]]) and put its
+    ratios into the config before the first Nav2 goal; then **Run test_acc** (card step 7, 1.0 m clear,
+    every wheel at up to full power).
 12. **SLAM and Nav2:** on **Operations** (tab 11) press **▶ Start 1-Click Pipeline** (the robot
     runs real), in a small room, next to the robot.
 

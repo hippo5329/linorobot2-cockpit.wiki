@@ -1,4 +1,3 @@
-# Built-In Simulator & Simulation Mode
+# Built-In Simulator
 
-This page has moved: the simulator, the bare module and the Sim MCU are covered in one place.
-See [[Simulation Mode & the Bare Module|Simulation-Mode-and-the-Bare-Module]].
+Moved: see [[Simulation Mode & the Bare Module|Simulation-Mode-and-the-Bare-Module]].
