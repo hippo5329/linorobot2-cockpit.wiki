@@ -328,7 +328,7 @@ Frontier exploration is not started here; it is a checkbox on the Operations tab
 * **Pipeline settings**: base controller, explore duration, simulated world (From Config, Rooms, Wall, Saved Map, plus the map path), **Autonomous Frontier Exploration** (on by default; unticked passes `--no-explore`, which drives round trips to a fixed Nav2 goal instead), **Skip Nav2** (`--no-nav2`), **Auto-update firmware when stale** (on by default) and **Force firmware update**. There is no mode to pick: the robot's config decides it (a bare module runs simulated; a design or any assigned pin runs real), and the header badge shows it.
 * **A real robot** (real wheels) shows its own options: the bring-up state, **Goal X / Goal Y**
   (your room's goal; the simulated world's is (3.0, 0.0)), **Measure the drivetrain first
-  (test_acc)**, and **Run without a complete bring-up**. Until the
+  (test_acc)** (on by default; serial and Wi-Fi robots), and **Run without a complete bring-up**. Until the
   [[bring-up checklist|Building-a-Real-Robot#the-bring-up-checklist]]'s bench steps have passed,
   the 1-Click does not start and says which steps are missing.
 * **▶ Start 1-Click Pipeline** and **⏹ Abort**. What each stage does, in order: [[The six stages|The-One-Click-Pipeline#the-six-stages]].

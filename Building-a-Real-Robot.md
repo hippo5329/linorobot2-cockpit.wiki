@@ -311,9 +311,9 @@ only about parts your robot really has: no magnetometer, no magnetometer check.
 | 4 | Wheel speed | wheels lifted, a laser tachometer | per wheel **Run** at full power, type the tachometer's RPM (the wheel keeps running until you have), **Compute**: `counts_per_rev` and `max_rpm` (**Save**); or count turns by hand | `robot_bringup.py rpm` / `cpr-turns` | the encoder's RPM agrees with the tachometer within 2 %; a new `max_rpm` is the measurement itself, not a failure |
 | 5 | LiDAR | robot started (Bringup tab) | **Check the LiDAR** | `robot_bringup.py lidar` | the scan comes at its rate (60 % of the model's at least), with returns in 75 % of the circle |
 | 6 | Speeds | on the floor, 0.6 m clear | **Speed check** | `robot_bringup.py speed` | the LiDAR's speeds agree with the wheels' within 5 % |
-| 7 | `test_acc` | on the floor, 1.0 m clear, Wi-Fi (the results come by the board's syslog) | **Run test_acc** (tick the box to keep the gains) | `robot_bringup.py acc [--write]` | `test_acc` finished and the robot is back where it started, by the LiDAR |
+| 7 | `test_acc` | on the floor, 1.0 m clear; Wi-Fi (the results come by the board's syslog) or serial (on the board's port, the agent paused) | **Run test_acc** (tick the box to keep the gains) | `robot_bringup.py acc [--write]` | `test_acc` finished and the robot is back where it started, by the LiDAR |
 
-**`test_acc` waits to hear the board first.** Its results reach the cockpit only through the
+**On Wi-Fi, `test_acc` waits to hear the board first.** Its results reach the cockpit only through the
 board's syslog, and a board at rest sends one line a minute, so the step can wait up to 65 s for
 it before anything moves. It refuses to start the motors if nothing arrives.
 
@@ -712,8 +712,8 @@ firmware, so no odometry is published while it runs: the 1-Click pauses SLAM's n
 meanwhile, and once the robot is back sets the EKF to the pose it had before, so the next goal
 starts from where the robot really is. See
 [[the six stages|The-One-Click-Pipeline#the-six-stages]]. Without a log, the same report (and the **Base** tab's physics HUD)
-estimates the limits from the drivetrain model. `--test-acc` runs only on a Wi-Fi robot or the
-Sim MCU, mapping with SLAM (not `--map`); anywhere else the run reports it skipped. `test_acc` is
+estimates the limits from the drivetrain model. `--test-acc` runs on a Wi-Fi or a serial robot
+and on the Sim MCU, mapping with SLAM (not `--map`); anywhere else the run reports it skipped. `test_acc` is
 refused if the config still simulates the wheels (step 3).
 
 ---

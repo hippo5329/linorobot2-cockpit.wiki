@@ -5,6 +5,38 @@ this page is the only one that records how it got there. Newest first.
 
 Releases are the cockpit's `rc-YYYYMMDD.N` tags.
 
+## rc-20261015.1 — 2026-10-15
+
+- **`test_acc` in the 1-Click on serial robots too**, and **Measure the drivetrain first** is on
+  by default in the Web UI. On a serial robot the tool's console is the micro-ROS port, the
+  agent is paused while the tool holds it, and after every env write the board's new session
+  is proved by data, not by a listed publisher. See
+  [[the six stages|The-One-Click-Pipeline#the-six-stages]].
+- **A LiDAR with a blind sector looks around before the room is judged.** The robot moves onto
+  ground already seen free, turns in place until every bearing has been seen, and comes back
+  to where it was put. Before, the masked bearings counted as clear.
+- **The drive home after `test_acc` finds a robot that turned a long way.** The match starts
+  from `test_acc`'s own count of the move as well as from home's spot; the board's restarted
+  odometry is no longer taken for a move; the first fix matches the median of three scans. A
+  mecanum base slides home with its heading held, and the last turn is closed on `/odom`.
+- **The motion guard's scan floor is 80 % over 5 s** (was 85 % over 3 s): a robot computer
+  busy for a moment while Nav2 starts no longer stops every goal; a LiDAR short of power is
+  still stopped.
+
+## rc-20261014.3 — 2026-10-14
+
+- **A motion guard on every real robot's exploration and goal legs.** It cancels the goals when
+  the LiDAR slows or stops or the battery runs down, and cancels any goal outside the room the
+  LiDAR saw at the start (`--explore-beyond-room` lifts that). See
+  [[the six stages|The-One-Click-Pipeline#the-six-stages]].
+- **The bring-up card's `test_acc` step runs on serial robots.** Its loop verdict judges the
+  wheel speed over 100 ms: one encoder count a tick made every gain set look the same.
+- **The drive home after `test_acc`:** the start snapshot waits for the LiDAR's mount, and the
+  first fix must match a share of the snapshot and is refused when another pose fits nearly as
+  well.
+- **Entering the board's tool** waits for the tool's prompt and retries once on a fresh open.
+  The UNO Q's chip UID is read with its core halted.
+
 ## rc-20261014.2 — 2026-10-14
 
 - **Real-robot bring-up.** A checklist on **Hardware Tests** and on the command line

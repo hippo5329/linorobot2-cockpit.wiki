@@ -68,6 +68,18 @@ whose values have changed since counts as not done. `--skip-bringup-check` runs 
    the LiDAR. It gives up after `--inch-max` (0.6 m) and the run ends there, with nothing else
    moved. `--no-inch` stops instead of inching; a `--topics-only` run only reports. A simulated
    robot skips the step unless `--clearance` is given.
+
+   **A LiDAR with a blind sector looks around first.** Where a mask marks the robot's own mast
+   or deck, the LiDAR sees nothing beyond it, and those bearings are never counted as clear.
+   So before it is judged, the robot moves onto ground its first scan already showed free, far
+   enough that the whole circle a turn in place sweeps lies on that ground (straight ahead, or
+   on a mecanum base aslant without turning; at most 0.8 m, and with no such spot the run
+   stops with nothing moved). There it turns in place 30° at a time, matching each scan
+   against the first, until every bearing has been seen; turns back to its heading; and
+   retraces the move over the ground it has just swept, whether the look worked or not. A turn
+   is refused when anything is already inside its circle and stops if a return comes into it.
+   The robot ends where it was put, with the whole circle judged. A `--topics-only` run does
+   not turn: it names the unseen sectors as not judged.
 5. **`[5/6] [SLAM]`** Launches SLAM Toolbox and waits for `/map`. If none comes in 40 s it asks
    the node its lifecycle state: an `inactive` node is activated, and a node that answers
    nothing (stuck in its configure) is restarted once. With `--map` this stage is
@@ -86,14 +98,31 @@ whose values have changed since counts as not done. `--skip-bringup-check` runs 
    8 s at most), not when Nav2 reports success: Nav2's goal checker fires while the robot is
    still turning, and a tracked robot can coast 20–30° past the goal heading.
 
+   **On a real robot a motion guard watches every exploration and goal leg.** Before anything
+   moves and throughout: the scan must keep 80 % of the LiDAR model's rate over 5 s (a LiDAR
+   short of power slows down before it stops) and never be more than 1 s old, and the battery,
+   where the board measures a percentage, must hold 10 % to start and 5 % after. A trip cancels
+   every goal and ends the legs with the reason (`MOTION GUARD STOPPED THE GOALS: …`). A goal
+   whose plan ends outside the outline of the room the LiDAR saw at the start (less 0.30 m) is
+   cancelled and reported, not a trip: an explorer chasing a frontier through a gap drives the
+   robot into the wall. `--explore-beyond-room` lifts that for a robot meant to cross rooms.
+
    **With `--test-acc`** the drivetrain is measured between the initial map and the goals. Nav2
    first runs on **half** the config's speed and acceleration limits while the map is built
    (by exploration, or what SLAM sees before the goals). Then **`[6.2/6] [TEST_ACC]`**: Nav2
-   stops, the robot is inched (up to 1.5 m) to where nothing is within `--test-acc-clearance`
-   (1.0 m), and that scan is kept; [`test_acc`](Building-a-Real-Robot#find-the-real-limits-acc)
-   runs over Wi-Fi, its results read from the board's syslog, and the board is always stopped
-   (`lino-stop`) and put back to the base application afterwards; the robot drives back to the
-   kept scan by matching the LiDAR against it (its odometry saw none of `test_acc`); and the
+   stops, the robot is inched (up to 1.5 m, after the same look round a blind sector) to where
+   nothing is within `--test-acc-clearance` (1.0 m), and that scan is kept;
+   [`test_acc`](Building-a-Real-Robot#find-the-real-limits-acc) runs at full power: on a Wi-Fi
+   robot its results come by the board's syslog and `lino-stop` halts it; on a serial robot
+   (the UNO Q, or an ESP32 or RP2 on USB) the tool's console is the micro-ROS port itself, the
+   agent is paused while the tool holds it, and the board's next session is proved by data
+   before anything continues. Either way the board is always put back to the base application
+   afterwards. The robot then drives back to the kept scan by matching the LiDAR against it.
+   The board restarted, so its odometry is a new count and is not used; the match starts from
+   home's spot and from `test_acc`'s own count of the move (by its gyro and by its wheels), so
+   a robot left 0.4 m off and turned 60° is found. A first fix that is weak or that another pose
+   fits nearly as well stops the drive with nothing moved. A mecanum base slides home with its
+   heading held and turns last, closed on `/odom`. Then the
    PID gains and Nav2 limits are derived from the measurement, as
    `drivetrain_report.py --from-test-acc` does. The rest of the run uses them, the new gains are
    written to the board, and **`[6.3/6] [NAV2]`** restarts Nav2 on the measured limits. Your
@@ -137,6 +166,7 @@ Useful flags:
 | `--goal-tolerance M` | metres from the goal pose that count as reached (default: the robot's Nav2 `xy_goal_tolerance` + 0.05) |
 | `--home-yaw-tolerance R` | radians: the leg home must also end facing the start heading within this (default: the robot's Nav2 `yaw_goal_tolerance` + 0.05) |
 | `--explore-timeout S` | seconds exploration may take (default 900) |
+| `--explore-beyond-room` | a real robot's goals may lie outside the room its LiDAR saw at the start (several rooms); by default the motion guard cancels them |
 | `--goal-round-trips N` | round trips to the goal and back (default 4; `0` = one goal) |
 | `--goal-timeout S` | seconds per goal leg (default 180 when the goal must be reached or round trips are on, which is the default; 25 for a single goal that need not be reached) |
 | `--no-nav2` | SLAM only, no Nav2 |
