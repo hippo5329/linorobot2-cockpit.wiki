@@ -56,6 +56,11 @@ simulated: the env Flash MCU writes, the tool's checks and the 1-Click all see t
 
 ### Back to a bare module
 
+Unassigning a robot's last pin by hand (on **Pin Matrix** or the hardware tabs) makes it a bare
+module again too: when every simulated device is still off from its real days, saving switches
+on the devices its board's bare module simulates, and the log says which. A bare module with
+only some devices switched off keeps them off.
+
 **↩ Back to a bare module** (on **MCU & Sim** beside **⚡ Make it a real robot**, and on **Pin
 Matrix**) appears on a real robot. After a confirmation it unassigns every pin but the onboard LED,
 simulates every device again, drops the reference design and puts the link back on USB serial:

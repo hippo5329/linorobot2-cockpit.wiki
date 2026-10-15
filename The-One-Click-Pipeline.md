@@ -153,7 +153,8 @@ Then **`[6.5/6] [DRIVE]`** runs the [drive suite](#proving-the-base-actually-mov
 here, after Nav2: run before SLAM, it would leave a residual in the pose that SLAM anchors its
 map to; `--no-drive-test` skips it). Last, **`[MAP]`** saves the map under
 `maps/` (`maps/one_click_map.yaml` / `.pgm` by default). A `--map` run has no new map to save,
-and a `--topics-only` run stops after the drive suite.
+a robot with no scan source ran no SLAM and has none either (the step says so; it is not a
+failure), and a `--topics-only` run stops after the drive suite.
 
 ## Running it from a shell
 

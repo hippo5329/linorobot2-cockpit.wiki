@@ -5,6 +5,38 @@ this page is the only one that records how it got there. Newest first.
 
 Releases are the cockpit's `rc-YYYYMMDD.N` tags.
 
+## rc-20261015.2 — 2026-10-15
+
+- **Every 1-Click option in the Web UI.** **Run options** on the Operations tab: what to run
+  (full, topics and drive, or topics only), SLAM or a saved map (AMCL), the map's name,
+  exploration's time limit and minimum area, goals beyond the starting room, the fixed goal's
+  round trips and tolerances, and the room safety distances. See
+  [[Web UI Layout|Web-UI-Layout#tab-11-operations-tab-cockpit--1-click-autonomous-pipeline]].
+- **A real robot's Start asks first**, and **Abort** shows in the header while a run goes. One
+  run at a time: a second Start, or the board's tool during a run, is refused.
+- **STOP works from every tab** and says so in red when it did not reach the board. A page that
+  finds the tool already open in another window says so.
+- **The motion guard starts as soon as Nav2 is up.** `test_acc` is not run after a trip,
+  exploration stops at once, and a goal accepted after a trip is cancelled as it is accepted. The
+  battery is judged by its voltage between `min_v` and `max_v` when the board reports no
+  percentage; a LiDAR forwarded over Wi-Fi may pause 2 s.
+- **The room follows the robot.** Before anything moves: 0.40 m, or its radius + 0.15 m. For
+  `test_acc`: its full-power second at top speed plus its radius, at least 1.0 m. The speed check
+  needs the radius + 0.45 m and stops on anything in its way. A footprint sets the radius.
+- **Safer motion on a real robot.** Every move stops when `/odom` or the scan stops; the drive
+  home after `test_acc` watches its blind sector against the start scan and sets the EKF to that
+  scan's pose; a killed `test_acc` still stops the board and lets the agent go.
+- **The bring-up checklist is stricter.** A wheel that does not turn fails the wheel-speed step;
+  the battery must lie inside `min_v`..`max_v`; the LiDAR step holds the motion guard's floor
+  (80 % over 5 s); the speed step fails on a negative ratio or a gyro that disagrees with the
+  LiDAR, which are wiring or mounting faults.
+- **Derived limits:** a measured slow step lowers the acceleration limit; a mecanum base strafes
+  at 0.8 of its forward speed.
+- **The command line picks the mode** from the robot when `--mode` is not given.
+- **Fixes:** the design picker lists every shipped design; a robot whose last pin is unassigned
+  simulates its devices again; a reloaded page sends the robot's own controller on Start; a robot
+  with no scan source no longer fails saving a map.
+
 ## rc-20261015.1 — 2026-10-15
 
 - **`test_acc` in the 1-Click on serial robots too**, and **Measure the drivetrain first** is on
