@@ -211,8 +211,9 @@ The firmware detects the IMU, magnetometer and barometer at boot, so swapping on
 ![Tab 6: Hardware Tests](images/07_tab6_hardware_tests.png)
 
 The tab drives [[the tool|Building-a-Real-Robot#the-tool-test-sensors-and-motors]], the firmware's own
-command shell for testing sensors and motors. Nothing is flashed to use it, and nothing is written
-to the env.
+command shell for testing sensors and motors. Nothing is flashed to use it, and entering or
+using the tool writes nothing to the env. Two things on this tab do write the env (never a
+reflash): a bring-up step's **Save**, and **Back to robot** when the env names a test.
 
 * **Real-robot bring-up** (the card at the top): the [[bring-up checklist|Building-a-Real-Robot#the-bring-up-checklist]],
   one panel per step -- **Sensors** (① hold still, ② turn and shake: a live table of the
@@ -222,7 +223,8 @@ to the env.
   needs are offered, or set them with the boxes), **Wheel speed** (each wheel's encoder RPM
   against a laser tachometer: `counts_per_rev` and `max_rpm`; or count turns by hand),
   **LiDAR**, **Speeds** and **test_acc** (the robot started; the last two drive it). Each step
-  shows passed, failed, to do or config changed; the pill at the top says whether the 1-Click may
+  shows passed, failed, to do, config changed, skipped (recorded with `robot_bringup.py mark
+  <step> skip`) or not needed (a part the robot does not have); the pill at the top says whether the 1-Click may
   move the robot. **Save** writes a calibration into the config and the board's env.
 
 * **Header**: the robot, its link (USB serial or Wi-Fi), the state (`closed`, `in tool`,
@@ -230,7 +232,7 @@ to the env.
 * **Enter tool**: the cockpit restarts the board and catches its boot window (`tool` + Enter over
   USB; on a Wi-Fi robot `lino-tool` and the terminal's login). The robot leaves micro-ROS while it
   is in the tool. **Back to robot (base)** sends `stop` and `base`: the board restarts into the
-  robot firmware. If an older cockpit left a test's name in the env (`app=test_motors` …), Back to
+  robot firmware. When the env names a test (`app=test_motors` …, as scripts write it), Back to
   robot also writes `app=base` (the env only, never a reflash), or that test would run again at
   every power-on.
 * **Checks**: **Scan I2C** (`i2c`; the chips found show as a table; the button is hidden when the
@@ -274,7 +276,8 @@ to the env.
   ROS 2 distro, then the env; **Build** compiles it. A Wi-Fi robot off the cable is written over
   the air, found by its name ([[A Wi-Fi robot leaves the cable|Building-a-Real-Robot#a-wi-fi-robot-leaves-the-cable]]);
   the UNO Q over SWD. On the Sim MCU there is no board to build or flash.
-* **🔋 ESP32 ADC Calibration Studio**: its **Run Hardware Calibration** runs the tool's `adc` and
+* **🔋 ESP32 ADC Calibration Studio** (only on a board with a DAC, the classic ESP32; elsewhere a
+  note says the board has none): its **Run Hardware Calibration** runs the tool's `adc` and
   draws the measured curve. See [[ADC Calibration|ADC-Calibration-ESP32]].
 * **Terminal on this computer's USB**: a board plugged into the computer running the browser
   (Web Serial; Chrome or Edge, on `localhost` or `https://`), at the robot's serial speed. Reset
@@ -330,7 +333,10 @@ Frontier exploration is not started here; it is a checkbox on the Operations tab
   (your room's goal; the simulated world's is (3.0, 0.0)), **Measure the drivetrain first
   (test_acc)** (on by default; serial and Wi-Fi robots), and **Run without a complete bring-up**. Until the
   [[bring-up checklist|Building-a-Real-Robot#the-bring-up-checklist]]'s bench steps have passed,
-  the 1-Click does not start and says which steps are missing.
+  the 1-Click does not start and says which steps are missing. Once it starts, a real robot is
+  bounded by the clearance check (nothing within 0.40 m, inching clear, and a look around a
+  LiDAR's blind sector before the room is judged) and by the motion guard, which stops every goal
+  on a slow or stale scan or a flat battery: [[The six stages|The-One-Click-Pipeline#the-six-stages]].
 * **▶ Start 1-Click Pipeline** and **⏹ Abort**. What each stage does, in order: [[The six stages|The-One-Click-Pipeline#the-six-stages]].
 * **ROS 2 Topic Echo & Rate Gate**: audits `/odom` (min 10 Hz), `/imu/data` (min 20 Hz) and `/scan` (min 5 Hz) and their frame IDs, as `scripts/verify_topics.py` does before SLAM and Nav2.
 * **📡 UDP Syslog Server**: collects logs over UDP from Wi-Fi boards (port 5140 by default, `telemetry.syslog_port` in `secrets.yaml`).

@@ -21,12 +21,21 @@ explains the topic.
 | **A robot config exists but the cockpit does not offer it** | Two files share a `robot.name` | [Jump to Fix](#a-robot-config-exists-but-the-cockpit-does-not-offer-it) |
 | **`MCU MISMATCH — it won't flash`** | Board silicon vs selected robot config | [Jump to Fix](#mcu-mismatch--it-wont-flash) |
 | **A flash failed (`NEXT ACTION:`)** | Bootloader state / USB port | [Jump to Fix](#a-flash-failed) |
+| **`Permission denied` on `/dev/ttyUSB0` / `/dev/ttyACM0`, or the port is missing (Linux)** | `dialout` group, or `brltty` holding a USB-serial bridge | [Jump to Fix](#serial-port-permission-denied-or-the-port-is-missing-linux) |
+| **`[NO RADIO]` / `[IS A W]`** | A Pico / Pico W (or Pico 2 / Pico 2 W) config on the other kind of board | [Jump to Fix](#no-radio--is-a-w) |
+| **`[WRONG BOARD]`** | The port leads to another board than its last flash | [Jump to Fix](#wrong-board) |
 | **`[TOOL REFUSED]`** | A hardware tool selected on simulated hardware | [Jump to Fix](#tool-refused) |
 | **`[MIXED SIMULATION REFUSED]`** | A robot config with real and simulated parts | [Jump to Fix](#mixed-simulation-refused) |
 | **The board reboots forever after a flash (SPI flash size assert)** | Image built for a larger flash than the chip | [Jump to Fix](#the-board-reboots-forever-after-a-flash-and-never-prints-a-banner) |
 | **An ESP32-S3 on native USB answers nothing after its first flash (`error -71`)** | USB pins still routed to the old firmware's controller | [Jump to Fix](#an-esp32-s3-on-native-usb-answers-nothing-after-its-first-flash) |
 | **A diagnostic tool "worked" but showed nothing** | Old firmware on the board | [Jump to Fix](#a-diagnostic-tool-worked-but-showed-nothing) |
 | **The tool: `busy`, `too slow`, `locked`, `stopped: …`, `SIGN WRONG`, `the board did not enter the tool` …** | The test tool and `lino_tool.py` | [Jump to Fix](#the-tools-messages) |
+| **The tool answers `ok:`, `fail:`, `done:` or `stopped:`** | The tool's answer words | [Jump to Fix](#the-tools-answer-words-ok-fail-done-stopped) |
+| **`[SIM REFUSED]`** | A real robot run in Sim mode or on the Sim MCU | [Jump to Fix](#sim-refused) |
+| **`[BRINGUP REQUIRED]`** | A real robot whose bench bring-up is not complete | [Jump to Fix](#bringup-required) |
+| **`The room is short of 0.40 m` / `CLEARANCE_REFUSED: …`** | Something too near a real robot before it moves | [Jump to Fix](#the-room-is-short-of--clearance_refused) |
+| **`NOTHING MOVES: …`** | The motion guard never let the robot move | [Jump to Fix](#nothing-moves) |
+| **`MOTION GUARD STOPPED THE GOALS` (or `THE EXPLORATION`)** | Slow or stale scan, low battery | [Jump to Fix](#motion-guard-stopped-the-goals) |
 | **The board connected but there are no topics / SLAM sees nothing** | micro-ROS transport / baud / boot banner | [Jump to Fix](#the-board-connected-but-there-are-no-topics--slam-sees-nothing) |
 | **`/scan` says NO DATA on a bare module** | Absent LiDAR port vs simulated LD19 | [Jump to Fix](#scan-says-no-data-on-a-bare-module) |
 | **A real LiDAR wired to the MCU gives no `/scan`, or a slow one** | `topic` over Wi-Fi or on a slow serial link, or `udp` to the wrong address | [Jump to Fix](#a-real-lidar-wired-to-the-mcu-gives-no-scan-or-a-slow-one) |
@@ -63,7 +72,10 @@ a conflict: give them distinct names. The CLI resolves `--robot <name>` by filen
 
 The board on the USB bus is not the silicon the selected robot builds for (e.g. an RP2040 with
 a `pico2`/RP2350 robot selected). The run stops **before writing anything**. Pick the robot
-that matches the board, or edit `base_controller.name` in the config, and press Start again.
+that matches the board, or correct the silicon in the config, `base_controller.mcu` (on the
+**MCU & Sim** tab), and press Start again. `base_controller.name` is only a label: changing it
+changes nothing that is flashed. When you are sure the USB bus is wrong about the board,
+`one_click_pipeline.py --skip-mcu-check` flashes anyway.
 
 ## A flash failed
 
@@ -72,6 +84,49 @@ that matches the board, or edit `base_controller.name` in the config, and press 
 - **RP2 (Pico / Pico 2):** unplug, hold **BOOTSEL**, replug, release, then Start again.
 - **ESP32:** unplug/replug the USB cable (or hold **BOOT**, tap **EN**, release **BOOT**),
   check the port exists, then Start again.
+
+## Serial port: permission denied, or the port is missing (Linux)
+
+**Permission denied.** Serial ports on Linux belong to the `dialout` group. Inside the cockpit's
+container this is handled: `docker-compose.yml` adds the container to `dialout`, and `SERIAL_GID`
+(default 20, Ubuntu's `dialout`) aligns its group with the host's
+([[Rootless vs rootful|Installation-and-Docker#rootless-vs-rootful]]); set it to `getent group dialout`'s number
+if your host differs. Outside the container (the flasher or `lino_tool.py` run on the host, a
+browser's **Terminal on this computer's USB**), add yourself to the group, then log out and in
+again:
+
+```bash
+sudo usermod -aG dialout $USER
+```
+
+**The port appears and vanishes** (a CP210x or CH340 bridge, `/dev/ttyUSB0`): on Ubuntu the
+braille-display service `brltty` claims some USB-serial bridges as soon as they enumerate.
+`sudo dmesg | grep -i brltty` shows it. If you use no braille display, remove it
+(`sudo apt remove brltty`) and replug the board. The cockpit's installers do not touch either
+setting.
+
+## `[NO RADIO]` / `[IS A W]`
+
+Every RP2 image is built from a W (wireless) env, so a plain Pico also enumerates as "Pico W"; only
+the boot banner's `radio=` says which board it is (the radio chip answering, or not). After a flash
+the flasher compares it with the config's `base_controller.mcu`:
+
+- `[NO RADIO]`: the config is a W (`picow`, `pico2w`, `xrp`) and the radio did not answer: the
+  board is a plain Pico. Its LED and Wi-Fi cannot work. **Fix:** select the plain config (`pico`
+  or `pico2`).
+- `[IS A W]`: the config is plain (`pico`, `pico2`) and a radio answered: the board is a W, and the
+  plain LED pin would drive the radio's chip select. **Fix:** select the W config (`picow`,
+  `pico2w`).
+
+See [[The Env Partition & Prebuilt Images|The-Env-Partition-and-Prebuilt-Images]] for the banner.
+
+## `[WRONG BOARD]`
+
+The flasher records which board it last wrote on each port. The tty now leads to a different
+board (another board was renumbered onto that port, or one was swapped), so nothing was written:
+no reset, no 1200-baud touch. **Fix:** check which board is plugged where and select its robot. If
+you replaced the board on purpose, flash once from a shell with `--new-board`:
+`python3 scripts/flash_mcu.py --params <robot>_config.yaml --port <tty> --new-board`.
 
 ## `[TOOL REFUSED]`
 
@@ -166,9 +221,11 @@ What the [tool](Building-a-Real-Robot#the-tool-test-sensors-and-motors) and `lin
 | `wrong answer` / `too slow` | The login was not `md5(password:nonce)` within 10 s. Use `lino_tool.py --params …`: it answers with the robot's own password. |
 | `locked: too many wrong answers, try again shortly` | Three wrong answers from your address: wait 10 s. |
 | `[tool] idle 2 min: closing this terminal` | Nothing came from the terminal for 2 minutes. `lino_tool.py` sends a keep-alive; reconnect. |
-| `[tool] stopped: the terminal went quiet` | A drive started on the Wi-Fi terminal heard nothing for 3 s: the link dropped. Only `lino_tool.py` keeps a drive alive. |
-| `[tool] stopped: the console went quiet` | The console that started a drive (with `lino_tool.py`'s keep-alives) stopped: its ssh or USB session died. |
-| `[tool] busy: motor is running -- 'stop' first` | Stop the running command first (an empty line). |
+| `stopped: <command> (the terminal went quiet -- motors off)` | A drive started on the Wi-Fi terminal heard nothing for 3 s (2 s during `acc`): the link dropped. Only `lino_tool.py` keeps a drive alive. |
+| `stopped: <command> (the terminal went away -- motors off)` | The Wi-Fi terminal that started the drive closed. |
+| `stopped: <command> (the console went quiet -- motors off)` | The console that started a drive (with `lino_tool.py`'s keep-alives) stopped: its ssh or USB session died. |
+| `stopped: <command> (lino-stop -- motors off)` | The `lino-stop` datagram stopped it. |
+| `[tool] busy: <command> is running -- 'stop' first` (answered `fail: … -- busy: <command> is running -- stop first`) | Stop the running command first (an empty line). |
 | `[tool] X is not a test setting -- change it in the cockpit and press Flash MCU` | `set` takes only `tm_pct`, `tm_only`, `tm_secs`, `ta_ms`, `ta_pct`. Everything else is read at boot. |
 | `[tool] this robot has 2 wheels: motor 1 or 2, or all` | A 2WD has motors 1 and 2. |
 | `[tool] 'motor' tests the wheels, and this robot's config simulates them …` | Turn the simulation off on the Sensors tab and press **Flash MCU** (Building a Real Robot, step 3). |
@@ -179,6 +236,21 @@ What the [tool](Building-a-Real-Robot#the-tool-test-sensors-and-motors) and `lin
 | `IDENT loop wheel=N RUNAWAY: full power, turning against the setpoint` | `acc` stopped a wheel its PID was driving the wrong way: fix that wheel's invert, then run `acc` again. |
 | `[sensors] IMU: none -- the config says 'sim' …` | The tool uses only chips that answer on the bus: the config simulates the IMU, or names one that is not there. |
 
+
+## The tool's answer words: ok, fail, done, stopped
+
+Every command typed into the [tool](Building-a-Real-Robot#the-tool-test-sensors-and-motors) is
+answered first, in one word:
+
+| Answer | Meaning |
+|---|---|
+| `ok: <command>` | the tool took the command (`(running)` when it keeps running) |
+| `fail: <command> -- <why>` | it refused the command, or the command ended without doing its work: read the reason |
+| `done: <command>` | a running command finished its work |
+| `stopped: <command> (<why>)` | you, `lino-stop`, or a lost terminal stopped it; `-- motors off` after a command that drives |
+
+No answer in 2 s means the link is in trouble; the Web UI and `lino_tool.py` say so, and stop a
+drive command that went unanswered.
 
 ## The board connected but there are no topics / SLAM sees nothing
 
@@ -304,6 +376,52 @@ then the same again until the leg times out.
 - **It stops 20–30° past the goal heading**: the controller turns at
   `rotate_to_heading_angular_vel` right up to the goal heading and the base coasts on. Lower it
   in the `FollowPath` block (0.5 rad/s on a small tracked chassis).
+
+## `[SIM REFUSED]`
+
+The selected robot is real (a reference design, built from one, or with any pin assigned), and the
+run asked for Sim mode or the Sim MCU. A real robot simulates nothing, so nothing was started. The
+command line defaults to `--mode sim`: **Fix:** add `--mode real`
+(`python3 scripts/one_click_pipeline.py --robot <robot> --mode real`) and run it on its own board.
+To simulate, select a generated robot instead: the board's bare module (`bare_<mcu>`) or the Sim
+MCU (`bare_sim`).
+
+## `[BRINGUP REQUIRED]`
+
+A robot with real wheels moves only once its bench bring-up is on record. The run lists the
+missing steps (a pass whose values changed since counts as missing) and starts nothing. **Fix:**
+finish them on **Hardware Tests** > **Real-robot bring-up** (steps 1 to 5, for the parts the robot
+has), or with `scripts/robot_bringup.py` (`status` lists them); see
+[[The bring-up checklist|Building-a-Real-Robot#the-bring-up-checklist]]. **Run without a complete
+bring-up** (`--skip-bringup-check`) overrides it at your own risk. `--topics-only` is never held.
+
+## `The room is short of` / `CLEARANCE_REFUSED`
+
+Before SLAM, Nav2 or `test_acc` moves a real robot, the LiDAR's whole circle must show nothing
+within the clearance (0.40 m; 1.0 m for `test_acc`), and the robot is inched clear when it can be.
+`❌ The room is short of 0.40 m. Nothing else moves the robot.` follows a `CLEARANCE_REFUSED:`
+line that says why: no step improved the room, the inching reached its limit (`--inch-max`), or a
+LiDAR's blind sector could not be looked at. **Fix:** carry the robot to open floor and run again;
+`--clearance 0` skips the check. See [[The six stages|The-One-Click-Pipeline#the-six-stages]].
+
+## `NOTHING MOVES`
+
+`❌ NOTHING MOVES: <why>`: on a real robot the motion guard judges the scan and the battery for
+6 s before Nav2 may move it, and here it did not say yes. The reason is the guard's: `/scan at
+… Hz, under …` or `/scan stopped`, `battery at N %, under 10 %`, or `the guard never said the
+robot may move (logs/motion_guard.log)`. **Fix:** as for the next entry; read
+`logs/motion_guard.log`.
+
+## `MOTION GUARD STOPPED THE GOALS`
+
+On a real robot the motion guard watches every exploration and goal leg. It trips, cancels every
+goal and ends the legs, when the scan falls under 80 % of the LiDAR model's rate over 5 s or is
+more than 1 s old (a LiDAR short of power slows before it stops), or when the battery, where the
+board measures a percentage, falls under 5 % (10 % to start). **Fix:** charge the pack, check the
+LiDAR's power and cable, and run again. A goal whose plan ends outside the room the LiDAR saw at
+the start (less 0.30 m) is only cancelled and reported, not a trip; `--explore-beyond-room` allows
+such goals for a robot meant to cross rooms. See
+[[The six stages|The-One-Click-Pipeline#the-six-stages]].
 
 ## Two 1-Click runs fight over one robot
 

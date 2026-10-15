@@ -34,12 +34,15 @@ Open `http://<robot-computer>:8000` with the access token once; see [[The access
 >
 > Once you've seen the run, go through the numbered tabs (1–11) below to describe your own hardware.
 
+> [!WARNING]
+> **On a real robot the 1-Click moves the robot by itself.** A real robot (built from a reference design, or with any pin assigned) is held until steps 1 to 5 of the **Real-robot bring-up** card on Hardware Tests have passed: sensors, battery, motors, wheel speed and LiDAR, for the parts it has ([[The bring-up checklist|Building-a-Real-Robot#the-bring-up-checklist]]). Once they have, the run drives it: SLAM, exploration and the goals. **Measure the drivetrain first (test_acc)** on the Operations tab is ticked by default, and `test_acc` drives every wheel at **full power**, with 1.0 m clear all round. Put the robot on open floor and stay next to it.
+
 The header's controls, status chips and settings drawer: [[Application Header|Web-UI-Layout#1-application-header]].
 
 ---
 
 ### Step 2: Tab 1 — MCU & Sim
-Name your robot in the header first; everything you pick from here on is saved to it. Then pick a reference design (its controller side becomes your robot's, your chassis stays), or leave it at **No design** to run the board as a bare module with every device simulated. With no board plugged in, the cockpit uses the Sim MCU. See [[Tab 1: MCU & Sim|Web-UI-Layout#tab-1-mcu--sim-tab-mcu-sim--software-configuration]].
+Name your robot in the header first; everything you pick from here on is saved to it. Then pick a reference design (its controller side becomes your robot's, your chassis stays), or leave it at **No design** to run the board as a bare module with every device simulated. With no board plugged in and no robot of yours selected, the cockpit uses the Sim MCU robot (`bare_sim`); a robot of yours, real or a bare module, stays selected. See [[Tab 1: MCU & Sim|Web-UI-Layout#tab-1-mcu--sim-tab-mcu-sim--software-configuration]].
 
 ---
 
@@ -79,7 +82,7 @@ Start the robot stack and run the health check on `/odom`, `/imu/data`, `/scan` 
 ---
 
 ### Step 10: Tabs 9–11 — Teleop, SLAM & Nav, Operations
-Drive the robot with the virtual gamepad ([[Tab 9|Web-UI-Layout#tab-9-teleop-tab-teleop--remote-driving-controls]]), map and navigate with SLAM, Nav2 and RViz in the browser ([[Tab 10|Web-UI-Layout#tab-10-slam--nav-tab-slam-nav--mapping--nav2-autonomy]]), and set up and rerun the 1-Click pipeline ([[Tab 11|Web-UI-Layout#tab-11-operations-tab-cockpit--1-click-autonomous-pipeline]]).
+Drive the robot with the virtual gamepad ([[Tab 9|Web-UI-Layout#tab-9-teleop-tab-teleop--remote-driving-controls]]), map and navigate with SLAM, Nav2 and RViz in the browser ([[Tab 10|Web-UI-Layout#tab-10-slam--nav-tab-slam-nav--mapping--nav2-autonomy]]), and set up and rerun the 1-Click pipeline ([[Tab 11|Web-UI-Layout#tab-11-operations-tab-cockpit--1-click-autonomous-pipeline]]). On a real robot the 1-Click waits for the bring-up card's steps 1 to 5, and its **Measure the drivetrain first (test_acc)** box is ticked by default: untick it to keep the robot off full power.
 
 ---
 
