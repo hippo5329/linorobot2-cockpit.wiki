@@ -8,7 +8,7 @@ compiled. Every board runs a prebuilt firmware image, and your robot's wiring an
 settings travel in a 4 KB [env block](The-Env-Partition-and-Prebuilt-Images) that the cockpit
 writes from your config.
 
-> **In This Guide:** [0 Parts](#step-0-what-you-need) · [1 Simulation first](#step-1-install-and-run-in-simulation-mode) · [2 Board alone](#step-2-connect-the-board-alone-and-check-micro-ros) · [3 Config](#step-3-create-your-robots-config) · [The tool](#the-tool-test-sensors-and-motors) · [Bring-up checklist](#the-bring-up-checklist) · [4 IMU](#step-4-i2c-sensors-imu-and-magnetometer) · [5 Motors](#step-5-motors-and-encoders) · [6 Battery](#step-6-battery-sense) · [7 Chassis](#step-7-assemble-the-chassis-and-measure-it) · [8 LiDAR](#step-8-mount-the-lidar) · [9 First drive](#step-9-first-bringup-and-teleop) · [Speeds vs LiDAR](#check-the-speeds-against-the-lidar) · [10 Magnetometer](#step-10-calibrate-the-magnetometer) · [11 SLAM & Nav2](#step-11-slam-and-nav2-on-the-real-robot) · [12 Stuck?](#step-12-when-you-are-stuck)
+> **In This Guide:** [0 Parts](#step-0-what-you-need) · [1 Simulation first](#step-1-install-and-run-in-simulation-mode) · [2 Board alone](#step-2-connect-the-board-alone-and-check-micro-ros) · [3 Config](#step-3-create-your-robots-config) · [The tool](#the-tool-test-sensors-and-motors) · [Bring-up checklist](#the-bring-up-checklist) · [4 IMU](#step-4-i2c-sensors-imu-and-magnetometer) · [5 Motors](#step-5-motors-and-encoders) · [6 Battery](#step-6-battery-sense) · [7 Chassis](#step-7-assemble-the-chassis-and-measure-it) · [8 LiDAR](#step-8-mount-the-lidar) · [9 First drive](#step-9-first-bringup-and-teleop) · [Speeds vs LiDAR](#check-the-speeds-against-the-lidar) · [Real limits (acc)](#find-the-real-limits-acc) · [10 Magnetometer](#step-10-calibrate-the-magnetometer) · [11 SLAM & Nav2](#step-11-slam-and-nav2-on-the-real-robot) · [12 Stuck?](#step-12-when-you-are-stuck)
 
 ```mermaid
 flowchart LR
@@ -85,7 +85,10 @@ or damaged.
    agent and bringup, and checks the topic rates.
 
 **Check:** the flasher prints `Board reports: … app=base`, and the **Bringup** tab's health check
-shows `/odom/unfiltered`, `/imu/data` and `/scan` publishing (near 50, 50 and 10 Hz). The data is
+shows `/odom/unfiltered` and `/imu/data` publishing near 50 Hz, and `/scan` near 10 Hz where the
+board's simulated LiDAR has a way to the robot computer: a native USB link (Pico, Pico 2, XRP, an
+ESP32-S3 on its USB port), a fast UART, or Wi-Fi. A bare ESP32 on its serial cable has none: the
+run says `No /scan: …`, checks the topics and the drive only, and runs no SLAM or Nav2. The data is
 simulated; what you have proved is the board-to-ROS path.
 
 **If not:** `MCU MISMATCH` means the selected robot is for other silicon
@@ -130,7 +133,7 @@ outputs and pins that do not exist are errors.
 
 ## The tool: test sensors and motors
 
-Steps 4 to 7 each test one part of the robot with the **tool**, a command shell inside the
+Steps 4 to 7, and `acc` on the floor, each test one part of the robot with the **tool**, a command shell inside the
 firmware. There is one firmware: at every boot the robot firmware (`base`) prints
 
 ```text
@@ -198,7 +201,7 @@ gives it one, on an ESP32, ESP32-S3, Pico W or Pico 2 W.
 | `motor` | — | the wheel the env names (`tm_only`), as scripts write it |
 | `motors [pct]` | step 5, again after setting CPR | each wheel forward 8 s, then each in reverse, then done; a quarter of full power unless `pct` |
 | `adc` | step 6 (classic ESP32 only) | DAC sweep into the battery ADC, stored lookup table |
-| `acc [ms] [pct]` | step 7, robot on the floor | the drivetrain test: every wheel, out and back (run phase `ms`, 300-1000; power capped at `pct`, 10-100) |
+| `acc [ms] [pct]` | on the floor, after the LiDAR and the speed check | the drivetrain test: every wheel, out and back (run phase `ms`, 300-1000; power capped at `pct`, 10-100) |
 | `set <key> <value>` | any time, even while a command runs | a test setting until the next boot: `tm_pct`, `tm_only`, `tm_secs`, `ta_ms`, `ta_pct`; `set <key>` clears it |
 | `get [key]` | any time | one setting, or every env value (passwords and Wi-Fi keys masked) |
 | `status` | any time | what the board found, what is running, its wheels, its terminal |
@@ -224,16 +227,19 @@ A drive started on the Wi-Fi terminal stops when the terminal goes quiet for 3 s
 `acc`, which drives at up to full power), or goes away: `lino_tool.py` sends a keep-alive every
 250 ms, so only a lost link stops it. A console that has
 sent `lino_tool.py`'s keep-alives gets the same rule; a person typing in a terminal program sends
-none, and is never stopped for not typing. The line says what stopped it:
+none, and is never stopped for not typing. The line names the command and says what stopped it,
+`stopped: <command> (<reason>)`, for example `stopped: motor 1 40 3 (the terminal went quiet -- motors off)`:
 
-| Line | Meaning |
+| Reason in the brackets | Meaning |
 |---|---|
-| `[tool] stopped: you typed stop -- motors off` | `stop`, `s` or an empty line |
-| `[tool] stopped: lino-stop -- motors off` | the datagram |
-| `[tool] stopped: the terminal went away` / `went quiet` | the Wi-Fi terminal closed, or sent nothing for 3 s |
-| `[tool] stopped: the console went quiet` | the console that sent keep-alives stopped (its ssh or USB died) |
+| `you typed stop` | `stop`, `s` or an empty line |
+| `lino-stop` | the datagram |
+| `the terminal went away` | the Wi-Fi terminal that started the drive closed |
+| `the terminal went quiet` | that terminal sent nothing for 3 s (2 s during `acc`) |
+| `the console went quiet` | the console that sent keep-alives stopped (its ssh or USB died) |
 
-`-- motors off` appears only after a command that drives.
+` -- motors off` is added only after a command that drives. A second command while one runs is
+refused with `busy: <command> is running -- 'stop' first`.
 
 ### Real parts only, and refusals
 
@@ -312,6 +318,10 @@ only about parts your robot really has: no magnetometer, no magnetometer check.
 | 5 | LiDAR | robot started (Bringup tab) | **Check the LiDAR** | `robot_bringup.py lidar` | the scan comes at its rate (60 % of the model's at least), with returns in 75 % of the circle |
 | 6 | Speeds | on the floor, 0.6 m clear | **Speed check** | `robot_bringup.py speed` | the LiDAR's speeds agree with the wheels' within 5 % |
 | 7 | `test_acc` | on the floor, 1.0 m clear; Wi-Fi (the results come by the board's syslog) or serial (on the board's port, the agent paused) | **Run test_acc** (tick the box to keep the gains) | `robot_bringup.py acc [--write]` | `test_acc` finished and the robot is back where it started, by the LiDAR |
+
+**The Speeds step passes within 5 %**, while `speed_check.py`'s own verdicts call a ratio "fine"
+only within 3 %: between the two the step passes and the check still prints the change that would
+match. Apply it if you want the closer figure.
 
 **On Wi-Fi, `test_acc` waits to hear the board first.** Its results reach the cockpit only through the
 board's syslog, and a board at rest sends one line a minute, so the step can wait up to 65 s for
@@ -637,84 +647,8 @@ there: set it in **Config Studio**):
 
 Run `motors` again: with the right CPR, `SPEED` matches the wheel's real top speed.
 
-### Find the real limits: `acc`
-
-`motors` measures free-spinning wheels. **`acc`** measures the loaded robot on the floor. **Give
-it a clear space of a few metres**, put it on the ground with its full load, and run `acc` in the
-[tool](#the-tool-test-sensors-and-motors) (**Accel profile** on Hardware Tests). On a Wi-Fi
-robot, test `lino_tool.py --params …` on the bench while it is still on the cable, then unplug.
-
-It says what it will do and waits 3 s, so you can stop it before anything moves:
-
-```text
-acc: every wheel at up to 100 % power for about 84 s, out and back -- keep 2 m clear. 'stop' (or an empty line) stops it. Starting in 3 s.
-```
-
-`acc 1000 50` caps every step and run at 50 % power: a first floor run on a fast robot. Typed,
-`acc` defaults to 100 %; the **Accel profile** button sends its **power cap %** field, 50 unless
-you change it. It takes
-about 35 s plus 48 run phases (12 runs of 4: out, coast, back, coast): 84 s at 1000 ms, 55 s at
-`acc 400`.
-
-It first identifies each wheel (`IDENT deadzone …`, `IDENT plant …`, `IDENT loop …` lines: the
-smallest PWM that turns it, its step response, and whether the PID settles). A wheel that turns
-against its encoder stops it before the closed loop (`IDENT plant wheel=2 SIGN WRONG: driven
-forward, its encoder reads -45.0 rpm`), and a wheel that runs flat out the wrong way in the closed
-loop stops it too (`IDENT loop wheel=2 RUNAWAY`): fix that wheel's invert (step 5) and run it again. Every step drives
-**all the wheels together, out and then back**, so the robot stays near where it started. Then it
-drives forward and back for one second each at full, half and quarter power, and spins
-counter-clockwise and clockwise at half that power. The gains, wheel size and drivetrain come
-from the env, so the numbers describe this robot, not the image. A robot that would cover too much
-floor in a second takes a shorter run: `acc 500` (300-1000 ms, 1000 by default; `set ta_ms 500`
-does the same) shortens each run phase and the identification step with it, and the `IDENT gains` line prints the step length
-(`step_ms`). Each run prints:
-
-```text
-MAX PWM 1023.0 -1023.0
-MAX VEL   0.55   0.00 m/s    0.23 rad/s
-MIN VEL  -0.54   0.00 m/s   -0.15 rad/s
-MAX ACC  10.50   0.00 m/s2    7.68 rad/s2
-MIN ACC -10.39   0.00 m/s2  -11.42 rad/s2
-IMU ACC   3.45  -4.68 m/s2
-time to 0.9x max vel   0.14 sec
-distance to stop   0.02 m
-```
-
-A spin run prints its distance to stop in `rad`. The spin runs depend on step 5: a wrong invert flag shows up here as a robot that drives instead
-of turning. `IMU ACC` is the IMU chip's own X axis: on a rotated mount (`geometry.imu` set rather
-than the board remounted) it is the wrong axis. On a mecanum base `acc` adds a strafe run at half power, left
-then right, printed after the straight runs as `MAX PWM strafe` and its own `MAX VEL` block: its
-`y` column is the robot's sideways speed. Save the serial output to a file and feed it to the
-drivetrain report, which turns it
-into Nav2 velocity and acceleration limits and PID gains:
-
-```bash
-docker compose exec -it cockpit python3 /ws/scripts/drivetrain_report.py \
-    --params /config/<robot>_config.yaml --from-test-acc /config/test_acc.log --write
-```
-
-(save the log in the config directory, which the container sees as `/config`).
-
-`--write` writes the derived limits back into the config and records the measurement under
-`kinematics.step_response`. A measured robot's Nav2 speed limits follow the speed it actually
-reached.
-
-**Stopping it.** An empty line in the terminal stops it at once; keep a finger on Enter. A Wi-Fi
-robot also stops on `lino-stop` ([Stopping](#stopping)): `echo -n lino-stop | nc -u -w1 <robot-ip>
-3233`. Either way the motors go off and the tool is back at its prompt.
-The motors are also held off from the first line of the firmware's startup, so a robot never drives
-while it boots.
-
-**From the 1-Click.** `--test-acc` runs all of this on the floor for you, between the first map and
-the goals: it finds a clear metre all round, runs `test_acc`, drives back to where it started by the
-LiDAR, and finishes the run on the derived gains and limits. The tool runs instead of the base
-firmware, so no odometry is published while it runs: the 1-Click pauses SLAM's new measurements
-meanwhile, and once the robot is back sets the EKF to the pose it had before, so the next goal
-starts from where the robot really is. See
-[[the six stages|The-One-Click-Pipeline#the-six-stages]]. Without a log, the same report (and the **Base** tab's physics HUD)
-estimates the limits from the drivetrain model. `--test-acc` runs on a Wi-Fi or a serial robot
-and on the Sim MCU, mapping with SLAM (not `--map`); anywhere else the run reports it skipped. `test_acc` is
-refused if the config still simulates the wheels (step 3).
+The loaded robot's real limits are measured on the floor last, after the LiDAR (step 8) and the
+speed check: [Find the real limits](#find-the-real-limits-acc).
 
 ---
 
@@ -833,7 +767,7 @@ ANGULAR LiDAR/odom 0.842 (0.910 once wheel_diameter is right): the body turns 91
 - **odom vs cmd** says whether the speed loop follows the command; **LiDAR vs odom** says whether
   the wheels tell the truth. The verdicts use LiDAR/odom.
 - **Within 3 %** (0.97 to 1.03) is fine: change nothing. That is about what the LiDAR resolves in
-  2 s.
+  2 s. The bring-up checklist's Speeds step is looser: it passes within 5 %.
 - **LINEAR** sets `kinematics.wheel_diameter`. It also scales every turn and strafe odometry
   reports, so the other two verdicts are judged after it ("once wheel_diameter is right").
 - **ANGULAR** on a 2wd, 4wd or skid-steer base sets `kinematics.angular_scale` (tracks and
@@ -847,6 +781,91 @@ ANGULAR LiDAR/odom 0.842 (0.910 once wheel_diameter is right): the body turns 91
 
 Change the config, write the env (**Flash MCU** on Hardware Tests: an env write, not a rebuild) and
 run it again until every verdict says fine.
+
+---
+
+## Find the real limits: `acc`
+
+Run this last of the floor checks, in the checklist's order: the LiDAR (step 8), then the
+[speed check](#check-the-speeds-against-the-lidar), then `acc`. `motors` measures free-spinning
+wheels. **`acc`** measures the loaded robot on the floor. **Give it 1.0 m clear all round**: the
+checklist's `test_acc` step and the 1-Click check that by the LiDAR and refuse with less. The
+firmware's own line below says 2 m; give it that where you can. Put it on the ground with its full
+load, and run `acc` in the
+[tool](#the-tool-test-sensors-and-motors) (**Accel profile** on Hardware Tests). On a Wi-Fi
+robot, test `lino_tool.py --params …` on the bench while it is still on the cable, then unplug.
+
+It says what it will do and waits 3 s, so you can stop it before anything moves:
+
+```text
+acc: every wheel at up to 100 % power for about 84 s, out and back -- keep 2 m clear. 'stop' (or an empty line) stops it. Starting in 3 s.
+```
+
+`acc 1000 50` caps every step and run at 50 % power: a first floor run on a fast robot. Typed,
+`acc` defaults to 100 %; the **Accel profile** button sends its **power cap %** field, 50 unless
+you change it. It takes
+about 35 s plus 48 run phases (12 runs of 4: out, coast, back, coast): 84 s at 1000 ms, 55 s at
+`acc 400`. A mecanum base adds a strafe run of 4 more phases, 52 in all: 88 s at 1000 ms.
+
+It first identifies each wheel (`IDENT deadzone …`, `IDENT plant …`, `IDENT loop …` lines: the
+smallest PWM that turns it, its step response, and whether the PID settles). A wheel that turns
+against its encoder stops it before the closed loop (`IDENT plant wheel=2 SIGN WRONG: driven
+forward, its encoder reads -45.0 rpm`), and a wheel that runs flat out the wrong way in the closed
+loop stops it too (`IDENT loop wheel=2 RUNAWAY`): fix that wheel's invert (step 5) and run it again. Every step drives
+**all the wheels together, out and then back**, so the robot stays near where it started. Then it
+drives forward and back for one second each at full, half and quarter power, and spins
+counter-clockwise and clockwise at half that power. The gains, wheel size and drivetrain come
+from the env, so the numbers describe this robot, not the image. A robot that would cover too much
+floor in a second takes a shorter run: `acc 500` (300-1000 ms, 1000 by default; `set ta_ms 500`
+does the same) shortens each run phase and the identification step with it, and the `IDENT gains` line prints the step length
+(`step_ms`). Each run prints:
+
+```text
+MAX PWM 1023.0 -1023.0
+MAX VEL   0.55   0.00 m/s    0.23 rad/s
+MIN VEL  -0.54   0.00 m/s   -0.15 rad/s
+MAX ACC  10.50   0.00 m/s2    7.68 rad/s2
+MIN ACC -10.39   0.00 m/s2  -11.42 rad/s2
+IMU ACC   3.45  -4.68 m/s2
+time to 0.9x max vel   0.14 sec
+distance to stop   0.02 m
+```
+
+A spin run prints its distance to stop in `rad`. The spin runs depend on step 5: a wrong invert flag shows up here as a robot that drives instead
+of turning. `IMU ACC` is the IMU chip's own X axis: on a rotated mount (`geometry.imu` set rather
+than the board remounted) it is the wrong axis. On a mecanum base `acc` adds a strafe run at half power, left
+then right, printed after the straight runs as `MAX PWM strafe` and its own `MAX VEL` block: its
+`y` column is the robot's sideways speed. Save the serial output to a file and feed it to the
+drivetrain report, which turns it
+into Nav2 velocity and acceleration limits and PID gains:
+
+```bash
+docker compose exec -it cockpit python3 /ws/scripts/drivetrain_report.py \
+    --params /config/<robot>_config.yaml --from-test-acc /config/test_acc.log --write
+```
+
+(save the log in the config directory, which the container sees as `/config`).
+
+`--write` writes the derived limits back into the config and records the measurement under
+`kinematics.step_response`. A measured robot's Nav2 speed limits follow the speed it actually
+reached.
+
+**Stopping it.** An empty line in the terminal stops it at once; keep a finger on Enter. A Wi-Fi
+robot also stops on `lino-stop` ([Stopping](#stopping)): `echo -n lino-stop | nc -u -w1 <robot-ip>
+3233`. Either way the motors go off and the tool is back at its prompt.
+The motors are also held off from the first line of the firmware's startup, so a robot never drives
+while it boots.
+
+**From the 1-Click.** `--test-acc` runs all of this on the floor for you, between the first map and
+the goals: it finds a clear metre all round, runs `test_acc`, drives back to where it started by the
+LiDAR, and finishes the run on the derived gains and limits. The tool runs instead of the base
+firmware, so no odometry is published while it runs: the 1-Click pauses SLAM's new measurements
+meanwhile, and once the robot is back sets the EKF to the pose it had before, so the next goal
+starts from where the robot really is. See
+[[the six stages|The-One-Click-Pipeline#the-six-stages]]. Without a log, the same report (and the **Base** tab's physics HUD)
+estimates the limits from the drivetrain model. `--test-acc` runs on a Wi-Fi or a serial robot
+and on the Sim MCU, mapping with SLAM (not `--map`); anywhere else the run reports it skipped. `test_acc` is
+refused if the config still simulates the wheels (step 3).
 
 ---
 
@@ -908,7 +927,7 @@ Lyrical) `rotation_manual` that its two traps need, so follow the procedure by h
 ## Step 11: SLAM and Nav2 on the real robot
 
 **Do:** on the **Operations** tab (tab 11) press **▶ Start 1-Click Pipeline**. There is no mode
-to pick: the robot's config decides it. A bare module runs simulated; a robot built from a design,
+to pick: the robot's config decides it (on the command line, a real robot takes `--mode real`). A bare module runs simulated; a robot built from a design,
 or with any pin assigned, runs real. The header badge shows which (**🔧 Real** here).
 The real space replaces the simulated world. Start in a small room with a clear floor and stay
 next to the robot. Before anything drives it, the run checks the LiDAR's whole circle for
