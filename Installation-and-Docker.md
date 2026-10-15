@@ -5,7 +5,7 @@ Any 64-bit Linux with Docker or Podman works; ROS 2 and every tool run
 inside the container, so the machine only has to provide a 64-bit kernel, the USB bus and a
 container engine.
 
-> **In This Guide:** [Docker Quick Start](#quick-start-docker) · [Web UI Access Tokens](#the-access-token) · [Rootless vs Rootful Docker](#rootless-vs-rootful) · [Raspberry Pi 5 / arm64](#raspberry-pi-5-and-other-arm64-computers) · [Running Without Docker (Native ROS 2)](#without-docker) · [Updating](#updating)
+> **In This Guide:** [Docker Quick Start](#quick-start-docker) · [Web UI Access Tokens](#the-access-token) · [Rootless vs Rootful Docker](#rootless-vs-rootful) · [Raspberry Pi 5 / arm64](#raspberry-pi-5-and-other-arm64-computers) · [Running Without Docker (Native ROS 2)](#without-docker) · [Updating](#updating) · [Advanced](#advanced-after-the-first-run)
 
 ## Quick start (Docker)
 
@@ -36,9 +36,8 @@ rootless. Run it as your normal user, not as root. It automates Debian, Ubuntu a
 [its own guide](https://docs.docker.com/engine/install/), or use Podman (`podman compose` or
 `podman-compose`).
 
-On an **Arduino UNO Q** the stack runs on the board with a compose override,
-`docker compose -f docker-compose.yml -f docker-compose.unoq.yml up -d`, after a one-time
-boot-line setup: see [[Setup, step by step|Reference-Design-Arduino-UNO-Q#setup-step-by-step]].
+An **Arduino UNO Q** runs the stack on the board itself: see
+[UNO Q: the stack on the board](#arduino-uno-q-the-stack-on-the-board) under Advanced.
 
 ## The access token
 
@@ -113,6 +112,45 @@ Pi 5 runs the full stack with more than half its memory free.
 > The images are several GB. The first pull on an SD card takes a while; let it finish before
 > the first 1-Click run.
 
+A robot computer on Wi-Fi should keep its address through a dropped link: see
+[Keep the robot computer on the network](#keep-the-robot-computer-on-the-network) under Advanced.
+
+## Without Docker
+
+Only if you already run ROS 2 on the machine:
+
+```bash
+bash scripts/install_deps.sh            # python3-yaml python3-fastapi python3-uvicorn python3-serial
+python3 web/backend/main.py             # supervisor on :8000
+```
+
+You must also have ROS 2 (Jazzy or Lyrical), `micro_ros_agent`, `slam_toolbox`,
+`nav2_bringup`, `robot_localization`, `imu_tools`, `rosbridge_server`, `rosapi`,
+`robot_state_publisher`, `joint_state_publisher`, `laser_filters`, `explore_lite` and
+`ldlidar_stl_ros2` installed and
+sourced, plus `esptool` and `picotool` to flash. The Docker image carries all of it, which is
+why Docker is the recommended path.
+
+## Updating
+
+```bash
+cd linorobot2-cockpit
+git pull
+docker compose pull && docker compose up -d
+```
+
+Your robot configs in `~/linorobot2-config/` are never touched by an update.
+
+## Advanced (after the first run)
+
+Nothing here is needed for a first run on a desktop or a Raspberry Pi on a cable.
+
+### Arduino UNO Q: the stack on the board
+
+On an **Arduino UNO Q** the stack runs on the board with a compose override,
+`docker compose -f docker-compose.yml -f docker-compose.unoq.yml up -d`, after a one-time
+boot-line setup: see [[Setup, step by step|Reference-Design-Arduino-UNO-Q#setup-step-by-step]].
+
 ### Keep the robot computer on the network
 
 A robot that loses its network address is a robot you cannot reach: no 1-Click, no image pull,
@@ -182,32 +220,6 @@ EOF
 sudo systemctl daemon-reload && sudo systemctl enable --now wifi-watchdog.timer
 journalctl -t wifi-watchdog                  # every reconnect it made
 ```
-
-## Without Docker
-
-Only if you already run ROS 2 on the machine:
-
-```bash
-bash scripts/install_deps.sh            # python3-yaml python3-fastapi python3-uvicorn python3-serial
-python3 web/backend/main.py             # supervisor on :8000
-```
-
-You must also have ROS 2 (Jazzy or Lyrical), `micro_ros_agent`, `slam_toolbox`,
-`nav2_bringup`, `robot_localization`, `imu_tools`, `rosbridge_server`, `rosapi`,
-`robot_state_publisher`, `joint_state_publisher`, `laser_filters`, `explore_lite` and
-`ldlidar_stl_ros2` installed and
-sourced, plus `esptool` and `picotool` to flash. The Docker image carries all of it, which is
-why Docker is the recommended path.
-
-## Updating
-
-```bash
-cd linorobot2-cockpit
-git pull
-docker compose pull && docker compose up -d
-```
-
-Your robot configs in `~/linorobot2-config/` are never touched by an update.
 
 ---
 
