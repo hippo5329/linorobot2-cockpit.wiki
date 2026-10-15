@@ -57,7 +57,24 @@ or the **ROS 2 distro's message ABI** — never about a particular robot.
   The cockpit reads that and only reflashes a board that actually differs. `envcrc=` is the CRC
   of the env it booted with (`00000000`: none). An ESP32 or ESP32-S3 adds `envota=1` (it takes its
   env over the air); on the Wi-Fi transport it adds `ip=`, and also sends the line to syslog and
-  answers a UDP `lino?` with it.
+  answers a UDP `lino?` with it. An RP2 board adds `radio=`, the answer of its wireless chip:
+  ```
+  [fw] linorobot2_hardware app=base distro=jazzy built=2026-10-15 git=fc1026f uid=C3AF89DC55525350 envcrc=5D1C07A2 radio=cyw43439r5:2CCF67000001
+  ```
+
+  | `radio=` | means |
+  |---|---|
+  | `cyw43439r5:<MAC>` | the CYW43 answered: its chip number, revision and factory MAC. A Pico W, Pico 2 W, or an XRP (its radio module) |
+  | `none` | the core found no wireless chip: a plain Pico or Pico 2 |
+  | `noanswer(<rc>)` | the core assumed a W and nothing answered (`rc` is the driver's error code): not a W |
+
+  Every RP2 image is built as a W image, so a plain Pico also enumerates on USB as "Pico W" or
+  "Pico 2W": only `radio=` tells the two apart. After every flash the cockpit compares it with
+  the config's `mcu` and stops the run when they disagree: `[NO RADIO]` when the config is a W
+  (`picow`, `pico2w`, `xrp`) and no radio answered (use the plain `pico` / `pico2` config: the
+  W's LED and Wi-Fi cannot work), `[IS A W]` when the config is plain (`pico`, `pico2`) and a CYW43
+  answered (use the `w` config: the plain config's LED on pin 25 would drive the radio's chip
+  select). An ESP32 prints no `radio=`: its radio is on the die, and its `uid=` is the radio's MAC.
 
   The identity key says **what was identified**, and the two are never mixed:
 
@@ -79,14 +96,17 @@ or the **ROS 2 distro's message ABI** — never about a particular robot.
   with every diagnostic ([[ADC Calibration|ADC-Calibration-ESP32]], sensor and motor tests, the
   drivetrain test, I2C scan). `base` waits a moment at boot for `tool` + Enter and otherwise starts
   micro-ROS, so reaching the tool needs no env write at all; see
-  [[The tool|Building-a-Real-Robot#the-tool-test-sensors-and-motors]]. The tool runs on real hardware only. Its env keys:
+  [[The tool|Building-a-Real-Robot#the-tool-test-sensors-and-motors]]. On a board the tool tests real
+  parts only. The Sim MCU opens its tool too; there its simulated parts are refused like a board's,
+  unless the cockpit runs with `COCKPIT_TOOL_SIM_WALK=1` (the walkthrough mode), where its models
+  count as parts. Its env keys:
 
   | Key | Default | What it does |
   |---|---|---|
   | `app` | `base` | `tool` boots straight into the tool; the former tool names (`test_sensors`, `test_motors`, `test_acc`, `i2c_detect`, `adc_calibrate`) boot it and run their command |
   | `tool_run` | — | with `app=tool`, a command to run at boot (`acc 500`) |
-  | `tool_wait` | `3000` | ms `base` waits at boot for `tool`; `0` = no wait (config: `base_controller.tool_wait`) |
-  | `term_port` | `2323` | the tool's TCP terminal on a Wi-Fi robot, logged in by `md5(password:nonce)` over the OTA password; `0` = none (config: `telemetry.term_port`) |
+  | `tool_wait` | `3000` on a board, `0` on the Sim MCU | ms `base` waits at boot for `tool`; `0` = no wait (config: `base_controller.tool_wait`) |
+  | `term_port` | `2323` on a board, `0` on the Sim MCU | the tool's TCP terminal on a Wi-Fi robot, logged in by `md5(password:nonce)` over the OTA password; `0` = none (config: `telemetry.term_port`) |
   | `tm_pct` `tm_only` `tm_secs` `ta_ms` `ta_pct` | — | the tests' own settings, which `set` changes at the tool's prompt until the next boot |
 
 ## Prebuilt images
@@ -105,6 +125,11 @@ with Zephyr rather than PlatformIO. `fetch_prebuilt.py unoq-jazzy` downloads it 
 and it is flashed over SWD from the board's own Linux, with its env block at `0x081FE000`; the
 1-Click pipeline flashes it that way: the env block on every run, the application when the board needs it. See
 [[Arduino UNO Q|Reference-Design-Arduino-UNO-Q#setup-step-by-step]].
+
+**A LAN mirror.** `COCKPIT_FIRMWARE_MIRROR`, a comma-separated list of base URLs, names local
+copies of the release assets laid out as `<base>/<tag>/<asset>`. `fetch_prebuilt.py` tries each
+before GitHub; a mirror that is down or lacks the tag costs a few seconds, and the download then
+goes to GitHub. The archive is checked against its manifest either way.
 
 Only the current release is kept published: an `rc-` candidate is superseded as soon as the
 next one is cut, and the old archives and Docker tags are removed so nothing can quietly fetch

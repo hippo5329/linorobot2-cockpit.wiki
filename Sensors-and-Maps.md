@@ -177,6 +177,10 @@ details matter, and all are handled for you:
   every scan. SLAM then draws the robot's own trail as a wall, which can close a doorway. `0`
   gives the bare sector.
 
+A masked sector is blind, so on a real robot whose LiDAR has one, the 1-Click looks around before
+the room is judged clear: it turns in place until every bearing has been seen
+([[The six stages|The-One-Click-Pipeline#the-six-stages]], stage 4.8).
+
 **Trying it without a robot:** give the simulated LD19 something to see.
 
 ```yaml

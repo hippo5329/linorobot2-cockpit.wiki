@@ -64,8 +64,12 @@ geometry, Nav2, EKF and SLAM tuning), its serial port, its ROS domain and its ne
 assigning the pins again later starts from the same robot. **No design** in the design picker is
 different: it rebuilds the robot from the board's template, chassis included.
 
-There is no Sim/Real switch: the robot decides. A bare module runs in Sim mode, and the header's badge
-says **🧪 Simulation**; a robot with a design or a pin runs in Real mode (**🔧 Real**).
+The Web UI has no Sim/Real switch: the robot decides. A bare module runs in Sim mode, and the header's badge
+says **🧪 Simulation**; a robot with a design or a pin runs in Real mode (**🔧 Real**), and the page
+passes that mode to 1-Click and Bringup. The command line asks instead: `one_click_pipeline.py`
+takes `--mode {sim,auto,real}` and defaults to `sim`, which a real robot refuses before anything
+starts (`[SIM REFUSED]`), so a real robot's command line needs `--mode real` (or `auto`, which lets
+the config decide). See [[Running it from a shell|The-One-Click-Pipeline#running-it-from-a-shell]].
 
 In Sim mode **every device is simulated by default**, and you can switch any of them off on the
 **Sensors** tab: no IMU, no magnetometer, no barometer, no battery sensor, no sonar, no LiDAR. A
@@ -74,6 +78,10 @@ for it. With no IMU there is no magnetometer either, and the EKF takes its headi
 With no LiDAR there is no `/scan`, so SLAM and Nav2 have nothing to work with. The wheels are always
 simulated, because the base has to move. Switching devices off assigns no pin, so the robot stays a
 bare module.
+
+**Simulated wheels get no motor pins.** With `sim_wheel` on, every motor and encoder pin in the env
+written to a board is `-1` (`m1_pwm` … `m4_enc_b`), whatever the config says: the firmware's
+drivers return at once on a `-1` pin, so a simulation run can never turn a real motor.
 
 Every one of those flags is a key in the [env partition](The-Env-Partition-and-Prebuilt-Images),
 not a build switch: the config value is only the default a board falls back to when its env is
@@ -146,7 +154,7 @@ radius **with the rule that produced it**, and whether the Nav2 limits in that s
 asking for more than the robot has. It also prints what the tool's `acc` *would* measure, by running
 the model on that tool's own 20 ms sampling — so the numbers you would have flashed a board for
 are available from the config alone. On simulated wheels the tool's `acc` itself refuses to
-run, because a table of simulator numbers is what people would tune a velocity smoother from.
+run on a board (the Sim MCU's walkthrough mode uses its models), because a table of simulator numbers is what people would tune a velocity smoother from.
 
 Nav2's velocity limits and `max_rpm_ratio` are **derived** from this on save; set
 `kinematics.auto_nav2_limits: false` to tune by hand. The margin is measured rather than assumed:
@@ -306,7 +314,8 @@ are in [[Building a Real Robot|Building-a-Real-Robot]].
 
 A command that tests a simulated part is refused in the tool's own words, `[tool] 'motor' tests
 the wheels, and this robot's config simulates them`: `motor`, `motors`, `ramp` and `acc` on
-simulated wheels, `adc` on a simulated battery. The tool uses real parts only, so `sensors`
+simulated wheels, `adc` on a simulated battery. The tool uses real parts only (on a board; the
+Sim MCU's walkthrough mode, `COCKPIT_TOOL_SIM_WALK=1`, uses its models), so `sensors`
 reports what is really on the bus, never a simulated IMU. On a real robot's config nothing is
 simulated and nothing is refused. The tool is in [the one image](The-Env-Partition-and-Prebuilt-Images),
 so reaching it needs no env write and no reflash: type `tool` at boot (or press **Enter tool** on

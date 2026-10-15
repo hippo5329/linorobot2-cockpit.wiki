@@ -127,6 +127,17 @@ base_controller:
 Three axes or nothing — a partial list is not written at all, rather than silently zeroing
 the axes it leaves out.
 
+**On the Sensors tab.** **Magnetometer Hard-Iron Bias (µT)** has three fields, X, Y and Z, saved
+as `base_controller.sensors.mag_bias` in **microtesla** (blank = uncalibrated; once any field is
+filled, an empty one counts as 0). When the env is written they are converted to tesla and go to
+the board as `mag_bias`, unless `imu_tuning.mag_bias` is set: that one, in tesla, wins. The
+**⚡ Run Calibration** button below them asks first (the robot spins in place for about a minute),
+starts the bringup if it is not running and auto-bringup is on, and runs
+`ros2 run robot_calibration magnetometer_calibration` (installing the package first if the image
+lacks it), showing the bias lines it prints under the button. It does nothing more: none of the setup the two
+[traps](#two-traps-that-make-it-print-nonsense-rather-than-fail) need, and it writes no result into
+the config. Copy the numbers it prints yourself, into the fields (×10⁶) or into `imu_tuning.mag_bias`.
+
 **Soft iron.** Motors and a pack can also *squash* the field: turned slowly in place, the
 horizontal readings trace an ellipse instead of a circle (a tracked robot measured 1.19:1, ±7° of
 heading twice a turn that no bias removes). The fit's 2×2 correction for x and y goes in

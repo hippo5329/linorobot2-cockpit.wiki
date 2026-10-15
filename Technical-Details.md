@@ -86,7 +86,7 @@ python3 scripts/flash_mcu.py --prebuilt pico2-jazzy --port /dev/ttyACM0 \
     --params ~/linorobot2-config/pico2_mecanum_config.yaml
 
 # Rewrite 4 KB configuration block ONLY (no application reflash)
-python3 scripts/flash_mcu.py --env pico2w --port /dev/ttyACM0 \
+python3 scripts/flash_mcu.py --env pico2 --port /dev/ttyACM0 \
     --params ~/linorobot2-config/pico2_mecanum_config.yaml --env-only
 
 # Open the board's test tool, scan the I2C bus, and go back to the robot firmware
@@ -113,7 +113,7 @@ base_controller:
   baudrate: 921600
   topic_prefix: ""               # Prefix for multi-robot namespacing
   sensors:
-    imu: AUTO                    # AUTO probes MPU6050, MPU9250, BNO085, ICM20948, etc.
+    imu: AUTO                    # AUTO probes MPU6050, MPU9250, BNO085, BNO055, ICM20948, etc.
     use_sim_imu: false
     use_sim_wheel: false
     use_sim_ld19: false
@@ -156,7 +156,11 @@ At every bringup, `scripts/gen_robot_description.py` evaluates the `kinematics:`
 
 ### Board Profiles & Compilation Environments
 
-The supported boards and their release images are listed in [[Home|Home#supported-microcontrollers]]. Two build facts are not: the RP2 release images are built from the W envs (`picow`, `pico2w`) and published as `pico-<distro>` and `pico2-<distro>` (`fetch_prebuilt.py` maps the env names onto those assets), and the Sim MCU is the `hostfw` stage of the robot image's Dockerfile, so it ships inside the image rather than as a release archive.
+The supported boards and their release images are listed in [[Home|Home#supported-microcontrollers]]. Three build facts are not:
+
+- The RP2 release images are built from the W envs (`picow`, `pico2w`) and published as `pico-<distro>` and `pico2-<distro>` (`fetch_prebuilt.py` maps the env names onto those assets).
+- So **every RP2 image is a W build**, and a plain Pico or Pico 2 running it enumerates on USB as a W too. Only the boot banner's `radio=` tells a W from a plain board; a flash whose config's `mcu` disagrees with it stops with `[NO RADIO]` (a W config on a plain board) or `[IS A W]` (a plain config on a W). See [[The Env Partition|The-Env-Partition-and-Prebuilt-Images#what-this-buys-you]]. The flasher's `--env` follows the config's `mcu`: `pico2` for the Pico 2 mecanum design.
+- The Sim MCU is the `hostfw` stage of the robot image's Dockerfile, so it ships inside the image rather than as a release archive.
 
 ### Silicon Quirks & Traps
 1. **RP2350 / RP2040 W Variants & LED Pin 64**:
