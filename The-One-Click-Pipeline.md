@@ -125,7 +125,9 @@ whose values have changed since counts as not done. `--skip-bringup-check` runs 
    heading held and turns last, closed on `/odom`. Then the
    PID gains and Nav2 limits are derived from the measurement, as
    `drivetrain_report.py --from-test-acc` does. The rest of the run uses them, the new gains are
-   written to the board, and **`[6.3/6] [NAV2]`** restarts Nav2 on the measured limits. Your
+   written to the board, and **`[6.3/6] [NAV2]`** restarts Nav2 on the measured limits. The Web UI's 1-Click runs this step by default
+(**Measure the drivetrain first (test_acc)**, ticked); the command line runs it only with
+`--test-acc`. Your
    config file is not rewritten: the run prints the `drivetrain_report.py … --write` command that
    keeps the result. On the Sim MCU, whose firmware refuses `test_acc` on simulated wheels, the
    same drivetrain model is stepped on the robot computer instead and nothing moves.
@@ -143,7 +145,15 @@ python3 scripts/one_click_pipeline.py --controller pico2 --distro jazzy
 python3 scripts/one_click_pipeline.py --controller gendrv --firmware prebuilt --no-nav2
 python3 scripts/one_click_pipeline.py --robot my_robot --no-explore --shutdown-when-done
 python3 scripts/one_click_pipeline.py --robot my_robot --map maps/one_click_map.yaml
+python3 scripts/one_click_pipeline.py --robot my_robot --mode real                 # a real robot
+python3 scripts/one_click_pipeline.py --robot my_robot --mode real --topics-only --no-drive-test
 ```
+
+The command line runs in Sim mode unless told otherwise (`--mode sim` is the default). A real
+robot (a reference design, a robot built from one, or any robot with a pin assigned) simulates
+nothing, so a run that asks for Sim mode, or for the Sim MCU, is refused before anything starts:
+`[SIM REFUSED] '<robot>' is ... a real robot, which simulates nothing`. Give it `--mode real`.
+The Web UI's 1-Click passes the mode for you.
 
 Useful flags:
 
@@ -153,7 +163,7 @@ Useful flags:
 | `--controller ENV` | override the base controller / `pio_env` (`pico2`, `esp32`, `gendrv`, …); default: the robot config's own. Without `--robot` it also selects the config (`<ENV>_config.yaml`, or the one whose `base_controller.name` matches) |
 | `--controller sim` | the **Sim MCU**: the firmware runs on the robot computer, nothing is built or flashed (see [Simulation Mode](Simulation-Mode-and-the-Bare-Module#the-whole-stack-with-no-board-at-all-the-sim-mcu)) |
 | `--skip-bringup-check` | move a real robot even though its bring-up checklist is not complete |
-| `--mode {sim,auto,real}` | `sim` (default) forces every simulated-sensor flag on, `real` forces them off, `auto` lets the config decide |
+| `--mode {sim,auto,real}` | `sim` (default) forces every simulated-sensor flag on, `real` forces them off, `auto` lets the config decide. A real robot under `sim` is refused (`[SIM REFUSED]`): pass `--mode real` |
 | `--distro {jazzy,lyrical,rolling,auto}` | ROS 2 distribution (default: `$ROS_DISTRO`, else the one installed under `/opt/ros`) |
 | `--firmware {auto,build,prebuilt}` | where the image comes from (default `auto`) |
 | `--flash` | write the app even if the probe says the board is up to date |
@@ -179,12 +189,16 @@ Useful flags:
 | `--clearance M` | nothing within M metres of a real robot before anything moves it (default 0.40; `0` skips the check; given on a simulated robot, the check runs there too) |
 | `--no-inch` | when the room is short of `--clearance`, stop instead of inching the robot clear |
 | `--inch-max M` | give up inching after M metres (default 0.60) |
-| `--test-acc` | measure the drivetrain between the initial map and the goals, and finish the run on the gains and limits derived from it (a real Wi-Fi robot, or the Sim MCU) |
+| `--test-acc` | measure the drivetrain between the initial map and the goals, and finish the run on the gains and limits derived from it (a real robot on serial or Wi-Fi, or the Sim MCU) |
 | `--test-acc-clearance M` | the room `test_acc` needs all round (default 1.0) |
 | `--shutdown-when-done` | tear the stack down when finished (default: leave it running) |
+| `--skip-mcu-check` | flash even when the USB bus says the board is different silicon than the config builds for |
+| `--host-laser` | Sim mode: `/scan` from the robot computer's simulated laser instead of the board's emulator, for a board whose link cannot carry its simulated scan (an ESP32 or ESP32-S3 on serial with no LiDAR bridge); refused on a real robot |
+| `--explore-min-area M2` | the explored map must reach this many m² for the run to pass (default 0 = no check); "complete" alone only means no frontier was left |
+| `--explore-sec S` | seconds of the mapping spin that runs when Nav2 is skipped (default 15) |
 
 `--world` and `--world-map` are ignored on a real robot. `python3 scripts/one_click_pipeline.py --help`
-lists the rest (timeouts, goal position, map output path).
+lists the rest (the build and flash timeouts, `--goal-x` / `--goal-y`, `--map-output`).
 
 ## Logs
 
@@ -203,6 +217,8 @@ and each file also has a top-level symlink (`logs/nav2.log` and so on).
 | `nav2.log`, `nav2_retry.log` | Nav2, and its one restart |
 | `explore_lite.log` | frontier exploration (the default Nav2 stage) |
 | `test_acc.log` | the drivetrain measurement, with `--test-acc` |
+| `test_acc_<stamp>.txt` | `test_acc`'s own output (the tool's transcript), from which the gains and limits are derived; `drivetrain_report.py --from-test-acc` takes it to keep them |
+| `motion_guard.log` | the motion guard on a real robot: whether it let the robot move, and the reason for a trip |
 | `drive.log` | the mapping spin that runs when Nav2 is skipped, or after a failed drive suite |
 
 ## After it finishes
@@ -234,10 +250,14 @@ without turning, and a 2wd or skid-steer base must not move at all.
 ```bash
 python3 scripts/drive_suite.py                              # plain Twist
 python3 scripts/drive_suite.py geometry_msgs/msg/TwistStamped
+python3 scripts/drive_suite.py --config <robot>_config.yaml --real            # a real robot
+python3 scripts/drive_suite.py --config <robot>_config.yaml --real geometry_msgs/msg/TwistStamped
 ```
 
 The pipeline runs it at the end, after Nav2 (`--no-drive-test` skips it). Run it by hand
-after bringup on any real board.
+after bringup on any real board: `--config` reads the robot's namespace and drivetrain, and
+`--real` drops the simulated room (a Lyrical stack takes `TwistStamped`). The robot moves, so
+give it clear floor: [[Step 9 of Building a Real Robot|Building-a-Real-Robot#step-9-first-bringup-and-teleop]].
 
 ### Odometry against the room
 
