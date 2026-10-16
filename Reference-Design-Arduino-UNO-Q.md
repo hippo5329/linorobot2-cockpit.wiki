@@ -58,7 +58,7 @@ Your MC200 will be close but not identical: run the
 | 2 × AT8236 dual-channel motor driver | One per axle, two PWM inputs per motor (`driver_type: AT8236`). A four-channel TB6612FNG board such as the Wheeltec D24A takes the same pins and the same setting, with its PWMA, PWMB and STBY held high; or any 3.3 V-logic driver from [the table below](#other-motor-drivers-and-shields) |
 | An MC200 4WD mecanum chassis kit | 80 mm mecanum wheels, four 25 mm DC gear motors with Hall encoders (9–12 V), 200 × 150 mm plates. Encoder outputs at 3.3 V, or level-shifted (A0/A1 are not 5 V tolerant). Mount the wheels in the X pattern: seen from above, the rollers form an X |
 | Arduino Modulino Movement, or a BNO085 breakout | On the Qwiic connector; found by the boot scan (`imu: AUTO`) |
-| LD19 LiDAR | TX to D0, 5 V and GND from the header |
+| LD19 LiDAR | TX to D0; its 5 V from a **separate supply** (the motor driver's 5 V output, or a 5 V buck converter on the pack), never the UNO Q's 5 V pin; its GND joined to the board's GND |
 | Battery | For the motors through the drivers; the board itself runs from USB-C 5 V / 3 A or VIN 7–24 V |
 | A PC with Docker (optional) | Only to build the firmware yourself: the 1-Click fetches the release image, and the board does not build it |
 
@@ -93,7 +93,7 @@ runs them on a PC. So everything a board does, the UNO Q does:
 | **Base controller** | STM32U585, Cortex-M33 160 MHz, 2 MB flash, 786 KB SRAM | 3.3 V I/O, 5 V tolerant in digital mode, except A0/A1 (PA4/PA5, the DAC pins: never 5 V tolerant); A2–A5 (PA6, PA7, PC1, PC0) not while they are analog inputs |
 | **Motor driver** | 2 × AT8236 dual H-bridge (front axle, rear axle) | `driver_type: AT8236`. The setting picks the firmware's drive scheme, not a chip: AT8236 is the two-PWM scheme, where IN1 and IN2 carry the PWM and the config gives no enable pin. A TB6612FNG board (Wheeltec D24A) runs the same way with `PWMA`/`PWMB` and `STBY` held high, as on the [Waveshare General Driver](Reference-Design-Waveshare-General-Driver) |
 | **IMU** | Arduino Modulino Movement (ST LSM6DSOX) or a BNO085 | Qwiic (the MCU's I2C4), 0x6A or 0x4A/0x4B; `AUTO`, nothing there = no IMU |
-| **LiDAR** | LD19 on the MCU | TX → D0 (USART1 RX), P5V → 5 V, GND; whole packets travel as `raw_scan`, about 15 % of the 4 Mbaud link together with odometry and the IMU |
+| **LiDAR** | LD19 on the MCU | TX → D0 (USART1 RX); P5V from a separate 5 V supply, not the UNO Q (see [the power note](#power-the-lidar-separately)); GND shared; whole packets travel as `raw_scan`, about 15 % of the 4 Mbaud link together with odometry and the IMU |
 | **Chassis** | MC200 kit: 80 mm mecanum wheels (37 mm wide, 9 rollers), 25 mm gear motors with Hall encoders, 150 rpm ±10 % unloaded at 9 V | Measured: rolls as 75 mm, wheel centres 0.205 × 0.095 m, 177 rpm and 887 counts per wheel turn on a 3S pack |
 | **Power** | USB-C 5 V / 3 A, or VIN 7–24 V | The motor drivers' supply is separate (their own terminals); a 3S pack for the motors |
 
@@ -131,7 +131,16 @@ the on-board RGB LED3 is 20 (red), 21 (green), 22 (blue).
    [wheel order](Pin-Matrix-and-Wiring#wheel-order-convention); mount the mecanum wheels in the X pattern.
 4. **IMU:** the Modulino Movement (or a BNO085) on the Qwiic connector. Nothing to set: the boot
    scan finds it.
-5. **LiDAR:** LD19 TX to D0, P5V to 5 V, GND to GND. Leave its PWM pin unconnected.
+5. **LiDAR:** LD19 TX to D0, P5V to a separate 5 V supply, GND to the board's GND. Leave its PWM
+   pin unconnected.
+
+### Power the LiDAR separately
+
+Do not power the LD19 from the UNO Q's 5 V pin: give it a 5 V supply of its own, such as the
+motor driver's 5 V output or a 5 V buck converter on the pack, and join its GND to the board's GND
+so its TX line has a common reference. On an MC200, the LD19 on the UNO Q's 5 V sent no data at
+all; on the motor driver's 5 V it ran at its full rate, about 380 packets a second with no errors,
+through a whole SLAM and Nav2 run and on a low pack.
 
 ---
 
