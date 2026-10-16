@@ -151,6 +151,14 @@ On an **Arduino UNO Q** the stack runs on the board with a compose override,
 `docker compose -f docker-compose.yml -f docker-compose.unoq.yml up -d`, after a one-time
 boot-line setup: see [[Setup, step by step|Reference-Design-Arduino-UNO-Q#setup-step-by-step]].
 
+The board has no swap and at most 4 GB, so memory decides whether Nav2 starts. The compose file sets the
+containers' open-file limit (`ulimits: nofile` 65536 soft, 524288 hard): Docker on the UNO Q's
+Debian 13 otherwise hands a container a limit of about a billion, and every ROS 2 Jazzy process
+sizes its tracing library's (LTTng-UST) file table by it, about 128 MB each, some 2.3 GB for the
+stack. Keep that limit in a compose file of your own. Bringup also starts the micro-ROS agent's
+program directly rather than through `ros2 run`, and the 1-Click's battery logger reads
+`/battery` through rosbridge, which saves a ROS process each.
+
 ### Keep the robot computer on the network
 
 A robot that loses its network address is a robot you cannot reach: no 1-Click, no image pull,

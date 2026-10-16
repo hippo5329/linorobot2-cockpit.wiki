@@ -5,6 +5,45 @@ this page is the only one that records how it got there. Newest first.
 
 Releases are the cockpit's `rc-YYYYMMDD.N` tags.
 
+## rc-20261016.2 — 2026-10-16
+
+- **A sensor on `AUTO` that the board did not find is no sensor.** A real robot's topic gate no
+  longer fails a magnetometer, current monitor or environment sensor left on `AUTO` that the
+  board's bus scan did not find; one that is advertised is still checked.
+- **RP2 boards flash from a cockpit that runs as a user.** `udev/60-linorobot2-usb.rules`
+  (installed by `scripts/install_udev_rules.sh`) gives the bootloader's USB device to the
+  `dialout` group. Without it the flash stops with `[NO USB ACCESS]` and names the fix.
+
+## rc-20261016.1 — 2026-10-16
+
+- **Every revolution of the LiDAR.** The LD driver looks for a finished revolution 50 times a
+  second; at 10 it lost about one scan in four from a 10 Hz LD19, and the motion guard stopped
+  Nav2 for it. The 1-Click's topic gate holds `/scan` to 80 % of the LiDAR model's rate (8 Hz
+  for an LD19), the motion guard's floor, instead of a flat 5 Hz.
+- **A LiDAR that sees its own robot stops the run before Nav2 moves it.** Returns inside the
+  footprint that the mask does not cover make Nav2's collision monitor hold the robot still. The
+  Nav2 step is refused and the bring-up's LiDAR step fails, both naming the sector to add to
+  `lidar.mask.sectors`.
+- **`test_acc` finds its room further away**: one planned move, up to 2.5 m, to the spot with the
+  most open floor, then the 5 cm steps; after a look around a blind sector only what is still
+  unseen counts against the room. The EKF is set to the start pose before the drive home, and a
+  refused drive home says why.
+- **The motion guard hears the board's `/battery`** (it subscribed in a way the board's topic
+  never matched), and it is stopped first when a run ends, so a finished run no longer reports a
+  stale scan.
+- **`kinematics.heading_turn_max_vel`** caps the turn to the goal heading that derived limits may
+  set, for a robot that coasts past it.
+- **The Arduino UNO Q from its Web UI**: the board is found from inside its container, a robot
+  name with a hyphen can be selected, the env is written over SWD from the page, Bringup is not
+  stopped by files an earlier root run left behind, the status and the health check wait for a
+  slow robot computer, and the micro-ROS agent runs at real-time priority.
+- **A Wi-Fi robot's Bringup and 1-Click are not refused for "no board attached".**
+- **The virtual gamepad says "publishing" only once its publisher runs**: on a slow robot
+  computer the commands sent before then were lost.
+- **The whole 1-Click output is kept** in `logs/<run>/oneclick.log`, however the run was started.
+- **`--real-checks`** takes a simulated robot through a real robot's room check and motion guard.
+- **Opening the tool waits until the board's tool reads lines**, so the first command is not lost.
+
 ## rc-20261015.2 — 2026-10-15
 
 - **Every 1-Click option in the Web UI.** **Run options** on the Operations tab: what to run

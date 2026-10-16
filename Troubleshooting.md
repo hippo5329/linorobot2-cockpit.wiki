@@ -24,7 +24,7 @@ explains the topic.
 | **`Permission denied` on `/dev/ttyUSB0` / `/dev/ttyACM0`, or the port is missing (Linux)** | `dialout` group, or `brltty` holding a USB-serial bridge | [Jump to Fix](#serial-port-permission-denied-or-the-port-is-missing-linux) |
 | **`[NO RADIO]` / `[IS A W]`** | A Pico / Pico W (or Pico 2 / Pico 2 W) config on the other kind of board | [Jump to Fix](#no-radio--is-a-w) |
 | **`[WRONG BOARD]`** | The port leads to another board than its last flash | [Jump to Fix](#wrong-board) |
-| **`[TOOL REFUSED]`** | A hardware tool selected on simulated hardware | [Jump to Fix](#tool-refused) |
+| **`[tool] '…' tests the wheels, and this robot's config simulates them`** | A tool command on simulated hardware | [Jump to Fix](#the-tool-refuses-a-simulated-part) |
 | **`[MIXED SIMULATION REFUSED]`** | A robot config with real and simulated parts | [Jump to Fix](#mixed-simulation-refused) |
 | **The board reboots forever after a flash (SPI flash size assert)** | Image built for a larger flash than the chip | [Jump to Fix](#the-board-reboots-forever-after-a-flash-and-never-prints-a-banner) |
 | **An ESP32-S3 on native USB answers nothing after its first flash (`error -71`)** | USB pins still routed to the old firmware's controller | [Jump to Fix](#an-esp32-s3-on-native-usb-answers-nothing-after-its-first-flash) |
@@ -128,21 +128,23 @@ no reset, no 1200-baud touch. **Fix:** check which board is plugged where and se
 you replaced the board on purpose, flash once from a shell with `--new-board`:
 `python3 scripts/flash_mcu.py --params <robot>_config.yaml --port <tty> --new-board`.
 
-## `[TOOL REFUSED]`
+## The tool refuses a simulated part
 
-The flasher stops before writing anything with `❌ [TOOL REFUSED] …` and
-`NEXT ACTION: run this tool on a robot whose config describes that hardware as real.`
+A command typed at the tool, or pressed on **Hardware Tests**, is refused and the tool stays at its
+prompt:
 
-The hardware tools measure real hardware, so each is refused when the part it tests is
-simulated or absent in the robot config: `test_sensors` when no IMU, magnetometer or barometer is
-real, `test_motors` and `test_acc` when the wheels are simulated, `adc_calibrate` when the battery
-is, and `i2c_detect` when the config assigns no I2C pins and names no fixed bus (a bare module has
-none). A former tool name written into the env another way boots the robot firmware instead and
-says why on serial. A command typed at the tool gets the same check on the board: it is refused,
-and the tool stays at its prompt. **Fix:** select the robot's
-reference design, which brings its I2C and motor pins, or describe the hardware as real in its
-config (`use_sim_imu`, `use_sim_wheel`, `use_sim_battery` false; I2C SDA/SCL on the Pin Matrix). The tools are listed under
-[[Hardware Tests|Web-UI-Layout#tab-6-hardware-tests-tab-hw-tests--the-tool-driven-from-the-page]].
+```text
+[tool] 'motor' tests the wheels, and this robot's config simulates them -- the tool runs on real parts only. Turn the simulation off on the Sensors tab and press Flash MCU.
+```
+
+The tool measures real hardware, so a command is refused when the part it tests is simulated or
+absent in the robot config: `motor`, `motors` and `ramp` when the wheels are simulated (`acc`
+refuses in its own words), `adc` when the battery is, and `i2c` when the config assigns no I2C pins
+and names no fixed bus (a bare module has none). **Fix:** select the
+robot's reference design, which brings its I2C and motor pins, or describe the hardware as real in
+its config (`use_sim_imu`, `use_sim_wheel`, `use_sim_battery` false; I2C SDA/SCL on the Pin
+Matrix), and flash. The commands are listed under
+[[The commands|Building-a-Real-Robot#the-commands]].
 
 ## `[MIXED SIMULATION REFUSED]`
 
@@ -201,10 +203,12 @@ useful on a board running older firmware: flash the **base** image once to updat
 ## The tool's messages
 
 **The robot runs a test at every power-on** (its wheels turn, or it prints a test's lines and never starts
-micro-ROS): its env's `app` names a test (`app=test_motors` …), written by a script or an older cockpit.
-On **Hardware Tests**, **Enter tool** and then **Back to robot**: the cockpit writes `app=base` (the env
-only, never a reflash). From a terminal:
-`flash_mcu.py --params <robot>_config.yaml --port <tty> --env-only --app base`.
+micro-ROS): an older firmware, whose env's `app` names a test (`app=test_motors` …, written by an older
+script or cockpit). Current firmware boots the robot whatever `app` says. On **Hardware Tests**,
+**Enter tool** and then **Back to robot**: the cockpit writes `app=base` (the env only, never a
+reflash). From a terminal:
+`flash_mcu.py --params <robot>_config.yaml --port <tty> --env-only --app base`. Flashing the current
+firmware fixes it for good.
 
 What the [tool](Building-a-Real-Robot#the-tool-test-sensors-and-motors) and `lino_tool.py` say, and what to do:
 
@@ -338,6 +342,11 @@ pipeline restarts Nav2 once into `logs/nav2_retry.log` and says so. If Nav2 inst
 `Failed to bring up all requested nodes`, a server failed for a real reason (a plugin, a
 parameter): the pipeline names the node and does not retry.
 
+On a small robot computer Nav2 can also hang with neither: its container never loads its nodes
+because memory ran out. Check `free -m` while it starts. Keep the compose file's open-file limit
+(see [[Arduino UNO Q: the stack on the board|Installation-and-Docker#arduino-uno-q-the-stack-on-the-board]]),
+and close what else runs there.
+
 ## Nav2 fails a goal leg, or the run ends "goal not reached"
 
 A default 1-Click run maps by frontier exploration (its log is `logs/explore_lite.log`). The goal
@@ -376,6 +385,13 @@ then the same again until the leg times out.
 - **It stops 20–30° past the goal heading**: the controller turns at
   `rotate_to_heading_angular_vel` right up to the goal heading and the base coasts on. Lower it
   in the `FollowPath` block (0.5 rad/s on a small tracked chassis).
+- **`Failed to make progress` at the start of a goal behind the robot**, while it turns in place:
+  the config's progress checker counts only distance (`SimpleProgressChecker`). The template uses
+  `nav2_controller::PoseProgressChecker`, with `required_movement_angle: 0.5` (radians) beside
+  `required_movement_radius: 0.5` and `movement_time_allowance: 10.0`, so a slow turn counts as
+  progress; copy those into an older config's `progress_checker`. The trade-off: a robot that
+  keeps turning in place near its goal is not aborted by the progress checker either; the leg's
+  own time limit ends it.
 
 ## `[SIM REFUSED]`
 
@@ -446,6 +462,10 @@ absolute yaw), listed under
 Quick check: compare `ros2 topic echo /odom/unfiltered` with `/odom` at rest. A steady gap of
 several degrees is the heading chain. Then calibrate:
 [[Heading & Magnetometer Calibration|Heading-and-Magnetometer-Calibration]].
+
+An angle that is there from the first scan and does not grow is the LiDAR's mount: the map viewer
+draws the scan through `base_link → laser`, so set the LiDAR's yaw (and X/Y) on the **Base** tab
+(`geometry.laser`) to how it really sits.
 
 ## Two robots interfere on one network
 

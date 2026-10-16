@@ -260,13 +260,17 @@ driver uses, `i2c` the robot's I2C bus (both pins, or a fixed bus such as the UN
 ### Leaving it
 
 `base` (or **Back to robot** in the Web UI) restarts into the robot firmware, and so does a power
-cycle: entering the tool writes nothing to the env. The exception is an env whose `app` names the
-tool, which scripts write: `app=test_sensors`, `test_motors`, `test_acc`, `i2c_detect` or
-`adc_calibrate` boot the tool running that test, and **every power-on runs it again** until the
-env says `app=base`. **Back to robot** in the Web UI writes that for you when it finds one (the
-env only, never a reflash); `base` typed at the prompt leaves for one boot. An old name the config
-refuses (a simulated part) boots the robot firmware instead, and says why. `app=tool` with
-`tool_run=<command>` boots the tool running any command, for scripts.
+cycle or a reset: the board always boots the robot firmware, and the boot escape is the only way
+into the tool. Entering it writes nothing to the env, and no env setting boots a test: an `app`
+other than `base` prints one line and the robot firmware starts.
+
+```text
+[app] 'test_acc' is not an application: this firmware boots base; open the tool with the escape (type tool at boot)
+```
+
+An older firmware did boot a test whose name an older script had written into `app`, at every
+power-on. **Back to robot** in the Web UI finds such a board by its boot banner and writes
+`app=base` (the env only, never a reflash).
 
 Programs read one tagged line a second instead of the text: `[TOOL_JSON] {...}` (the command, the
 wheel, power, RPM, encoder edges, battery; for `sensors`, the IMU, magnetometer, battery and
@@ -317,15 +321,15 @@ only about parts your robot really has: no magnetometer, no magnetometer check.
 | 4 | Wheel speed | wheels lifted, a laser tachometer | per wheel **Run** at full power, type the tachometer's RPM (the wheel keeps running until you have), **Compute**: `counts_per_rev` and `max_rpm` (**Save**); or count turns by hand | `robot_bringup.py rpm` / `cpr-turns` | the encoder's RPM agrees with the tachometer within 2 %; a new `max_rpm` is the measurement itself, not a failure; every wheel asked about is measured (a wheel that does not turn fails the step) |
 | 5 | LiDAR | robot started (Bringup tab) | **Check the LiDAR** | `robot_bringup.py lidar` | the scan keeps 80 % of the model's rate in its worst 5 s (the motion guard's floor), with returns in 75 % of the circle |
 | 6 | Speeds | on the floor, the robot's radius + 0.45 m clear | **Speed check** | `robot_bringup.py speed` | the LiDAR's speeds agree with the wheels' within 5 %, none of them is negative, and the gyro's turn rate agrees with the LiDAR's within 10 % (each move is stopped by the LiDAR) |
-| 7 | `test_acc` | on the floor, 1.0 m clear (more for a fast robot); Wi-Fi (the results come by the board's syslog) or serial (on the board's port, the agent paused) | **Run test_acc** (tick the box to keep the gains) | `robot_bringup.py acc [--write]` | `test_acc` finished and the robot is back where it started, by the LiDAR |
+| 7 | `test_acc` | on the floor, 1.0 m clear (more for a fast robot); Wi-Fi (the tool's terminal) or serial (on the board's port, the agent paused) | **Run test_acc** (tick the box to keep the gains) | `robot_bringup.py acc [--write]` | `test_acc` finished and the robot is back where it started, by the LiDAR |
 
 **The Speeds step passes within 5 %**, while `speed_check.py`'s own verdicts call a ratio "fine"
 only within 3 %: between the two the step passes and the check still prints the change that would
 match. Apply it if you want the closer figure.
 
-**On Wi-Fi, `test_acc` waits to hear the board first.** Its results reach the cockpit only through the
-board's syslog, and a board at rest sends one line a minute, so the step can wait up to 65 s for
-it before anything moves. It refuses to start the motors if nothing arrives.
+**`test_acc` runs in the tool.** The step enters it by the boot escape, as **Enter tool** does
+(on Wi-Fi with `lino-tool` and the tool's terminal, so the board needs its OTA password), sends
+`acc`, reads the results on that link, and always leaves with `stop` and `base`.
 
 **Saving a calibration** writes the value into your robot's config (the file before it is kept in
 `state/bringup/`) and then the board's env (4 KB, no reflash): the tool closes for the write, and
@@ -848,7 +852,7 @@ docker compose exec -it cockpit python3 /ws/scripts/drivetrain_report.py \
 (save the log in the config directory, which the container sees as `/config`).
 
 `--write` writes the derived limits back into the config and records the measurement under
-`kinematics.step_response`. A measured robot's Nav2 speed limits follow the speed it actually
+`kinematics.step_response`. The values are edited where they stand, so the file's comments stay. A measured robot's Nav2 speed limits follow the speed it actually
 reached.
 
 **Stopping it.** An empty line in the terminal stops it at once; keep a finger on Enter. A Wi-Fi

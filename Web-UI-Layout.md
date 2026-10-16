@@ -70,7 +70,7 @@ The header is fixed above all tabs and holds the global status and controls.
 * **About** (`#btn-about-cockpit`): version, supported MCUs and ROS 2 distros, licence and links.
 
 ### Robot Configuration & Bringup Controls
-* **🤖 Robot** (`#hdr-robot-name`): **your robot**, one `<name>_config.yaml` in the config directory (`~/linorobot2-config/` by default). Type a new name and press Enter to create it from what is on screen; from then on every selection and every action saves to it. Nothing waits for a Save (the **💾 Save MCU settings** buttons on tab 1 only write the pending changes at once): the indicator beside the name says where it stands, *✓ Saved*, *… saving*, *⚠ Not saved* (click to retry, for example after the pin check refused a pin), or *✎ Name your robot*. Beside it, a badge says what the robot is: **🧪 Simulation** for a bare module (no pin assigned but the LED: every device simulated), **🔧 Real** for a robot built from a design or with any pin assigned. It is not a switch: 1-Click and Bringup run the robot in the mode it implies, and a design or a pin is how it becomes real. The caret (`#btn-robot-menu`) lists your robots and the Sim MCU robot (`bare_sim`). Reference designs are not in this list: they are applied to your robot from **MCU & Sim** (tab 1). When a board is detected and you have not named a robot, the cockpit creates one for it, **`lino_<mcu>`** (`lino_esp32`, `lino_unoq`): a bare module of that board, every device simulated, yours to rename. With no board and no robot of yours selected, it runs the Sim MCU robot (`bare_sim`); a robot of yours, real or a bare module, stays selected.
+* **🤖 Robot** (`#hdr-robot-name`): **your robot**, one `<name>_config.yaml` in the config directory (`~/linorobot2-config/` by default). Type a new name and press Enter to create it from what is on screen; from then on every selection and every action saves to it (values are edited where they stand, so the file's comments stay). Nothing waits for a Save (the **💾 Save MCU settings** buttons on tab 1 only write the pending changes at once): the indicator beside the name says where it stands, *✓ Saved*, *… saving*, *⚠ Not saved* (click to retry, for example after the pin check refused a pin), or *✎ Name your robot*. Beside it, a badge says what the robot is: **🧪 Simulation** for a bare module (no pin assigned but the LED: every device simulated), **🔧 Real** for a robot built from a design or with any pin assigned. It is not a switch: 1-Click and Bringup run the robot in the mode it implies, and a design or a pin is how it becomes real. The caret (`#btn-robot-menu`) lists your robots and the Sim MCU robot (`bare_sim`). Reference designs are not in this list: they are applied to your robot from **MCU & Sim** (tab 1). When a board is detected and you have not named a robot, the cockpit creates one for it, **`lino_<mcu>`** (`lino_esp32`, `lino_unoq`): a bare module of that board, every device simulated, yours to rename. With no board and no robot of yours selected, it runs the Sim MCU robot (`bare_sim`); a robot of yours, real or a bare module, stays selected.
 * **⎇ Branch** (`#hdr-git-branch`): the git branch of the config directory, which is its own git repository. Enter switches branch; the caret (`#btn-branch-menu`) lists local branches.
 * **`= name`** (`#btn-branch-to-name`): sets the branch to the robot name and checks it out.
 * **🚀 Start 1-Click** (`#btn-header-start-pipeline`): runs the [[One-Click Pipeline|The-One-Click-Pipeline]] from any tab.
@@ -230,11 +230,12 @@ reflash): a bring-up step's **Save**, and **Back to robot** when the env names a
 * **Header**: the robot, its link (USB serial or Wi-Fi), the state (`closed`, `in tool`,
   `running motor` …) and its wheels (`2, real`, `4, simulated` …, read from the tool's `status`).
 * **Enter tool**: the cockpit restarts the board and catches its boot window (`tool` + Enter over
-  USB; on a Wi-Fi robot `lino-tool` and the terminal's login). The robot leaves micro-ROS while it
-  is in the tool. **Back to robot (base)** sends `stop` and `base`: the board restarts into the
-  robot firmware. When the env names a test (`app=test_motors` …, as scripts write it), Back to
-  robot also writes `app=base` (the env only, never a reflash), or that test would run again at
-  every power-on.
+  USB; on a Wi-Fi robot `lino-tool` and the terminal's login). A Wi-Fi robot is opened over the
+  air unless the port selected on the page exists (the robot on its USB cable). The robot leaves
+  micro-ROS while it is in the tool. **Back to robot (base)** sends `stop` and `base`: the board
+  restarts into the robot firmware. When the boot banner shows an older firmware whose env names a
+  test (`app=test_motors` …), Back to robot also writes `app=base` (the env only, never a
+  reflash), or that firmware would run the test again at every power-on.
 * **Checks**: **Scan I2C** (`i2c`; the chips found show as a table; the button is hidden when the
   config names no I2C bus), **Sensors** (`sensors 10`: readings ten times a second), **Encoder counts** (`enc`, motors off),
   **All motors** with a power % (`motors`), **Accel profile** with its run phase in ms and a power
@@ -293,7 +294,7 @@ reflash): a bring-up step's **Save**, and **Back to robot** when the env names a
 
 ![Tab 7: LiDAR / Scan](images/08_tab7_lidar_scan.png)
 
-* **Standalone laser driver**: runs the LiDAR driver with no micro-ROS agent. Model (synchronised with the Sensors tab), serial port (stored as `/dev/serial/by-path/…`, with **↻ detect**), baud rate, and connection: direct serial, LiDAR-over-Wi-Fi-UDP bridge (the MCU relays the UART), driver-native UDP server or client.
+* **Standalone laser driver**: runs the LiDAR driver with no micro-ROS agent. Model (synchronised with the Sensors tab), serial port (stored as `/dev/serial/by-path/…`, with **↻ detect**), baud rate, and connection: direct serial, LiDAR-over-Wi-Fi-UDP bridge (the MCU relays the UART; the bridge device is `/tmp/lidar_udp_bridge`), driver-native UDP server or client. A robot whose board forwards its LiDAR (`lidar.comm_mode: udp`) opens on the UDP server, on the config's port, as bringup reads it. The driver looks for a finished revolution 50 times a second in every mode, so a 10 Hz LiDAR publishes every scan.
 * **Live `/scan` viewer**: plots `sensor_msgs/LaserScan` from the ROS graph; the topic can be changed (e.g. `/robot1/scan`). It needs the laser driver or bringup already running.
 
 ---
@@ -362,6 +363,10 @@ Frontier exploration is not started here; it is a checkbox on the Operations tab
   a few minutes, and with `test_acc` at full power. While a run is going, **Abort** shows in the
   header too, and a second Start is refused (one run at a time; the board's tool and a run also
   refuse each other). What each stage does, in order: [[The six stages|The-One-Click-Pipeline#the-six-stages]].
+* **🔋 Battery** (under the run's verdict, when the robot publishes `/battery`): the pack's worst
+  sag, the step it fell in and how far below the rest voltage, then the lowest reading in each
+  step; while `test_acc` runs, its own figures so far. See
+  [[the battery line|The-One-Click-Pipeline#the-six-stages]].
 * **ROS 2 Topic Echo & Rate Gate**: audits `/odom` (min 10 Hz), `/imu/data` (min 20 Hz) and `/scan` (min 5 Hz) and their frame IDs, as `scripts/verify_topics.py` does before SLAM and Nav2.
 * **📡 UDP Syslog Server**: collects logs over UDP from Wi-Fi boards (port 5140 by default, `telemetry.syslog_port` in `secrets.yaml`).
 * **🗺️ Saved SLAM Maps Gallery**: the maps in `maps/`.
@@ -375,7 +380,7 @@ Frontier exploration is not started here; it is a checkbox on the Operations tab
 ![Map Viewer](images/11_map_viewer_fullscreen.png)
 
 * **2D canvas over rosbridge**: draws `/map`, `/scan` and the robot pose in the browser, with no RViz or X server on the robot. Bringup starts rosbridge on port 9090 (`rosbridge:=false` turns it off).
-* **Map-frame pose**: the robot is drawn from `/odom` composed with the `map → odom` transform from `/tf`, so it sits correctly against the mapped walls. Scan points are projected from the robot pose rather than through TF.
+* **Map-frame pose**: the robot is drawn from `/odom` composed with the `map → odom` transform from `/tf`, so it sits correctly against the mapped walls. The scan is drawn from where the LiDAR is mounted, through `base_link → laser` from `/tf_static` (its offset and yaw), so it lines up with the mapped walls; until that transform arrives, from the robot's centre.
 * **Tools**: **Connect** / **Disconnect**, **📍 2D Pose Estimate** (`/initialpose`), **🎯 Nav Goal** (`/goal_pose`), **Fit map**, **Centre on robot**. Scroll to zoom, drag to pan, Esc cancels an armed tool.
 
 ### Secrets (`#tab-secrets`)

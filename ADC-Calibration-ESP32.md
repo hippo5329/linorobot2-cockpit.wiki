@@ -13,13 +13,8 @@ boards and shows a note in its place.
 > **On a board with no DAC there is no `adc`.** The command is compiled into the image only
 > where there is a hardware DAC — the classic ESP32 and the ESP32-S2. On an RP2040, RP2350,
 > STM32, ESP32-S3, C3, C6 or H2, typing it in the tool gets
-> `[tool] unknown command 'adc' -- 'help' lists them`. An env that names the old
-> `app=adc_calibrate` (scripts write it, see below) boots the robot firmware instead and says
-> so once, at boot:
->
-> ```
-> [app] 'adc_calibrate' needs a hardware DAC, which this MCU does not have - the tools run on a real robot only. Starting the robot firmware instead.
-> ```
+> `[tool] unknown command 'adc' -- 'help' lists them`, and the Web UI does not offer the
+> calibration panel.
 
 > **On a board with a simulated battery it is refused.** `adc` measures the real battery-sense
 > pin, so a config with `use_sim_battery: true` has nothing for it to calibrate. The tool says so
@@ -62,9 +57,9 @@ From then on the battery path linearises every reading through the LUT. The boot
 [battery] ADC linearisation table found — using the measured curve for this chip
 ```
 
-For scripts, an env with `app=adc_calibrate` boots the tool running `adc`, and every power-on
-runs it again until the env says `app=base` (see
-[[Leaving it|Building-a-Real-Robot#leaving-it]]).
+For scripts, `lino_tool.py --params <robot>_config.yaml --port <tty> -c adc --base` enters the tool by its
+boot escape, runs `adc` and restarts the board into the robot firmware (see
+[[Getting in|Building-a-Real-Robot#getting-in]]). No env setting boots it.
 
 ## Wiring for the calibration run
 

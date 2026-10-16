@@ -103,8 +103,7 @@ or the **ROS 2 distro's message ABI** — never about a particular robot.
 
   | Key | Default | What it does |
   |---|---|---|
-  | `app` | `base` | `tool` boots straight into the tool; the former tool names (`test_sensors`, `test_motors`, `test_acc`, `i2c_detect`, `adc_calibrate`) boot it and run their command |
-  | `tool_run` | — | with `app=tool`, a command to run at boot (`acc 500`) |
+  | `app` | `base` | always `base`: the board boots the robot firmware, and the tool is reached by the boot escape alone; any other value prints one line at boot and base starts |
   | `tool_wait` | `3000` on a board, `0` on the Sim MCU | ms `base` waits at boot for `tool`; `0` = no wait (config: `base_controller.tool_wait`) |
   | `term_port` | `2323` on a board, `0` on the Sim MCU | the tool's TCP terminal on a Wi-Fi robot, logged in by `md5(password:nonce)` over the OTA password; `0` = none (config: `telemetry.term_port`) |
   | `tm_pct` `tm_only` `tm_secs` `ta_ms` `ta_pct` | — | the tests' own settings, which `set` changes at the tool's prompt until the next boot |

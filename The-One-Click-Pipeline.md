@@ -117,27 +117,35 @@ whose values have changed since counts as not done. `--skip-bringup-check` runs 
    whose plan ends outside the outline of the room the LiDAR saw at the start (less 0.30 m) is
    cancelled and reported, not a trip: an explorer chasing a frontier through a gap drives the
    robot into the wall. `--explore-beyond-room` lifts that for a robot meant to cross rooms.
+   When those refusals keep coming and the map has not grown for 60 s, the room is explored:
+   exploration ends (`room_explored`) and Nav2 drives the robot home from wherever it stopped,
+   however near home that is. Before any of this, once Nav2 is up, a LiDAR that sees the robot's
+   own mount inside its footprint (returns the mask does not cover) refuses the Nav2 step with
+   nothing moved: Nav2's collision monitor would hold the robot still. The refusal names the
+   sector to add to `lidar.mask.sectors`.
 
    **With `--test-acc`** the drivetrain is measured between the initial map and the goals. Nav2
    first runs on **half** the config's speed and acceleration limits while the map is built
    (by exploration, or what SLAM sees before the goals). Then **`[6.2/6] [TEST_ACC]`**: Nav2
-   stops, the robot is inched (up to 1.5 m, after the same look round a blind sector) to where
-   nothing is within the room `test_acc` needs, and that scan is kept. That room is
+   stops, and the robot is moved (after the same look round a blind sector) to where nothing is
+   within the room `test_acc` needs: one planned move, up to 2.5 m, to the spot with the most open
+   floor its scan saw free, then 5 cm steps if needed. That scan is kept. That room is
    `--test-acc-clearance` (1.0 m) or, for a fast robot, more: its radius plus the distance one
    full-power second at its top speed carries it (with 0.1 s of coasting and 5 cm);
-   [`test_acc`](Building-a-Real-Robot#find-the-real-limits-acc) runs at full power: on a Wi-Fi
-   robot its results come by the board's syslog and `lino-stop` halts it; on a serial robot
-   (the UNO Q, or an ESP32 or RP2 on USB) the tool's console is the micro-ROS port itself, the
-   agent is paused while the tool holds it, and the board's next session is proved by data
-   before anything continues. Either way the board is always put back to the base application
-   afterwards. The robot then drives back to the kept scan by matching the LiDAR against it.
+   [`test_acc`](Building-a-Real-Robot#find-the-real-limits-acc) runs at full power, as the tool's `acc`
+   command, entered by the boot escape as Hardware Tests enters it: on a Wi-Fi robot by
+   `lino-tool` and the tool's terminal, and `lino-stop` halts it; on a serial robot (the UNO Q,
+   or an ESP32 or RP2 on USB) the tool's console is the micro-ROS port itself, the agent is
+   paused while the tool holds it, and the board's next session is proved by data before
+   anything continues. Either way the board always leaves the tool with `stop` and `base` (a
+   serial board that does not answer is reset), and nothing is written to its env. The robot then drives back to the kept scan by matching the LiDAR against it.
    The board restarted, so its odometry is a new count and is not used; the match starts from
    home's spot and from `test_acc`'s own count of the move (by its gyro and by its wheels), so
    a robot left 0.4 m off and turned 60° is found. A first fix that is weak or that another pose
    fits nearly as well stops the drive with nothing moved. A mecanum base slides home with its
    heading held and turns last, closed on `/odom`; where its LiDAR is blind, the way home is
-   judged against what the start scan saw there. Once home, the EKF is set to the pose of that
-   start scan. Then the
+   judged against what the start scan saw there. The EKF, which had no measurements while
+   the tool ran, is set to the start scan's pose as soon as the board is back. Then the
    PID gains and Nav2 limits are derived from the measurement, as
    `drivetrain_report.py --from-test-acc` does: the speed it reached, an acceleration no higher
    than the measured step's (0.9 of the top speed over its time to 90 %), and on a mecanum
@@ -155,6 +163,23 @@ map to; `--no-drive-test` skips it). Last, **`[MAP]`** saves the map under
 `maps/` (`maps/one_click_map.yaml` / `.pgm` by default). A `--map` run has no new map to save,
 a robot with no scan source ran no SLAM and has none either (the step says so; it is not a
 failure), and a `--topics-only` run stops after the drive suite.
+
+**The battery is watched all run.** From the topic gate on (unless nothing moves:
+`--topics-only --no-drive-test`), a logger reads `/battery` about once a second through the
+stack's rosbridge, and the run marks its steps: the clearance check, exploration, `test_acc`, the
+Nav2 goals, the drive suite, and the stretches at rest. While `test_acc` runs the board is off
+micro-ROS, so it measures the pack itself. The run ends with one line, which the Web UI's
+Operations card also shows under the verdict:
+
+```text
+BATTERY_SAG: worst 10.42 V during test_acc, 0.56 V (5.1 %) below 10.98 V at rest; lowest per step: clearance 10.88 V, exploration 10.61 V, test_acc 10.42 V (612 /battery samples)
+```
+
+The rest voltage is the median at rest before the first motion; the run waits up to 15 s for the
+logger's first readings. Without them it takes the later stretches at rest, where a recovering
+pack reads a little low, so the sag is understated, never inflated. A dip shorter than a second
+can fall between two readings. A board that publishes no `/battery` gives
+`BATTERY_SAG: not measured`.
 
 ## Running it from a shell
 
@@ -226,6 +251,8 @@ and each file also has a top-level symlink (`logs/nav2.log` and so on).
 
 | Log | Written by |
 |---|---|
+| `oneclick.log` | the run's whole output, as the terminal or the Web UI showed it |
+| `battery_sag.jsonl` | the pack's voltage over the run, one reading a line (the `BATTERY_SAG` line is made from it) |
 | `progress.log` | the run itself: one timestamped line per stage (`[3/6] FLASH ...`, with the seconds since the start), every failure and the verdict lines, a `still at <stage> for N s` heartbeat every minute while a stage lasts, and how the run ended. Read it first: it says where a run is, and whether it is still moving |
 | `build.log` | the PlatformIO build, when one runs |
 | `flash.log` | the flasher (application and env block) |
