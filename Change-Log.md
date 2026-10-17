@@ -5,6 +5,28 @@ this page is the only one that records how it got there. Newest first.
 
 Releases are the cockpit's `rc-YYYYMMDD.N` tags.
 
+## rc-20261017.1 — 2026-10-17
+
+- **EKF: no linear acceleration from the IMU.** Every shipped config fuses yaw and yaw rate from
+  the IMU, not `ax`/`ay` (`imu0_config` 12 and 13), as upstream linorobot2 does. With them, a robot
+  whose odometry stopped (a dropped Wi-Fi session) ran off on its last acceleration. Bringup warns
+  when a saved config still fuses them.
+- **Nav2 goal test: `LOST THE BASE`.** A leg whose `/odom/unfiltered` went quiet for 6 s ends with
+  that verdict, instead of calling the filter's extrapolated pose a runaway.
+- **Wi-Fi boards rejoin once.** A `udp4` board whose agent session was lost, and still gets no
+  answer 10 s later, drops and rejoins its Wi-Fi once, so a link that is up but carries no answers
+  gets a fresh association.
+- **Logging out no longer breaks the stack.** `scripts/install_keep_ipc.sh` installs a logind
+  drop-in (`RemoveIPC=no`) on the robot computer: logind deleted the stack's shared memory when the
+  user's last session ended, and every reader started after that got no data.
+- **Room check out of a corner.** A robot whose LiDAR has a blind sector finds its room from the
+  last run's map (the scan matched to the saved map), and turns where it stands when the map covers
+  the blind part. A short odometry pause makes a move hold still instead of refusing.
+- **UNO Q clock resync.** A resync is kept when the clock may have drifted further than the sync can
+  err, so a slow board clock no longer piles up stamp lag (SLAM dropped scans).
+- **Map Viewer: a goal's result stays on the status line**; Nav2 going idle no longer overwrites it.
+- **Console runs always end**: a stream or request that drops reports a failure instead of hanging.
+
 ## rc-20261016.3 — 2026-10-16
 
 - **Battery sag in every 1-Click and in the Web UI.** The run logs `/battery` from bringup to the

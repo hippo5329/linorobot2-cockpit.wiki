@@ -56,8 +56,12 @@ a separate magnetometer from the table below does the same job.
 | | 9-axis, or 6-axis + magnetometer | 6-axis alone (MPU6050, QMI8658, LSM6DSOX, ICM42670) | No IMU (`imu: NONE`) |
 |---|---|---|---|
 | Yaw in `imu/data` | anchored to the Earth's field (ENU) | the gyro's own integral: drifts with its bias, without bound | no `imu/data` at all |
-| What the EKF fuses from the IMU | absolute yaw (`imu0_config[5]`), yaw rate, `ax`, `ay` | yaw rate and `ax`, `ay`: bringup clears `imu0_config[5]` so the drift is not taken as a heading | nothing: bringup removes the IMU input (`imu0`) and the EKF fuses the wheels alone |
+| What the EKF fuses from the IMU | absolute yaw (`imu0_config[5]`) and yaw rate | yaw rate only: bringup clears `imu0_config[5]` so the drift is not taken as a heading | nothing: bringup removes the IMU input (`imu0`) and the EKF fuses the wheels alone |
 | A long SLAM run | the heading holds | the heading error grows in `map -> odom`, seen as the live scan at an angle to the walls | the heading is the wheels' own; SLAM's scan matching corrects it against the walls |
+
+No shipped config fuses the IMU's linear acceleration (`ax`, `ay`): if the wheel odometry stops,
+the EKF would integrate the last acceleration and the pose would run off. Bringup warns when a
+config still fuses it.
 
 A robot without one still drives and maps; nothing reports the drift. Calibrate a magnetometer
 before trusting it: [[Heading and Magnetometer Calibration|Heading-and-Magnetometer-Calibration]].

@@ -44,6 +44,8 @@ explains the topic.
 | **`SLAM: no map was published`, and `/scan` is fine** | SLAM lifecycle state or TF lookup | [Jump to Fix](#slam-no-map-was-published-and-scan-is-fine) |
 | **`Nav2 did not activate`** | Lifecycle manager service timeout race | [Jump to Fix](#nav2-did-not-activate) |
 | **Nav2 fails a goal leg, or ends "goal not reached"** | Goal tolerance, detour time, or a surviving pose | [Jump to Fix](#nav2-fails-a-goal-leg-or-the-run-ends-goal-not-reached) |
+| **`NAV2 LEG … LOST THE BASE`** | The base's own odometry stopped mid-leg (a dropped session) | [Jump to Fix](#nav2-leg--lost-the-base) |
+| **Topics are listed, but a reader started after you logged out gets no data** | logind removed the stack's shared memory | [Jump to Fix](#a-reader-gets-no-data-after-you-logged-out) |
 | **Nav2 reaches the goal's spot but never finishes the final turn** (`Failed to make progress`, `Control loop missed its desired rate`) | Odometry scale, or a controller short of CPU | [Jump to Fix](#nav2-reaches-the-goals-spot-but-never-finishes-the-final-turn) |
 | **Two 1-Click runs fight over one robot** | A kept stack from the previous run | [Jump to Fix](#two-1-click-runs-fight-over-one-robot) |
 | **Map view draws the live scan at an angle to the walls** | Unanchored or uncalibrated heading | [Jump to Fix](#the-map-view-draws-the-live-scan-at-an-angle-to-the-walls-it-just-mapped) |
@@ -362,6 +364,20 @@ a goal behind the obstacle wall, each leg required to arrive within 180 s
   (`[4.7/6] [POSE]`) and restarts the bringup if the robot is not at the origin, unless you pass
   `--no-pose-reset`; a board reboot also zeroes it.
 
+## `NAV2 LEG … LOST THE BASE`
+
+`/odom/unfiltered`, the base's own odometry, stopped for 6 s during a leg: the micro-ROS session
+dropped (on Wi-Fi, usually a link gap), so nothing the leg measured after that was the robot. The
+verdict comes before any judgement of the filtered pose, which keeps moving on the EKF's prediction.
+
+- Read the board's syslog for the session: on `udp4` the board declares the session lost after 5 s
+  of unanswered pings, and if the agent still does not answer 10 s later it rejoins its Wi-Fi
+  once (`[wifi] rejoin: …`).
+- Fix the link first ([[Two robots interfere on one network|Troubleshooting#two-robots-interfere-on-one-network]],
+  signal, power saving), then run again.
+- A robot config that still fuses `ax`/`ay` (`imu0_config` 12 and 13) makes the pose run off while
+  the base is silent; bringup prints a warning. Set both false.
+
 ## Nav2 reaches the goal's spot but never finishes the final turn
 
 A leg ends a few centimetres from its goal but facing the wrong way ("home without its
@@ -429,7 +445,10 @@ within the clearance (0.40 m, or the robot's radius + 0.15 m when that is more; 
 1.0 m, or more for a fast robot), and the robot is inched clear when it can be.
 `❌ The room is short of 0.40 m. Nothing else moves the robot: carry it to …` follows a `CLEARANCE_REFUSED:`
 line that says why: no step improved the room, the inching reached its limit (`--inch-max`), a
-LiDAR's blind sector could not be looked at, or `/odom` or the scan stopped during a move. **Fix:** carry the robot to open floor and run again;
+LiDAR's blind sector could not be looked at, or `/odom` or the scan stopped during a move (a pause
+up to 1.5 s is waited out). In a corner, a LiDAR's blind sector is filled from the last run's saved map
+when the live scan fits it at exactly one pose, and the robot turns where it stands when the map covers
+its whole turning circle. **Fix:** carry the robot to open floor and run again;
 `--clearance 0` skips the check. See [[The six stages|The-One-Click-Pipeline#the-six-stages]].
 
 ## `NOTHING MOVES`
@@ -495,6 +514,20 @@ ros2 topic info -v /odom/unfiltered      # Publisher count: 1 is right; 2 is ano
 The extra publisher's `Node name` names the other robot. Separate them by `topic_prefix`, by a
 different `ROS_DOMAIN_ID` (and `base_controller.domain_id` for the board), or by a separate
 network.
+
+## A reader gets no data after you logged out
+
+`ros2 topic list` shows every topic, but `ros2 topic echo`, a Web UI view or a new node started
+after you logged out of the robot computer gets nothing; restarting bringup fixes it until the next
+logout. systemd-logind's default `RemoveIPC=yes` deletes every shared-memory file a user owns
+when that user's last session ends, and the stack's Fast DDS segments are owned by that user.
+**Fix**, once per robot computer:
+
+```bash
+sudo scripts/install_keep_ipc.sh     # installs /etc/systemd/logind.conf.d/50-linorobot2-keep-ipc.conf
+```
+
+It prints `logind RemoveIPC: false` when it took effect. Restart bringup once after it.
 
 ## `[NO WI-FI KEYS]`
 

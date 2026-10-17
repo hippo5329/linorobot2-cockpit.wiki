@@ -159,6 +159,16 @@ stack. Keep that limit in a compose file of your own. Bringup also starts the mi
 program directly rather than through `ros2 run`, and the 1-Click's battery logger reads
 `/battery` through rosbridge, which saves a ROS process each.
 
+### Keep the stack's shared memory when you log out
+
+On a robot computer you reach over SSH, run this once. Otherwise logging out of the last session
+deletes the stack's shared memory, and every reader started after that gets no data
+([[details|Troubleshooting#a-reader-gets-no-data-after-you-logged-out]]):
+
+```bash
+sudo scripts/install_keep_ipc.sh
+```
+
 ### Keep the robot computer on the network
 
 A robot that loses its network address is a robot you cannot reach: no 1-Click, no image pull,

@@ -73,10 +73,10 @@ Which IMUs carry a magnetometer, and which one to pick, is in
 ```
 
 Index 5 is absolute yaw. Index 11 is *rate* of yaw — fusing only that is the drifting
-configuration described at the top. Every shipped config fuses `yaw, vyaw, ax, ay`
-from the IMU and `vx, vy, vyaw` from the wheels, matching what the
-[linorobot2_hardware wiki](https://github.com/hippo5329/linorobot2_hardware/wiki)
-specifies.
+configuration described at the top. Every shipped config fuses `yaw, vyaw` from the IMU
+and `vx, vy, vyaw` from the wheels. `ax, ay` (12, 13) stay false, as in upstream linorobot2's
+`ekf.yaml`: with the wheels' odometry gone, the EKF would integrate the last acceleration
+into a runaway pose.
 
 Two sources must not *both* claim absolute yaw — two headings that disagree make the
 filter split the difference. The firmware header generator (`gen_firmware_header.py`, which the
