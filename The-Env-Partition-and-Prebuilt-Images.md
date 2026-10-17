@@ -122,8 +122,15 @@ python3 scripts/fetch_prebuilt.py esp32-lyrical --version rc-YYYYMMDD.N
 The **Arduino UNO Q**'s STM32U585 has its own pair, `unoq-jazzy` and `unoq-lyrical`, built
 with Zephyr rather than PlatformIO. `fetch_prebuilt.py unoq-jazzy` downloads it like any other,
 and it is flashed over SWD from the board's own Linux, with its env block at `0x081FE000`; the
-1-Click pipeline flashes it that way: the env block on every run, the application when the board needs it. See
+1-Click pipeline flashes it that way: the env block on every run, the application when the board needs it,
+and **Flash MCU** on Hardware Tests goes through `flash_mcu.py --prebuilt unoq-<distro>` the same way. See
 [[Arduino UNO Q|Reference-Design-Arduino-UNO-Q#setup-step-by-step]].
+
+**The image for the stack's distro.** A flash takes the release profile for the board's env and
+the running stack's distro (`unoq-lyrical` on a lyrical stack, never `unoq-jazzy`: micro-ROS is
+fixed at link time and the wrong one never holds a session), and the manifest's `ros_distro`
+must agree. A variant or a copy in `firmware/prebuilt/` beside the release profile is never
+picked in its place.
 
 **A LAN mirror.** `COCKPIT_FIRMWARE_MIRROR`, a comma-separated list of base URLs, names local
 copies of the release assets laid out as `<base>/<tag>/<asset>`. `fetch_prebuilt.py` tries each

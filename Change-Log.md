@@ -5,6 +5,51 @@ this page is the only one that records how it got there. Newest first.
 
 Releases are the cockpit's `rc-YYYYMMDD.N` tags.
 
+## rc-20261016.3 — 2026-10-16
+
+- **Battery sag in every 1-Click and in the Web UI.** The run logs `/battery` from bringup to the
+  end and reports the rest voltage, the worst reading and the step it fell in; the Operations card
+  shows it under the verdict (live while `test_acc` reports), and the speed check prints its own.
+  A rest reading is kept even when the first motion beats the logger's first sample.
+- **A fenced exploration ends and drives home.** Once the room's goals keep being refused and the
+  map stops growing, exploration ends as explored and Nav2 drives the robot home, which may start
+  near home.
+- **Nav2 template: an in-place turn is progress, and a near goal cannot spin.**
+  `PoseProgressChecker` (`required_movement_angle: 0.5`) no longer aborts a slow turn at a goal's
+  start. RPP projects its curvature point past the goal (`use_fixed_curvature_lookahead`,
+  `curvature_lookahead_dist: 0.6`, `interpolate_curvature_after_goal`), so a robot just outside
+  the goal tolerance drives through it instead of turning in place for minutes.
+- **Map Viewer: the goal answers.** A Nav Goal is a `NavigateToPose` action: the viewer shows its
+  feedback (distance to go, time, ETA, recoveries) and its outcome (reached, aborted with Nav2's
+  error, canceled); **⏹ Cancel goal** cancels every goal, and a goal sent elsewhere is shown too.
+  The scan is drawn from where the LiDAR is mounted (`/tf_static`).
+- **Config saves keep the robot config's comments**: the Web UI's save and `drivetrain_report
+  --write` edit values where they stand.
+- **Header Start 1-Click says why it did not start**, on every tab: a toast, the action banner and
+  a **Not started** badge.
+- **SLAM & Nav: the buttons follow the stack that is running**, one a 1-Click left up included,
+  with a badge saying who started it.
+- **A board not on USB is no longer described as plugged in** (the UNO Q's on-board STM32, a
+  Wi-Fi robot, the Sim MCU), and **a plugged board never rewrites a real robot's controller**.
+  One robot-name rule, the backend's: letters, digits, `_`, `-` and `.`.
+- **Bring-up**: a step closes the tool session it opened; the LiDAR check starts bringup (and the
+  agent) itself and stops it after; the bringup health check needs `/scan` on a robot with a
+  LiDAR, and answers in a second or two.
+- **Flash MCU flashes the image for the stack's distro**, never a variant, and the UNO Q goes
+  through `flash_mcu.py` over SWD like the other boards.
+- **LiDAR page**: a robot's UDP LiDAR is opened as bringup opens it, at every revolution; the LiDAR
+  viewer keeps up with a 10 Hz scan instead of drawing two thirds of it.
+- **Saved Maps**: thumbnails are PNG (no browser shows a PGM); **Save map** writes to the one
+  `maps/` directory every reader uses.
+- **Speed check**: the console follows the run instead of going quiet for 90 s.
+- **The tool**: a Wi-Fi robot opens over the air unless the port it is given exists; an answer
+  sharing the prompt's line is an answer; only `base` boots, and the tool is reached by the boot
+  escape alone.
+- **Smaller robot computers**: a sane open-file limit in compose (on the UNO Q every jazzy ROS
+  process carried 128 MB), the micro-ROS agent without `ros2 run`, `/battery` read through
+  rosbridge; a timed-out ROS command takes its whole process group with it.
+- **Scan matching**: TF waits are measured in seconds, with the listener started before the scans.
+
 ## rc-20261016.2 — 2026-10-16
 
 - **A sensor on `AUTO` that the board did not find is no sensor.** A real robot's topic gate no

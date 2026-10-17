@@ -319,13 +319,28 @@ only about parts your robot really has: no magnetometer, no magnetometer check.
 | 2 | Battery | a multimeter on the pack | **Read the board**, type the meter's reading, **Compare**; an ADC divider gets a new R1 (**Save**) | `robot_bringup.py battery --measured 11.62` | an ADC divider within 2 % of the meter; a current monitor within 1 V (behind an input diode it reads about 0.6 V low); and the reading lies inside the config's `pins.battery` `min_v`..`max_v` (a range for fewer cells than the pack fails) |
 | 3 | Motors | wheels lifted | per wheel **Spin forward**, then say which way it turned; the invert flags it needs are offered (**Save**), or set them yourself with the boxes | `robot_bringup.py motors` | every wheel turns forward on a forward command and its encoder counts up |
 | 4 | Wheel speed | wheels lifted, a laser tachometer | per wheel **Run** at full power, type the tachometer's RPM (the wheel keeps running until you have), **Compute**: `counts_per_rev` and `max_rpm` (**Save**); or count turns by hand | `robot_bringup.py rpm` / `cpr-turns` | the encoder's RPM agrees with the tachometer within 2 %; a new `max_rpm` is the measurement itself, not a failure; every wheel asked about is measured (a wheel that does not turn fails the step) |
-| 5 | LiDAR | robot started (Bringup tab) | **Check the LiDAR** | `robot_bringup.py lidar` | the scan keeps 80 % of the model's rate in its worst 5 s (the motion guard's floor), with returns in 75 % of the circle |
+| 5 | LiDAR | the LiDAR on battery power; nothing moves | **Check the LiDAR** (starts bringup, and the agent, if they are not running, and stops what it started afterwards) | `robot_bringup.py lidar` | the scan keeps 80 % of the model's rate in its worst 5 s (the motion guard's floor), with returns in 75 % of the circle |
 | 6 | Speeds | on the floor, the robot's radius + 0.45 m clear | **Speed check** | `robot_bringup.py speed` | the LiDAR's speeds agree with the wheels' within 5 %, none of them is negative, and the gyro's turn rate agrees with the LiDAR's within 10 % (each move is stopped by the LiDAR) |
 | 7 | `test_acc` | on the floor, 1.0 m clear (more for a fast robot); Wi-Fi (the tool's terminal) or serial (on the board's port, the agent paused) | **Run test_acc** (tick the box to keep the gains) | `robot_bringup.py acc [--write]` | `test_acc` finished and the robot is back where it started, by the LiDAR |
 
 **The Speeds step passes within 5 %**, while `speed_check.py`'s own verdicts call a ratio "fine"
 only within 3 %: between the two the step passes and the check still prints the change that would
 match. Apply it if you want the closer figure.
+
+**Each step closes the tool session it opened.** A step that reads the board through the tool
+(the battery's **Read the board**, the motors, the wheel speeds, the sensors) opens it and lets it
+go once its verdict is in, on success or on error, so the board is back on micro-ROS for the next
+step and the 1-Click; a step abandoned half-way lets the tool go after three idle minutes. A tool
+session you opened yourself (**Enter tool**) is never closed by a step.
+
+**The LiDAR check starts the robot itself.** It needs the running stack (a LiDAR whose scan comes
+through the board has no other way), and nothing moves in it, so with bringup stopped it starts
+bringup the way the 1-Click does (behind the same config and board checks as the Bringup button),
+waits for the robot to publish, runs, and stops what it started, bringup and an agent it had to
+start, when the run ends or fails. A bringup that was already running is left up. When it cannot
+start (auto-bringup off in Settings) the step says so, with a button to the Bringup tab. The
+**Speed check** and `test_acc` drive the robot, so they never start bringup themselves: they say
+what to start. None of these runs while the tool holds the board.
 
 **`test_acc` runs in the tool.** The step enters it by the boot escape, as **Enter tool** does
 (on Wi-Fi with `lino-tool` and the tool's terminal, so the board needs its OTA password), sends
@@ -756,6 +771,10 @@ back at 0.10 and 0.20 m/s, a spin left then right at 0.5 and 1.0 rad/s, and on a
 followed by its mirror image. The wheels stop on every exit; if the program dies, the firmware's
 `cmd_vel` timeout stops them. `--strafe` / `--no-strafe` override the sideways steps, `--need`
 the clearance.
+
+**It reports as it goes**: when it waits for data, as each step starts, and how far the scan
+matching afterwards has got (every 50 scans; a minute on a small robot computer). The
+**Speed check** on Hardware Tests streams the same lines into the console while it runs.
 
 **Read it.** One row per step, then one verdict per motion:
 

@@ -70,10 +70,10 @@ The header is fixed above all tabs and holds the global status and controls.
 * **About** (`#btn-about-cockpit`): version, supported MCUs and ROS 2 distros, licence and links.
 
 ### Robot Configuration & Bringup Controls
-* **🤖 Robot** (`#hdr-robot-name`): **your robot**, one `<name>_config.yaml` in the config directory (`~/linorobot2-config/` by default). Type a new name and press Enter to create it from what is on screen; from then on every selection and every action saves to it (values are edited where they stand, so the file's comments stay). Nothing waits for a Save (the **💾 Save MCU settings** buttons on tab 1 only write the pending changes at once): the indicator beside the name says where it stands, *✓ Saved*, *… saving*, *⚠ Not saved* (click to retry, for example after the pin check refused a pin), or *✎ Name your robot*. Beside it, a badge says what the robot is: **🧪 Simulation** for a bare module (no pin assigned but the LED: every device simulated), **🔧 Real** for a robot built from a design or with any pin assigned. It is not a switch: 1-Click and Bringup run the robot in the mode it implies, and a design or a pin is how it becomes real. The caret (`#btn-robot-menu`) lists your robots and the Sim MCU robot (`bare_sim`). Reference designs are not in this list: they are applied to your robot from **MCU & Sim** (tab 1). When a board is detected and you have not named a robot, the cockpit creates one for it, **`lino_<mcu>`** (`lino_esp32`, `lino_unoq`): a bare module of that board, every device simulated, yours to rename. With no board and no robot of yours selected, it runs the Sim MCU robot (`bare_sim`); a robot of yours, real or a bare module, stays selected.
+* **🤖 Robot** (`#hdr-robot-name`): **your robot**, one `<name>_config.yaml` in the config directory (`~/linorobot2-config/` by default). Type a new name and press Enter to create it from what is on screen (a name is letters, digits, `_`, `-` and `.`, starting with a letter or a digit, at most 64 characters: the one rule the page and the backend both hold); from then on every selection and every action saves to it (values are edited where they stand, so the file's comments stay). Nothing waits for a Save (the **💾 Save MCU settings** buttons on tab 1 only write the pending changes at once): the indicator beside the name says where it stands, *✓ Saved*, *… saving*, *⚠ Not saved* (click to retry, for example after the pin check refused a pin), or *✎ Name your robot*. Beside it, a badge says what the robot is: **🧪 Simulation** for a bare module (no pin assigned but the LED: every device simulated), **🔧 Real** for a robot built from a design or with any pin assigned. It is not a switch: 1-Click and Bringup run the robot in the mode it implies, and a design or a pin is how it becomes real. The caret (`#btn-robot-menu`) lists your robots and the Sim MCU robot (`bare_sim`). Reference designs are not in this list: they are applied to your robot from **MCU & Sim** (tab 1). When a board is detected and you have not named a robot, the cockpit creates one for it, **`lino_<mcu>`** (`lino_esp32`, `lino_unoq`): a bare module of that board, every device simulated, yours to rename. With no board and no robot of yours selected, it runs the Sim MCU robot (`bare_sim`); a robot of yours, real or a bare module, stays selected.
 * **⎇ Branch** (`#hdr-git-branch`): the git branch of the config directory, which is its own git repository. Enter switches branch; the caret (`#btn-branch-menu`) lists local branches.
 * **`= name`** (`#btn-branch-to-name`): sets the branch to the robot name and checks it out.
-* **🚀 Start 1-Click** (`#btn-header-start-pipeline`): runs the [[One-Click Pipeline|The-One-Click-Pipeline]] from any tab.
+* **🚀 Start 1-Click** (`#btn-header-start-pipeline`): runs the [[One-Click Pipeline|The-One-Click-Pipeline]] from any tab. When it does not start, it says why wherever you are: a toast, the action banner under the header ("1-Click held: bring-up not complete" with the missing steps, or "1-Click not started" with the reason, such as a Run option out of range or a real robot's options to review on Operations) and a **Not started** badge.
 
 ### Live System Status Chips
 * **🔌 Detected MCU** (`#hdr-detected-mcu-badge`): what the USB scan found, e.g. `Raspberry Pi Pico 2 (RP2350)` or `ESP32`. A second pill (`#hdr-board-id-badge`) shows the chip's ID.
@@ -94,8 +94,8 @@ The header is fixed above all tabs and holds the global status and controls.
 
 Full-width, directly under the header:
 
-* **Board mismatch** (`#hdr-mcu-mismatch`, red): the robot's config builds for different silicon than the board on the bus (e.g. the config is a `pico2` and the bus has an `esp32`). Flash and 1-Click are refused with a warning and nothing is sent; `flash_mcu.py` refuses on its own as well.
-* **No board** (`#hdr-no-board`, amber): no microcontroller is on the bus. Unless you picked a controller yourself, a generated `bare_<board>` robot gives way to the `bare_sim` robot (the Sim MCU); a robot of yours, real or a bare module, stays selected. When a board is plugged in the cockpit switches back to the previous robot if that is the same silicon, otherwise to the plugged board's `lino_<mcu>` robot.
+* **Board mismatch** (`#hdr-mcu-mismatch`, red): the robot's config builds for different silicon than the board on the bus (e.g. the config is a `pico2` and the bus has an `esp32`). Flash and 1-Click are refused with a warning and nothing is sent; `flash_mcu.py` refuses on its own as well. A plugged board never rewrites a real robot's base controller: the banner is all it raises, and the robot takes a serial port only from a board of its own silicon (a renumbered tty). Only a bare module or the Sim MCU adopts the board that is plugged in.
+* **No board** (`#hdr-no-board`, amber): no microcontroller is on the bus. A robot on the Wi-Fi transport is never absent: it is neither switched nor told it was. Unless you picked a controller yourself, a generated `bare_<board>` robot gives way to the `bare_sim` robot (the Sim MCU); a robot of yours, real or a bare module, stays selected. When a board is plugged in the cockpit switches back to the previous robot if that is the same silicon, otherwise to the plugged board's `lino_<mcu>` robot.
 
 ---
 
@@ -115,7 +115,7 @@ The numbered tabs follow the order you build a robot in. The four tool tabs on t
 
 ![Tab 1: MCU & Sim](images/02_tab1_mcu_sim.png)
 
-* **Microcontroller discovery**: the detected silicon (`RP2350`, `RP2040`, `ESP32`, `ESP32-S3`), its device node (e.g. `/dev/ttyACM0`), and **🔄 Re-scan Hardware**. On an Arduino UNO Q the cockpit reads the board it runs on and reports its on-board `STM32U585` on `/dev/ttyHS1`; that MCU is never on USB, so the board is not taken for one with nothing attached.
+* **Microcontroller discovery**: the detected silicon (`RP2350`, `RP2040`, `ESP32`, `ESP32-S3`), its device node (e.g. `/dev/ttyACM0`), and **🔄 Re-scan Hardware**. On an Arduino UNO Q the cockpit reads the board it runs on and reports its on-board `STM32U585` on `/dev/ttyHS1`; that MCU is never on USB, so the board is not taken for one with nothing attached. A board that is not on USB is described as what it is, never as plugged in or missing: the UNO Q's STM32 is **On board (UART / SWD)**; a UNO Q robot opened on another computer says to open the cockpit on the UNO Q itself; a robot on the Wi-Fi transport is **Over Wi-Fi**, with nothing on the bus expected and the controller taken from its config; the Sim MCU has no board to probe.
 * **Reference Designs** (`#preset-select`): **No design** (a bare module of the board, every device simulated), or one of the shipped [[reference designs|Reference-Designs]], grouped by MCU with the current MCU's group first. Every design this release ships is offered, whatever board is plugged in and whatever the config directory holds. Picking one applies it to **your named robot**: the design's controller side (MCU, board, pins, motor driver, sensors, link) becomes the robot's, and the robot's own chassis and Nav2 tuning stay. A robot still on the default chassis takes the design's, and a kit (the XRP, the Maker's Pet) brings its own motors, wheels and body, which you can change afterwards. The robot is then real: Sim mode and the Sim MCU are disabled for it. The list comes from the cockpit's `config/reference/`, so a new design appears here the day it ships.
 * **Sim Mode preview card**: simulated `/odom` (50 Hz), `/imu/data` (50 Hz) and `/scan` (10 Hz), with **⚡ Make it a real robot: pick a reference design, or assign its pins** and **🚀 Jump to SLAM / Nav2 Preview**. On a real robot the first button is replaced by **↩ Back to a bare module: unassign every pin** ([Back to a bare module](Simulation-Mode-and-the-Bare-Module#back-to-a-bare-module)). See [[Simulation Mode & the Bare Module|Simulation-Mode-and-the-Bare-Module]].
 * **Microcontroller Target & Serial Connection**:
@@ -280,7 +280,10 @@ reflash): a bring-up step's **Save**, and **Back to robot** when the env names a
 * **Firmware image** (folded away): **Flash MCU** writes the release image built for the stack's
   ROS 2 distro, then the env; **Build** compiles it. A Wi-Fi robot off the cable is written over
   the air, found by its name ([[A Wi-Fi robot leaves the cable|Building-a-Real-Robot#a-wi-fi-robot-leaves-the-cable]]);
-  the UNO Q over SWD. On the Sim MCU there is no board to build or flash.
+  the UNO Q through `flash_mcu.py` over SWD like the other boards (the release's
+  `unoq-<distro>` image, fetched, or the copy here when offline, and a fresh env block from the
+  robot's config), its output streamed to the console. On the Sim MCU there is no board to build
+  or flash.
 * **🔋 ESP32 ADC Calibration Studio** (only on a board with a DAC, the classic ESP32; elsewhere a
   note says the board has none): its **Run Hardware Calibration** runs the tool's `adc` and
   draws the measured curve. See [[ADC Calibration|ADC-Calibration-ESP32]].
@@ -306,7 +309,7 @@ reflash): a bring-up step's **Save**, and **Back to robot** when the env names a
 * **Read from your config**: kinematics, micro-ROS port and baud, LiDAR and depth camera as `bringup.launch.py` will receive them.
 * **Robot bringup**: **Start bringup**, **Stop**, **Stream logs**. `bringup.launch.py` starts its own micro-ROS agent. A checkbox auto-launches bringup when Teleop, SLAM, Nav or calibration starts.
 * **MCU topic monitor**: the board's own topics, ⬆ what it publishes and ⬇ what it subscribes to, and nothing else on the graph. **Measure all** rates every one over 7 s. **⚡ Hz** streams one topic's rate once a second, with the longest gap and the time since the last message, so a stall shows at once. **▶ Echo** streams its messages, a few a second, saying how many it skipped. A rate is always measured, never assumed. A device the robot does not have publishes nothing, so it is not in the list.
-* **Bringup health check**: probes the ROS graph itself, the publish rates of `/odom/unfiltered` (wheel odometry from the MCU), `/odom` (EKF), `/imu/data` and `/scan`, and the `odom → base_footprint → laser` TF chain that SLAM and Nav2 need.
+* **Bringup health check**: probes the ROS graph itself, the publish rates of `/odom/unfiltered` (wheel odometry from the MCU), `/odom` (EKF), `/imu/data` and `/scan`, and the `odom → base_footprint → laser` TF chain that SLAM and Nav2 need. The robot is ready when the board publishes `/odom/unfiltered` and, on a robot with a LiDAR (or a depth camera standing in for one), `/scan` arrives at its rate; a robot with neither shows the `/scan` row as not fitted. The summary names what failed: not advertised (no publisher), no messages, or too slow. One probe reads the graph, so a healthy robot answers in a second or two.
 
 ---
 
@@ -322,8 +325,9 @@ reflash): a bring-up step's **Save**, and **Back to robot** when the env names a
 ![Tab 10: SLAM & Nav](images/10_tab10_slam_nav.png)
 
 * **🖥️ RViz in the browser**: RViz on a virtual display served over noVNC (default port 6080). Views: Teleop (odom frame), SLAM, Navigation (full Nav2 costmaps), robot model only, empty. Heavy on a small SBC; the Map Viewer and the LiDAR / Scan viewer are cheaper.
-* **SLAM**: Start / Stop SLAM, **Save map**.
+* **SLAM**: Start / Stop SLAM, **Save map**. A saved map goes into the cockpit's `maps/`, the one directory the Saved Maps gallery, the Nav2 map list and the 1-Click read, and both lists refresh after the save.
 * **Navigation & Mapping**: pick a saved map, Start / Stop Navigation.
+* **The buttons follow what is running on the robot**, checked on every status poll, and a badge beside each of SLAM and Nav2 says which: **Running — left up by a 1-Click run** (Stop stops it, as it stops the run's stack), **Running (started from this cockpit)**, **Running, but not started by the cockpit** (Stop is not offered: stop it where it was started), or **Not running**.
 * **AI Navigation, SLAM & EKF Tuning Studio**: an AI tuning assistant with quick-issue buttons (e.g. *80cm Doorway Hesitation*, *Stop Goal Oscillation*, *Costmap Ghost Obstacles*), tuning presets, quick parameter sliders, direct YAML editors for Nav2, EKF and SLAM Toolbox, and export / merge / promote of the tuned parameters.
 * **🛠️ AI Custom Robot Builder Studio**: generates a robot stack from specs or a chassis template.
 
@@ -369,7 +373,7 @@ Frontier exploration is not started here; it is a checkbox on the Operations tab
   [[the battery line|The-One-Click-Pipeline#the-six-stages]].
 * **ROS 2 Topic Echo & Rate Gate**: audits `/odom` (min 10 Hz), `/imu/data` (min 20 Hz) and `/scan` (min 5 Hz) and their frame IDs, as `scripts/verify_topics.py` does before SLAM and Nav2.
 * **📡 UDP Syslog Server**: collects logs over UDP from Wi-Fi boards (port 5140 by default, `telemetry.syslog_port` in `secrets.yaml`).
-* **🗺️ Saved SLAM Maps Gallery**: the maps in `maps/`.
+* **🗺️ Saved SLAM Maps Gallery**: the maps in `maps/`, each with a thumbnail. A map is saved as a `.pgm`, which no browser shows, so the cockpit serves it re-encoded as a grayscale PNG (`/api/maps/<map>.pgm/preview`), shrunk so the walls stay black.
 
 ---
 
@@ -381,7 +385,9 @@ Frontier exploration is not started here; it is a checkbox on the Operations tab
 
 * **2D canvas over rosbridge**: draws `/map`, `/scan` and the robot pose in the browser, with no RViz or X server on the robot. Bringup starts rosbridge on port 9090 (`rosbridge:=false` turns it off).
 * **Map-frame pose**: the robot is drawn from `/odom` composed with the `map → odom` transform from `/tf`, so it sits correctly against the mapped walls. The scan is drawn from where the LiDAR is mounted, through `base_link → laser` from `/tf_static` (its offset and yaw), so it lines up with the mapped walls; until that transform arrives, from the robot's centre.
-* **Tools**: **Connect** / **Disconnect**, **📍 2D Pose Estimate** (`/initialpose`), **🎯 Nav Goal** (`/goal_pose`), **Fit map**, **Centre on robot**. Scroll to zoom, drag to pan, Esc cancels an armed tool.
+* **Tools**: **Connect** / **Disconnect**, **📍 2D Pose Estimate** (`/initialpose`), **🎯 Nav Goal**, **⏹ Cancel goal**, **Fit map**, **Centre on robot**. Scroll to zoom, drag to pan, Esc cancels an armed tool.
+* **Nav Goal is a `NavigateToPose` action**, sent through rosbridge, so the goal has an answer. While Nav2 drives, a navigation line under the status shows its feedback: distance to go, time so far, ETA and the number of recoveries. The goal ends in its outcome: **Goal reached**, **Goal canceled**, or **Goal aborted** with Nav2's error code and message; "no action server" means Nav2 is not up. A new goal replaces the one before it.
+* **⏹ Cancel goal** cancels every `NavigateToPose` goal, including one sent from a shell, the 1-Click or another client. The viewer also watches `/navigate_to_pose/_action/status`, so a goal sent elsewhere is shown ("Nav2 is executing a goal sent elsewhere") and enables Cancel.
 
 ### Secrets (`#tab-secrets`)
 * **Wi-Fi station credentials** (SSID and password), **IP addressing** (blank = DHCP), **micro-ROS and telemetry endpoints** (agent IP and UDP port, syslog server, ArduinoOTA port and password).

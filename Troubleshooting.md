@@ -390,8 +390,19 @@ then the same again until the leg times out.
   `nav2_controller::PoseProgressChecker`, with `required_movement_angle: 0.5` (radians) beside
   `required_movement_radius: 0.5` and `movement_time_allowance: 10.0`, so a slow turn counts as
   progress; copy those into an older config's `progress_checker`. The trade-off: a robot that
-  keeps turning in place near its goal is not aborted by the progress checker either; the leg's
-  own time limit ends it.
+  keeps turning in place near its goal is not aborted by the progress checker either, which is
+  what the next item prevents.
+- **It turns in place for minutes a few centimetres from the goal**, just outside
+  `xy_goal_tolerance`, always the same way: once the goal is nearer than `lookahead_dist`, the
+  Regulated Pure Pursuit controller aims straight at it, asking for an arc tighter than the base
+  can drive; a tracked base pivots instead, the pivot moves it, and the next cycle turns again
+  (each turn counts as progress, so nothing aborts it). The template projects RPP's curvature
+  point past the goal along the path's last segment, so the arc never tightens below half that
+  distance and the robot drives through the goal. In the `FollowPath` block:
+  `use_fixed_curvature_lookahead: true`, `curvature_lookahead_dist: 0.6` (equal to
+  `lookahead_dist`, so mid-path nothing changes) and `interpolate_curvature_after_goal: true`;
+  copy them into an older config. Until then, stop it with **⏹ Cancel goal** in the
+  [[Map Viewer|Web-UI-Layout#map-viewer-tab-rosviz]].
 
 ## `[SIM REFUSED]`
 

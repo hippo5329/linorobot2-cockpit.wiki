@@ -88,7 +88,7 @@ Drive the robot with the virtual gamepad ([[Tab 9|Web-UI-Layout#tab-9-teleop-tab
 
 <a id="step-11"></a>
 ### Step 11: Live Map Viewer & Navigation Goal Sending
-Click **Map Viewer** (top right), then **Connect**. To send the robot somewhere, click **🎯 Nav Goal** and click/drag on the map; Nav2 plans around the obstacles. See [[Map Viewer|Web-UI-Layout#map-viewer-tab-rosviz]].
+Click **Map Viewer** (top right), then **Connect**. To send the robot somewhere, click **🎯 Nav Goal** and click/drag on the map; Nav2 plans around the obstacles. The viewer follows the goal (distance to go, ETA, recoveries) to its outcome, reached, aborted with Nav2's reason, or canceled, and **⏹ Cancel goal** stops it. See [[Map Viewer|Web-UI-Layout#map-viewer-tab-rosviz]].
 
 ![Live Map Viewer with Generated SLAM Map and LaserScan Overlay](images/11_map_viewer_fullscreen.png)
 
