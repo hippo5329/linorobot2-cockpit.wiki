@@ -523,6 +523,14 @@ the next. Check your motor's 6-pin encoder header against its datasheet (the pin
 between makers). Power the encoders and motors as in
 [[Power the motors and encoders|Building-a-Real-Robot#power-the-motors-and-encoders]].
 
+> [!TIP]
+> **Test every motor and its encoder before you mount it.** Connect each motor and its encoder to
+> the board on the bench and run the [tool](#the-tool-test-sensors-and-motors): `motor 1 25`, then
+> `motor 1 -25`. In `ENC A/B`, **both A and B must change**; under `enc`, the count must go up one
+> way and down the other. A dead channel B in a motor or its cable has been found only after a
+> 4-wheel mecanum robot was assembled. Swapping a motor is easy on the bench and hard once it is
+> mounted.
+
 ### Test
 
 Lift the robot so its wheels turn freely.
