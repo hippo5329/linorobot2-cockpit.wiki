@@ -238,8 +238,8 @@ geometry:
 
 **A depth camera as the only scan** is the weakest setup for SLAM. A narrow view against a wall
 gives the scan matcher little to work with, and SLAM can snap to a wrong match and lose the map.
-So a scan that sees less than 270° (a depth camera, or a LiDAR masked by the robot's own body)
-gets stricter matching, from the robot config's `slam.narrow_fov_overrides` block:
+So when `/scan` comes from a depth camera, SLAM gets stricter matching, from the robot config's
+`slam.narrow_fov_overrides` block:
 
 - each scan is searched within ±0.15 m and ±10° of where the odometry puts it, so the match
   cannot jump to the edge of a wider window;
@@ -247,10 +247,22 @@ gets stricter matching, from the robot config's `slam.narrow_fov_overrides` bloc
   so the map cannot turn 30–70° in one step onto the wrong wall;
 - a loop is closed only on a strong match within 2 m.
 
-A full 360° LiDAR keeps SLAM Toolbox's defaults. Even with these settings, the narrower the view,
-the more often SLAM loses the map: the D435 holds it better than the Astra Pro. Fitted beside a
-LiDAR, the camera does not feed SLAM at all (`camera/scan` above), so a LiDAR plus a camera is
-the setup to choose for a robot that must keep its map.
+A LiDAR, masked or not, keeps SLAM Toolbox's own scan-matcher and loop-closure values, as the
+Nav2 reference robots do (TurtleBot 4, Clearpath, Husarion ROSbot XL, Neobotix MPO-500). Held
+that hard to the odometry, a masked LiDAR lets the map follow the odometry's heading creep: on a
+real mecanum robot with 215° of view, home sat within 0.01 m in the map and 0.8 m away on the
+floor. With SLAM Toolbox's values the scan matcher corrects that drift.
+
+Any scan that sees less than 270° (a depth camera, or a LiDAR masked by the robot's own body)
+also caps the turn rate while SLAM maps: Nav2's velocity smoother, the controller's rotate-to-heading
+and the spin behaviour turn no faster than 0.6 rad/s. A 10 Hz scan taken during a fast turn is
+skewed by several degrees, and matching skewed scans steps the map's heading. A 360° LiDAR, and
+any run on a saved map, keeps its limits.
+
+Even with these settings, the narrower the view, the more often SLAM loses the map: the D435
+holds it better than the Astra Pro. Fitted beside a LiDAR, the camera does not feed SLAM at all
+(`camera/scan` above), so a LiDAR plus a camera is the setup to choose for a robot that must
+keep its map.
 
 ## Navigating on a saved map
 

@@ -468,8 +468,9 @@ stops), or when the battery falls under 5 % (10 % to start): the board's percent
 voltage placed between `pins.battery` `min_v` and `max_v` where it reports none, as a median over
 3 s. After a trip `test_acc` is not run either. **Fix:** charge the pack, check the
 LiDAR's power and cable, and run again. A goal whose plan ends outside the room the LiDAR saw at
-the start (less 0.30 m) is only cancelled and reported, not a trip; `--explore-beyond-room` allows
-such goals for a robot meant to cross rooms. See
+the start (less 0.30 m) is only cancelled and reported, not a trip; the floor the robot stood on
+then counts as room, even behind a masked LiDAR sector, so the leg home is not refused.
+`--explore-beyond-room` allows such goals for a robot meant to cross rooms. See
 [[The six stages|The-One-Click-Pipeline#the-six-stages]].
 
 ## Two 1-Click runs fight over one robot

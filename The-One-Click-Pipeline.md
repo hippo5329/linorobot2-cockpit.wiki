@@ -116,7 +116,9 @@ whose values have changed since counts as not done. `--skip-bringup-check` runs 
    cancelled as it is accepted, and the run ends with the reason (`MOTION GUARD STOPPED THE GOALS: …`; see [[Troubleshooting|Troubleshooting#motion-guard-stopped-the-goals]]). A goal
    whose plan ends outside the outline of the room the LiDAR saw at the start (less 0.30 m) is
    cancelled and reported, not a trip: an explorer chasing a frontier through a gap drives the
-   robot into the wall. `--explore-beyond-room` lifts that for a robot meant to cross rooms.
+   robot into the wall. The floor the robot stood on while that outline was taken counts as room
+   (a disc 0.25 m wider than the margin round each of its poses), so a leg home that ends behind a
+   masked LiDAR sector, where the scan has no returns, stays inside. `--explore-beyond-room` lifts that for a robot meant to cross rooms.
    When those refusals keep coming and the map has not grown for 60 s, the room is explored:
    exploration ends (`room_explored`) and Nav2 drives the robot home from wherever it stopped,
    however near home that is. Before any of this, once Nav2 is up, a LiDAR that sees the robot's

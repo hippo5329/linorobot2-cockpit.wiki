@@ -5,6 +5,17 @@ this page is the only one that records how it got there. Newest first.
 
 Releases are the cockpit's `rc-YYYYMMDD.N` tags.
 
+## rc-20261017.2 — 2026-10-17
+
+- **SLAM: a LiDAR, masked or not, keeps SLAM Toolbox's values.** The robot config's
+  `slam.narrow_fov_overrides` apply only when `/scan` comes from a depth camera. Before, any scan
+  under 270° took them, a masked LiDAR included, and on a real mecanum robot (215° of view) the
+  map followed the odometry's heading creep: home within 0.01 m in the map, 0.8 m away on the
+  floor. Without them the position held. The turn-rate cap while mapping from a narrow scan is
+  unchanged and still applies to a masked LiDAR.
+- **Motion guard: the floor the robot stood on is room.** A leg home that ends behind a masked
+  LiDAR sector is no longer cancelled as leaving the room.
+
 ## rc-20261017.1 — 2026-10-17
 
 - **EKF: no linear acceleration from the IMU.** Every shipped config fuses yaw and yaw rate from
