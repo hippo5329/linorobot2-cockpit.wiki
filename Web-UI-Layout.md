@@ -250,7 +250,9 @@ reflash): a bring-up step's **Save**, and **Back to robot** when the env names a
 * **Terminal**: the tool's output, and a **Command** line for anything the buttons do not cover.
   Every button types its command into the terminal, so what a button does is what you would type.
   The cockpit checks each line against the tool's commands before sending it, and says why it
-  refuses one. **The board answers every command** in words -- `ok: motor 1 40 3 (running)`,
+  refuses one. It takes the tool's short forms (`m 1 30`, `st`) and sends the full command. Of the
+  env keys, it sets the test settings and the inverts (`set m1_inv 1`, saved on the board and in use
+  at once); other keys are changed in the robot config and flashed. **The board answers every command** in words -- `ok: motor 1 40 3 (running)`,
   `fail: motor 3 40 -- this robot has 2 wheels …`, then `done: …`, `fail: … -- why` or
   `stopped: … (why)` when a running one ends -- shown in the terminal and the status line; no answer in 2 s is said too.
 * **■ STOP MOTORS (Esc)**: shows whenever a command runs, on every tab, and Esc does the same

@@ -5,6 +5,19 @@ this page is the only one that records how it got there. Newest first.
 
 Releases are the cockpit's `rc-YYYYMMDD.N` tags.
 
+## rc-20261018.1 — 2026-10-18
+
+- **The tool's `set` saves to the board.** Any key other than the test settings is written by the
+  board into the env it boots from (ESP32, ESP32-S3, RP2040, RP2350, UNO Q), read back and checked;
+  the answer gives the env checksum before and after. No esptool, picotool or OTA.
+- **Inverts are live.** `set m1_inv 1` / `set m1_enc_inv 1` flip that motor or encoder at once,
+  with no restart; other keys restart the board into the tool, and `lino_tool.py` logs back in.
+  Passwords, Wi-Fi keys and unknown keys are refused. See
+  [[`set` saves to the board|Building-a-Real-Robot#set-saves-to-the-board]].
+- **Short forms and Esc in the tool.** `m`, `mm`, `e`, `r`, `i`, `sn`, `st`, `g`, `h`, `b`, and `x`
+  for stop; Esc stops at once without Enter. `acc` has no short form. The Web UI's Command line
+  takes them too.
+
 ## rc-20261017.2 — 2026-10-17
 
 - **SLAM: a LiDAR, masked or not, keeps SLAM Toolbox's values.** The robot config's

@@ -202,19 +202,43 @@ gives it one, on an ESP32, ESP32-S3, Pico W or Pico 2 W.
 | `motors [pct]` | step 5, again after setting CPR | each wheel forward 8 s, then each in reverse, then done; a quarter of full power unless `pct` |
 | `adc` | step 6 (classic ESP32 only) | DAC sweep into the battery ADC, stored lookup table |
 | `acc [ms] [pct]` | on the floor, after the LiDAR and the speed check | the drivetrain test: every wheel, out and back (run phase `ms`, 300-1000; power capped at `pct`, 10-100) |
-| `set <key> <value>` | any time, even while a command runs | a test setting until the next boot: `tm_pct`, `tm_only`, `tm_secs`, `ta_ms`, `ta_pct`; `set <key>` clears it |
+| `set <key> <value>` | any time; a test setting even while a command runs | a test setting (`tm_pct`, `tm_only`, `tm_secs`, `ta_ms`, `ta_pct`) until the next boot, `set <key>` clears it; any other key is saved into the board's env ([below](#set-saves-to-the-board)) |
 | `get [key]` | any time | one setting, or every env value (passwords and Wi-Fi keys masked) |
 | `status` | any time | what the board found, what is running, its wheels, its terminal |
 | `base` | when done | restarts into the robot firmware (also `exit`, `reboot`) |
 
-`set tm_pct 40` while `motor` runs changes its power at once. A value you `set` holds until you
+`set tm_pct 40` while `motor` runs changes its power at once. A test setting holds until you
 clear it; a command's own argument (`motor 1 30 20`'s 20 s) holds for that command only.
-Everything else in the env is read once at boot: change it in the cockpit and press **Flash MCU**.
+
+**Short forms:** `m` motor, `mm` motors, `e` enc, `r` ramp, `i` i2c, `sn` sensors, `st` status,
+`g` get, `h` help, `b` base; `s`, `x` or Esc stop. `acc` has none: it drives every wheel at up to
+full power, so it is always typed in full. The answer quotes the line as you typed it
+(`ok: m 1 30 (running)`).
+
+### `set` saves to the board
+
+`set` of any key other than the test settings writes it into the env the board boots from, on the
+board itself: no esptool, picotool or OTA. The board reads the block back and checks it, and the
+answer gives the env's checksum before and after (`saved, live now, envcrc 33E7B60C -> F39487BF`);
+`get` shows the new value.
+
+- **The inverts are live**: `set m1_inv 1` flips motor 1 at once and `set m1_enc_inv 1` its
+  encoder (`m1`…`m4` are `motor1`…`motor4`), with no restart. Run `motor 1 25` again and the
+  wheel turns the other way. `1` inverts, `0` does not, `-` removes the key.
+- **Every other key** (pins, `motor_driver`, `pwm_freq`, …) is built into the drivetrain at boot,
+  so the board saves it and restarts into the tool (`saved, restarting, …`); `lino_tool.py` logs
+  back in by itself. `set <key> -` removes the key.
+- Refused: a password or Wi-Fi key, a key the board's env does not have (a typo would be a key
+  nothing reads; the inverts are the exception), and any save while a command runs (`stop` first).
+- The cockpit's robot config still has the old value, and the next **Flash MCU** writes it back.
+  When the wheel is right, set the same flag on tab 3 (`pins.motorN.invert`,
+  `pins.encoderN.invert`) and **Save**.
 
 ### Stopping
 
-`stop`, `s` or an **empty line** stops the running command at once: the motors go off and the
-prompt comes back. Keep a finger on Enter. In the Web UI, **■ STOP MOTORS** (or Esc) does it; it
+`stop`, `s`, `x`, **Esc** or an **empty line** stops the running command at once: the motors go off
+and the prompt comes back. Esc needs no Enter and drops anything half typed; an arrow key starts
+with Esc too, so it stops a drive as well. Keep a finger on Esc. In the Web UI, **■ STOP MOTORS** (or Esc) does it; it
 shows whenever a command runs, and closing the last page with the tab open stops a drive too. A Wi-Fi robot also stops on the `lino-stop` datagram,
 which needs no password:
 
@@ -232,7 +256,7 @@ none, and is never stopped for not typing. The line names the command and says w
 
 | Reason in the brackets | Meaning |
 |---|---|
-| `you typed stop` | `stop`, `s` or an empty line |
+| `you typed stop` | `stop`, `s`, `x`, Esc or an empty line |
 | `lino-stop` | the datagram |
 | `the terminal went away` | the Wi-Fi terminal that started the drive closed |
 | `the terminal went quiet` | that terminal sent nothing for 3 s (2 s during `acc`) |
@@ -584,7 +608,8 @@ wiring or its supply. Only the running motor's pair should change.
   moves, **positive** in `FWD`, negative in `REV`.
 - `DIR WRONG (motor or encoder inverted)` on a `motor` line: the wheel counts against the power
   it was given. Turn the wheel by hand under `enc`: if forward counts up, the motor is inverted
-  (`pins.motorN.invert`); if it counts down, the encoder is.
+  (`pins.motorN.invert`); if it counts down, the encoder is. Try the fix live with
+  `set mN_inv 1` or `set mN_enc_inv 1` ([`set` saves to the board](#set-saves-to-the-board)).
 - `ENC POLL` samples each line about every 100 µs plus the reads in between, so it undercounts
   past roughly 4000 changes a second per line: measure at the default 25 %, not at 100 %.
 - **The deadzone, per wheel:** `ramp 1` with the robot lifted raises wheel 1's power a percent at
@@ -615,8 +640,8 @@ count's change divided by ten is the wheel's `counts_per_rev`. With a laser tach
 
 | Symptom | Fix |
 |---|---|
-| The wheel turns backward in `FWD` | set that motor's **invert** (tab 3, `pins.motorN.invert: true`) or swap its two motor leads |
-| The wheel turns forward but its RPM is negative | set that **encoder's** invert (`pins.encoderN.invert: true`) or swap its A/B pins |
+| The wheel turns backward in `FWD` | set that motor's **invert** (tab 3, `pins.motorN.invert: true`; in the tool `set mN_inv 1`, live) or swap its two motor leads |
+| The wheel turns forward but its RPM is negative | set that **encoder's** invert (`pins.encoderN.invert: true`; in the tool `set mN_enc_inv 1`, live) or swap its A/B pins |
 | A different wheel turns | the motor pins are on the wrong channel: fix the Pin Matrix or the wires |
 | The RPM appears in another motor's column | the encoders are swapped between wheels |
 | The column stays at 0 | encoder power, ground or pins |
