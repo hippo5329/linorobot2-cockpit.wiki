@@ -98,9 +98,11 @@ browned out and restarted during an image download. Moved to the header, the sam
 4.98 V and stayed above 4.75 V with all four cores busy, with no undervoltage events.
 
 A Pi 5 powered through its GPIO pins cannot negotiate a 5 A supply, so it limits its USB ports
-to 600 mA in total. Set `usb_max_current_enable=1` in `/boot/firmware/config.txt` so the LiDAR and
-the camera get their current, and check the supply with `vcgencmd get_throttled` (`0x0` is
-clean) and `vcgencmd pmic_read_adc EXT5V_V` after the first full-stack run.
+to 600 mA in total. Set `usb_max_current_enable=1` in `/boot/firmware/config.txt` (and reboot) so the
+LiDAR and the camera get their current. Without it, the Astra Pro starting at bringup tripped the
+over-current limit on every USB port and all the USB devices dropped; the board's USB-serial bridge
+then failed to enumerate (`error -71`) through a Pi reboot and a power-off of its USB port. Check the supply with `vcgencmd get_throttled` (`0x0` is clean) and
+`vcgencmd pmic_read_adc EXT5V_V` after the first full-stack run.
 
 ---
 
