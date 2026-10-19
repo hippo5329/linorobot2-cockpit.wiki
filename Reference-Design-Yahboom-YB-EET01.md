@@ -38,7 +38,7 @@ size, track, axle distance, RPM and encoder counts for the chassis the board is 
 | Four DC gear motors with quadrature encoders | Into the four motor-with-encoder ports; two for a 2WD chassis |
 | Oradar MS200 (bundled) or LD19 | Into the LiDAR header |
 | 2S Li-Po | The board's battery divider is scaled for 2S |
-| Robot computer | A computer on the same Wi-Fi running the cockpit: a Raspberry Pi 5 or any arm64/x86 machine ([Installation & Docker](Installation-and-Docker)). It does not ride on the robot |
+| Robot computer | A computer running the cockpit: a Raspberry Pi 5 or any arm64/x86 machine ([Installation & Docker](Installation-and-Docker)). Either on the same Wi-Fi, off the robot, or a Pi 5 riding on it ([Carrying a Raspberry Pi 5](#carrying-a-raspberry-pi-5)) |
 
 ---
 
@@ -83,6 +83,24 @@ Everything except the motors and the LiDAR is on the board:
 3. **Power:** the 2S pack into the board's battery input. Nothing else rides on the robot: the
    cockpit runs on a computer on the same Wi-Fi network, which gets micro-ROS and the LiDAR's data
    over UDP. The USB cable is only for the first flash.
+
+### Carrying a Raspberry Pi 5
+
+A Pi 5 can ride on the robot as its robot computer. The board then stays on its USB cable to the Pi
+(micro-ROS over serial), and a LiDAR or depth camera can plug into the Pi's USB instead of the
+LiDAR header.
+
+**Power the Pi 5 from the board's 5 V pin header, never from a USB port.** Run 5 V and GND from
+the header to the Pi's GPIO 5 V and GND pins (header pins 2 or 4, and 6). Feeding the Pi through a
+USB cable drops too much voltage for it: a Pi 5 that also powers a LiDAR and a depth camera from
+its own USB ports idled at 4.86 V on a USB feed, logged `Undervoltage detected!` under load, and
+browned out and restarted during an image download. Moved to the header, the same Pi idles at
+4.98 V and stayed above 4.75 V with all four cores busy, with no undervoltage events.
+
+A Pi 5 powered through its GPIO pins cannot negotiate a 5 A supply, so it limits its USB ports
+to 600 mA in total. Set `usb_max_current_enable=1` in `/boot/firmware/config.txt` so the LiDAR and
+the camera get their current, and check the supply with `vcgencmd get_throttled` (`0x0` is
+clean) and `vcgencmd pmic_read_adc EXT5V_V` after the first full-stack run.
 
 ---
 
