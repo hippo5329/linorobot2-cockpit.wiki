@@ -16,8 +16,8 @@
 
 ## Overview
 
-NULLLAB's **Maker-ESP32 PRO**: an ESP32-WROOM-32E with four **RZ7889** bridges (3 A per motor) and
-four encoder ports (E0-E3), so it carries a four-wheel robot on its own. This design runs it as a
+NULLLAB's **Maker-ESP32 PRO**: an ESP32-WROOM-32E with four dual-input motor bridges (3 A per motor) and
+four encoder-motor ports (E0-E3), so it carries a four-wheel robot on its own. This design runs it as a
 mecanum robot; set the base type to `skid_steer` for a 4WD skid steer on the same wiring. No IMU and no
 battery sense.
 
@@ -32,8 +32,9 @@ chassis too; applied to a robot with its own chassis, it brings only the control
 | Component | Specification | Notes |
 |---|---|---|
 | **MCU** | ESP32-WROOM-32E, 4 MB flash | CH340G USB serial, auto-reset on DTR/RTS |
-| **Motor driver** | 4 × RZ7889 | BI/FI with PWM on both, no enable (`RZ7889`, the dual-PWM scheme) |
-| **Encoders** | E0-E3 ports (PH2.0) | the ports' supply pin is 5 V, which the ESP32's pins cannot take: power the encoders from a separate 3.3 V LDO instead (see [Power the motors and encoders](Building-a-Real-Robot#power-the-motors-and-encoders)) |
+| **Motor driver** | 4 × RZ7889 (schematic) or SS6625E (vendor README) | BI/FI with PWM on both, no enable (`RZ7889`, the dual-PWM scheme) |
+| **Encoder motors** | E0-E3 ports (GH1.25, 6 pins) | VCC is 3.3 V, so 3.3 V hall encoders plug straight in; 1 A per pin (see [The encoder-motor ports](#the-encoder-motor-ports-e0-e3)) |
+| **DC motors** | M0-M3 ports (PH2.0) | the same bridges as E0-E3: one motor per port pair, never both |
 | **IMU** | none fitted (`AUTO`) | add one on the IIC headers; the boot scan finds it |
 | **Battery sense** | none | the DC jack (6-16 V) reaches no ADC pin |
 | **Supply** | DC 6-16 V | 5.5 × 2.1 mm jack |
@@ -44,17 +45,35 @@ chassis too; applied to a robot with its own chassis, it brings only the control
 
 | Function | GPIO | Notes |
 |---|---|---|
-| **Motor 1 (front left) A / B** | 27 / 13 | M0 |
-| **Motor 2 (front right) A / B** | 4 / 2 | M1 |
-| **Motor 3 (rear left) A / B** | 17 / 12 | M2, DIP switch on Motor |
-| **Motor 4 (rear right) A / B** | 14 / 15 | M3, DIP switch on Motor |
+| **Motor 1 (front left) A / B** | 27 / 13 | E0 (+27, −13) |
+| **Motor 2 (front right) A / B** | 4 / 2 | E1 (+4, −2) |
+| **Motor 3 (rear left) A / B** | 17 / 12 | E2 (+17, −12), DIP switch on Motor |
+| **Motor 4 (rear right) A / B** | 15 / 14 | E3 (+15, −14), DIP switch on Motor; the DC port M3 is wired the other way round (14, 15) |
 | **Encoder 1-4 A / B** | 18/19, 5/23, 35/36, 34/39 | E0-E3; 34-39 have no internal pull-ups |
 | **I2C SDA / SCL** | 21 / 22 | IIC and OLED headers |
 | **Status LED** | none (`led: -1`) | the board has no user LED: its two yellow LEDs are the CH340's TX/RX activity lights, which no GPIO drives (GPIO 2 is motor 2) |
 
 The DIP switch SW1 must be on **Motor**: on IO, GPIO 17, 12, 14 and 15 are header pins and the rear
 wheels do nothing. GPIO 2, 12 and 15 are strapping pins on motors 2-4, the vendor's own wiring through
-1 kΩ into the RZ7889: confirm the board still boots and flashes with the motors connected.
+1 kΩ into the bridges: confirm the board still boots and flashes with the motors connected.
+
+### The encoder-motor ports (E0-E3)
+
+Each E-port is a 6-pin GH1.25 (1.25 mm) connector. Read from the PCB's pin 1:
+
+| Pin | 1 | 2 | 3 | 4 | 5 | 6 |
+|---|---|---|---|---|---|---|
+| **Signal** | M− | VCC (3.3 V) | ENC B | ENC A | GND | M+ |
+
+Some harnesses number the pins the other way round, `M+, GND, ENC A, ENC B, VCC, M−`: match the wire
+colours to the motor's own pinout, not the pin numbers. Motor A in the config is M+, the bridge's FI
+input. For E3 that is GPIO 15, the reverse of the DC port M3. With M3's order, an encoder motor on
+E3 runs backwards against its own encoder.
+
+**Current:** a GH1.25 pin carries **1 A continuous** (JST GH, AWG #26 wire; 0.5-0.75 A on thinner wire),
+not the bridge's 3 A. That suits N20, 370-class and similar gear motors (0.15-0.6 A running). A 520-class
+motor that stalls at 2.5 A or more overheats the E-port's crimps: run it from the PH2.0 DC port of the
+same number, and bring only its encoder (VCC, GND, A, B) to the E-port.
 
 ---
 
@@ -83,8 +102,9 @@ wheels do nothing. GPIO 2, 12 and 15 are strapping pins on motors 2-4, the vendo
 
 ## Status
 
-The pin map is from the vendor's documentation and passes the pin check and the env generator. The
-board itself runs on the bench as a bare module (nothing wired). Its motors and encoders have not been
+The pin map is from the vendor's schematic and README and passes the pin check and the env generator.
+The E-ports' 3.3 V supply is measured on a board. The board itself runs on the bench as a bare module
+(nothing wired). Its motors and encoders have not been
 driven yet: their directions are confirmed the first time a built robot is driven.
 
 ---
