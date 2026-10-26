@@ -186,7 +186,7 @@ The numbered tabs follow the order you build a robot in. The four tool tabs on t
 The firmware detects the IMU, magnetometer and barometer at boot, so swapping one needs no change here. What it cannot discover is your wiring: battery monitor, divider resistors, sonar pins.
 
 * **I2C bus scan** (**Scan I2C bus**): opens the tool, runs its `i2c` (the same WHO_AM_I scan the firmware runs at every boot), shows what answered as a table, and leaves the tool again. It is a read-out, not a setting: whatever is on the bus is what the robot firmware drives. The Sim MCU has no bus to probe.
-* **LiDAR & depth camera**: primary LiDAR model and optional depth camera (Intel RealSense D400, Luxonis OAK-D / Lite / Pro, Stereolabs ZED / Mini / 2 / 2i). Supported models: [[Which LiDAR|Sensors-and-Maps#which-lidar]], [[Depth camera|Sensors-and-Maps#depth-camera]].
+* **LiDAR & depth camera**: primary LiDAR model and optional depth camera (Intel RealSense D400, Luxonis OAK-D / Lite / Pro, Stereolabs ZED / Mini / 2 / 2i, Orbbec Astra Pro). Supported models: [[Which LiDAR|Sensors-and-Maps#which-lidar]], [[Depth camera|Sensors-and-Maps#depth-camera]].
 * **IMU & magnetometer**: IMU and magnetometer selects, hard-iron bias (X, Y, Z in µT) and **⚡ Run Calibration**. See [[Supported sensors|Sensors-and-Maps#supported-sensors]] and [[Calibrating the magnetometer|Heading-and-Magnetometer-Calibration#calibrating-the-magnetometer]].
 * **Battery**: mode (None, ADC resistor divider, INA219), capacity, nominal / cutoff / full voltage, sag dip threshold, and R1, R2 and filter capacitor for a divider.
 * **Environmental & range sensors**: barometer (Auto, BMP280, BME280, Off), depth camera, HC-SR04 sonar on `/sonar` (disabled by default).

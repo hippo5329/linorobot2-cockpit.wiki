@@ -5,6 +5,14 @@ this page is the only one that records how it got there. Newest first.
 
 Releases are the cockpit's `rc-YYYYMMDD.N` tags.
 
+## rc-20261023.1 — 2026-10-23
+
+- **The Orbbec Astra Pro runs on Orbbec's `ros2_astra_camera`, built into the robot image.**
+  `depth_camera.model: astra_pro` gives depth and colour at 640×480, 30 Hz, with intrinsics, and
+  needs nothing installed. The OpenNI2 path that needed Orbbec's SDK fetched is now
+  `astra_pro_openni2`, a depth-only fallback. See
+  [[Depth camera|Sensors-and-Maps#depth-camera]].
+
 ## rc-20261018.1 — 2026-10-18
 
 - **The tool's `set` saves to the board.** Any key other than the test settings is written by the

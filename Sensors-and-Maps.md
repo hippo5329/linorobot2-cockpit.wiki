@@ -206,7 +206,7 @@ SLAM and Nav2 run unchanged.
 ```yaml
 base_controller:
   depth_camera:
-    model: realsense   # none | realsense | zed | zedm | zed2 | zed2i | oakd | oakdlite | oakdpro | astra_pro
+    model: realsense   # none | realsense | zed | zedm | zed2 | zed2i | oakd | oakdlite | oakdpro | astra_pro | astra_pro_openni2
   sensors:
     use_sim_depth: false
 geometry:
@@ -220,14 +220,28 @@ geometry:
 
 - **RealSense and OAK-D:** the drivers are in the image.
 - **ZED:** needs the ZED SDK and CUDA, built on the robot. Bringup tells you what is missing.
-- **Orbbec Astra Pro:** `openni2_camera` is in the image. Orbbec's own OpenNI2 is not (it is
-  not ours to ship): run `python3 scripts/install_orbbec_openni2.py` once in the cockpit container
-  on the robot. It fetches Orbbec's SDK release (pinned by checksum) and keeps the SDK's OpenNI2
-  library and the Astra driver in your config directory, under `drivers/openni2/sdk/`; the
-  camera's driver runs on that library, not on the image's OpenNI2 (Orbbec's driver crashes on
-  it). No restart is needed. Depth comes on `/camera/depth_raw/image` at 30 Hz. Its 58.4° view
-  and 0.6 m near limit set the scan's minimum range, the costmaps and SLAM's view. Bringup says
-  what to install when either part is missing.
+- **Orbbec Astra Pro** (`astra_pro`, the one to choose): Orbbec's `ros2_astra_camera` is built
+  into the robot image, with Orbbec's own OpenNI2 beside it. Nothing to install. It gives depth on
+  `/camera/depth/image_raw` and colour on `/camera/color/image_raw`, both 640×480 at 30 Hz, with
+  camera intrinsics. Depth registration stays off: turned on, this driver's depth `camera_info`
+  is all NaN. Plugged in, `lsusb` shows `2bc5:0403` (depth) and `2bc5:0501` (colour). If bringup
+  says the driver is missing, the cockpit image is older than the driver: pull the latest image.
+- **Orbbec Astra Pro, depth only** (`astra_pro_openni2`, the fallback): depth alone, on
+  `/camera/depth_raw/image`, through `openni2_camera`. It needs Orbbec's OpenNI2, which is not
+  ours to ship: run `python3 scripts/install_orbbec_openni2.py` once in the cockpit container on
+  the robot. That script fetches Orbbec's SDK release (pinned by checksum) and keeps the SDK's OpenNI2 library and
+  the Astra driver in your config directory, under `drivers/openni2/sdk/`. No restart is needed.
+- **The Astra Pro sees nothing nearer than 0.6 m.** Its 58.4° view and that near limit set the
+  scan's minimum range, the costmaps and SLAM's view. On a robot with no LiDAR, an obstacle
+  closer than 0.6 m, or below the camera's view, is not in the costmap, so the robot can drive
+  into it. Fit a LiDAR beside the camera on a robot that drives near low objects.
+- **Powering it from a Raspberry Pi 5:** a Pi fed through its GPIO pins limits its USB ports to
+  600 mA unless `usb_max_current_enable=1` is set, and the camera starting can drop every USB
+  device. See [[Carrying a Raspberry Pi 5|Reference-Design-Yahboom-YB-EET01#carrying-a-raspberry-pi-5]].
+- **Checking it works:** start bringup and watch the depth topic's rate (30 Hz on the Astra Pro).
+- **Following a target** (a marker, a person) is not part of the cockpit. The Astra Pro's colour
+  image and the robot's map pose are there for a node of your own, and Nav2's FollowPoint behaviour
+  tree (`follow_point.xml` in `nav2_bt_navigator`) can drive the robot after the point that node publishes.
 - **Simulated camera** (`use_sim_depth: true`): it raycasts the same simulated room as the
   simulated LiDAR, with the optics of the camera the config names. With `model: astra_pro` it is
   the Astra Pro: 640×480 at 30 Hz, 58.4° × 45.5°, nothing inside 0.6 m or past 8 m, and a
