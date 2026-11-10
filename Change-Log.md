@@ -24,7 +24,8 @@ Releases are the cockpit's `rc-YYYYMMDD.N` tags.
   design now reads it; the page also covers the battery divider and a 4S pack. See
   [[Yahboom YB-EET01|Reference-Design-Yahboom-YB-EET01#wiring]].
 - **GOOUUU ESP32-S3-CAM reference design** (`goouuu_s3_cam_config.yaml`): a 2WD robot on Wi-Fi with an
-  LD19 on GPIO 41. The pin check now reads boot-time output pins and the UDP LiDAR's pin.
+  LD19 on GPIO 41. The pin check now reads boot-time output pins and the UDP LiDAR's pin. See
+  [[GOOUUU ESP32-S3-CAM|Reference-Design-GOOUUU-ESP32-S3-CAM]].
 
 ## rc-20261103.1 — 2026-11-03
 

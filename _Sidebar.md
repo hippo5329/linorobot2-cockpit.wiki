@@ -21,6 +21,7 @@
 * [[Reference Designs|Reference-Designs]]
   * [[Waveshare General Driver|Reference-Design-Waveshare-General-Driver]]
   * [[Yahboom YB-EET01|Reference-Design-Yahboom-YB-EET01]]
+  * [[GOOUUU ESP32-S3-CAM|Reference-Design-GOOUUU-ESP32-S3-CAM]]
   * [[Pico 2 Mecanum|Reference-Design-Pico-2-Mecanum]]
   * [[SparkFun XRP|Reference-Design-SparkFun-XRP]]
   * [[Arduino UNO Q|Reference-Design-Arduino-UNO-Q]]
