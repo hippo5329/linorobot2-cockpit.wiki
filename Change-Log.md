@@ -5,6 +5,82 @@ this page is the only one that records how it got there. Newest first.
 
 Releases are the cockpit's `rc-YYYYMMDD.N` tags.
 
+## Since rc-20261103.1 (on main, not yet released)
+
+- **Drive with a gamepad from the browser.** A pad on the computer running the browser drives the
+  Teleop tab: hold LB to drive, any face button or Back stops. The Teleop publisher now goes quiet after
+  1 s at zero instead of sending zeros for as long as the tab is open: an open tab fed a walking robot
+  twice as many zeros as Nav2's commands, and it covered a sixth of the distance. See
+  [[Tab 9: Teleop|Web-UI-Layout#tab-9-teleop-tab-teleop--remote-driving-controls]].
+- **The sonar slows and stops forward motion only.** An echo inside the footprint used to hold every
+  command, backing away included, so a robot whose sonar sits inside its outline froze against a chair
+  leg. An I2C ultrasonic now counts as a sonar for the collision monitor. See
+  [[Other sensors|Sensors-and-Maps#other-sensors]].
+- **Exploring stops on a stall, and optionally at a battery floor**, then drives home. See
+  [[Exploring a space you have never mapped|Sensors-and-Maps#exploring-a-space-you-have-never-mapped]].
+- **A robot's own Nav2 behaviour tree.** A relative `default_nav_to_pose_bt_xml` is read beside the
+  robot's config, so a robot can ship a tree that backs up instead of spinning when boxed in.
+- **Yahboom YB-EET01: the LiDAR header is GPIO 35 / 36** (data in on 35), not 17 / 18. The reference
+  design now reads it; the page also covers the battery divider and a 4S pack. See
+  [[Yahboom YB-EET01|Reference-Design-Yahboom-YB-EET01#wiring]].
+- **GOOUUU ESP32-S3-CAM reference design** (`goouuu_s3_cam_config.yaml`): a 2WD robot on Wi-Fi with an
+  LD19 on GPIO 41. The pin check now reads boot-time output pins and the UDP LiDAR's pin.
+
+## rc-20261103.1 — 2026-11-03
+
+- **Mecanum: a goal is reached only once the robot has stopped.** MPPI reached the goal still turning
+  at about 0.4 rad/s, and the base turned on 5–7° after the result, so a 1-Click on a slow robot
+  computer came home past its heading mark. Mecanum robots use Nav2's StoppedGoalChecker (same
+  tolerances); a home leg takes a few seconds longer.
+
+## rc-20261102.1 — 2026-11-02
+
+- **Stopping the cockpit takes at most 5 seconds**, even with a page open. The open syslog stream held
+  the backend's graceful shutdown for ever: one SIGTERM left a backend that had closed its port but never
+  exited, and every request failed ("Failed to fetch") until a restart by hand.
+
+## rc-20261101.2 — 2026-11-01
+
+- **Nav2 on Lyrical (2WD and skid steer): Regulated Pure Pursuit always drives** and leaves turns in
+  place to the RotationShim. Near a goal the two aimed at different points, and the robot turned back and
+  forth 0.165 m from the goal until it timed out. Jazzy and mecanum are unchanged.
+
+## rc-20261101.1 — 2026-11-01
+
+- **A depth camera delivers every frame on Lyrical.** The Fast DDS profile uses shared memory with a
+  4 MiB segment, and UDPv4. A 640×480 depth frame is larger than Fast DDS's built-in 512 KB segment, and
+  on Lyrical a depth camera delivered a third of its frames or less. Discovery and peers on other machines
+  are unchanged.
+
+## rc-20261031.1 — 2026-10-31
+
+- **ESP32 and RP2 timestamps survive a bad clock.** The micro-ROS time sync is kept as an offset to a
+  monotonic counter, and the clock micro-ROS keeps its own time on is never written. A clock past 2³¹ s
+  made every later sync come back 2³¹ s off, and an ESP32 kept it across resets and reflashes: every stamp
+  was negative and `/odom` never came up. The ESP32's clock is zeroed at boot, and a session without a
+  good sync retries every second.
+
+## rc-20261030.2 — 2026-10-30
+
+- **ESP32 dual-core robots no longer deadlock.** The state shared by the control task and the micro-ROS
+  loop is guarded by a recursive mutex instead of a critical section: on Arduino core 3.x a dual-core
+  robot on serial could hang every few minutes and be reset by the interrupt watchdog.
+
+## rc-20261030.1 — 2026-10-30
+
+- **ESP32 and ESP32-S3 images are built on Arduino core 3.x** (espressif32 8.0.0, Arduino 3.3.12,
+  ESP-IDF 5), with a micro-ROS library pinned to a commit that supports it. Images are about 440 KB larger
+  and use about 4.5 KB more RAM. The firmware still builds on core 2.x.
+
+## rc-20261026.1 — 2026-10-26
+
+- **One depth camera control** on the Sensors tab; a second, unsaved one fed the Bringup summary and the
+  Nav2 export. The Install tab's sensor install works again, and the Astra Pro lists its two models:
+  built in, and the depth-only fallback.
+- **The bringup health check shows the depth image**, and beside a LiDAR, the camera's scan. The Astra
+  Pro's status says what to do when its driver is missing. See
+  [[Depth camera|Sensors-and-Maps#depth-camera]].
+
 ## rc-20261023.1 — 2026-10-23
 
 - **The Orbbec Astra Pro runs on Orbbec's `ros2_astra_camera`, built into the robot image.**

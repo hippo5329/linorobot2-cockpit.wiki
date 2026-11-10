@@ -107,7 +107,7 @@ A magnetometer is what anchors the heading: see [Which IMU](#which-imu-prefer-on
 
 | sensor | how it connects | topic | enabled by |
 |---|---|---|---|
-| HC-SR04 ultrasonic sonar | trigger + echo GPIO | `sonar` (`sensor_msgs/Range`, 2 cm – 5 m, 15° cone) | `pins.sonar.trigger` and `pins.sonar.echo`; also feeds Nav2's collision monitor |
+| HC-SR04 ultrasonic sonar | trigger + echo GPIO | `sonar` (`sensor_msgs/Range`, 2 cm – 5 m, 15° cone) | `pins.sonar.trigger` and `pins.sonar.echo` (an I2C ultrasonic: `sonar.i2c_address`); also feeds Nav2's collision monitor, which slows forward motion to 30 % for an echo within 0.23 m past the footprint and stops it within 0.08 m. Backing up, turning in place and side steps are never held by the sonar |
 | Battery voltage divider | ADC pin | `battery` (`sensor_msgs/BatteryState`) | `pins.battery.pin` with the divider's `r1` / `r2` |
 | INA219 current/power monitor | I2C 0x42 | `battery` | detected at boot, no pins needed |
 | BMP280 / BME280 barometer | I2C 0x76 / 0x77 | `temperature`, `pressure` (+ `humidity` on a BME280) | detected at boot |
@@ -305,6 +305,11 @@ python3 scripts/one_click_pipeline.py --controller pico2   # explores; --no-expl
 `explore_lite` (m-explore-ros2, in the robot image) repeatedly sends Nav2 to the nearest edge
 between mapped and unmapped space, a *frontier*, until none is left, then returns to the start.
 The run prints the mapped area as it grows and saves the map when done.
+
+**When to stop.** On a real robot, exploring stops and the robot drives home when it has moved less than
+5 cm and 15° on the map for 120 s (`--explore-stall-s`; a stall still fails the run), and, if you set it,
+when the battery's median of 10 readings under load falls below `--explore-stop-volts`. Set that floor with
+the walk home in mind: a pack stopped at its floor sags further on the way back.
 
 **A limited field of view** is the usual case, not the exception: a depth camera sees 58–87°,
 and a mower or a vacuum often has part of its LiDAR's circle blocked by its own body. SLAM's first

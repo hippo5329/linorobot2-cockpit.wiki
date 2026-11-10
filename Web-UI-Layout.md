@@ -318,6 +318,8 @@ reflash): a bring-up step's **Save**, and **Back to robot** when the env names a
 ### Tab 9: Teleop (`#tab-teleop`) — Remote Driving Controls
 
 * **Virtual gamepad** (no hardware needed): drag the stick, or use the arrow keys / WASD while it has focus. Publishes `/cmd_vel` at 20 Hz, with max linear and angular speed and the topic adjustable. Deadman: the robot is commanded to zero if the page stops sending for half a second.
+* **Gamepad on the browser's computer**: a Bluetooth or USB pad plugged into the computer running the browser (the Gamepad API: Chrome; Firefox only on a secure page). Hold **LB** to drive: left stick forward/back and sideways, right stick turns; releasing LB stops. Any face button or Back (−) stops at once, by position, so a Nintendo-layout pad stops the same way.
+* **Quiet at rest**: after 1 s at zero the Teleop publisher sends nothing until the next command that moves, so a Teleop tab left open does not fight Nav2 or another driver for `/cmd_vel`.
 * **USB gamepad on the robot computer** (needs hardware): runs `joy_linux_node` and `teleop_twist_joy`, with linear/angular axis and scale settings.
 
 ---
