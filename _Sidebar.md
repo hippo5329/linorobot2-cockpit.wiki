@@ -43,3 +43,6 @@
 **Upstream:**
 * [linorobot2_hardware](https://github.com/hippo5329/linorobot2_hardware/wiki)
 * [linorobot2](https://github.com/linorobot/linorobot2)
+
+**Sister project:**
+* [hexapod-cockpit](https://github.com/hippo5329/hexapod-cockpit/wiki): the same for six-legged walkers
