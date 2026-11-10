@@ -9,14 +9,14 @@
 <rect x="20" y="420" width="230" height="90" rx="10" fill="#e0f7fa" stroke="#5f6368" stroke-width="1.2"/>
 <text x="135.0" y="442" text-anchor="middle" font-weight="700" font-size="15">Oradar MS200</text>
 <text x="135.0" y="462" text-anchor="middle" font-size="12" fill="#3c4043">(or LD19)</text>
-<text x="135.0" y="479" text-anchor="middle" font-size="12" fill="#3c4043">TX → GPIO 18</text>
+<text x="135.0" y="479" text-anchor="middle" font-size="12" fill="#3c4043">TX → GPIO 35</text>
 <rect x="400" y="60" width="300" height="470" rx="10" fill="#e6f4ea" stroke="#5f6368" stroke-width="1.2"/>
 <text x="550.0" y="82" text-anchor="middle" font-weight="700" font-size="15">YB-EET01 V2.0</text>
 <text x="550.0" y="102" text-anchor="middle" font-size="12" fill="#3c4043">ESP32-S3, 4 MB flash</text>
 <text x="550.0" y="119" text-anchor="middle" font-size="12" fill="#3c4043">4 × AT8236 channels</text>
 <text x="550.0" y="136" text-anchor="middle" font-size="12" fill="#3c4043">ICM-42670-P IMU (0x68)</text>
 <text x="550.0" y="153" text-anchor="middle" font-size="12" fill="#3c4043">CP2102 on UART0</text>
-<text x="550.0" y="170" text-anchor="middle" font-size="12" fill="#3c4043">LiDAR header UART1 17 / 18</text>
+<text x="550.0" y="170" text-anchor="middle" font-size="12" fill="#3c4043">LiDAR header GPIO 35 / 36</text>
 <text x="550.0" y="187" text-anchor="middle" font-size="12" fill="#3c4043">battery divider GPIO 3</text>
 <rect x="950" y="60" width="300" height="90" rx="10" fill="#fce8e6" stroke="#5f6368" stroke-width="1.2"/>
 <text x="1100.0" y="82" text-anchor="middle" font-weight="700" font-size="15">M1 front-left</text>

@@ -1,6 +1,6 @@
 # Reference Design: Yahboom YB-EET01 V2.0 (ESP32-S3)
 
-> [Overview](#overview) · [What you need](#what-you-need) · [Hardware](#key-hardware-specifications) · [Wiring](#wiring) · [Setup](#setup-step-by-step) · [The Oradar MS200](#the-oradar-ms200-lidar) · [Status](#status)
+> [Overview](#overview) · [What you need](#what-you-need) · [Hardware](#key-hardware-specifications) · [Wiring](#wiring) · [Battery](#the-battery-divider) · [Setup](#setup-step-by-step) · [The Oradar MS200](#the-oradar-ms200-lidar) · [Status](#status)
 
 **Photo:** see Yahboom's [microROS control board](https://category.yahboom.net/products/microros-board)
 page. The photo there is Yahboom's; this wiki does not copy it.
@@ -14,8 +14,8 @@ page. The photo there is Yahboom's; this wiki does not copy it.
 | MCU | ESP32-S3 (Xtensa dual-core, 240 MHz), 4 MB flash |
 | Firmware image | `esp32s3-jazzy` / `esp32s3-lyrical` plus the design's env block |
 | micro-ROS link | Wi-Fi (`transport: udp4`): there is no robot computer on the robot; the USB cable (CP2102, `console: uart0`) is for the first flash |
-| LiDAR | The bundled Oradar MS200, or an LD19, on the board's LiDAR header (UART1, RX on GPIO 18); the board forwards it over Wi-Fi (`lidar.comm_mode: udp`, port 8889) |
-| Status | ✅ bench board: Nav2 over Wi-Fi, both distros, in simulation mode |
+| LiDAR | The bundled Oradar MS200, or an LD19, on the board's LiDAR header (data in on GPIO 35); the board forwards it over Wi-Fi (`lidar.comm_mode: udp`, port 8889) |
+| Status | ✅ real robot (mecanum): Nav2 1-Click and drive suite over Wi-Fi, an LD19 on the header |
 
 ---
 
@@ -37,7 +37,7 @@ size, track, axle distance, RPM and encoder counts for the chassis the board is 
 | Yahboom microROS control board (YB-EET01 V2.0) | The board; Yahboom sells it alone and in its microROS robot kits |
 | Four DC gear motors with quadrature encoders | Into the four motor-with-encoder ports; two for a 2WD chassis |
 | Oradar MS200 (bundled) or LD19 | Into the LiDAR header |
-| 2S Li-Po | The board's battery divider is scaled for 2S |
+| Battery | 2S or 3S Li-Po on the factory divider; a 4S pack (LiFePO4 or Li-ion) needs the divider changed first ([The battery divider](#the-battery-divider)) |
 | Robot computer | A computer running the cockpit: a Raspberry Pi 5 or any arm64/x86 machine ([Installation & Docker](Installation-and-Docker)). Either on the same Wi-Fi, off the robot, or a Pi 5 riding on it ([Carrying a Raspberry Pi 5](#carrying-a-raspberry-pi-5)) |
 
 ---
@@ -50,8 +50,8 @@ size, track, axle distance, RPM and encoder counts for the chassis the board is 
 | **Flash** | 4 MB Quad-SPI | 4 KB runtime `env` partition at the top of flash |
 | **IMU** | TDK InvenSense ICM-42670-P | Address `0x68` (WHO_AM_I `0x67`), I2C at 400 kHz. Yahboom's docs say QMI8658; the V2.0 board answers as an ICM-42670-P |
 | **Motor drivers** | On-board **AT8236** dual H-bridges | Two-PWM complementary scheme; enable lines tied high in hardware (`pwm: -1`) |
-| **LiDAR port** | UART1 (TX 17, RX 18) | The bundled MS200 (`lidar.model: ms200`, read by the LD driver); an LD19 fits the same header (`ld19`) |
-| **Battery divider** | GPIO 3 (ADC1 channel 2) | Factory 10 kΩ / 3.3 kΩ divider, scaled for a 2S Li-Po |
+| **LiDAR port** | GPIO 35 (data in) / 36 | The bundled MS200 (`lidar.model: ms200`, read by the LD driver); an LD19 fits the same header (`ld19`) |
+| **Battery divider** | GPIO 3 (ADC1 channel 2) | Factory R13 10 kΩ over R16 3.3 kΩ: 2S, or 3S at the top of the ADC's range |
 
 ---
 
@@ -66,21 +66,20 @@ size, track, axle distance, RPM and encoder counts for the chassis the board is 
 | **Encoder 2 A / B** | 47 / 48 | Front-right |
 | **Encoder 3 / 4 A / B** | 11 / 12, 1 / 2 | Rear-left, rear-right; `-1` for a 2WD chassis |
 | **I2C SDA / SCL** | 40 / 39 | On-board IMU bus, 400 kHz |
-| **Battery sense (ADC)** | 3 | ADC1 channel 2; measure the divider before trusting the percentage |
+| **Battery sense (ADC)** | 3 | ADC1 channel 2; check the reading against a meter ([The battery divider](#the-battery-divider)) |
 | **Status LED** | 45 | A strapping pin: the pin check's one warning on this board |
 | **USB serial (UART0)** | 43 / 44 | CP2102 bridge (`console: uart0`) |
-| **LiDAR port (UART1)** | 17 / 18 | Dedicated LiDAR header |
+| **LiDAR header** | 35 / 36 | The LiDAR's TX into GPIO 35 (`lidar.rx_pin: 35`); its other line (the LD19's PWM, the MS200's RX) on 36. PSRAM pins on octal-PSRAM modules: the pin check warns |
 | **KEY1 / BOOT / buzzer** | 42 / 0 / 46 | Not used by the base |
 | **Servos S1 / S2** | 8 / 21 | Not used by the base |
-| **Expansion I2C** | 35 / 36 | PSRAM pins on octal-PSRAM modules; the pin check says so if you use them |
 
 Everything except the motors and the LiDAR is on the board:
 
 1. **Motors:** plug each motor's cable into the port for its wheel: port 1 front-left, 2 front-right,
    3 rear-left, 4 rear-right. Each port carries the motor leads and the encoder lines.
 2. **LiDAR:** plug the MS200 (or LD19) into the LiDAR header. The MS200's 4-pin cable is TX, RX,
-   GND, 5 V; its TX goes to the board's LiDAR RX (GPIO 18).
-3. **Power:** the 2S pack into the board's battery input. Nothing else rides on the robot: the
+   GND, 5 V; its TX goes to the board's LiDAR RX (GPIO 35).
+3. **Power:** the pack into the board's battery input (a 4S pack only after the [divider change](#the-battery-divider)). Nothing else rides on the robot: the
    cockpit runs on a computer on the same Wi-Fi network, which gets micro-ROS and the LiDAR's data
    over UDP. The USB cable is only for the first flash.
 
@@ -106,6 +105,41 @@ then failed to enumerate (`error -71`) through a Pi reboot and a power-off of it
 
 ---
 
+## The battery divider
+
+GPIO 3 reads the pack through a divider on the board: **R13 10 kΩ** from the battery input,
+**R16 3.3 kΩ** to ground (`battery.r1: 10000`, `r2: 3300`, ratio 0.248). The ESP32-S3's ADC reads up
+to about 3.1 V, and the pin must stay under its 3.3 V supply.
+
+| Pack | Full | On GPIO 3, factory divider | |
+|---|---|---|---|
+| 2S Li-Po | 8.4 V | 2.08 V | ✅ |
+| 3S Li-Po | 12.6 V | 3.13 V | ⚠️ at the top of the ADC's range: the top of the charge reads flat |
+| 4S LiFePO4 | 14.6 V | 3.62 V | ❌ over the pin's supply: change the divider first |
+| 4S Li-ion | 16.8 V | 4.17 V | ❌ change the divider first |
+
+**For a 4S pack**, replace R13 and R16 with **15 kΩ over 3 kΩ** (ratio 0.167): a full LiFePO4 pack
+(14.6 V) then puts 2.43 V on the pin, a 4S Li-ion (16.8 V) 2.80 V. Put the new values in the
+robot's config with the pack's limits, for LiFePO4:
+
+```yaml
+battery:
+  pin: 3
+  r1: 15000
+  r2: 3000      # then adjusted against a meter, below
+  min_v: 10.0
+  max_v: 14.6
+```
+
+**Then calibrate against a meter.** The ADC's error and the resistors' tolerance add up: with the
+nominal 3 kΩ, one board read 12.91 V on `/battery` for a pack the meter put at 13.2 V (2.3 % low).
+Scale `r2` by the meter over the reading's error (here `r2: 2920`), flash the env again, and
+read again. On that board `r2: 2920` then agreed with the meter within 0.1 % from 13.2 V (resting) up
+to 14.8 V (just off the charger). Above `max_v` the percentage reads 100 %: a LiFePO4 pack fresh off
+its charger sits a little above 14.6 V and settles back over the next hours.
+
+---
+
 ## Setup, step by step
 
 The order is [[Building a Real Robot|Building-a-Real-Robot]]'s; this page fills in the board's own values.
@@ -128,8 +162,9 @@ The order is [[Building a Real Robot|Building-a-Real-Robot]]'s; this page fills 
    turn must go forward in `FWD` with a positive RPM. Fix a backwards wheel with its motor
    **invert** (tab 3) and a negative RPM with its encoder **invert**. Yahboom's own 2WD firmware
    inverts channel 1, so expect to set at least one flag.
-6. **Battery:** the tool's `sensors` prints `BAT:`; compare it with a multimeter on the pack. The
-   ESP32-S3 has no DAC, so the tool's `adc` does not apply.
+6. **Battery:** the tool's `sensors` prints `BAT:`; compare it with a multimeter on the pack and
+   adjust `r2` until they agree ([The battery divider](#the-battery-divider)). The ESP32-S3 has no DAC,
+   so the tool's `adc` does not apply.
 7. **Measure the chassis** and enter it on **Base**: wheel diameter, track width, wheelbase, motor
    RPM and encoder counts per wheel revolution. Then run **`acc`** in the tool on the floor
    ([[step 7|Building-a-Real-Robot#step-7-assemble-the-chassis-and-measure-it]]).
@@ -177,8 +212,16 @@ protocol in the compiled driver, not yet on a real unit.
 
 ## Status
 
-The bench board runs the Nav2 test over Wi-Fi on jazzy and lyrical, and a real-sensor run (the
-ICM-42670-P read for real). Motors and a real MS200 on a built chassis have not run yet.
+- **In simulation mode:** the bench board runs the Nav2 test over Wi-Fi on jazzy and lyrical, and a
+  real-sensor run (the ICM-42670-P read for real).
+- **On a real mecanum chassis, over Wi-Fi with no robot computer**, an LD19 on the board's header:
+  the Web UI's 1-Click reached its goal 2/2 and the drive suite passed 7/7 (jazzy). The header's LD19
+  gives `/scan` at 10 Hz, 456 beams, over 90 % valid, and the battery reads within 0.1 % of a meter
+  on a 4S LiFePO4 pack ([The battery divider](#the-battery-divider)).
+- **With a Pi 5 on board** ([Carrying a Raspberry Pi 5](#carrying-a-raspberry-pi-5)) and the Astra
+  Pro as the only range sensor, a box patrol went 6/6 on both distros.
+- The 4WD skid steer this design describes has not been built; the bundled MS200 has not run on a
+  real unit.
 
 ---
 
