@@ -8,7 +8,7 @@
 | Sensor | ST **VL53L7CX** multizone time-of-flight, 64 zones (8 × 8) |
 | On-board MCU | Raspberry Pi **RP2040**, running DFRobot's firmware |
 | Interfaces | USB-C (CDC serial), Gravity I2C (addresses 0x30–0x33) or UART (115200 baud) |
-| Status | ⬜ checked on its own over USB; the cockpit does not read it yet |
+| Status | 🟡 read by the cockpit: over USB checked on the board; on the MCU's I2C built for every board, not yet run on one |
 
 ---
 
@@ -133,37 +133,75 @@ Your user needs access to the port (the `dialout` group on most distributions).
 
 ## Firmware updates
 
-The RP2040 takes DFRobot's firmware as a UF2 file, the usual RP2040 way: hold the board's **BOOT** button
-while plugging in the USB cable, and copy the `.uf2` from DFRobot's wiki to the drive that appears. The
-drive goes away by itself when the update is done. DFRobot recommends V1.3 or later (the fix for invalid
-zones above).
+The RP2040 takes DFRobot's firmware as a UF2 file. DFRobot recommends V1.3 or later (the fix for invalid
+zones above): `SEN0628-V1.3-20250904.uf2` on DFRobot's wiki.
+
+- **With the BOOT button** (DFRobot's way): hold **BOOT** while plugging in the USB cable, and copy the
+  `.uf2` to the drive that appears.
+- **Without it**: the board's USB port is the Arduino-Pico core, which reboots into the RP2040 bootloader
+  when the port is opened at 1200 baud and closed (`stty -F /dev/serial/by-id/usb-Raspberry_Pi_Pico_<serial>-if00 1200`
+  then any read, or the same in Python). The `RPI-RP2` drive appears; copy the `.uf2` to it.
+
+Either way the drive goes away by itself when the update is done, and the board comes back with the same
+serial number.
 
 ---
 
 ## On a robot
 
-The cockpit has no driver for this sensor yet: nothing turns its frames into a topic. What it could give a
-robot, and where it would go:
+Name it in the robot's config, or in the web UI's Sensors section (8x8 ToF Matrix):
 
-- **Low obstacles ahead.** Mounted low and level, the bottom rows see what stands under the LiDAR's plane.
-  As a point cloud it would belong in the local costmap only, like a depth camera's obstacle layer, and the
-  floor must be cut out of it (a level mount sees the floor in its lower rows at a distance set by its
-  height).
-- **A stop zone** for the collision monitor, the way a [sonar](Sensors-and-Maps#other-sensors) is used
-  now, with 64 rays instead of one cone.
+```yaml
+base_controller:
+  lidar:
+    model: none               # never beside a LiDAR, see below
+  tof:
+    model: sen0628
+    connection: usb           # usb: the robot computer reads it | i2c: the MCU reads it
+    usb_port: /dev/serial/by-id/usb-Raspberry_Pi_Pico_<serial>-if00
+    i2c_address: 0x33         # for i2c: 0x30-0x33
+    rotation: 0               # 0/90/180/270: how the board is turned on its mount
+    mirror: false
+    floor_clearance: 0.05     # m above the floor: lower points are the floor
+    max_height: 0.5           # m above the floor: higher points cannot touch the robot
+geometry:
+  tof: {x: 0.10, y: 0.0, z: 0.0, roll: 0.0, pitch: 0.0, yaw: 0.0}   # tof_link, from the robot's centre
+```
 
-Over USB it needs a robot computer near it; on the Gravity connector it would hang off the robot's MCU like
-the other I2C sensors.
+What the cockpit does with it:
+
+- **A point cloud for Nav2.** `tof/points`, 15 Hz, in `tof_link`: an obstacle source for the local and
+  global costmaps and for the collision monitor, from `floor_clearance` to `max_height` above the floor.
+  It catches what a 2D LiDAR passes over: a box, a step, a chair leg below the LiDAR's plane. In the
+  collision monitor it slows and stops forward motion in zones of its own, like a sonar.
+- **The robot's `/scan` when it has nothing else.** With no LiDAR and no depth camera, its two middle rows
+  are also a `LaserScan` of 8 beams over 60°, so SLAM and Nav2 run on it. The map is coarse.
+- **In simulation mode** it is rendered in the simulated room, so a ToF robot can be tried without one.
+
+**Never beside a LiDAR.** A LiDAR and this sensor are both infrared time-of-flight and blind each other.
+A config with both, a simulated LD19 included, is refused by bringup and by the web UI.
+
+**Connected to the MCU** (`connection: i2c`, Gravity connector to the board's I2C bus) the firmware reads
+the board at that address and sends each frame to the robot computer, which makes the point cloud. Any
+board's image reads it; nothing to compile.
+
+**Connected over USB** it looks exactly like a Raspberry Pi Pico. The port named in `usb_port` is shown as
+a ToF, never as a board, and the cockpit refuses to flash it.
+
+**Mounting.** Level and low, the bottom rows see the floor at a distance set by the height; that is what
+`floor_clearance` cuts. `rotation` and `mirror` turn the 8 x 8 grid so its first row is the top of the
+view: cover one edge of the lens and see which zones drop to check.
 
 ---
 
 ## Status
 
-- **Checked on its own** (USB to a Linux PC, stock firmware): it enumerates as described above, streams
-  15 frames a second (151 in 10 s), every line with eight zones, and its distances were steady across
-  frames for a still scene. The reader above ran against it.
-- **Not done yet:** the I2C and UART connections, a ranging check against a measured target, a mount on a
-  robot, and a cockpit driver.
+- **Over USB** (stock firmware V1.3, a Linux PC): 15 frames a second, every line with eight zones, invalid
+  zones exactly 4000. The cockpit's node read it and published `tof/points` at 15 Hz.
+- **In simulation**: bringup with a ToF-only robot publishes `tof/points` and `/scan` at 15 Hz in
+  `tof_link`.
+- **On the MCU's I2C**: the driver is built into every board's image; not yet run with a board wired to one.
+- **Not done yet**: a ranging check against a measured target, and a drive with it on a robot.
 
 ---
 

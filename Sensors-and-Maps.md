@@ -114,8 +114,7 @@ A magnetometer is what anchors the heading: see [Which IMU](#which-imu-prefer-on
 | LiDAR | serial or UDP, to the robot computer | `scan` | `lidar.model`: see [Which LiDAR](#which-lidar) |
 | Depth camera | USB, to the robot computer | `scan` or `camera/scan` | `depth_camera.model`: see [Depth camera](#depth-camera) |
 
-Not read by the cockpit yet: an 8 × 8 time-of-flight matrix, [[DFRobot SEN0628|Sensor-DFRobot-8x8-ToF]]
-(VL53L7CX), checked on its own over USB.
+An 8 × 8 time-of-flight matrix, [[DFRobot SEN0628|Sensor-DFRobot-8x8-ToF]], over USB or on the MCU's I2C: a point cloud for Nav2 below the LiDAR's plane, and the robot's `/scan` when it has neither a LiDAR nor a depth camera. Never beside a LiDAR (both are infrared time-of-flight).
 
 ## Which LiDAR
 
