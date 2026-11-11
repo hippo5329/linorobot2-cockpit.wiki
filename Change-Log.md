@@ -7,6 +7,9 @@ Releases are the cockpit's `rc-YYYYMMDD.N` tags.
 
 ## Since rc-20261103.1 (on main, not yet released)
 
+- **A page for the DFRobot 8x8 Matrix ToF (SEN0628)**: its USB output, a reader, and where it
+  could go on a robot. The cockpit does not read it yet. See
+  [[DFRobot 8x8 ToF|Sensor-DFRobot-8x8-ToF]].
 - **Drive with a gamepad from the browser.** A pad on the computer running the browser drives the
   Teleop tab: hold LB to drive, any face button or Back stops. The Teleop publisher now goes quiet after
   1 s at zero instead of sending zeros for as long as the tab is open: an open tab fed a walking robot

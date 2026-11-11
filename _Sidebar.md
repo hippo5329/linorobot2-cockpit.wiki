@@ -30,6 +30,7 @@
   * [[Pimoroni Motor 2040|Reference-Design-Pimoroni-Motor-2040]]
   * [[Cytron Maker Pi RP2040|Reference-Design-Cytron-Maker-Pi-RP2040]]
 * [[Pin Matrix & Wiring|Pin-Matrix-and-Wiring]]
+* [[DFRobot 8x8 ToF sensor|Sensor-DFRobot-8x8-ToF]]
 * [[Heading & Magnetometer Calibration|Heading-and-Magnetometer-Calibration]]
 * [[ADC Calibration (ESP32)|ADC-Calibration-ESP32]]
 

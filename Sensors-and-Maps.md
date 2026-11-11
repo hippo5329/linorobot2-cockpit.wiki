@@ -114,6 +114,9 @@ A magnetometer is what anchors the heading: see [Which IMU](#which-imu-prefer-on
 | LiDAR | serial or UDP, to the robot computer | `scan` | `lidar.model`: see [Which LiDAR](#which-lidar) |
 | Depth camera | USB, to the robot computer | `scan` or `camera/scan` | `depth_camera.model`: see [Depth camera](#depth-camera) |
 
+Not read by the cockpit yet: an 8 × 8 time-of-flight matrix, [[DFRobot SEN0628|Sensor-DFRobot-8x8-ToF]]
+(VL53L7CX), checked on its own over USB.
+
 ## Which LiDAR
 
 `lidar.model` picks the driver. Each vendor's own ROS 2 package reads its own LiDAR, with the
