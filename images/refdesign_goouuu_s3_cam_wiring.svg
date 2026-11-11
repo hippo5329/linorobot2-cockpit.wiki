@@ -42,7 +42,7 @@
 <text x="600.0" y="323" text-anchor="middle" font-size="12" fill="#3c4043">UART2 TX 40 / RX 48: free</text>
 <rect x="930" y="60" width="280" height="100" rx="10" fill="#fce8e6" stroke="#5f6368" stroke-width="1.2"/>
 <text x="1070.0" y="82" text-anchor="middle" font-weight="700" font-size="15">Motor bridge</text>
-<text x="1070.0" y="102" text-anchor="middle" font-size="12" fill="#3c4043">two PWM inputs per motor, e.g. DRV8871 × 2</text>
+<text x="1070.0" y="102" text-anchor="middle" font-size="12" fill="#3c4043">two PWM inputs per motor, e.g. AT8236 × 2</text>
 <text x="1070.0" y="119" text-anchor="middle" font-size="12" fill="#3c4043">driver_type AT8236, pwm -1</text>
 <text x="1070.0" y="136" text-anchor="middle" font-size="12" fill="#3c4043">VM rated past the pack's 14.6 V; GND common</text>
 <rect x="930" y="210" width="280" height="82" rx="10" fill="#fce8e6" stroke="#5f6368" stroke-width="1.2"/>

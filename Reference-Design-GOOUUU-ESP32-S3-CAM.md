@@ -8,7 +8,7 @@
 | Drivetrain | 2WD differential drive |
 | MCU | ESP32-S3 (N16R8: 16 MB flash, 8 MB octal PSRAM) on the GOOUUU ESP32-S3-CAM v1.3 |
 | Firmware image | `esp32s3-jazzy` / `esp32s3-lyrical` plus the design's env block |
-| Motor driver | An external dual-input bridge rated for the 4S pack (a DRV8871 per motor, or a BTS7960 pair), driven two-PWM (`driver_type: AT8236`, `pwm: -1`) |
+| Motor driver | An external dual-input bridge rated for the 4S pack (an AT8236 or DRV8871 per motor, or a BTS7960 pair), driven two-PWM (`driver_type: AT8236`, `pwm: -1`) |
 | micro-ROS link | Wi-Fi (`transport: udp4`); the board's CH340 (`console: uart0`) for the first flash |
 | LiDAR | LD19 on GPIO 41, forwarded over Wi-Fi (`lidar.comm_mode: udp`, port 8889); its 5 V switched by GPIO 46 |
 | Status | ⬜ pins checked on a real board; the cockpit firmware has not run on it yet |
@@ -35,7 +35,7 @@ the native USB pins (the console moves to the CH340). The camera itself is not u
 | Part | Notes |
 |---|---|
 | GOOUUU ESP32-S3-CAM v1.3 | The N16R8 module. Leave the microSD slot empty: it shares GPIO 38-40 |
-| A dual-input motor bridge | Two PWM inputs per motor, rated past the pack's 14.6 V: a DRV8871 per motor (45 V) or a BTS7960 module. A DRV8833 (10.8 V) or a TB6612 (13.5 V) fits only a smaller pack, with its own `min_v`/`max_v` and divider |
+| A dual-input motor bridge | Two PWM inputs per motor, rated past the pack's 14.6 V: an AT8236 per motor (36 V, the Yahboom board's driver), a DRV8871 (45 V) or a BTS7960 module. A DRV8833 (10.8 V) or a TB6612 (13.5 V) fits only a smaller pack, with its own `min_v`/`max_v` and divider |
 | Two DC gear motors with quadrature encoders | 3.3 V encoder outputs |
 | An LD19 LiDAR | Its TX into GPIO 41 |
 | An NPN transistor and a P-MOSFET, three resistors | The LiDAR's power switch ([below](#switching-the-lidars-power)), for example a 2N3904 and an IRF4905 |

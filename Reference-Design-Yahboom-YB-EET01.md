@@ -49,7 +49,7 @@ size, track, axle distance, RPM and encoder counts for the chassis the board is 
 | **MCU** | ESP32-S3 (Xtensa dual-core 240 MHz) | Its only USB is a CP2102 bridge on UART0, so the board is `/dev/ttyUSBn` and the config says `console: uart0` |
 | **Flash** | 4 MB Quad-SPI | 4 KB runtime `env` partition at the top of flash |
 | **IMU** | TDK InvenSense ICM-42670-P | Address `0x68` (WHO_AM_I `0x67`), I2C at 400 kHz. Yahboom's docs say QMI8658; the V2.0 board answers as an ICM-42670-P |
-| **Motor drivers** | On-board **AT8236** dual H-bridges | Two-PWM complementary scheme; enable lines tied high in hardware (`pwm: -1`) |
+| **Motor drivers** | 4 × **AT8236** (Zhongke), one single H-bridge per channel | 5.5–36 V, 6 A peak, thermal shutdown and undervoltage lockout. Two-PWM: PWM on IN1 with IN2 low turns one way, swapped the other; both low for over 1 ms puts the chip to sleep. No enable pin (`pwm: -1`) |
 | **LiDAR port** | GPIO 35 (data in) / 36 | The bundled MS200 (`lidar.model: ms200`, read by the LD driver); an LD19 fits the same header (`ld19`) |
 | **Battery divider** | GPIO 3 (ADC1 channel 2) | Factory R13 10 kΩ over R16 3.3 kΩ: 2S, or 3S at the top of the ADC's range |
 
@@ -109,7 +109,8 @@ then failed to enumerate (`error -71`) through a Pi reboot and a power-off of it
 
 GPIO 3 reads the pack through a divider on the board: **R13 10 kΩ** from the battery input,
 **R16 3.3 kΩ** to ground (`battery.r1: 10000`, `r2: 3300`, ratio 0.248). The ESP32-S3's ADC reads up
-to about 3.1 V, and the pin must stay under its 3.3 V supply.
+to about 3.1 V, and the pin must stay under its 3.3 V supply. The motor drivers take any of these packs
+(AT8236: up to 36 V); the divider is what a 4S pack changes.
 
 | Pack | Full | On GPIO 3, factory divider | |
 |---|---|---|---|
