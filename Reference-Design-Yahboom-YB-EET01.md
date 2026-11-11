@@ -10,7 +10,7 @@ page. The photo there is Yahboom's; this wiki does not copy it.
 | | |
 |---|---|
 | Config | `yb_eet01_config.yaml` |
-| Drivetrain | Runs the **MC200 mecanum** chassis; the config ships as a 4WD skid steer (set `mecanum` on **Base**; 2WD by setting channels 3 and 4 to `-1`) |
+| Drivetrain | 4WD mecanum, the **MC200** kit (a skid steer on the same pins: `skid_steer` on **Base**; 2WD by setting channels 3 and 4 to `-1`) |
 | MCU | ESP32-S3 (Xtensa dual-core, 240 MHz), 4 MB flash |
 | Firmware image | `esp32s3-jazzy` / `esp32s3-lyrical` plus the design's env block |
 | micro-ROS link | Wi-Fi (`transport: udp4`): there is no robot computer on the robot; the USB cable (CP2102, `console: uart0`) is for the first flash |
@@ -22,15 +22,17 @@ page. The photo there is Yahboom's; this wiki does not copy it.
 ## Overview
 
 The Yahboom microROS control board is an integrated mobile-robot controller: an ESP32-S3, four
-**AT8236** two-PWM H-bridge channels with encoder inputs, and an on-board IMU. The reference is a
-**4WD skid steer** using all four channels. Channel *n* drives wheel *n* in the cockpit's
+**AT8236** two-PWM H-bridge channels with encoder inputs, and an on-board IMU. The reference is the
+**MC200 mecanum** kit on all four channels, the chassis the [[Pico 2 Mecanum|Reference-Design-Pico-2-Mecanum]]
+and [[Arduino UNO Q|Reference-Design-Arduino-UNO-Q]] designs are built on. Channel *n* drives wheel *n* in the cockpit's
 [wheel order](Pin-Matrix-and-Wiring#wheel-order-convention): 1 front-left, 2 front-right,
-3 rear-left, 4 rear-right. Its kinematics are the default-chassis placeholders: set the wheel
-size, track, axle distance, RPM and encoder counts for the chassis the board is mounted on.
+3 rear-left, 4 rear-right.
 
-The board in use drives the **MC200 mecanum** chassis, the kit the [[Pico 2 Mecanum|Reference-Design-Pico-2-Mecanum]]
-and [[Arduino UNO Q|Reference-Design-Arduino-UNO-Q]] designs are built on: set the drivetrain to `mecanum` on
-**Base** (tab 2) and take that chassis's wheels, track and motors from those designs or from your own measurements.
+Like those designs, it brings the MC200's measured numbers: 75 mm (as rolled) wheels, wheel centres
+0.205 × 0.095 m, 177 rpm and 887 counts per wheel turn on a 3S pack, and the wheel loop tuned on the floor.
+MC200s are also sold with other gear motors (one under this board has 120 rpm motors that count 473 and
+roll as 81.4 mm), so measure yours: the tool's `motors` test and the speed check. On another chassis set
+the wheel size, track, axle distance, RPM and encoder counts for it.
 
 ---
 
@@ -154,7 +156,7 @@ The order is [[Building a Real Robot|Building-a-Real-Robot]]'s; this page fills 
    Press **🚀 Start 1-Click** to flash the release image and run the whole robot in
    [[simulation mode|Simulation-Mode-and-the-Bare-Module]]. The run should end with a saved map.
 3. **Name your robot and apply the design.** Type a name for your robot in the header's
-   [[Robot field|Web-UI-Layout#1-application-header]] and press Enter, then pick *Yahboom microROS Control Board (YB-EET01-V2.0, ESP32-S3), 4WD skid steer* under
+   [[Robot field|Web-UI-Layout#1-application-header]] and press Enter, then pick *Yahboom microROS Control Board (YB-EET01-V2.0, ESP32-S3), MC200 mecanum* under
    **Reference Designs** on **MCU & Sim** (tab 1). The board's controller side becomes your
    robot's (MCU, pins, motor driver, sensors, link); a chassis you already set keeps its wheels,
    motors and Nav2 tuning. Your robot is real from then on: no simulated devices, and every change
@@ -225,8 +227,7 @@ protocol in the compiled driver, not yet on a real unit.
   on a 4S LiFePO4 pack ([The battery divider](#the-battery-divider)).
 - **With a Pi 5 on board** ([Carrying a Raspberry Pi 5](#carrying-a-raspberry-pi-5)) and the Astra
   Pro as the only range sensor, a box patrol went 6/6 on both distros.
-- The 4WD skid steer this design describes has not been built; the bundled MS200 has not run on a
-  real unit.
+- The bundled MS200 has not run on a real unit.
 
 ---
 

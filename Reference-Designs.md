@@ -12,8 +12,8 @@ limit filled in. A design is a **template for your robot**, not a robot you swit
    robot has no chassis of its own yet and takes the design's.
 3. **Tune it.** The robot is yours; the design only gave it a start.
 
-**A kit brings its own chassis.** The SparkFun XRP, the Maker's Pet mini, and the Arduino UNO Q and
-Pico 2 mecanum (both on the MC200 mecanum chassis) come with their motors, wheels and body, so picking
+**A kit brings its own chassis.** The SparkFun XRP, the Maker's Pet mini, and the Arduino UNO Q,
+Pico 2 mecanum and Yahboom YB-EET01 (all three on the MC200 mecanum chassis) come with their motors, wheels and body, so picking
 one brings those in as well. If your motors or wheels differ, change them
 afterwards on **Base** (tab 2) and **Drive & Motors** (tab 3). The other designs are controller boards
 only.
@@ -65,7 +65,7 @@ diagram and a parts list:
 | Design | Drivetrain | MCU | Motor driver | IMU | LiDAR | micro-ROS link | Firmware image | Config | On real hardware |
 |---|---|---|---|---|---|---|---|---|---|
 | [Waveshare General Driver](Reference-Design-Waveshare-General-Driver) | 2WD | [ESP32](Home#supported-microcontrollers) | [TB6612FNG](Pin-Matrix-and-Wiring#motor-driver-schemes), driven two-PWM | [QMI8658](Sensors-and-Maps#supported-sensors) + AK09918 mag | [LD19](Sensors-and-Maps#which-lidar) via `LIDAR_RXD` | USB serial (CP2102N, 1.5 Mbaud) or Wi-Fi | `esp32-<distro>` | `gendrv_config.yaml` | ✅ bench board, serial and Wi-Fi |
-| [Yahboom YB-EET01 V2.0](Reference-Design-Yahboom-YB-EET01) | 4WD skid steer in the config; runs the MC200 mecanum | [ESP32-S3](Home#supported-microcontrollers) | [AT8236](Pin-Matrix-and-Wiring#motor-driver-schemes) | [ICM-42670-P](Sensors-and-Maps#supported-sensors) | [MS200](Sensors-and-Maps#which-lidar) (bundled) or LD19 on the LiDAR header (GPIO 35) | Wi-Fi (`udp4`); USB (CP2102, `console: uart0`) for the first flash | `esp32s3-<distro>` | `yb_eet01_config.yaml` | ✅ real robot (mecanum), Nav2 over Wi-Fi |
+| [Yahboom YB-EET01 V2.0](Reference-Design-Yahboom-YB-EET01) | 4WD mecanum, MC200 kit | [ESP32-S3](Home#supported-microcontrollers) | [AT8236](Pin-Matrix-and-Wiring#motor-driver-schemes) | [ICM-42670-P](Sensors-and-Maps#supported-sensors) | [MS200](Sensors-and-Maps#which-lidar) (bundled) or LD19 on the LiDAR header (GPIO 35) | Wi-Fi (`udp4`); USB (CP2102, `console: uart0`) for the first flash | `esp32s3-<distro>` | `yb_eet01_config.yaml` | ✅ real robot (mecanum), Nav2 over Wi-Fi |
 | [GOOUUU ESP32-S3-CAM](Reference-Design-GOOUUU-ESP32-S3-CAM) | 2WD | [ESP32-S3](Home#supported-microcontrollers) | external dual-input bridge, two-PWM | `AUTO` on I2C | [LD19](Sensors-and-Maps#which-lidar) on the MCU (GPIO 41), its 5 V switched by GPIO 46 | Wi-Fi (`udp4`); USB (CH340, `console: uart0`) for the first flash | `esp32s3-<distro>` | `goouuu_s3_cam_config.yaml` | ⬜ pins checked on a real board; firmware not yet run |
 | [Pico 2 Mecanum](Reference-Design-Pico-2-Mecanum) | 4WD mecanum, MC200 kit | [Pico 2 (RP2350)](Home#supported-microcontrollers) | 4 × [AT8236](Pin-Matrix-and-Wiring#motor-driver-schemes) | [ICM-20948](Sensors-and-Maps#supported-sensors) (9-axis) | [LD19](Sensors-and-Maps#which-lidar) on the robot computer's USB | USB serial | `pico2-<distro>` | `pico2_mecanum_config.yaml` | ⬜ config builds; the robot has not run it yet |
 | [SparkFun XRP Kit](Reference-Design-SparkFun-XRP) | 2WD | [XRP Controller (RP2350B)](Home#supported-microcontrollers) | [DRV8411A](Pin-Matrix-and-Wiring#motor-driver-schemes) | [LSM6DSOX](Sensors-and-Maps#supported-sensors) | [LD19](Sensors-and-Maps#which-lidar) on the robot computer's USB | USB serial | `pico2-<distro>` + XRP env | `xrp_config.yaml` | ⬜ flashed on a real XRP Controller; topics and IMU pass, motors not yet driven |

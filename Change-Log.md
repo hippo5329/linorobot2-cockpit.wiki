@@ -7,6 +7,10 @@ Releases are the cockpit's `rc-YYYYMMDD.N` tags.
 
 ## Since rc-20261103.1 (on main, not yet released)
 
+- **Yahboom YB-EET01: the MC200 mecanum kit.** The design was a 4WD skid steer on placeholder
+  wheels; the board drives an MC200, so applying it now brings that kit's measured wheels, motors,
+  wheel loop and mecanum Nav2 limits, as the Pico 2 Mecanum and Arduino UNO Q designs do. A skid
+  steer is still one field on **Base**. See [[Yahboom YB-EET01|Reference-Design-Yahboom-YB-EET01]].
 - **A page for the DFRobot 8x8 Matrix ToF (SEN0628)**: its USB output, a reader, and where it
   could go on a robot. The cockpit does not read it yet. See
   [[DFRobot 8x8 ToF|Sensor-DFRobot-8x8-ToF]].
