@@ -10,12 +10,12 @@ page. The photo there is Yahboom's; this wiki does not copy it.
 | | |
 |---|---|
 | Config | `yb_eet01_config.yaml` |
-| Drivetrain | 4WD skid steer (2WD by setting channels 3 and 4 to `-1`) |
+| Drivetrain | Runs the **MC200 mecanum** chassis; the config ships as a 4WD skid steer (set `mecanum` on **Base**; 2WD by setting channels 3 and 4 to `-1`) |
 | MCU | ESP32-S3 (Xtensa dual-core, 240 MHz), 4 MB flash |
 | Firmware image | `esp32s3-jazzy` / `esp32s3-lyrical` plus the design's env block |
 | micro-ROS link | Wi-Fi (`transport: udp4`): there is no robot computer on the robot; the USB cable (CP2102, `console: uart0`) is for the first flash |
 | LiDAR | The bundled Oradar MS200, or an LD19, on the board's LiDAR header (data in on GPIO 35); the board forwards it over Wi-Fi (`lidar.comm_mode: udp`, port 8889) |
-| Status | ✅ real robot (mecanum): Nav2 1-Click and drive suite over Wi-Fi, an LD19 on the header |
+| Status | ✅ real robot (MC200 mecanum): Nav2 1-Click and drive suite over Wi-Fi, an LD19 on the header |
 
 ---
 
@@ -27,6 +27,10 @@ The Yahboom microROS control board is an integrated mobile-robot controller: an 
 [wheel order](Pin-Matrix-and-Wiring#wheel-order-convention): 1 front-left, 2 front-right,
 3 rear-left, 4 rear-right. Its kinematics are the default-chassis placeholders: set the wheel
 size, track, axle distance, RPM and encoder counts for the chassis the board is mounted on.
+
+The board in use drives the **MC200 mecanum** chassis, the kit the [[Pico 2 Mecanum|Reference-Design-Pico-2-Mecanum]]
+and [[Arduino UNO Q|Reference-Design-Arduino-UNO-Q]] designs are built on: set the drivetrain to `mecanum` on
+**Base** (tab 2) and take that chassis's wheels, track and motors from those designs or from your own measurements.
 
 ---
 
@@ -215,7 +219,7 @@ protocol in the compiled driver, not yet on a real unit.
 
 - **In simulation mode:** the bench board runs the Nav2 test over Wi-Fi on jazzy and lyrical, and a
   real-sensor run (the ICM-42670-P read for real).
-- **On a real mecanum chassis, over Wi-Fi with no robot computer**, an LD19 on the board's header:
+- **On the MC200 mecanum chassis, over Wi-Fi with no robot computer**, an LD19 on the board's header:
   the Web UI's 1-Click reached its goal 2/2 and the drive suite passed 7/7 (jazzy). The header's LD19
   gives `/scan` at 10 Hz, 456 beams, over 90 % valid, and the battery reads within 0.1 % of a meter
   on a 4S LiFePO4 pack ([The battery divider](#the-battery-divider)).
