@@ -28,10 +28,13 @@ Releases are the cockpit's `rc-YYYYMMDD.N` tags.
 - **A robot's own Nav2 behaviour tree.** A relative `default_nav_to_pose_bt_xml` is read beside the
   robot's config, so a robot can ship a tree that backs up instead of spinning when boxed in.
 - **Yahboom YB-EET01: the LiDAR header is GPIO 35 / 36** (data in on 35), not 17 / 18. The reference
-  design now reads it; the page also covers the battery divider and a 4S pack. See
+  design now reads it; the page also covers the battery divider and a 4S pack, and its four motor
+  drivers: one single-bridge AT8236 per channel, rated to 36 V. See
   [[Yahboom YB-EET01|Reference-Design-Yahboom-YB-EET01#wiring]].
 - **GOOUUU ESP32-S3-CAM reference design** (`goouuu_s3_cam_config.yaml`): a 2WD robot on Wi-Fi with an
-  LD19 on GPIO 41. The pin check now reads boot-time output pins and the UDP LiDAR's pin. See
+  LD19 on GPIO 41. The pin check now reads boot-time output pins and the UDP LiDAR's pin. The page
+  has a wiring diagram, and asks for a motor bridge rated past the 4S pack's 14.6 V (a DRV8833 or
+  TB6612 is not). The same board is hexapod-cockpit's camera. See
   [[GOOUUU ESP32-S3-CAM|Reference-Design-GOOUUU-ESP32-S3-CAM]].
 
 ## rc-20261103.1 — 2026-11-03
