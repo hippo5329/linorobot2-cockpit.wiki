@@ -359,7 +359,10 @@ python3 scripts/lidar_dock.py --ref /config/<robot>_dock_scan.json --mode undock
 The controller aligns laterally and rotationally (`±8 mm`, `±1.2°`) on the grippy floor before
 reversing, then runs 10 Hz closed-loop 2D ICP lateral and heading tracking all the way into the
 dock, followed by a slow (`-0.045 m/s`) spring-seating push guarded by a relative IMU pitch limit
-so the charging contacts engage firmly without climbing the backplate.
+so the charging contacts engage firmly without climbing the backplate. When `--mode redock` starts
+further down the hallway or at an arbitrary heading, it automatically falls back to a full-360°
+hallway search (aborting safely if the scan-match inlier fraction is below `--min-inliers`, default
+`0.65`), rotates to face away from the dock, and stages at `(0.50 m, 0.00 m)` before docking.
 
 ---
 
