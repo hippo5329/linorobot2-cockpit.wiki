@@ -7,6 +7,14 @@ Releases are the cockpit's `rc-YYYYMMDD.N` tags.
 
 ## Since rc-20261103.1 (on main, not yet released)
 
+- **360° LiDAR scan-matched docking (`scripts/lidar_dock.py`).** Records a 1°-binned 360° median
+  reference scan at the charging dock, aligns on the floor before entering the dock plate, and
+  reverses under 10 Hz closed-loop 2D ICP lateral + heading control with an IMU tilt guard and a
+  gentle spring-seating push so charging contacts engage firmly without climbing the backplate.
+  See [[360° LiDAR docking|Sensors-and-Maps#360-lidar-docking]].
+- **Wi-Fi OTA on ESP32 Arduino core 3.3+ (`PBKDF2-HMAC-SHA256`).** `scripts/ota_upload.py` now
+  auto-detects 64-character SHA-256 nonces (Arduino core 3.3+) and authenticates with
+  PBKDF2-HMAC-SHA256 while keeping legacy 32-character MD5 for older boards.
 - **8x8 time-of-flight matrix (DFRobot SEN0628).** Over USB to the robot computer or on the MCU's
   I2C, it is a point cloud for Nav2's costmaps and collision monitor, from just above the floor to
   the robot's height: what a 2D LiDAR passes over. With no LiDAR and no depth camera it is also the

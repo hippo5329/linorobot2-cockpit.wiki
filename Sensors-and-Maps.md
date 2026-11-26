@@ -338,4 +338,29 @@ drive through them.
 
 ---
 
+## 360° LiDAR docking
+
+Wheel odometry drifts on smooth charging plates and mecanum rollers, and a single lateral LiDAR ray
+fails when it sweeps past an open hallway or doorway jamb. `scripts/lidar_dock.py` uses the full
+360° `/scan_raw` ring against a saved median docked reference scan:
+
+1. **Record the docked pose once** (robot seated squarely on the charger):
+
+```bash
+python3 scripts/lidar_dock.py --ref /config/<robot>_dock_scan.json --mode record
+```
+
+2. **Undock and redock** (or `--mode redock` from in front of the dock):
+
+```bash
+python3 scripts/lidar_dock.py --ref /config/<robot>_dock_scan.json --mode undock-redock
+```
+
+The controller aligns laterally and rotationally (`±8 mm`, `±1.2°`) on the grippy floor before
+reversing, then runs 10 Hz closed-loop 2D ICP lateral and heading tracking all the way into the
+dock, followed by a slow (`-0.045 m/s`) spring-seating push guarded by a relative IMU pitch limit
+so the charging contacts engage firmly without climbing the backplate.
+
+---
+
 Next: [[Multi-Robot Namespacing|Multi-Robot-Namespacing]].
