@@ -7,6 +7,13 @@ Releases are the cockpit's `rc-YYYYMMDD.N` tags.
 
 ## Since rc-20261103.1 (on main, not yet released)
 
+- **ROS 2 Rolling support (source-built `slam_toolbox` + `navigation2`, Astra Pro, EKF lifecycle, `following_server`).**
+  Rolling apt does not yet ship `ros-rolling-slam-toolbox` or `ros-rolling-nav2-*` (`navigation2`, `nav2_bringup`,
+  `nav2_map_server`); building them from source into `/opt/nav2_ws/install` (with `slam_toolbox` patched for Rolling's
+  `tf2_ros` `NodeInterfaces` API) plus Rolling fixes in `docker/astra_camera_fixes.sh`, automatic `ekf_filter_node`
+  lifecycle `configure`/`activate` in `launchers/bringup.launch.py`, and `following_server` in `launchers/nav2.launch.py`'s
+  `enable_stamped_cmd_vel` sync loop brings the full SLAM + Nav2 stack up on Rolling (verified on arm64 Raspberry Pi 5 +
+  Yahboom MC200). See [[Building a ROS 2 Rolling image|Installation-and-Docker#building-a-ros-2-rolling-image-missing-apt-packages-built-from-source]].
 - **360° LiDAR scan-matched docking (`scripts/lidar_dock.py`).** Records a 1°-binned 360° median
   reference scan at the charging dock, aligns on the floor before entering the dock plate, and
   reverses under 10 Hz closed-loop 2D ICP lateral + heading control with an IMU tilt guard and a
