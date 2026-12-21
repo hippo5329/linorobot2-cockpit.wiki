@@ -109,9 +109,10 @@ setting.
 
 ## `[NO RADIO]` / `[IS A W]`
 
-Every RP2 image is built from a W (wireless) env, so a plain Pico also enumerates as "Pico W"; only
-the boot banner's `radio=` says which board it is (the radio chip answering, or not). After a flash
-the flasher compares it with the config's `base_controller.mcu`:
+The RP2 family is four variants: the plain `pico` / `pico2` profiles compile no radio code at all,
+and their boards enumerate as their own silicon; the W `picow` / `pico2w` profiles compile the
+CYW43 driver in, and a W image prints `radio=` in its boot banner (the radio chip answering, or
+not). After a flash the flasher compares a W image's answer with the config's `base_controller.mcu`:
 
 - `[NO RADIO]`: the config is a W (`picow`, `pico2w`, `xrp`) and the radio did not answer: the
   board is a plain Pico. Its LED and Wi-Fi cannot work. **Fix:** select the plain config (`pico`

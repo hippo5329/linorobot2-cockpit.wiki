@@ -78,13 +78,17 @@ Every page is also in the sidebar. New to ROS 2 robots? The words the pages use 
 
 | Microcontroller | Architecture | Release image | micro-ROS link | Reference designs |
 |---|---|---|---|---|
-| **Raspberry Pi Pico 2 / Pico 2 W** | RP2350 (Cortex-M33) | `pico2-<distro>` | USB serial; a W also on Wi-Fi (`udp4`) | [Pico 2 Mecanum](Reference-Design-Pico-2-Mecanum), [SparkFun XRP](Reference-Design-SparkFun-XRP) |
-| **Raspberry Pi Pico / Pico W** | RP2040 (Cortex-M0+) | `pico-<distro>` | USB serial; a W also on Wi-Fi (`udp4`) | [Pimoroni Motor 2040](Reference-Design-Pimoroni-Motor-2040), [Cytron Maker Pi RP2040](Reference-Design-Cytron-Maker-Pi-RP2040) |
+| **Raspberry Pi Pico 2** | RP2350 (Cortex-M33) | `pico2-<distro>` | USB serial | [Pico 2 Mecanum](Reference-Design-Pico-2-Mecanum) |
+| **Raspberry Pi Pico 2 W** | RP2350 (Cortex-M33) + CYW43 | `pico2w-<distro>` | USB serial; its Wi-Fi carries syslog and OTA, not the transport (`udp4` is ESP32-only) | [SparkFun XRP](Reference-Design-SparkFun-XRP) (runs this image), [Pico 2 Mecanum](Reference-Design-Pico-2-Mecanum) with Base Controller `pico2w` |
+| **Raspberry Pi Pico** | RP2040 (Cortex-M0+) | `pico-<distro>` | USB serial | [Pimoroni Motor 2040](Reference-Design-Pimoroni-Motor-2040), [Cytron Maker Pi RP2040](Reference-Design-Cytron-Maker-Pi-RP2040) |
+| **Raspberry Pi Pico W** | RP2040 (Cortex-M0+) + CYW43 | `picow-<distro>` | USB serial; its Wi-Fi carries syslog and OTA, not the transport | — |
 | **ESP32** | ESP32 (Xtensa LX6) | `esp32-<distro>` | USB serial (bridge chip) or Wi-Fi | [Waveshare General Driver](Reference-Design-Waveshare-General-Driver), [Maker's Pet Mini](Reference-Design-Makers-Pet-Mini), [NULLLAB Maker-ESP32 PRO](Reference-Design-NULLLAB-Maker-ESP32-PRO) |
 | **ESP32-S3** | ESP32-S3 (Xtensa LX7) | `esp32s3-<distro>` | Native USB (default) or a UART bridge, or Wi-Fi | [Yahboom YB-EET01](Reference-Design-Yahboom-YB-EET01), [GOOUUU ESP32-S3-CAM](Reference-Design-GOOUUU-ESP32-S3-CAM) |
-| **Arduino UNO Q** | STM32U585 (Cortex-M33), on Zephyr; the board's QRB2210 is the robot computer | `unoq-jazzy` / `unoq-lyrical` (Zephyr), flashed over SWD from the board | The board's internal UART (`/dev/ttyHS1`), 4 Mbaud | [Arduino UNO Q](Reference-Design-Arduino-UNO-Q) |
+| **Arduino UNO Q** | STM32U585 (Cortex-M33), on Zephyr; the board's QRB2210 is the robot computer | `unoq-jazzy` / `unoq-lyrical` / `unoq-rolling` (Zephyr), flashed over SWD from the board | The board's internal UART (`/dev/ttyHS1`), 4 Mbaud | [Arduino UNO Q](Reference-Design-Arduino-UNO-Q) |
 | **Sim MCU** | none: the firmware runs on the robot computer | built into the image | micro-ROS over UDP | — |
 
-`<distro>` is `jazzy` or `lyrical`. Any of these boards also runs as a
+`<distro>` is `jazzy`, `lyrical` or `rolling`; a Rolling stack builds its missing SLAM and Nav2
+packages from source: [[Installation & Docker|Installation-and-Docker#building-a-ros-2-rolling-image-missing-apt-packages-built-from-source]].
+Any of these boards also runs as a
 [[bare module|Simulation-Mode-and-the-Bare-Module]] with nothing wired. Per-MCU pin rules are in
 [[Pin Matrix & Wiring|Pin-Matrix-and-Wiring#per-mcu-validation]].

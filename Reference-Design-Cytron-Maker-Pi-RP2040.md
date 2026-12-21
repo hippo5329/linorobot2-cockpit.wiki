@@ -57,12 +57,16 @@ Cytron's [Maker Pi RP2040 datasheet](https://www.mouser.com/pdfDocs/MAKER-PI-RP2
 | **Battery sense (ADC)** | 29 | VM/2 |
 | **Status LED** | 0 | its blue GPIO-status LED shows the blink |
 
-**Check on the first boot.** The RP2040 release image is the Pico W build, whose boot-time radio check
-reads GPIO 25 (not connected on this board) and GPIO 29 (the supply sense). If it guesses a radio, the
-Wi-Fi driver starts on GPIO 23/24/25/29 and fails; if the board does not come up, build and flash the
-plain `pico` firmware instead.
+**The image.** This board has no radio, and the plain `pico-<distro>` profile compiles no Wi-Fi
+code at all: there is no boot-time radio check reading GPIO 25 (not connected on this board) or
+GPIO 29 (the supply sense), and nothing can misread them as a radio. The `picow-<distro>` profiles
+are the Pico W build and are for Pico W boards.
 
-The boot banner's `radio=` says what the board answered: `radio=none` when the core found no W, `radio=noanswer(<rc>)` when it guessed a W and nothing answered, `radio=cyw43439r5:<MAC>` only on a real W. The flasher checks it against this design's `mcu: pico`: a board whose radio answers is refused as `[IS A W]` (use the `picow` controller), and a W controller on a board whose radio does not answer is refused as `[NO RADIO]`.
+A W image's boot banner answers `radio=`: `radio=cyw43439r5:<MAC>` on a real W, `radio=none` or
+`radio=noanswer(<rc>)` on a board without one. The flasher checks it against this design's
+`mcu: pico`: a board whose radio answers under the plain config is refused as `[IS A W]` (use the
+`picow` controller), and a W controller on a board whose radio does not answer is refused as
+`[NO RADIO]`. See [[Troubleshooting|Troubleshooting#no-radio--is-a-w]].
 
 ---
 

@@ -166,7 +166,7 @@ docker compose exec -it cockpit python3 /ws/scripts/lino_tool.py \
 
 - `--params` reads your robot's config: the board type, its serial speed and, for a Wi-Fi robot,
   its address and OTA password. Without it, name the board with `--env` (`esp32`, `esp32s3`,
-  `pico`, `pico2`, `xrp`, `unoq`).
+  `pico`, `pico2`, `picow`, `pico2w`, `xrp`, `unoq`).
 - `--port` is the board's serial port (the **MCU & Sim** tab, tab 1).
 - You get the `tool>` prompt. Type commands; **Ctrl-]** leaves. Type `base` before you leave, or
   add `--base`, or the board stays in the tool until it is reset.
@@ -187,7 +187,7 @@ address within 10 s restarts it into the tool. The tool then listens on TCP 2323
 (`telemetry.term_port`) and logs the client in the same way. The OTA password never crosses the
 network, so a plain `nc` or `telnet` session cannot log in; `lino_tool.py` can. A board with no
 OTA password refuses both (`lino-tool denied (no OTA password: use USB)`): its first USB flash
-gives it one, on an ESP32, ESP32-S3, Pico W or Pico 2 W.
+gives it one, on an ESP32 or ESP32-S3 robot (a serial robot, an RP2 board included, gets none).
 
 ### The commands
 
@@ -928,10 +928,13 @@ refused if the config still simulates the wheels (step 3).
 
 ## A Wi-Fi robot leaves the cable
 
-An ESP32, ESP32-S3, Pico W or Pico 2 W robot on the Wi-Fi transport (`udp4`) is flashed over USB **once**. After that
-it is unplugged and mounted, and everything else runs over Wi-Fi: the
-[tool](#the-tool-test-sensors-and-motors) (`lino_tool.py --params`), bringup, teleop, SLAM and Nav2.
-A Pico W or Pico 2 W on the Wi-Fi transport is the same. It is found by the name you pick it by, never by a port.
+Only an ESP32 or ESP32-S3 robot carries micro-ROS over Wi-Fi (`transport: udp4`), and such a robot
+is flashed over USB **once**. After that it is unplugged and mounted, and everything else runs over
+Wi-Fi: the [tool](#the-tool-test-sensors-and-motors) (`lino_tool.py --params`), bringup, teleop, SLAM
+and Nav2. It is found by the name you pick it by, never by a port. An RP2 board — a Pico W or
+Pico 2 W included — keeps its micro-ROS on USB serial: its radio rides an SPI/PIO link that cannot
+carry the 50 Hz loop, so `udp4` is ESP32-only, and the W boards' Wi-Fi carries syslog and OTA, not
+the transport.
 
 **Before the first flash, enter the Wi-Fi keys** (the **Secrets** tool tab: the network and its
 password). That flash is what gives the board its network, so the 1-Click refuses a Wi-Fi robot that
@@ -954,16 +957,23 @@ The **MCU & Sim** tab (tab 1) shows both names of the robot on the network:
 by a broadcast. The board answers with its banner (application, firmware build, `uid`); it also sends
 that banner to the cockpit's syslog every minute. **🚀 Start 1-Click** and **Flash MCU** on **Hardware
 Tests** then write the board **over the air**, with its OTA password, and **Enter tool** reaches its
-tool over Wi-Fi. Each write is
-confirmed by the board itself after it reboots, and a board that answers as another `uid` is never
-written. The tool's output comes to the Hardware Tests terminal over its Wi-Fi link (and to syslog as
-well), and a robot that does not answer stops the run with *not on USB and not heard on Wi-Fi*, never
-quietly falling back to the simulated MCU.
+tool over Wi-Fi. A full flash writes the **env block first**, then the application: the order is
+deliberate, because a release image carries no Wi-Fi credentials, and an application written first
+would reboot a board with a blank env straight off the network. A board whose running image cannot
+take an env over the air (no `envota=1` in its banner) is **refused before anything is written** —
+the one recovery is a single USB flash — and `--app-only` is the explicit opt-out, warned. Each
+write is confirmed by the board itself after it reboots (the new `envcrc=`, then the new `git=` and
+the surviving `envcrc=`), and a board that answers as another `uid` is never written. If the OTA
+password changed since the board's last flash, `LINO_OTA_PASSWORD_OLD` carries the one the running
+board still accepts, for the env write only; the application write after the reboot uses the new
+env's password. The tool's output comes to the Hardware Tests terminal over its Wi-Fi link (and to
+syslog as well), and a robot that does not answer stops the run with *not on USB and not heard on
+Wi-Fi*, never quietly falling back to the simulated MCU.
 
 > [!NOTE]
 > An ESP32 on the old partition layout needs **one more USB flash**: it brings the partition layout
-> that lets the env be written over the air. Until then it takes a new application over the air but
-> refuses an env.
+> that lets the env be written over the air. Until then a full flash refuses to write anything to
+> it (`--app-only` still takes a new application over the air, warned).
 
 ---
 

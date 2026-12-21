@@ -5,7 +5,7 @@ board from plugged-in to a saved map without any further clicks. It is six numbe
 (the console prints them as `[1/6]` … `[6/6]`, with checks in between such as `[4.7/6]`), each
 gated on the last, and it stops at the first one that fails rather than pressing on.
 
-> **In This Guide:** [The 6 Pipeline Stages](#the-six-stages) · [Running from Shell / CLI Flags](#running-it-from-a-shell) · [Logs](#logs) · [Post-Run Process Management](#after-it-finishes) · [Drive Qualification Suite](#proving-the-base-actually-moves)
+> **In This Guide:** [The Run Outlives the Tab](#the-run-outlives-the-browser-tab) · [The 6 Pipeline Stages](#the-six-stages) · [Running from Shell / CLI Flags](#running-it-from-a-shell) · [Logs](#logs) · [Post-Run Process Management](#after-it-finishes) · [Drive Qualification Suite](#proving-the-base-actually-moves)
 
 ```mermaid
 flowchart LR
@@ -21,6 +21,16 @@ flowchart LR
     classDef s fill:#0b3b8c,stroke:#7db8ff,stroke-width:2px,color:#fff,font-weight:bold;
     class C,F,P,B,S,N,D,M s;
 ```
+
+## The run outlives the browser tab
+
+A run started from the Web UI belongs to the **server**, not to the tab that started it: the
+pipeline's output is buffered whether or not a browser is reading, so closing, refreshing or
+dropping the page mid-run does not stop a moving robot. Reopening the page — or a second tab —
+re-attaches to the live run: it names the run's robot and options, replays the log from its first
+line, and rebuilds the verdict when the run ends. Stopping is explicit only: **⏹ Abort** (header
+or Operations tab) halts the run at once. A run's verdict never carries over to another robot:
+changing the robot clears the terminal state.
 
 ## The six stages
 

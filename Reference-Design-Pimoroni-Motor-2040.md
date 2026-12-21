@@ -50,12 +50,16 @@ Pimoroni's board header, [`motor2040.hpp`](https://github.com/pimoroni/pimoroni-
 | **Mux address** | 22, 24, 25 | driven 0, 0, 1 at boot |
 | **Status LED** | 16 | move it before wiring an HC-SR04 to the sensor header |
 
-**Check on the first boot.** The RP2040 release image is the Pico W build, and arduino-pico decides at
-boot whether a radio is fitted by reading GPIO 25 and the ADC on GPIO 29 -- this board's sense mux. A
-misread starts the Wi-Fi driver on GPIO 23/24/25/29, which a board with no radio does not answer. If the
-board does not come up on the release image, build and flash the plain `pico` firmware instead.
+**The image.** This board has no radio, and the plain `pico-<distro>` profile compiles no Wi-Fi
+code at all: there is no boot-time radio check reading GPIO 25 or the ADC on GPIO 29 -- this board's
+sense mux -- and nothing can misread them as a radio. The `picow-<distro>` profiles are the Pico W
+build (CYW43 compiled in) and are for Pico W boards.
 
-The boot banner's `radio=` says what the board answered: `radio=none` when the core found no W, `radio=noanswer(<rc>)` when it guessed a W and nothing answered, `radio=cyw43439r5:<MAC>` only on a real W. The flasher checks it against this design's `mcu: pico`: a board whose radio answers is refused as `[IS A W]` (use the `picow` controller), and a W controller on a board whose radio does not answer is refused as `[NO RADIO]`.
+A W image's boot banner answers `radio=`: `radio=cyw43439r5:<MAC>` on a real W, `radio=none` or
+`radio=noanswer(<rc>)` on a board without one. The flasher checks it against this design's
+`mcu: pico`: a board whose radio answers under the plain config is refused as `[IS A W]` (use the
+`picow` controller), and a W controller on a board whose radio does not answer is refused as
+`[NO RADIO]`. See [[Troubleshooting|Troubleshooting#no-radio--is-a-w]].
 
 ---
 

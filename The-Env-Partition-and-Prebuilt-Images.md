@@ -57,7 +57,9 @@ or the **ROS 2 distro's message ABI** — never about a particular robot.
   The cockpit reads that and only reflashes a board that actually differs. `envcrc=` is the CRC
   of the env it booted with (`00000000`: none). An ESP32 or ESP32-S3 adds `envota=1` (it takes its
   env over the air); on the Wi-Fi transport it adds `ip=`, and also sends the line to syslog and
-  answers a UDP `lino?` with it. An RP2 board adds `radio=`, the answer of its wireless chip:
+  answers a UDP `lino?` with it. A W RP2 image (a `picow` / `pico2w` profile, or the XRP's) adds
+  `radio=`, the answer of its wireless chip; a plain `pico` / `pico2` image compiles no radio code
+  and prints none:
   ```
   [fw] linorobot2_hardware app=base distro=jazzy built=2026-10-15 git=fc1026f uid=C3AF89DC55525350 envcrc=5D1C07A2 radio=cyw43439r5:2CCF67000001
   ```
@@ -65,16 +67,20 @@ or the **ROS 2 distro's message ABI** — never about a particular robot.
   | `radio=` | means |
   |---|---|
   | `cyw43439r5:<MAC>` | the CYW43 answered: its chip number, revision and factory MAC. A Pico W, Pico 2 W, or an XRP (its radio module) |
-  | `none` | the core found no wireless chip: a plain Pico or Pico 2 |
+  | `none` | the core found no wireless chip: a plain Pico or Pico 2 running a W image |
   | `noanswer(<rc>)` | the core assumed a W and nothing answered (`rc` is the driver's error code): not a W |
 
-  Every RP2 image is built as a W image, so a plain Pico also enumerates on USB as "Pico W" or
-  "Pico 2W": only `radio=` tells the two apart. After every flash the cockpit compares it with
-  the config's `mcu` and stops the run when they disagree: `[NO RADIO]` when the config is a W
-  (`picow`, `pico2w`, `xrp`) and no radio answered (use the plain `pico` / `pico2` config: the
-  W's LED and Wi-Fi cannot work), `[IS A W]` when the config is plain (`pico`, `pico2`) and a CYW43
-  answered (use the `w` config: the plain config's LED on pin 25 would drive the radio's chip
-  select). An ESP32 prints no `radio=`: its radio is on the die, and its `uid=` is the radio's MAC.
+  The RP2 family is four variants, and each ships its own profile: the plain `pico` / `pico2`
+  images carry no Wi-Fi, syslog or OTA code, and a plain board enumerates as its own silicon; a
+  running W board enumerates under its own USB pid (a Pico W `2e8a:f00a`, a Pico 2 W `2e8a:f00f`)
+  and the cockpit adopts it as the exact variant. In BOOTSEL, or behind a serial bridge, only the
+  silicon is knowable, so a chosen W variant is never downgraded. After every flash the cockpit
+  compares a W image's `radio=` with the config's `mcu` and stops the run when they disagree:
+  `[NO RADIO]` when the config is a W (`picow`, `pico2w`, `xrp`) and no radio answered (use the
+  plain `pico` / `pico2` config: the W's LED and Wi-Fi cannot work), `[IS A W]` when the config is
+  plain (`pico`, `pico2`) and a CYW43 answered (use the `w` config: the plain config's LED on pin
+  25 would drive the radio's chip select). An ESP32 prints no `radio=`: its radio is on the die,
+  and its `uid=` is the radio's MAC.
 
   The identity key says **what was identified**, and the two are never mixed:
 
@@ -89,8 +95,11 @@ or the **ROS 2 distro's message ABI** — never about a particular robot.
   number is that same flash id**. The cockpit header shows `chip <id>` or `flash <id>` next
   to the detected MCU — different words, on purpose.
 - **A Wi-Fi robot is written over the air.** After its first USB flash, an ESP32 or ESP32-S3 on
-  the Wi-Fi transport takes both the application and the env block over ArduinoOTA, with its own
-  OTA password; each write is confirmed by the next boot's banner (`git=`, `envcrc=`). See
+  the Wi-Fi transport takes the env block **first**, then the application, over ArduinoOTA, with
+  its own OTA password; each write is confirmed by the board's own answer after it reboots (the
+  new `envcrc=`, then the new `git=` and the surviving `envcrc=`). A board whose running image
+  cannot take an env over the air (no `envota=1` in its banner) is refused before anything is
+  written — the one recovery is a single USB flash. See
   [[A Wi-Fi robot leaves the cable|Building-a-Real-Robot#a-wi-fi-robot-leaves-the-cable]].
 - **A swiss-army image.** The one image carries the base firmware *and* the tool, a command shell
   with every diagnostic ([[ADC Calibration|ADC-Calibration-ESP32]], sensor and motor tests, the
@@ -110,8 +119,10 @@ or the **ROS 2 distro's message ABI** — never about a particular robot.
 
 ## Prebuilt images
 
-Each release publishes a flashable archive per board profile (`esp32-jazzy`, `pico2-jazzy`, …)
-and Docker images for the ROS 2 stack. The cockpit fetches the right one for your board:
+Each release publishes a flashable archive per board profile — the RP2 family is **four per
+distro** (`pico`, `picow`, `pico2`, `pico2w`), beside `esp32` and `esp32s3`: six boards × three
+distros, 18 images (`esp32-jazzy`, `pico2w-lyrical`, …) — and Docker images for the ROS 2 stack.
+The cockpit fetches the right one for your board:
 
 ```bash
 python3 scripts/fetch_prebuilt.py pico2-jazzy       # a profile always names its distro
@@ -119,8 +130,8 @@ python3 scripts/fetch_prebuilt.py pico2             # a PlatformIO env is accept
 python3 scripts/fetch_prebuilt.py esp32-lyrical --version rc-YYYYMMDD.N
 ```
 
-The **Arduino UNO Q**'s STM32U585 has its own pair, `unoq-jazzy` and `unoq-lyrical`, built
-with Zephyr rather than PlatformIO. `fetch_prebuilt.py unoq-jazzy` downloads it like any other,
+The **Arduino UNO Q**'s STM32U585 has its own set, `unoq-jazzy`, `unoq-lyrical` and
+`unoq-rolling`, built with Zephyr rather than PlatformIO. `fetch_prebuilt.py unoq-jazzy` downloads it like any other,
 and it is flashed over SWD from the board's own Linux, with its env block at `0x081FE000`; the
 1-Click pipeline flashes it that way: the env block on every run, the application when the board needs it,
 and **Flash MCU** on Hardware Tests goes through `flash_mcu.py --prebuilt unoq-<distro>` the same way. See
@@ -146,8 +157,8 @@ rather than a 404.
 > [!NOTE]
 > The pipeline fetches the image fresh on every run when the network allows; the cached copy is
 > an offline fallback, not a fast path. This is deliberate — it removes the "flashed last week's
-> firmware and was told nothing" failure. Both **Jazzy** and **Lyrical** are built for every
-> profile.
+> firmware and was told nothing" failure. **Jazzy**, **Lyrical** and **Rolling** are built for
+> every profile.
 
 > [!WARNING]
 > **`flash_mcu.py --prebuilt <profile>` does not fetch.** It flashes whatever is already in

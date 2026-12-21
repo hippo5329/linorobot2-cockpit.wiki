@@ -7,6 +7,24 @@ Releases are the cockpit's `rc-YYYYMMDD.N` tags.
 
 ## Since rc-20261103.1 (on main, not yet released)
 
+- **The Pico family is four variants, not two.** `pico` / `picow` and `pico2` / `pico2w` were
+  merged into two release profiles built from the W envs, so a plain Pico or Pico 2 received the
+  radio image and enumerated and detected as a Pico W / Pico 2 W. Each variant now ships its own
+  profile per distro — `pico`, `picow`, `pico2`, `pico2w` × Jazzy, Lyrical and Rolling — and the
+  plain profiles compile no Wi-Fi code at all. A running W board enumerates under its own USB pid
+  and the Web UI adopts it as its exact variant; a chosen W variant is never downgraded in BOOTSEL.
+  See [[Supported microcontrollers|Home#supported-microcontrollers]].
+- **Over-the-air flashing writes the env partition before the application** (`flash_mcu.py`), and
+  fails closed before touching the app when the running firmware cannot take an env over the air
+  (no `envota=1` in its banner): a board with a blank env is no longer stranded offline by a
+  prebuilt image with no compiled-in Wi-Fi keys. `LINO_OTA_PASSWORD_OLD` carries the password the
+  running board still accepts (env write only), and `--app-only` is the explicit opt-out. See
+  [[A Wi-Fi robot leaves the cable|Building-a-Real-Robot#a-wi-fi-robot-leaves-the-cable]].
+- **A 1-Click run belongs to the server, not the browser tab.** Closing or refreshing the page no
+  longer kills an in-flight robot mission; reconnecting re-attaches to the live progress, while
+  explicit Stop/Abort still halts it at once. The landing page says **Scanning...** until the bus
+  names a board, and the header and About versions come from one source. See
+  [[The run outlives the browser tab|The-One-Click-Pipeline#the-run-outlives-the-browser-tab]].
 - **ROS 2 Rolling support (source-built `slam_toolbox` + `navigation2`, Astra Pro, EKF lifecycle, `following_server`).**
   Rolling apt does not yet ship `ros-rolling-slam-toolbox` or `ros-rolling-nav2-*` (`navigation2`, `nav2_bringup`,
   `nav2_map_server`); building them from source into `/opt/nav2_ws/install` (with `slam_toolbox` patched for Rolling's

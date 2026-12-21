@@ -14,7 +14,7 @@
 | Drivetrain | 4WD mecanum on the **MC200** chassis kit (holonomic): 80 mm mecanum wheels, four 25 mm gear motors with Hall encoders |
 | Robot computer | The board's own Qualcomm QRB2210 (4 × Cortex-A53, Debian) |
 | MCU | The board's STM32U585 (Cortex-M33, 160 MHz), running Zephyr |
-| Firmware image | `unoq-jazzy` / `unoq-lyrical` release archives (`firmware.elf`, `firmware.bin`), flashed over SWD from the board itself; or built from `firmware/zephyr/unoq` |
+| Firmware image | `unoq-jazzy` / `unoq-lyrical` / `unoq-rolling` release archives (`firmware.elf`, `firmware.bin`), flashed over SWD from the board itself; or built from `firmware/zephyr/unoq` |
 | micro-ROS link | The board's internal UART, `/dev/ttyHS1`, at 4 Mbaud |
 | LiDAR | LD19 on the MCU (D0), sent to the robot computer as `raw_scan` |
 | Status | ✅ on a real MC200: Nav2 goals with SLAM and a real LD19, its speeds checked against the LiDAR; ✅ 1-Click and exploration in simulation mode on the board, jazzy and lyrical |
@@ -77,8 +77,8 @@ runs them on a PC. So everything a board does, the UNO Q does:
 
 | | |
 |---|---|
-| Release | Every release carries `linorobot2-firmware-unoq-jazzy.tar.gz` and `linorobot2-firmware-unoq-lyrical.tar.gz`: `firmware.elf`, `firmware.bin` and a `manifest.json` with checksums, the commit and the env-block address. One image per distro: micro-ROS is fixed at link time, and the image's distro also sets its `cmd_vel` type (Twist on jazzy, TwistStamped on lyrical), which the release checks on the image's bytes before publishing it |
-| Build it yourself | `MICROROS_DISTRO=jazzy\|lyrical firmware/zephyr/unoq/build.sh <workdir>` (Zephyr 4.4, in Zephyr's CI container), then `scripts/package_unoq.py <workdir>/build-fw <distro>` for the same layout as the release |
+| Release | Every release carries `linorobot2-firmware-unoq-jazzy.tar.gz`, `linorobot2-firmware-unoq-lyrical.tar.gz` and `linorobot2-firmware-unoq-rolling.tar.gz`: `firmware.elf`, `firmware.bin` and a `manifest.json` with checksums, the commit and the env-block address. One image per distro: micro-ROS is fixed at link time, and the image's distro also sets its `cmd_vel` type (Twist on jazzy, TwistStamped on lyrical and rolling), which the release checks on the image's bytes before publishing it |
+| Build it yourself | `MICROROS_DISTRO=jazzy\|lyrical\|rolling firmware/zephyr/unoq/build.sh <workdir>` (Zephyr 4.4, in Zephyr's CI container), then `scripts/package_unoq.py <workdir>/build-fw <distro>` for the same layout as the release |
 | Flash | From the UNO Q's own Linux side, over SWD with the board's OpenOCD (`/opt/openocd`); the env block goes in the last flash page (`0x081FE000`) |
 | micro-ROS link | `/dev/ttyHS1` at **4 Mbaud**, the LPUART's hardware FIFOs on, interrupt-driven; at 115200 one odometry message would outlast the 20 ms control period |
 | Measured on a bare board | `odom/unfiltered`, `imu/data` 50 Hz, simulated LD19 82 Hz; the MCU 12 % busy |
