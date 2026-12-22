@@ -5,13 +5,12 @@
 > tracking the speed ceiling against the live pack voltage
 > (`base_controller.rpm_track_voltage`, off by default), worth enabling.**
 
-This is an **ESP32-only** feature (the ESP32-S2 also qualifies, though no cockpit board uses
-it). The RP2040 / RP2350 (Pico, Pico 2, XRP), the UNO Q's STM32 and the ESP32-S3 have no DAC the
+This is an **ESP32-only** feature. The RP2040 / RP2350 (Pico, Pico 2, XRP), the UNO Q's STM32 and the ESP32-S3 have no DAC the
 firmware can drive for the calibration sweep, so the cockpit hides the calibration panel on those
 boards and shows a note in its place.
 
 > **On a board with no DAC there is no `adc`.** The command is compiled into the image only
-> where there is a hardware DAC — the classic ESP32 and the ESP32-S2. On an RP2040, RP2350,
+> where there is a hardware DAC — the classic ESP32. On an RP2040, RP2350,
 > STM32, ESP32-S3, C3, C6 or H2, typing it in the tool gets
 > `[tool] unknown command 'adc' -- 'help' lists them`, and the Web UI does not offer the
 > calibration panel.
