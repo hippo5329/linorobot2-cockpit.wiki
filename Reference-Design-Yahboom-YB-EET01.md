@@ -48,16 +48,15 @@ Raspberry Pi on the same Wi-Fi LAN. An optional Raspberry Pi 5 can be mounted la
 
 | # | Item | What to get |
 |---|---|---|
-| 1 | Chassis kit | [MC200 4WD Mecanum Wheel Robot Car Chassis Kit](https://www.amazon.com/dp/B09KL37P43) — 200 x 150 mm plate, four gear motors with encoders, four 80 mm mecanum wheels. If a third-party seller rotates stock, search Amazon for `MC200 mecanum wheel robot chassis kit`. |
-| 2 | Controller board | [Yahboom microROS Control Board YB-EET01 V2.0, ESP32-S3](https://category.yahboom.net/products/microros-board) — [Amazon](https://www.amazon.com/dp/B0CX3Z337D). Yahboom sells it alone and in its microROS robot kits. |
-| 3 | 2D 360-degree ToF LiDAR | [LDROBOT LD19](https://www.amazon.com/dp/B0B1V8D36H), or the Oradar MS200 from the Yahboom bundle — plugs into the board's LiDAR header (GPIO 35) |
-| 4 | Battery & charger | Either **a 2S (7.4 V) or 3S (11.1 V) Li-Po pack** (2000-5000 mAh, T-plug or XT60 with adapter) plus a compatible balance charger, **or two high-drain 18650 Li-ion cells** in the **2-cell 18650 holder included with the MC200** — that works out of the box as a 2S 7.4 V pack matching the board's factory voltage divider (cells not included). 3S is near the top of the factory voltage divider; a 4S pack (LiFePO4 or Li-ion) requires changing the divider resistor first ([the battery divider](#the-battery-divider)) |
-| 5 | USB-C data cable | For the initial firmware flashing and the serial console; included in most board kits |
-| 6 | Mounting hardware | M3 brass/nylon standoffs, screws, a battery Velcro strap or zip ties, and a simple riser/plate to elevate the LiDAR above the board |
-| 7 | Host computer | Any PC, laptop or Raspberry Pi on the same Wi-Fi LAN running the cockpit ([Installation & Docker](Installation-and-Docker)). No onboard robot computer is needed in Wi-Fi mode; an optional Raspberry Pi 5 can be mounted later |
+| 1 | Chassis kit | [MC200 4WD Mecanum Wheel Robot Car Chassis Kit](https://www.amazon.com/dp/B09KL37P43) |
+| 2 | Controller board | [Yahboom microROS Control Board YB-EET01 V2.0, ESP32-S3](https://category.yahboom.net/products/microros-board) — [Amazon](https://www.amazon.com/dp/B0CX3Z337D) |
+| 3 | 2D 360-degree ToF LiDAR | [LDROBOT LD19](https://www.amazon.com/dp/B0B1V8D36H), or the Oradar MS200 from the Yahboom bundle |
+| 4 | Battery | A 2S (7.4 V) or 3S (11.1 V) Li-Po pack (2000-5000 mAh) plus a balance charger, or two high-drain 18650 cells in the MC200's included 2-cell holder (works out of the box as 2S; cells not included) |
+| 5 | USB-C data cable | For the initial firmware flashing and the serial console |
+| 6 | Mounting hardware | M3 standoffs, screws, a battery strap, and a riser/plate to elevate the LiDAR above the board |
+| 7 | Host computer | Any PC, laptop or Raspberry Pi on the same Wi-Fi LAN running the cockpit ([Installation & Docker](Installation-and-Docker)) |
 
-A 2WD build uses only two of the four motor channels (channels 3 and 4 set to `-1`); the four DC
-gear motors with quadrature encoders plug into the four motor-with-encoder ports.
+If a third-party seller rotates stock, search Amazon for `MC200 mecanum wheel robot chassis kit`.
 
 ### What is in each package
 
@@ -75,7 +74,7 @@ gear motors with quadrature encoders plug into the four motor-with-encoder ports
 
 **Yahboom microROS Control Board YB-EET01 V2.0 (ESP32-S3)** ([Yahboom product page](https://category.yahboom.net/products/microros-board), [Amazon](https://www.amazon.com/dp/B0CX3Z337D)):
 
-- YB-EET01 V2.0 ESP32-S3 control board: 4 x AT8236 motor drivers with 4 x PH2.0-6P motor/encoder ports, onboard 6-axis IMU, a dedicated LiDAR UART header, 5.1 V / 5 A USB-C PD output for an optional Raspberry Pi 5, battery power/charge ports and a power switch, and a buzzer
+- YB-EET01 V2.0 ESP32-S3 control board
 - USB-C cable
 - matching PH2.0 connection cables
 - mounting standoffs and screws
