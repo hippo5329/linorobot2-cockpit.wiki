@@ -85,7 +85,8 @@ changes nothing that is flashed. When you are sure the USB bus is wrong about th
 
 - **RP2 (Pico / Pico 2):** unplug, hold **BOOTSEL**, replug, release, then Start again.
 - **ESP32:** unplug/replug the USB cable (or hold **BOOT**, tap **EN**, release **BOOT**),
-  check the port exists, then Start again.
+  check the port exists, then Start again. On an ESP32-S3 dev board with two USB ports, use
+  the one marked **USB** (the native port); the one marked **COM** is the UART bridge.
 
 ## Serial port: permission denied, or the port is missing (Linux)
 
@@ -106,6 +107,15 @@ braille-display service `brltty` claims some USB-serial bridges as soon as they 
 `sudo dmesg | grep -i brltty` shows it. If you use no braille display, remove it
 (`sudo apt remove brltty`) and replug the board. The cockpit's installers do not touch either
 setting.
+
+**A charge-only cable, a stuck port, two boards with one name.** A charge-only USB cable powers
+a board but carries no data: the port never appears — swap it for a data cable. A board whose
+port has stopped answering can be reset without a replug with `usbreset` (by product name,
+vendor:product ID, or bus/device number), and `uhubctl` powers a USB port off and on when the
+board has no reset line you can reach. Two boards with the same bridge chip often leave the
+factory with the same serial ID, so their `/dev/serial/by-id/` names collide and only
+`by-path` tells them apart; a CP2102 can be reprogrammed to a unique serial (Silicon Labs'
+`cp210xsmt` with a GUID) so each board keeps its own by-id name for good.
 
 ## `[NO RADIO]` / `[IS A W]`
 

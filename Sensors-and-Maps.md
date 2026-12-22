@@ -30,8 +30,8 @@ plugged onto the bus is found at the next boot and an empty bus means none.
 | `sensors.imu` | axes | I2C address | orientation in `imu/data` | notes |
 |---|---|---|---|---|
 | `MPU6050` | 6 (accel + gyro) | 0x68 / 0x69 | on-board AHRS | the MPU6500 is detected and runs on this driver |
-| `MPU9150` | 9 | 0x68 / 0x69 | on-board AHRS | MPU6050 silicon; its magnetometer is `AK8975` |
-| `MPU9250` | 9 | 0x68 / 0x69 | on-board AHRS | its magnetometer is `AK8963` |
+| `MPU9150` | 9 | 0x68 / 0x69 | on-board AHRS | MPU6050 silicon; its magnetometer is `AK8975`; on the module, bridge EDA→SDA and ECL→SCL to reach it |
+| `MPU9250` | 9 | 0x68 / 0x69 | on-board AHRS | its magnetometer is `AK8963`; on the module, bridge EDA→SDA and ECL→SCL to reach it |
 | `GY85` | 9 | 0x68 + 0x53 + 0x1E | on-board AHRS | ITG3200 gyro, ADXL345 accel, HMC5883L compass |
 | `QMI8658` | 6 | 0x6A / 0x6B | on-board AHRS | the Waveshare General Driver Board's IMU |
 | `LSM6DSOX` | 6 | 0x6A / 0x6B | on-board AHRS | |
@@ -137,6 +137,14 @@ installed on the robot.
   not carry, so it is refused by name. The LD14P is supported (above).
 - The Oradar MS200 (the Yahboom YB-EET01's LiDAR) sends the LD19's packet; `ms200` reads it with
   its own product type. See [[the MS200 on the Yahboom|Reference-Design-Yahboom-YB-EET01#the-oradar-ms200-lidar]].
+
+**Choosing the LiDAR hardware.** An LD19-class ToF LiDAR (LD19, LD06, STL27L, MS200) is the easy
+choice: cheap, reliable, run from a 5 V USB rail, and sampling at 4.5 kHz. An RPLiDAR A1/A2 is
+popular but asks more of the supply: its motor wants 4.9 V or more, and its 8 kHz sampling loads
+the host more. On a thin 5 V rail (a robot computer's USB port, a long cable) an A1/A2 can brown
+out and reset — and a LiDAR short of power slows or drops its scan before the
+[[motion guard|Troubleshooting#motion-guard-stopped-the-goals]] notices. Power any LiDAR from a
+rail that holds 5 V under the whole robot's load.
 
 ### How the scan reaches the robot computer: `lidar.comm_mode`
 

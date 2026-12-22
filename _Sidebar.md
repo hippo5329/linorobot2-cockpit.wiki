@@ -43,8 +43,8 @@
 ---
 
 **Upstream:**
-* [linorobot2_hardware](https://github.com/hippo5329/linorobot2_hardware/wiki)
 * [linorobot2](https://github.com/linorobot/linorobot2)
+* [linorobot2_hardware](https://github.com/linorobot/linorobot2_hardware) — the legacy PlatformIO firmware guide: its [wiki](https://github.com/hippo5329/linorobot2_hardware/wiki)
 
 **Sister project:**
 * [hexapod-cockpit](https://github.com/hippo5329/hexapod-cockpit/wiki): the same for six-legged walkers
