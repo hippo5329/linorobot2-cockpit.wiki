@@ -422,7 +422,8 @@ See [[Installation & Docker|Installation-and-Docker]] for installing the cockpit
 
 ## 6. Bottom Output Dock (`#console-wrap`)
 
-The output console sits below every tab:
+The output console sits below every tab and **starts hidden** so it never covers the page;
+the first background task (a flash, the agent, a launch service) reveals it:
 * **Live output**: stdout and stderr of background tasks, flashing, the agent and launch services.
 * **1-Line toggle**: shrinks the console to one line showing the last log line; click the header to expand it again.
 * **Clear**: empties the console.
