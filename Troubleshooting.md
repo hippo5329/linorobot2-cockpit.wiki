@@ -387,7 +387,9 @@ then the same again until the leg times out.
 
 - **Check the speeds first:** run the
   [[speed check|Building-a-Real-Robot#check-the-speeds-against-the-lidar]]. A robot that turns less
-  than its wheels say (a tracked or skid-steer base scrubbing, mecanum rollers slipping) makes the
+  than its wheels say (a tracked or skid-steer base scrubbing, mecanum rollers slipping — or
+  wheels mounted in the wrong pattern, see
+  [[Mecanum X-Pattern Wheel Setup|Building-a-Real-Robot#mecanum-x-pattern-wheel-setup]]) makes the
   controller's final turn crawl or stall. Correct `kinematics.wheel_diameter` and, on 2wd or
   skid-steer, `kinematics.angular_scale` from its verdicts.
 - **`Control loop missed its desired rate of 20.0000 Hz. Current loop rate is 15 Hz`**, over and

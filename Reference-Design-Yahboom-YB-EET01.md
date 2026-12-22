@@ -26,7 +26,8 @@ The Yahboom microROS control board is an integrated mobile-robot controller: an 
 **MC200 mecanum** kit on all four channels, the chassis the [[Pico 2 Mecanum|Reference-Design-Pico-2-Mecanum]]
 and [[Arduino UNO Q|Reference-Design-Arduino-UNO-Q]] designs are built on. Channel *n* drives wheel *n* in the cockpit's
 [wheel order](Pin-Matrix-and-Wiring#wheel-order-convention): 1 front-left, 2 front-right,
-3 rear-left, 4 rear-right.
+3 rear-left, 4 rear-right. Mount the kit's four wheels so their top rollers form the X pattern:
+[[Mecanum X-Pattern Wheel Setup|Building-a-Real-Robot#mecanum-x-pattern-wheel-setup]].
 
 Like those designs, it brings the MC200's measured numbers: 75 mm (as rolled) wheels, wheel centres
 0.205 × 0.095 m, 177 rpm and 887 counts per wheel turn on a 3S pack, and the wheel loop tuned on the floor.

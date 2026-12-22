@@ -46,7 +46,7 @@ Yours will be close but not identical: check it with the
 |---|---|
 | Raspberry Pi Pico 2 | The base controller. A Pico 2 W runs the `pico2w` image: set **Base Controller** to `pico2w` (the Web UI adopts a running W board as its exact variant) |
 | 4 × AT8236 motor driver modules | Two-PWM, one per wheel; or two dual-channel boards |
-| An MC200 4WD mecanum chassis kit | 80 mm mecanum wheels, four 25 mm DC gear motors with Hall encoders (9–12 V; encoder outputs at 3.3 V, or level-shifted), 200 × 150 mm plates. Mount the wheels in the X pattern: the rollers form an X seen from above |
+| An MC200 4WD mecanum chassis kit | 80 mm mecanum wheels, four 25 mm DC gear motors with Hall encoders (9–12 V; encoder outputs at 3.3 V, or level-shifted), 200 × 150 mm plates. Mount the wheels in the X pattern — the rollers form an X seen from above: [Mecanum X-Pattern Wheel Setup](Building-a-Real-Robot#mecanum-x-pattern-wheel-setup) |
 | ICM-20948 breakout | 9-axis IMU with the AK09916 magnetometer inside |
 | INA219 and BMP280 breakouts | Optional: pack current and voltage, pressure and temperature |
 | HC-SR04+ (3.3 V version) | Optional: the firmware's forward collision stop |
@@ -137,7 +137,8 @@ The order is [[Building a Real Robot|Building-a-Real-Robot]]'s; this page fills 
     tool with **Back to robot (base)** so the board runs the robot firmware, start **Bringup**
     (tab 8) and drive with **Teleop** (tab 9). On a mecanum base the stick's sideways axis strafes:
     the robot must slide left without turning. If it turns or drives diagonally, a wheel's invert or
-    its position in the wheel order is wrong.
+    its position in the wheel order is wrong, or the rollers are not in the X pattern
+    ([[Mecanum X-Pattern Wheel Setup|Building-a-Real-Robot#mecanum-x-pattern-wheel-setup]]).
 11. **Speed check:** run the [[speed check against the LiDAR|Building-a-Real-Robot#check-the-speeds-against-the-lidar]]
     (on mecanum it adds sideways steps); correct the wheel diameter and wheel centres on **Base** (tab 2) if it says so,
     before the first Nav2 goal.

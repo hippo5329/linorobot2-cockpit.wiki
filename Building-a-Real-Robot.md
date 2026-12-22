@@ -8,7 +8,7 @@ compiled. Every board runs a prebuilt firmware image, and your robot's wiring an
 settings travel in a 4 KB [env block](The-Env-Partition-and-Prebuilt-Images) that the cockpit
 writes from your config.
 
-> **In This Guide:** [0 Parts](#step-0-what-you-need) · [1 Simulation first](#step-1-install-and-run-in-simulation-mode) · [2 Board alone](#step-2-connect-the-board-alone-and-check-micro-ros) · [3 Config](#step-3-create-your-robots-config) · [The tool](#the-tool-test-sensors-and-motors) · [Bring-up checklist](#the-bring-up-checklist) · [4 IMU](#step-4-i2c-sensors-imu-and-magnetometer) · [5 Motors](#step-5-motors-and-encoders) · [6 Battery](#step-6-battery-sense) · [7 Chassis](#step-7-assemble-the-chassis-and-measure-it) · [8 LiDAR](#step-8-mount-the-lidar) · [9 First drive](#step-9-first-bringup-and-teleop) · [Speeds vs LiDAR](#check-the-speeds-against-the-lidar) · [Real limits (acc)](#find-the-real-limits-acc) · [10 Magnetometer](#step-10-calibrate-the-magnetometer) · [11 SLAM & Nav2](#step-11-slam-and-nav2-on-the-real-robot) · [12 Stuck?](#step-12-when-you-are-stuck)
+> **In This Guide:** [0 Parts](#step-0-what-you-need) · [1 Simulation first](#step-1-install-and-run-in-simulation-mode) · [2 Board alone](#step-2-connect-the-board-alone-and-check-micro-ros) · [3 Config](#step-3-create-your-robots-config) · [The tool](#the-tool-test-sensors-and-motors) · [Bring-up checklist](#the-bring-up-checklist) · [4 IMU](#step-4-i2c-sensors-imu-and-magnetometer) · [5 Motors](#step-5-motors-and-encoders) · [6 Battery](#step-6-battery-sense) · [7 Chassis](#step-7-assemble-the-chassis-and-measure-it) · [Mecanum X pattern](#mecanum-x-pattern-wheel-setup) · [8 LiDAR](#step-8-mount-the-lidar) · [9 First drive](#step-9-first-bringup-and-teleop) · [Speeds vs LiDAR](#check-the-speeds-against-the-lidar) · [Real limits (acc)](#find-the-real-limits-acc) · [10 Magnetometer](#step-10-calibrate-the-magnetometer) · [11 SLAM & Nav2](#step-11-slam-and-nav2-on-the-real-robot) · [12 Stuck?](#step-12-when-you-are-stuck)
 
 ```mermaid
 flowchart LR
@@ -702,6 +702,117 @@ Run `motors` again: with the right CPR, `SPEED` matches the wheel's real top spe
 The loaded robot's real limits are measured on the floor last, after the LiDAR (step 8) and the
 speed check: [Find the real limits](#find-the-real-limits-acc).
 
+On a **mecanum** base, the four wheels' orientation is part of the assembly: mount them so their
+top rollers form the X pattern before anything else — see
+[Mecanum X-Pattern Wheel Setup](#mecanum-x-pattern-wheel-setup) below.
+
+---
+
+## Mecanum X-Pattern Wheel Setup
+
+Mecanum wheels carry free-spinning rollers mounted at 45 degrees to the wheel axis. The four
+wheels must be mounted so their **top rollers form an X pattern** when seen from above: the two
+wheels on each diagonal (FL+RR and FR+RL) carry the same roller tilt, and the two diagonals tilt
+opposite to each other, crossing at the centre of the chassis. This is the pattern the linorobot2
+mecanum kinematics assume, with the [wheel order](#the-wheel-order) of step 5: **MOTOR1 = front-left
+(FL), MOTOR2 = front-right (FR), MOTOR3 = rear-left (RL), MOTOR4 = rear-right (RR)**.
+
+The `\` and `/` below are each wheel's top rollers seen from above: FL and RR tilt `\`,
+FR and RL tilt `/`.
+
+```
+                  --------------- FRONT ---------------
+
+   MOTOR1 (FL)                              MOTOR2 (FR)
+   rollers  \                               rollers  /
+  +--------------+                        +--------------+
+  |    \  \  \   |                        |   /  /  /    |
+  +--------------+                        +--------------+
+          \                                        /
+           \                                      /
+            \     the top rollers form an X      /
+             \    diagonals: FL+RR and FR+RL     /
+  +--------------+                        +--------------+
+  |    /  /  /   |                        |   \  \  \    |
+  +--------------+                        +--------------+
+          /                                        \
+         /                                          \
+   rollers  /                              rollers  \
+   MOTOR3 (RL)                             MOTOR4 (RR)
+
+                  --------------- BACK ---------------
+```
+
+Mecanum wheels are sold in left-hand and right-hand pairs. In the MC200 kit the pair for the left
+side mounts on FL and RL, and the pair for the right side on FR and RR. If a wheel's rollers tilt
+the wrong way for its corner, the pattern is broken even though every wheel "looks right" on its
+own.
+
+### Wheel spin table
+
+Expected wheel directions for each motion, from the linorobot2 mecanum kinematics
+(`kinematics.cpp`). `+` = the wheel spins forward, `-` = backward, as seen with the motor mounted
+for forward drive:
+
+| Motion | MOTOR1 (FL) | MOTOR2 (FR) | MOTOR3 (RL) | MOTOR4 (RR) |
+|---|---|---|---|---|
+| forward | + | + | + | + |
+| backward | - | - | - | - |
+| strafe left | - | + | + | - |
+| strafe right | + | - | - | + |
+| rotate CCW (left) | - | + | - | + |
+| rotate CW (right) | + | - | + | - |
+
+Note the diagonal symmetry: for a rotation the two wheels of each diagonal spin the same way, and
+the two diagonals spin opposite to each other. That is exactly why the rollers must form an X:
+each wheel's rollers can only slip sideways along their own tilt, and the X tilt is what lets all
+four wheel forces add up into a pure rotation.
+
+### Verify the pattern on the bench
+
+1. **Elevate the robot** so the wheels spin freely, and run the
+   [tool](#the-tool-test-sensors-and-motors): `motor 1 25`, then `motor 2 25`, `motor 3 25`,
+   `motor 4 25` (or **Spin forward** per wheel in the bring-up checklist, step 3). Each wheel must
+   turn the way that would drive the robot **forward** under a plus power — the same convention
+   step 5 tests; a wheel that turns backward gets its invert flag, not a re-mount
+   ([below](#troubleshooting-the-o-pattern-mistake-rotation-fails)).
+2. **On the floor**, with space around it, drive with the [Teleop](#step-9-first-bringup-and-teleop)
+   gamepad: forward, strafe left, then rotate CCW, and compare each wheel against the spin table.
+   A mecanum base that will not rotate in place — the chassis squats, rocks or lifts while the
+   wheels slip — has the wrong pattern, not the wrong wiring.
+3. The [speed check](#check-the-speeds-against-the-lidar) adds strafe steps on a mecanum base
+   (`kinematics.base_type: mecanum`); a low STRAFE verdict is roller slip or a broken X pattern.
+
+### Troubleshooting: the O-pattern mistake (rotation fails)
+
+The most common mecanum mounting mistake is the **O pattern**: all four wheels mounted so their
+rollers circle the same way when seen from above, instead of forming an X. It happens when a
+left-hand wheel is mounted on a right-hand corner (or vice versa), so two diagonal wheels end up
+tilted the wrong way.
+
+Symptoms of the O pattern:
+
+- The robot drives forward and backward, and often strafes, but **fails to rotate in place**: the
+  wheels fight each other, the chassis squats, rocks or lifts, and the wheels slip instead of
+  spinning.
+- Rotation commands produce no yaw, or an erratic lurch, while straight-line motion looks normal.
+
+Fix:
+
+1. Look from above and check each wheel's top-roller tilt against the X-pattern diagram above.
+   FL must match RR, and FR must match RL.
+2. Re-mount the wrongly tilted wheel(s): swap in the correct left-hand/right-hand wheel for that
+   corner (or flip the wheel to its mirrored mount if your wheels allow it) so the rollers form an
+   X again.
+3. Re-test forward, strafe left and rotate CCW against the spin table.
+
+If the rollers physically form a correct X but a motion goes the wrong way (eg the robot strafes
+right when you command left, or rotates CW when you command CCW), the mounting is not the problem:
+check the per-wheel `pins.motorN.invert` and `pins.encoderN.invert` flags on tab 3 (in the tool,
+live: `set mN_inv 1` / `set mN_enc_inv 1`) and re-run `motor` with the robot elevated
+([step 5, If not](#step-5-motors-and-encoders)). Do not re-mount correctly placed wheels to fix a
+sign problem.
+
 ---
 
 ## Step 8: Mount the LiDAR
@@ -832,7 +943,7 @@ ANGULAR LiDAR/odom 0.842 (0.910 once wheel_diameter is right): the body turns 91
   those two again; what a tape measure does not explain is roller slip.
 - **STRAFE** (mecanum) has no config key: sideways odometry comes from the wheel diameter alone.
   A low ratio is roller slip: check the rollers turn freely and the wheels are mounted in the
-  right X pattern.
+  right [X pattern](#mecanum-x-pattern-wheel-setup).
 - **GYRO** appears only when the IMU's turn rate disagrees with the room: the IMU, not the wheels.
 
 Change the config, write the env (**Flash MCU** on Hardware Tests: an env write, not a rebuild) and
