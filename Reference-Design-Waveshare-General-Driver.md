@@ -7,7 +7,7 @@
 <sub>The board with the one wire it needs: the red jumper from **LIDAR** to **IO4** on the middle header.
 Photo: Waveshare, [General Driver for Robots](https://www.waveshare.com/wiki/General_Driver_for_Robots)
 (the jumper drawn in, as on the
-[linorobot2_hardware wiki](https://github.com/hippo5329/linorobot2_hardware/wiki#waveshare-general-driver-for-robots---recommended-for-2wd)).</sub>
+[linorobot2_hardware wiki](https://github.com/hippo5329/linorobot2_hardware/wiki#waveshare-general-driver-for-robots---alternative-2wd-option)).</sub>
 
 ![Waveshare General Driver wiring](images/refdesign_gendrv_wiring.svg)
 
@@ -79,7 +79,7 @@ is used whatever the config names, and a chip the config names that does not ans
 | **Status LED** | 2 | Not connected on this board; a strapping pin, harmless here |
 
 The pinout is the board's copper, from the [linorobot2_hardware wiki's Waveshare General Driver
-section](https://github.com/hippo5329/linorobot2_hardware/wiki#waveshare-general-driver-for-robots---recommended-for-2wd). Everything except the motors, the encoders, the LiDAR and the IO4 jumper is already
+section](https://github.com/hippo5329/linorobot2_hardware/wiki#waveshare-general-driver-for-robots---alternative-2wd-option). Everything except the motors, the encoders, the LiDAR and the IO4 jumper is already
 wired on the board.
 
 1. **Motors:** plug the left motor into the TB6612's A channel header and the right one into the B
