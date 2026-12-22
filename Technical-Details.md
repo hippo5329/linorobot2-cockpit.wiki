@@ -78,7 +78,7 @@ The 1-Click pipeline (`scripts/one_click_pipeline.py`) — its stages, every fla
 # Probe board firmware identity, build timestamp, and env partition status
 python3 scripts/mcu_probe.py --env pico2 --port /dev/ttyACM0
 
-# Fetch prebuilt release candidate image
+# Fetch prebuilt release image
 python3 scripts/fetch_prebuilt.py pico2-jazzy
 
 # Flash firmware and apply configuration block

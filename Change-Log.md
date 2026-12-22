@@ -3,7 +3,11 @@
 What changed between releases. Every other page of this wiki describes the cockpit as it is;
 this page is the only one that records how it got there. Newest first.
 
-Releases are the cockpit's `rc-YYYYMMDD.N` tags.
+Releases are plain datestamped tags: `YYYYMMDD`, or `YYYYMMDD.N` when the same
+day is recut (e.g. `20261222`, `20261222.1`). The tag is cut on the
+self-hosted forge first, the firmware and images are built and tested from
+there, and the same tag is then published on GitHub as a regular (non-
+prerelease) release. Historical entries below keep their original `rc-*` tags.
 
 ## Since rc-20261103.1 (on main, not yet released)
 

@@ -127,7 +127,7 @@ The cockpit fetches the right one for your board:
 ```bash
 python3 scripts/fetch_prebuilt.py pico2-jazzy       # a profile always names its distro
 python3 scripts/fetch_prebuilt.py pico2             # a PlatformIO env is accepted too (jazzy)
-python3 scripts/fetch_prebuilt.py esp32-lyrical --version rc-YYYYMMDD.N
+python3 scripts/fetch_prebuilt.py esp32-lyrical --version YYYYMMDD.N
 ```
 
 The **Arduino UNO Q**'s STM32U585 has its own set, `unoq-jazzy`, `unoq-lyrical` and
@@ -148,11 +148,10 @@ copies of the release assets laid out as `<base>/<tag>/<asset>`. `fetch_prebuilt
 before GitHub; a mirror that is down or lacks the tag costs a few seconds, and the download then
 goes to GitHub. The archive is checked against its manifest either way.
 
-Only the current release is kept published: an `rc-` candidate is superseded as soon as the
+Only the current release is kept published: a datestamped release is superseded as soon as the
 next one is cut, and the old archives and Docker tags are removed so nothing can quietly fetch
 a stale image. The `VERSION` file ending in `-dev` — what a checkout of `main` carries — means
-"the newest published release, prereleases included", so you get the candidate during a freeze
-rather than a 404.
+"the newest published release", so you get the current release rather than a 404.
 
 > [!NOTE]
 > The pipeline fetches the image fresh on every run when the network allows; the cached copy is
