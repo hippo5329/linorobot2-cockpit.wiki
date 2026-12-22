@@ -39,6 +39,8 @@ the wheel size, track, axle distance, RPM and encoder counts for it.
 
 ## What you need
 
+A ready-to-build-and-go Wi-Fi robot takes just four items: **MC200 chassis kit + Yahboom YB-EET01 board + LD19 LiDAR (or bundled MS200) + a 2S/3S Li-Po pack (or two 18650 cells in the MC200's included 2-cell holder)**.
+
 The complete bill of materials for the reference build — a working Wi-Fi micro-ROS robot with no
 onboard robot computer: ROS 2 (the micro-ROS agent, SLAM and Nav2) runs on a PC, laptop or a
 Raspberry Pi on the same Wi-Fi LAN. An optional Raspberry Pi 5 can be mounted later
@@ -49,7 +51,7 @@ Raspberry Pi on the same Wi-Fi LAN. An optional Raspberry Pi 5 can be mounted la
 | 1 | Chassis kit | [MC200 4WD Mecanum Wheel Robot Car Chassis Kit](https://www.amazon.com/dp/B09KL37P43) — 200 x 150 mm plate, four gear motors with encoders, four 80 mm mecanum wheels. If a third-party seller rotates stock, search Amazon for `MC200 mecanum wheel robot chassis kit`. |
 | 2 | Controller board | [Yahboom microROS Control Board YB-EET01 V2.0, ESP32-S3](https://category.yahboom.net/products/microros-board) — [Amazon](https://www.amazon.com/dp/B0CX3Z337D). Yahboom sells it alone and in its microROS robot kits. |
 | 3 | 2D 360-degree ToF LiDAR | [LDROBOT LD19](https://www.amazon.com/dp/B0B1V8D36H), or the Oradar MS200 from the Yahboom bundle — plugs into the board's LiDAR header (GPIO 35) |
-| 4 | Battery & charger | 2S (7.4 V) or 3S (11.1 V) Li-Po pack, 2000-5000 mAh (T-plug or XT60 with adapter), plus a compatible balance charger. 3S is near the top of the factory voltage divider; a 4S pack (LiFePO4 or Li-ion) requires changing the divider resistor first ([the battery divider](#the-battery-divider)) |
+| 4 | Battery & charger | Either **a 2S (7.4 V) or 3S (11.1 V) Li-Po pack** (2000-5000 mAh, T-plug or XT60 with adapter) plus a compatible balance charger, **or two high-drain 18650 Li-ion cells** in the **2-cell 18650 holder included with the MC200** — that works out of the box as a 2S 7.4 V pack matching the board's factory voltage divider (cells not included). 3S is near the top of the factory voltage divider; a 4S pack (LiFePO4 or Li-ion) requires changing the divider resistor first ([the battery divider](#the-battery-divider)) |
 | 5 | USB-C data cable | For the initial firmware flashing and the serial console; included in most board kits |
 | 6 | Mounting hardware | M3 brass/nylon standoffs, screws, a battery Velcro strap or zip ties, and a simple riser/plate to elevate the LiDAR above the board |
 | 7 | Host computer | Any PC, laptop or Raspberry Pi on the same Wi-Fi LAN running the cockpit ([Installation & Docker](Installation-and-Docker)). No onboard robot computer is needed in Wi-Fi mode; an optional Raspberry Pi 5 can be mounted later |
@@ -66,9 +68,10 @@ gear motors with quadrature encoders plug into the four motor-with-encoder ports
 - 4 x DC gear motors with hall quadrature encoders and 6-pin PH2.0 motor/encoder cables
 - 4 x motor shaft couplings/hubs
 - 4 x metal motor mounting brackets
+- 2-cell 18650 battery holder (cells not included)
 - screws, standoffs and a hardware pack
 
-No controller board, no battery, no LiDAR — those are separate items in the BOM above.
+18650 cells / Li-Po battery, controller board, and LiDAR are not included — those are separate items in the BOM above.
 
 **Yahboom microROS Control Board YB-EET01 V2.0 (ESP32-S3)** ([Yahboom product page](https://category.yahboom.net/products/microros-board), [Amazon](https://www.amazon.com/dp/B0CX3Z337D)):
 
