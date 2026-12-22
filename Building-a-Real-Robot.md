@@ -8,7 +8,7 @@ compiled. Every board runs a prebuilt firmware image, and your robot's wiring an
 settings travel in a 4 KB [env block](The-Env-Partition-and-Prebuilt-Images) that the cockpit
 writes from your config.
 
-> **In This Guide:** [0 Parts](#step-0-what-you-need) · [1 Simulation first](#step-1-install-and-run-in-simulation-mode) · [2 Board alone](#step-2-connect-the-board-alone-and-check-micro-ros) · [3 Config](#step-3-create-your-robots-config) · [The tool](#the-tool-test-sensors-and-motors) · [Bring-up checklist](#the-bring-up-checklist) · [4 IMU](#step-4-i2c-sensors-imu-and-magnetometer) · [5 Motors](#step-5-motors-and-encoders) · [6 Battery](#step-6-battery-sense) · [7 Chassis](#step-7-assemble-the-chassis-and-measure-it) · [Mecanum X pattern](#mecanum-x-pattern-wheel-setup) · [8 LiDAR](#step-8-mount-the-lidar) · [9 First drive](#step-9-first-bringup-and-teleop) · [Speeds vs LiDAR](#check-the-speeds-against-the-lidar) · [Real limits (acc)](#find-the-real-limits-acc) · [10 Magnetometer](#step-10-calibrate-the-magnetometer) · [11 SLAM & Nav2](#step-11-slam-and-nav2-on-the-real-robot) · [12 Stuck?](#step-12-when-you-are-stuck)
+> **In This Guide:** [Recommended starter build](#recommended-starter-build-mc200--yahboom-yb-eet01--ld19-wi-fi-robot) · [0 Parts](#step-0-what-you-need) · [1 Simulation first](#step-1-install-and-run-in-simulation-mode) · [2 Board alone](#step-2-connect-the-board-alone-and-check-micro-ros) · [3 Config](#step-3-create-your-robots-config) · [The tool](#the-tool-test-sensors-and-motors) · [Bring-up checklist](#the-bring-up-checklist) · [4 IMU](#step-4-i2c-sensors-imu-and-magnetometer) · [5 Motors](#step-5-motors-and-encoders) · [6 Battery](#step-6-battery-sense) · [7 Chassis](#step-7-assemble-the-chassis-and-measure-it) · [Mecanum X pattern](#mecanum-x-pattern-wheel-setup) · [8 LiDAR](#step-8-mount-the-lidar) · [9 First drive](#step-9-first-bringup-and-teleop) · [Speeds vs LiDAR](#check-the-speeds-against-the-lidar) · [Real limits (acc)](#find-the-real-limits-acc) · [10 Magnetometer](#step-10-calibrate-the-magnetometer) · [11 SLAM & Nav2](#step-11-slam-and-nav2-on-the-real-robot) · [12 Stuck?](#step-12-when-you-are-stuck)
 
 ```mermaid
 flowchart LR
@@ -32,6 +32,70 @@ While you build, each subsystem is proved by a command of the [tool](#the-tool-t
 (steps 4 to 7), which runs on the board by itself and needs nothing else wired. The robot firmware, bringup, SLAM and Nav2 wait
 until everything is wired and tested (step 9). See
 [[From the bare board to a real robot|Simulation-Mode-and-the-Bare-Module#from-the-bare-board-to-a-real-robot]].
+
+---
+
+## Recommended starter build: MC200 + Yahboom YB-EET01 + LD19 Wi-Fi robot
+
+If you want a robot that simply works, build the recommended starter kit: four items, no soldering,
+no wiring beyond plugging cables into their ports, and no robot computer on the robot. The
+ESP32-S3 board carries micro-ROS over Wi-Fi, so ROS 2 (the agent, SLAM and Nav2) runs on your
+desktop or laptop on the same network; the USB cable is only for the first flash.
+
+1. [MC200 4WD Mecanum Wheel Robot Car Chassis Kit](https://www.amazon.com/dp/B09KL37P43) — the
+   chassis, four gear motors with encoders, four mecanum wheels, and a 2-cell 18650 battery holder.
+2. [Yahboom microROS Control Board (YB-EET01 V2.0, ESP32-S3)](https://www.amazon.com/dp/B0CX3Z337D)
+   — all-in-one: four encoder-motor driver channels, an IMU, Wi-Fi, the LiDAR UART and a 5 V
+   regulator, onboard.
+3. [LDROBOT LD19 LiDAR](https://www.amazon.com/dp/B0B1V8D36H) (or the Oradar MS200 from the
+   Yahboom bundle).
+4. **Battery:** a 2S or 3S Li-Po pack, **or** two 18650 cells in the MC200's included 2-cell holder
+   (works out of the box as 2S 7.4 V; cells not included).
+
+Wiring is one plug per function and follows the board's `M1`–`M4` silkscreen labels: `M1` =
+front-left, `M2` = front-right, `M3` = rear-left, `M4` = rear-right. The LiDAR goes into the
+board's LiDAR header and the pack into its battery input. The complete bill of materials, package
+contents, hardware specifications and wiring table live on the
+[[Yahboom YB-EET01 Reference Design|Reference-Design-Yahboom-YB-EET01]] page; the steps below then
+take you through testing, measuring and driving the build.
+
+### Mecanum X-pattern wheel setup at a glance
+
+The kit's four wheels must be mounted so their rollers form an **X pattern** when seen from above:
+the two wheels on each diagonal (FL+RR and FR+RL) carry the same roller tilt, and the two diagonals
+tilt opposite to each other, crossing at the centre of the chassis. The rollers touching the floor
+then trace an **O** (a diamond) around the robot. The `\` and `/` below are each wheel's top
+rollers seen from above:
+
+```
+                --------------- FRONT ---------------
+
+   M1 (FL)                                M2 (FR)
+   rollers  \                              rollers  /
+  +-------------+                        +-------------+
+  |    \  \  \  |                        |   /  /  /   |
+  +-------------+                        +-------------+
+        \                                          /
+         \      the rollers form an X             /
+          \     diagonals: FL+RR and FR+RL       /
+  +-------------+                        +-------------+
+  |    /  /  /   |                        |   \  \  \   |
+  +-------------+                        +-------------+
+        /                                          \
+   rollers  /                            rollers  \
+   M3 (RL)                                M4 (RR)
+
+                --------------- BACK ----------------
+```
+
+Mecanum wheels are sold in left-hand and right-hand pairs: the two left-hand wheels mount on the
+left side (M1 front-left and M3 rear-left), the two right-hand wheels on the right side (M2
+front-right and M4 rear-right), so the diagonals match. A left-hand wheel on a right-hand corner
+(or vice versa) breaks the X into an O: the robot still drives forward and often strafes, but it
+**cannot rotate in place** — the wheels fight each other and the chassis squats and slips.
+
+Full diagram, the wheel spin table, the bench verification and the O-pattern troubleshooting:
+[Mecanum X-Pattern Wheel Setup](#mecanum-x-pattern-wheel-setup) below.
 
 ---
 
