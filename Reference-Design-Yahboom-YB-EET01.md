@@ -30,10 +30,14 @@ and [[Arduino UNO Q|Reference-Design-Arduino-UNO-Q]] designs are built on. Chann
 [[Mecanum X-Pattern Wheel Setup|Building-a-Real-Robot#mecanum-x-pattern-wheel-setup]].
 
 Like those designs, it brings the MC200's measured numbers: 75 mm (as rolled) wheels, wheel centres
-0.205 × 0.095 m, 177 rpm and 887 counts per wheel turn on a 3S pack, and the wheel loop tuned on the floor.
-MC200s are also sold with other gear motors (one under this board has 120 rpm motors that count 473 and
-roll as 81.4 mm), so measure yours: the tool's `motors` test and the speed check. On another chassis set
-the wheel size, track, axle distance, RPM and encoder counts for it.
+0.205 × 0.095 m, 177 rpm on a 3S pack, and the wheel loop tuned on the floor. Its encoder count is
+**444 counts per wheel turn — half of the 887** the [[Pico 2 Mecanum|Reference-Design-Pico-2-Mecanum]]
+and [[Arduino UNO Q|Reference-Design-Arduino-UNO-Q]] designs carry for the same motor: the ESP32-S3's
+PCNT counts half-quadrature (`attachHalfQuad`, 2×), while the Pico / Pico 2 PIO and the UNO Q's STM32
+count full-quadrature (4×). MC200s are also sold with other gear motors (one under this board has
+120 rpm motors that count ~473 half-quadrature here and roll as 81.4 mm), so measure yours: the
+tool's `motors` test and the speed check. On another chassis set the wheel size, track, axle
+distance, RPM and encoder counts for it.
 
 ---
 

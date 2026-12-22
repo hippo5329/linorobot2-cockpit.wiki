@@ -11,6 +11,11 @@ prerelease) release. Historical entries below keep their original `rc-*` tags.
 
 ## Since rc-20261103.1 (on main, not yet released)
 
+- **The Yahboom YB-EET01 reference now counts its MC200's wheels in half-quadrature: 444, not 887.**
+  The ESP32-S3's PCNT counts 2 edges per encoder cycle (`attachHalfQuad`), while the Pico / Pico 2's
+  PIO and the UNO Q's STM32 count all 4 (full-quadrature), so the same motor that counts ~887 on
+  those two designs counts ~444 on the Yahboom (120 rpm MC200 motor batches: ~473). See
+  [[Yahboom YB-EET01|Reference-Design-Yahboom-YB-EET01]].
 - **ESP32-S2 support was removed.** Only the ESP32 and the ESP32-S3 are supported in the ESP32
   family; the S2 was never used or tested, so board detection, the flasher, the Web UI and the
   docs no longer mention it. The ADC DAC calibration sweep is ESP32-only — the ESP32-S3 has no

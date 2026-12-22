@@ -700,6 +700,14 @@ count's change divided by ten is the wheel's `counts_per_rev`. With a laser tach
 `counts_per_rev` = (A + B edges per second in `ENC A/B`) × 60 ÷ the wheel's RPM; measure it at
 25 %, not full power (the polling undercounts above a few thousand edges a second).
 
+> [!NOTE]
+> **The count your board reports depends on its encoder hardware.** The ESP32 / ESP32-S3's PCNT
+> counts half-quadrature (`attachHalfQuad`, 2 edges per cycle), while the Pico / Pico 2's PIO and
+> the UNO Q's STM32 count full-quadrature (4 edges per cycle), so the same motor reports **half**
+> the counts per revolution on an ESP32 / ESP32-S3 — the MC200's motor is ~887 on a Pico or a
+> UNO Q and ~444 on an ESP32-S3 (120 rpm MC200 motor batches: ~473). The `enc` count above is
+> what your board reports, so it needs no correction; only the datasheet formula (step 7) does.
+
 **If not:**
 
 | Symptom | Fix |
@@ -756,7 +764,7 @@ there: set it in **Config Studio**):
 | Track width (`kinematics.lr_wheels_distance`) | centre to centre of the left and right wheels |
 | Wheelbase (`kinematics.fr_wheels_distance`) | centre to centre of the front and rear axles (4WD and mecanum only) |
 | Rated motor max RPM (`kinematics.max_rpm`) | the motor's no-load RPM at its operating voltage: measure it with a laser tachometer while `motor` runs that wheel |
-| Encoder CPR (`kinematics.counts_per_rev`) | counts per **wheel** revolution: encoder PPR × 4 (quadrature) × gear ratio. Or give `encoder_ppr` and `gear_ratio` and the cockpit multiplies |
+| Encoder CPR (`kinematics.counts_per_rev`) | counts per **wheel** revolution: encoder PPR × 4 (quadrature) × gear ratio — × 2 instead of × 4 on the ESP32 / ESP32-S3, whose PCNT counts half-quadrature (step 5). Or give `encoder_ppr` and `gear_ratio` and the cockpit multiplies |
 | Operating / max power voltage | the voltage the RPM is rated at, and what your pack actually delivers (the top speed is scaled by their ratio) |
 | Total robot mass, body and sensor placement | weigh the robot; measure the LiDAR and IMU positions from the axle midpoint |
 | Angular scale (`kinematics.angular_scale`) | tracks and skid-steer wheels scrub in a turn, so the body turns less than the wheels say. Turn the robot in place, compare the turn with the LiDAR or a mark on the floor, and enter wheels' turn ÷ body's turn (a tracked robot measured 1.24). A 2wd on tracks is a differential base and takes it too; wheels that do not scrub leave it at 1.0 |
