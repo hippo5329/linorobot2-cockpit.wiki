@@ -141,7 +141,7 @@ The numbered tabs follow the order you build a robot in. The four tool tabs on t
   - **Motor performance & Nav2 budget**: achievable top speed, acceleration at the first kick and once the pack has sagged, time to 0.9× max, rotation radius, command budget. It comes from the simulated drivetrain model (gearbox efficiency, gear drag, battery sag, driver losses), so a chassis can be judged before anything is ordered.
   - **Simulated `test_acc` run**: what the tool would print (max velocity, max acceleration, time to 0.9× max, distance to stop), with no board.
   - **Nav2 limits vs this drivetrain**.
-* **Kinematics base type**: 2WD Differential, 4WD Skid Steer or 4WD Mecanum.
+* **Kinematics base type**: 2WD Differential, 4WD Skid Steer or 4WD Mecanum. Selecting **4WD Mecanum** displays a dismissible floating reminder card at the bottom-right showing the top-down X-pattern roller layout (`FL \`, `FR /`, `RL /`, `RR \`) with a link to [[Mecanum X-Pattern Wheel Setup|Building-a-Real-Robot#mecanum-x-pattern-wheel-setup]].
 * **Robot physical geometry**: wheel diameter, wheel separation (track width), wheelbase.
 * **Body & sensor placement (URDF)**: body length, width, height and mass, tyre width, axle height, LiDAR X/Y/Z/yaw, IMU X/Y/Z, casters (2WD). The TF tree is generated from these at every bringup.
 * **Motor speed & closed-loop PID**: rated RPM, encoder CPR, PID headroom ratio (default 0.85), K_P / K_I / K_D.

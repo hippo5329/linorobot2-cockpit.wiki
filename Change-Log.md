@@ -11,6 +11,14 @@ prerelease) release. Historical entries below keep their original `rc-*` tags.
 
 ## Since rc-20261103.1 (on main, not yet released)
 
+- **The Web UI shows a Mecanum X-pattern reminder.** Whenever the active base type is `mecanum`, a
+  dismissible floating card appears at the bottom-right with the top-down roller layout —
+  `FL \`, `FR /`, `RL /`, `RR \` — and a link to the wheel setup guide; it re-arms whenever you
+  switch base type or robot. See
+  [[Mecanum X-Pattern Wheel Setup|Building-a-Real-Robot#mecanum-x-pattern-wheel-setup]].
+- **Release policy: plain datestamped tags, no `rc-` prefix and no two-week prerelease freeze.**
+  Releases are tagged `YYYYMMDD`, or `YYYYMMDD.N` for a same-day recut, and published as regular
+  releases once hardware testing passes.
 - **The Pico family is four variants, not two.** `pico` / `picow` and `pico2` / `pico2w` were
   merged into two release profiles built from the W envs, so a plain Pico or Pico 2 received the
   radio image and enumerated and detected as a Pico W / Pico 2 W. Each variant now ships its own
