@@ -77,7 +77,7 @@ diagram and a parts list:
 
 Between them the designs cover all three drivetrains. Change one with the **Base** tab's drivetrain
 field; saving re-derives the Nav2 limits for it (unless `kinematics.auto_nav2_limits` is `false`).
-`<distro>` is `jazzy` or `lyrical`. Before anything is wired, run your robot with **No design**: a bare
+`<distro>` is `jazzy`, `lyrical` or `rolling`. Before anything is wired, run your robot with **No design**: a bare
 module of the board in [[simulation mode|Simulation-Mode-and-the-Bare-Module]].
 For a board that is not listed, start from the [[bare module|Simulation-Mode-and-the-Bare-Module]] of its
 MCU and fill in the [[pin matrix|Pin-Matrix-and-Wiring]].

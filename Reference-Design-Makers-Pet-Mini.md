@@ -15,7 +15,7 @@ For the kit itself, see Maker's Pet's [BLD-120MM-PACK build instructions](https:
 | Config | `makerspet_mini_config.yaml` |
 | Drivetrain | 2WD differential, 120 mm round body (the kit's own chassis) |
 | MCU | ESP32 30-pin DevKit (dual Xtensa LX6, 240 MHz) |
-| Firmware image | `esp32-jazzy` / `esp32-lyrical` plus the kit's env block |
+| Firmware image | `esp32-jazzy` / `esp32-lyrical` / `esp32-rolling` plus the kit's env block |
 | micro-ROS link | Wi-Fi (`udp4`) |
 | LiDAR | LDROBOT LD14P on the MCU; its bytes travel over Wi-Fi beside micro-ROS |
 | Status | ⬜ vendor config; no kit has run yet |

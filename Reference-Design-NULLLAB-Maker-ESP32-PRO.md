@@ -7,7 +7,7 @@
 | Config | `nulllab_esp32_pro_config.yaml` |
 | Drivetrain | 4WD mecanum, or a 4WD skid steer with `kinematics.base_type: skid_steer` (the same pins) |
 | MCU | ESP32-WROOM-32E, CH340G USB serial |
-| Firmware image | `esp32-jazzy` / `esp32-lyrical` plus the design's env block |
+| Firmware image | `esp32-jazzy` / `esp32-lyrical` / `esp32-rolling` plus the design's env block |
 | micro-ROS link | USB serial (CH340G, 1.5 Mbaud; the chip runs to 2 Mbaud); syslog and OTA run only on the Wi-Fi transport (`udp4`) |
 | LiDAR | LD19 on the robot computer's USB (`/dev/ttyUSB1`, 230400 baud) |
 | Status | ⬜ the bare module runs on the bench; motors and encoders not yet driven |

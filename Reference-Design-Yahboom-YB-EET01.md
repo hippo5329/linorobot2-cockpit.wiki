@@ -12,7 +12,7 @@ page. The photo there is Yahboom's; this wiki does not copy it.
 | Config | `yb_eet01_config.yaml` |
 | Drivetrain | 4WD mecanum, the **MC200** kit (a skid steer on the same pins: `skid_steer` on **Base**; 2WD by setting channels 3 and 4 to `-1`) |
 | MCU | ESP32-S3 (Xtensa dual-core, 240 MHz), 4 MB flash |
-| Firmware image | `esp32s3-jazzy` / `esp32s3-lyrical` plus the design's env block |
+| Firmware image | `esp32s3-jazzy` / `esp32s3-lyrical` / `esp32s3-rolling` plus the design's env block |
 | micro-ROS link | Wi-Fi (`transport: udp4`): there is no robot computer on the robot; the USB cable (CP2102, `console: uart0`) is for the first flash |
 | LiDAR | The bundled Oradar MS200, or an LD19, on the board's LiDAR header (data in on GPIO 35); the board forwards it over Wi-Fi (`lidar.comm_mode: udp`, port 8889) |
 | Status | ✅ real robot (MC200 mecanum): Nav2 1-Click and drive suite over Wi-Fi, an LD19 on the header |

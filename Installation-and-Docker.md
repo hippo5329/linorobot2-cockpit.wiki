@@ -241,21 +241,19 @@ journalctl -t wifi-watchdog                  # every reconnect it made
 
 ### Building a ROS 2 Rolling image (missing apt packages built from source)
 
-ROS 2 **Jazzy** and **Lyrical** are the published prebuilt images. If you want to test **ROS 2 Rolling** (`resolute`), several navigation and SLAM binaries are not yet published in the Rolling apt archive:
+ROS 2 **Jazzy**, **Lyrical** and **Rolling** are all published prebuilt robot images (`jazzy`, `lyrical`, `rolling` tags, amd64 and arm64). Rolling (`resolute`) needs no manual steps: the Dockerfile detects what the Rolling apt archive has not published yet and builds it from source itself.
 
-- `ros-rolling-slam-toolbox`
-- `ros-rolling-navigation2`, `ros-rolling-nav2-bringup`, `ros-rolling-nav2-map-server` (and the rest of `ros-rolling-nav2-*` / `opennav-*`)
-- Optional camera drivers `ros-rolling-depthai-ros-driver` and `ros-rolling-openni2-camera`
+Packages that may be missing from the Rolling apt archive, and what the Dockerfile does with them:
 
-To run the full SLAM + Nav2 + exploration stack on Rolling, build the missing packages from source into `/opt/nav2_ws/install` before building `/opt/lino_ws` (so `explore_lite` finds `nav2_msgs`):
+- `ros-rolling-slam-toolbox` — if apt has no binary, the Dockerfile clones `SteveMacenski/slam_toolbox` (`ros2` branch), drops the optional Qt RViz plugin (`slam_toolbox_rviz_plugin`), runs `rosdep`, and builds it into `/opt/slam_ws`, chained under `/opt/lino_ws`.
+- `ros-rolling-nav2-*` / `ros-rolling-opennav-*` — installed by pattern (`^ros-<distro>-(nav2|opennav)-*`, which is why `opennav_docking` is never missed); if `nav2_bringup` is still absent afterwards, `navigation2` and `nav2_bringup` are built from source into `/opt/nav2_ws`.
+- Optional camera drivers (`ros-rolling-realsense2-camera`, `ros-rolling-depthai-ros-driver`, `ros-rolling-openni2-camera`) are installed only when apt carries them for the distro, and skipped with a log line when it does not.
+- `docker/astra_camera_fixes.sh` automatically applies the Rolling compile fixes (GCC 15 `<numeric>`, `image_transport` `*node_` / `rclcpp::QoS`, `CameraInfoManager` node-interface pointers, `tf2_ros::*TransformBroadcaster(*node_)`).
 
-1. **Dependencies & sources.** Install the build dependencies (`libceres-dev`, `libsuitesparse-dev`, `libboost-all-dev`, `libompl-dev`, `libgraphicsmagick++-dev`, `libxtensor-dev`, `nlohmann-json3-dev`, `ros-rolling-behaviortree-cpp`, `ros-rolling-bondcpp`, `ros-rolling-twist-mux`, etc.), clone `SteveMacenski/slam_toolbox` (`ros2` branch) and `ros-navigation/navigation2` (`main` branch) into `/opt/nav2_ws/src`, touch `COLCON_IGNORE` in `nav2_system_tests`, and run `rosdep install`.
-2. **`slam_toolbox` Rolling patches.** Update `tf2_ros` calls for Rolling's `NodeInterfaces` API (`TransformBroadcaster(*node)`, `CreateTimerROS(*this)`, and `MessageFilter(..., *this, ...)`), and disable the optional Qt RViz plugin (`SlamToolboxPlugin`) in `slam_toolbox/CMakeLists.txt`. Build with `colcon build --merge-install --packages-up-to slam_toolbox --cmake-args -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=OFF`.
-3. **`navigation2` source build.** Source `/opt/nav2_ws/install/setup.sh` and build the core stack with `colcon build --merge-install --packages-up-to nav2_bringup nav2_map_server nav2_amcl nav2_navfn_planner nav2_regulated_pure_pursuit_controller nav2_dwb_controller nav2_bt_navigator nav2_behaviors nav2_waypoint_follower nav2_velocity_smoother nav2_collision_monitor nav2_lifecycle_manager nav2_costmap_2d nav2_msgs nav2_smoother --cmake-args -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=OFF`.
-4. **Workspace & Astra Pro camera.** Source `/opt/nav2_ws/install/setup.sh` before building `/opt/lino_ws`. `docker/astra_camera_fixes.sh` automatically applies Rolling GCC 15 (`<numeric>`), `image_transport` (`*node_` / `rclcpp::QoS`), `CameraInfoManager` (three node-interface pointers), and `tf2_ros::*TransformBroadcaster(*node_)` patches.
-5. **Runtime Rolling handling.** The cockpit launchers handle Rolling's runtime changes automatically:
-   - `launchers/bringup.launch.py` transitions `robot_localization`'s `ekf_filter_node` (`configure` → `activate`), which became a `LifecycleNode` in Rolling.
-   - `launchers/nav2.launch.py` synchronizes `enable_stamped_cmd_vel` across `following_server` alongside `controller_server`, `behavior_server`, `velocity_smoother`, `collision_monitor`, and `docking_server`.
+Runtime Rolling handling lives in the cockpit launchers, also automatic:
+
+- `launchers/bringup.launch.py` transitions `robot_localization`'s `ekf_filter_node` (`configure` → `activate`), which became a `LifecycleNode` in Rolling and Lyrical (no-op on Jazzy).
+- `launchers/nav2.launch.py` synchronizes `enable_stamped_cmd_vel` across `following_server` alongside `controller_server`, `behavior_server`, `velocity_smoother`, `collision_monitor`, and `docking_server`.
 
 Verified on arm64 (Raspberry Pi 5 + Yahboom MC200 mecanum robot with ESP32-S3 micro-ROS firmware): SLAM mapping, 3-waypoint Nav2 patrol, and return-to-home completed cleanly on Rolling for both `linorobot2-cockpit` and `linorobot2_hardware`.
 

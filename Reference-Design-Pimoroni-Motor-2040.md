@@ -7,7 +7,7 @@
 | Config | `pimoroni_motor2040_config.yaml` |
 | Drivetrain | 4WD mecanum, or a 4WD skid steer with `kinematics.base_type: skid_steer` (the same pins) |
 | MCU | RP2040, 2 MB flash, native USB |
-| Firmware image | `pico-jazzy` / `pico-lyrical` plus the design's env block |
+| Firmware image | `pico-jazzy` / `pico-lyrical` / `pico-rolling` plus the design's env block |
 | micro-ROS link | USB serial (the RP2040's native USB, 921600 baud) |
 | LiDAR | LD19 on the robot computer's USB (`/dev/ttyUSB0`, 230400 baud) |
 | Status | ⬜ from the vendor's documentation; not yet run on a board |
