@@ -7,9 +7,9 @@
 | Config | `goouuu_s3_cam_config.yaml` |
 | Drivetrain | 2WD differential drive |
 | MCU | ESP32-S3 (N16R8: 16 MB flash, 8 MB octal PSRAM) on the GOOUUU ESP32-S3-CAM v1.3 |
-| Firmware image | `esp32s3-jazzy` / `esp32s3-lyrical` / `esp32s3-rolling` plus the design's env block |
+| Firmware image | `esp32s3` / `esp32s3` / `esp32s3` plus the design's env block |
 | Motor driver | An external dual-input bridge rated for the 4S pack (a DRV8871 per motor, or a BTS7960 pair), driven two-PWM (`driver_type: AT8236`, `pwm: -1`) |
-| micro-ROS link | Wi-Fi (`transport: udp4`); the board's CH340 (`console: uart0`) for the first flash |
+| Micro-XRCE-DDS link | Wi-Fi (`transport: udp4`); the board's CH340 (`console: uart0`) for the first flash |
 | LiDAR | LD19 on GPIO 41, forwarded over Wi-Fi (`lidar.comm_mode: udp`, port 8889); its 5 V switched by GPIO 46 |
 | Status | ⬜ pins checked on a real board; the cockpit firmware has not run on it yet |
 
@@ -23,7 +23,7 @@ The GOOUUU ESP32-S3-CAM is an inexpensive camera board: an ESP32-S3 module with 
 camera, a microSD slot, a CH340 USB-serial bridge and the chip's native USB. This design makes it the
 robot's **only MCU**: two motors through an external bridge, two quadrature encoders, an I2C bus for the
 IMU and other sensors, a battery divider, and an LD19 LiDAR. There is no robot computer on the robot:
-micro-ROS and the LiDAR's data go over Wi-Fi to the computer running the cockpit.
+Micro-XRCE-DDS and the LiDAR's data go over Wi-Fi to the computer running the cockpit.
 
 The camera takes most of the board's pins, so the design uses nearly every one that is left, including
 the native USB pins (the console moves to the CH340). The camera itself is not used by this firmware.

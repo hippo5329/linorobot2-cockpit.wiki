@@ -61,7 +61,7 @@ whose values have changed since counts as not done. `--skip-bringup-check` runs 
    differs (or `--flash` asks). The 4 KB env block is written fresh on every run that touches
    the board, so a board never inherits the previous run's settings. See
    [[The Env Partition & Prebuilt Images|The-Env-Partition-and-Prebuilt-Images]].
-4. **`[4/6] [BRINGUP]`** Starts `micro_ros_agent`, the bringup launch (EKF, LiDAR, TF), and
+4. **`[4/6] [BRINGUP]`** Starts `micro_xrce_agent` (the `MicroXRCEAgent` binary), the bringup launch (EKF, LiDAR, TF), and
    then a **rate gate**: `/odom`, `/imu/data` (unless the robot has [[no IMU|Sensors-and-Maps#no-imu]]) and `/scan` must publish at their expected rates
    with valid payloads before the run continues. This is the check that catches a board that
    connected but is not really producing data. Then **`[4.7/6] [POSE]`**: on a simulated robot
@@ -147,7 +147,7 @@ whose values have changed since counts as not done. `--skip-bringup-check` runs 
    [`test_acc`](Building-a-Real-Robot#find-the-real-limits-acc) runs at full power, as the tool's `acc`
    command, entered by the boot escape as Hardware Tests enters it: on a Wi-Fi robot by
    `lino-tool` and the tool's terminal, and `lino-stop` halts it; on a serial robot (the UNO Q,
-   or an ESP32 or RP2 on USB) the tool's console is the micro-ROS port itself, the agent is
+   or an ESP32 or RP2 on USB) the tool's console is the Micro-XRCE-DDS port itself, the agent is
    paused while the tool holds it, and the board's next session is proved by data before
    anything continues. Either way the board always leaves the tool with `stop` and `base` (a
    serial board that does not answer is reset), and nothing is written to its env. The robot then drives back to the kept scan by matching the LiDAR against it.
@@ -180,7 +180,7 @@ failure), and a `--topics-only` run stops after the drive suite.
 `--topics-only --no-drive-test`), a logger reads `/battery` about once a second through the
 stack's rosbridge, and the run marks its steps: the clearance check, exploration, `test_acc`, the
 Nav2 goals, the drive suite, and the stretches at rest. While `test_acc` runs the board is off
-micro-ROS, so it measures the pack itself. The run ends with one line, which the Web UI's
+Micro-XRCE-DDS, so it measures the pack itself. The run ends with one line, which the Web UI's
 Operations card also shows under the verdict:
 
 ```text

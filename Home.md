@@ -6,7 +6,7 @@
 
 > **From a bare microcontroller to SLAM, Nav2 and a saved map — in one click, from a browser.**
 
-Linorobot2 Cockpit is a complete robotics software suite combining a web supervisor, prebuilt micro-ROS firmware, and a full ROS 2 navigation stack for [linorobot2](https://github.com/linorobot/linorobot2)-style mobile robots. It runs on your **robot computer** (Raspberry Pi 5, Jetson, or any Linux PC) and is controlled from any browser on your local network.
+Linorobot2 Cockpit is a complete robotics software suite combining a web supervisor, prebuilt native Micro-XRCE-DDS firmware (`lino_xrce`), and a full ROS 2 navigation stack for [linorobot2](https://github.com/linorobot/linorobot2)-style mobile robots. It runs on your **robot computer** (Raspberry Pi 5, Jetson, or any Linux PC) and is controlled from any browser on your local network.
 
 ```mermaid
 flowchart LR
@@ -23,15 +23,15 @@ flowchart LR
 
 ## Why Linorobot2 Cockpit?
 
-- **One click from a bare board to a saved map.** The cockpit detects the MCU, flashes prebuilt micro-ROS
-  firmware, writes the robot's settings into the board's 4 KB [`env` partition](#words-youll-see), starts `micro_ros_agent`,
+- **One click from a bare board to a saved map.** The cockpit detects the MCU, flashes prebuilt Micro-XRCE-DDS
+  firmware, writes the robot's settings into the board's 4 KB [`env` partition](#words-youll-see), starts `micro_xrce_agent` (MicroXRCEAgent),
   checks every topic's rate, brings up SLAM Toolbox and Nav2, maps the room, runs an eight-manoeuvre drive
   test and saves the map, all from a browser. See [[The One-Click Pipeline|The-One-Click-Pipeline]].
 - **Runs before you wire anything.** A bare $5 board, or no board at all (the [Sim MCU](#words-youll-see)), runs the real firmware
   with simulated motors, IMU and LiDAR, including DC-motor physics and battery sag, so the whole navigation
   stack is qualified before you solder. See [[Simulation Mode & the Bare Module|Simulation-Mode-and-the-Bare-Module]].
 - **No compiler needed.** Releases ship flashable firmware for every supported board and Docker images for
-  ROS 2 **Jazzy** and **Lyrical**, amd64 and arm64.
+  ROS 2 **Jazzy**, **Lyrical** and **Rolling**, amd64 and arm64. One distro-independent firmware binary per board serves all three: switching distro only rewrites the `stamped_cmd_vel` key in the `env` partition.
 - **Wi-Fi robots leave the cable.** An ESP32 or ESP32-S3 on Wi-Fi is flashed over USB once; after that the
   cockpit finds it by name and writes its firmware and settings over the air, and its test tools report
   back over Wi-Fi. See [[A Wi-Fi robot leaves the cable|Building-a-Real-Robot#a-wi-fi-robot-leaves-the-cable]].
@@ -61,8 +61,8 @@ Every page is also in the sidebar. New to ROS 2 robots? The words the pages use 
 
 > | Word | What it is |
 > |---|---|
-> | **micro-ROS** | ROS 2 for microcontrollers: the firmware on the board publishes and subscribes to ROS 2 topics |
-> | **agent** | `micro_ros_agent`, the program on the robot computer that carries the board's micro-ROS messages onto the ROS 2 network (over USB serial or Wi-Fi) |
+> | **Micro-XRCE-DDS** | ROS 2 for microcontrollers: the firmware on the board (`lino_xrce`, built directly on Micro-XRCE-DDS-Client + Micro-CDR) publishes and subscribes to ROS 2 topics |
+> | **agent** | `micro_xrce_agent` (the `MicroXRCEAgent` binary), the program on the robot computer that carries the board's Micro-XRCE-DDS messages onto the ROS 2 network (over USB serial or Wi-Fi) |
 > | **env partition** | a 4 KB block of the board's flash holding the robot's settings (pins, kinematics, Wi-Fi), written without reflashing the firmware: [The env partition](The-Env-Partition-and-Prebuilt-Images#the-env-partition) |
 > | **SLAM** | building a map while finding the robot on it (SLAM Toolbox) |
 > | **Nav2** | the ROS 2 navigation stack: plans a path to a goal and drives the robot along it |
@@ -76,19 +76,21 @@ Every page is also in the sidebar. New to ROS 2 robots? The words the pages use 
 
 ## Supported microcontrollers
 
-| Microcontroller | Architecture | Release image | micro-ROS link | Reference designs |
+| Microcontroller | Architecture | Release image | Micro-XRCE-DDS link | Reference designs |
 |---|---|---|---|---|
-| **Raspberry Pi Pico 2** | RP2350 (Cortex-M33) | `pico2-<distro>` | USB serial | [Pico 2 Mecanum](Reference-Design-Pico-2-Mecanum) |
-| **Raspberry Pi Pico 2 W** | RP2350 (Cortex-M33) + CYW43 | `pico2w-<distro>` | USB serial; its Wi-Fi carries syslog and OTA, not the transport (`udp4` is ESP32-only) | [SparkFun XRP](Reference-Design-SparkFun-XRP) (runs this image), [Pico 2 Mecanum](Reference-Design-Pico-2-Mecanum) with Base Controller `pico2w` |
-| **Raspberry Pi Pico** | RP2040 (Cortex-M0+) | `pico-<distro>` | USB serial | [Pimoroni Motor 2040](Reference-Design-Pimoroni-Motor-2040), [Cytron Maker Pi RP2040](Reference-Design-Cytron-Maker-Pi-RP2040) |
-| **Raspberry Pi Pico W** | RP2040 (Cortex-M0+) + CYW43 | `picow-<distro>` | USB serial; its Wi-Fi carries syslog and OTA, not the transport | — |
-| **ESP32** | ESP32 (Xtensa LX6) | `esp32-<distro>` | USB serial (bridge chip) or Wi-Fi | [Waveshare General Driver](Reference-Design-Waveshare-General-Driver), [Maker's Pet Mini](Reference-Design-Makers-Pet-Mini), [NULLLAB Maker-ESP32 PRO](Reference-Design-NULLLAB-Maker-ESP32-PRO) |
-| **ESP32-S3** | ESP32-S3 (Xtensa LX7) | `esp32s3-<distro>` | Native USB (default) or a UART bridge, or Wi-Fi | [Yahboom YB-EET01](Reference-Design-Yahboom-YB-EET01), [GOOUUU ESP32-S3-CAM](Reference-Design-GOOUUU-ESP32-S3-CAM) |
-| **Arduino UNO Q** | STM32U585 (Cortex-M33), on Zephyr; the board's QRB2210 is the robot computer | `unoq-jazzy` / `unoq-lyrical` / `unoq-rolling` (Zephyr), flashed over SWD from the board | The board's internal UART (`/dev/ttyHS1`), 4 Mbaud | [Arduino UNO Q](Reference-Design-Arduino-UNO-Q) |
-| **Sim MCU** | none: the firmware runs on the robot computer | built into the image | micro-ROS over UDP | — |
+| **Raspberry Pi Pico 2** | RP2350 (Cortex-M33) | `pico2` | USB serial | [Pico 2 Mecanum](Reference-Design-Pico-2-Mecanum) |
+| **Raspberry Pi Pico 2 W** | RP2350 (Cortex-M33) + CYW43 | `pico2w` | USB serial; its Wi-Fi carries syslog and OTA, not the transport (`udp4` is ESP32-only) | [SparkFun XRP](Reference-Design-SparkFun-XRP) (runs this image), [Pico 2 Mecanum](Reference-Design-Pico-2-Mecanum) with Base Controller `pico2w` |
+| **Raspberry Pi Pico** | RP2040 (Cortex-M0+) | `pico` | USB serial | [Pimoroni Motor 2040](Reference-Design-Pimoroni-Motor-2040), [Cytron Maker Pi RP2040](Reference-Design-Cytron-Maker-Pi-RP2040) |
+| **Raspberry Pi Pico W** | RP2040 (Cortex-M0+) + CYW43 | `picow` | USB serial; its Wi-Fi carries syslog and OTA, not the transport | — |
+| **ESP32** | ESP32 (Xtensa LX6) | `esp32` | USB serial (bridge chip) or Wi-Fi | [Waveshare General Driver](Reference-Design-Waveshare-General-Driver), [Maker's Pet Mini](Reference-Design-Makers-Pet-Mini), [NULLLAB Maker-ESP32 PRO](Reference-Design-NULLLAB-Maker-ESP32-PRO) |
+| **ESP32-S3** | ESP32-S3 (Xtensa LX7) | `esp32s3` | Native USB (default) or a UART bridge, or Wi-Fi | [Yahboom YB-EET01](Reference-Design-Yahboom-YB-EET01), [GOOUUU ESP32-S3-CAM](Reference-Design-GOOUUU-ESP32-S3-CAM) |
+| **Arduino UNO Q** | STM32U585 (Cortex-M33), on Zephyr; the board's QRB2210 is the robot computer | `unoq` (single Zephyr binary), flashed over SWD from the board | The board's internal UART (`/dev/ttyHS1`), 4 Mbaud | [Arduino UNO Q](Reference-Design-Arduino-UNO-Q) |
+| **Sim MCU** | none: the firmware runs on the robot computer | built into the image (single native binary) | Micro-XRCE-DDS over UDP | — |
 
-`<distro>` is `jazzy`, `lyrical` or `rolling`; a Rolling stack builds its missing SLAM and Nav2
-packages from source: [[Installation & Docker|Installation-and-Docker#building-a-ros-2-rolling-image-missing-apt-packages-built-from-source]].
+Each release image is distro-independent: the same binary serves `jazzy`, `lyrical` and `rolling`, and the
+`/cmd_vel` type (`Twist` vs `TwistStamped`) is chosen at run time from the `env` partition's
+`stamped_cmd_vel` key. A Rolling stack builds its missing SLAM and Nav2 packages from source:
+[[Installation & Docker|Installation-and-Docker#building-a-ros-2-rolling-image-missing-apt-packages-built-from-source]].
 Any of these boards also runs as a
 [[bare module|Simulation-Mode-and-the-Bare-Module]] with nothing wired. Per-MCU pin rules are in
 [[Pin Matrix & Wiring|Pin-Matrix-and-Wiring#per-mcu-validation]].

@@ -39,7 +39,7 @@ flowchart TB
 ```
 
 The firmware's only compile-time `#if`s are about the **silicon** (RP2040 vs ESP32)
-or the **ROS 2 distro's message ABI** — never about a particular robot.
+or the run-time `stamped_cmd_vel` choice (`Twist` vs `TwistStamped`) — never about a particular robot.
 
 ## What this buys you
 
@@ -52,7 +52,7 @@ or the **ROS 2 distro's message ABI** — never about a particular robot.
 - **The board says what it runs, and which board it is.** Every boot prints its application,
   distro, build date, git revision and an identity for the board itself:
   ```
-  [fw] linorobot2_hardware app=base distro=jazzy built=2026-09-21 git=8a33eb2 uid=C3AF89DC55525350 envcrc=5D1C07A2
+  [fw] linorobot2_hardware app=base distro=native built=2026-09-21 git=8a33eb2 uid=C3AF89DC55525350 envcrc=5D1C07A2
   ```
   The cockpit reads that and only reflashes a board that actually differs. `envcrc=` is the CRC
   of the env it booted with (`00000000`: none). An ESP32 or ESP32-S3 adds `envota=1` (it takes its
@@ -61,7 +61,7 @@ or the **ROS 2 distro's message ABI** — never about a particular robot.
   `radio=`, the answer of its wireless chip; a plain `pico` / `pico2` image compiles no radio code
   and prints none:
   ```
-  [fw] linorobot2_hardware app=base distro=jazzy built=2026-10-15 git=fc1026f uid=C3AF89DC55525350 envcrc=5D1C07A2 radio=cyw43439r5:2CCF67000001
+  [fw] linorobot2_hardware app=base distro=native built=2026-10-15 git=fc1026f uid=C3AF89DC55525350 envcrc=5D1C07A2 radio=cyw43439r5:2CCF67000001
   ```
 
   | `radio=` | means |
@@ -104,7 +104,7 @@ or the **ROS 2 distro's message ABI** — never about a particular robot.
 - **A swiss-army image.** The one image carries the base firmware *and* the tool, a command shell
   with every diagnostic ([[ADC Calibration|ADC-Calibration-ESP32]], sensor and motor tests, the
   drivetrain test, I2C scan). `base` waits a moment at boot for `tool` + Enter and otherwise starts
-  micro-ROS, so reaching the tool needs no env write at all; see
+  Micro-XRCE-DDS, so reaching the tool needs no env write at all; see
   [[The tool|Building-a-Real-Robot#the-tool-test-sensors-and-motors]]. On a board the tool tests real
   parts only. The Sim MCU opens its tool too; there its simulated parts are refused like a board's,
   unless the cockpit runs with `COCKPIT_TOOL_SIM_WALK=1` (the walkthrough mode), where its models
@@ -119,29 +119,33 @@ or the **ROS 2 distro's message ABI** — never about a particular robot.
 
 ## Prebuilt images
 
-Each release publishes a flashable archive per board profile — the RP2 family is **four per
-distro** (`pico`, `picow`, `pico2`, `pico2w`), beside `esp32` and `esp32s3`: six boards × three
-distros, 18 images (`esp32-jazzy`, `pico2w-lyrical`, …) — and Docker images for the ROS 2 stack.
-The cockpit fetches the right one for your board:
+Each release publishes **one distro-independent flashable archive per board profile** — the RP2
+family is four (`pico`, `picow`, `pico2`, `pico2w`), beside `esp32` and `esp32s3`: six profiles,
+not six boards × three distros — and Docker images for the ROS 2 stack. The firmware is built
+directly on eProsima Micro-XRCE-DDS-Client + Micro-CDR through the in-tree `lino_xrce` library
+(`FW_ROS_DISTRO=native`), linking both `/cmd_vel` types. The cockpit fetches the right one for
+your board:
 
 ```bash
-python3 scripts/fetch_prebuilt.py pico2-jazzy       # a profile always names its distro
-python3 scripts/fetch_prebuilt.py pico2             # a PlatformIO env is accepted too (jazzy)
-python3 scripts/fetch_prebuilt.py esp32-lyrical --version YYYYMMDD.N
+python3 scripts/fetch_prebuilt.py pico2            # the profile name is the board name
+python3 scripts/fetch_prebuilt.py esp32 --version YYYYMMDD.N
 ```
 
-The **Arduino UNO Q**'s STM32U585 has its own set, `unoq-jazzy`, `unoq-lyrical` and
-`unoq-rolling`, built with Zephyr rather than PlatformIO. `fetch_prebuilt.py unoq-jazzy` downloads it like any other,
-and it is flashed over SWD from the board's own Linux, with its env block at `0x081FE000`; the
-1-Click pipeline flashes it that way: the env block on every run, the application when the board needs it,
-and **Flash MCU** on Hardware Tests goes through `flash_mcu.py --prebuilt unoq-<distro>` the same way. See
+Legacy `<board>-<distro>` names (`pico2-jazzy`, `esp32-lyrical`, …) still resolve to the bare
+profile. The **Arduino UNO Q**'s STM32U585 has its own single Zephyr binary, `unoq`, built the
+same native way. `fetch_prebuilt.py unoq` downloads it like any other, and it is flashed over
+SWD from the board's own Linux, with its env block at `0x081FE000`; the 1-Click pipeline flashes
+it that way: the env block on every run, the application when the board needs it, and
+**Flash MCU** on Hardware Tests goes through `flash_mcu.py --prebuilt unoq` the same way. See
 [[Arduino UNO Q|Reference-Design-Arduino-UNO-Q#setup-step-by-step]].
 
-**The image for the stack's distro.** A flash takes the release profile for the board's env and
-the running stack's distro (`unoq-lyrical` on a lyrical stack, never `unoq-jazzy`: micro-ROS is
-fixed at link time and the wrong one never holds a session), and the manifest's `ros_distro`
-must agree. A variant or a copy in `firmware/prebuilt/` beside the release profile is never
-picked in its place.
+**No reflash to change distro.** A flash takes the release profile for the board's env; the
+running stack's distro is carried only by the env partition's `stamped_cmd_vel` key (`0` for
+Jazzy `Twist`, `1` for Lyrical/Rolling `TwistStamped`, `auto` resolved from `ROS_DISTRO` when
+the env is written). Switching from Jazzy to Lyrical or Rolling therefore rewrites the 4 KB env
+block — the application is not rewritten. The manifest's `ros_distro` is `native` for every
+profile. A variant or a copy in `firmware/prebuilt/` beside the release profile is never picked
+in its place.
 
 **A LAN mirror.** `COCKPIT_FIRMWARE_MIRROR`, a comma-separated list of base URLs, names local
 copies of the release assets laid out as `<base>/<tag>/<asset>`. `fetch_prebuilt.py` tries each
@@ -156,7 +160,7 @@ a stale image. The `VERSION` file ending in `-dev` — what a checkout of `main`
 > [!NOTE]
 > The pipeline fetches the image fresh on every run when the network allows; the cached copy is
 > an offline fallback, not a fast path. This is deliberate — it removes the "flashed last week's
-> firmware and was told nothing" failure. **Jazzy**, **Lyrical** and **Rolling** are built for
+> firmware and was told nothing" failure. **Jazzy**, **Lyrical** and **Rolling** are all served by the same native image for
 > every profile.
 
 > [!WARNING]

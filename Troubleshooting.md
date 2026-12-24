@@ -36,7 +36,7 @@ explains the topic.
 | **`The room is short of 0.40 m` / `CLEARANCE_REFUSED: …`** | Something too near a real robot before it moves | [Jump to Fix](#the-room-is-short-of--clearance_refused) |
 | **`NOTHING MOVES: …`** | The motion guard never let the robot move | [Jump to Fix](#nothing-moves) |
 | **`MOTION GUARD STOPPED THE GOALS` (or `THE EXPLORATION`)** | Slow or stale scan, low battery | [Jump to Fix](#motion-guard-stopped-the-goals) |
-| **The board connected but there are no topics / SLAM sees nothing** | micro-ROS transport / baud / boot banner | [Jump to Fix](#the-board-connected-but-there-are-no-topics--slam-sees-nothing) |
+| **The board connected but there are no topics / SLAM sees nothing** | Micro-XRCE-DDS transport / baud / boot banner | [Jump to Fix](#the-board-connected-but-there-are-no-topics--slam-sees-nothing) |
 | **`/scan` says NO DATA on a bare module** | Absent LiDAR port vs simulated LD19 | [Jump to Fix](#scan-says-no-data-on-a-bare-module) |
 | **A real LiDAR wired to the MCU gives no `/scan`, or a slow one** | `topic` over Wi-Fi or on a slow serial link, or `udp` to the wrong address | [Jump to Fix](#a-real-lidar-wired-to-the-mcu-gives-no-scan-or-a-slow-one) |
 | **Bringup health card shows red rows on an active robot** | Stack started as another user | [Jump to Fix](#the-bringup-health-card-shows-red-rows-on-a-robot-that-is-clearly-publishing) |
@@ -216,7 +216,7 @@ useful on a board running older firmware: flash the **base** image once to updat
 ## The tool's messages
 
 **The robot runs a test at every power-on** (its wheels turn, or it prints a test's lines and never starts
-micro-ROS): an older firmware, whose env's `app` names a test (`app=test_motors` …, written by an older
+Micro-XRCE-DDS): an older firmware, whose env's `app` names a test (`app=test_motors` …, written by an older
 script or cockpit). Current firmware boots the robot whatever `app` says. On **Hardware Tests**,
 **Enter tool** and then **Back to robot**: the cockpit writes `app=base` (the env only, never a
 reflash). From a terminal:
@@ -273,7 +273,7 @@ drive command that went unanswered.
 
 The pipeline's rate gate checks `/odom`, `/imu/data` and `/scan` before SLAM. If it fails:
 
-- Confirm the **micro-ROS agent** transport and baud match the board (`serial --dev … -b …`).
+- Confirm the **MicroXRCEAgent** transport and baud match the board (`serial --dev … -b …`).
   A binary linked against a different ROS 2 build dies with `*** stack smashing detected ***`
   the moment it opens a tty — use the transport the robot actually has.
 - Check the board's **boot banner** over serial: it prints `app=`, `distro=`, `git=`. If the
@@ -286,11 +286,11 @@ The pipeline's rate gate checks `/odom`, `/imu/data` and `/scan` before SLAM. If
 ## A real LiDAR wired to the MCU gives no `/scan`, or a slow one
 
 The LiDAR's TX is on the board (`lidar.rx_pin`) and the robot is real. Check `lidar.comm_mode`
-against the robot's micro-ROS link ([[Waveshare General Driver|Reference-Design-Waveshare-General-Driver#a-real-ld19-on-the-general-driver]]):
+against the robot's Micro-XRCE-DDS link ([[Waveshare General Driver|Reference-Design-Waveshare-General-Driver#a-real-ld19-on-the-general-driver]]):
 
-- **micro-ROS over Wi-Fi with `topic`:** the 1-Click refuses it before the run
-  (`❌ [RAW_SCAN OVER UART REFUSED]`): over Wi-Fi the scan floods the micro-ROS session (measured
-  `/scan` 0.8 Hz, the IMU starved). Use `udp`; the board then sends the LiDAR outside micro-ROS.
+- **Micro-XRCE-DDS over Wi-Fi with `topic`:** the 1-Click refuses it before the run
+  (`❌ [RAW_SCAN OVER UART REFUSED]`): over Wi-Fi the scan floods the Micro-XRCE-DDS session (measured
+  `/scan` 0.8 Hz, the IMU starved). Use `udp`; the board then sends the LiDAR outside Micro-XRCE-DDS.
 - **`topic` on a serial link under 1.5 Mbaud:** refused the same way: the scan exhausts the link.
   `topic` needs native USB or a UART at 1.5 Mbaud or more (the General Driver's 1.5 Mbaud, the
   UNO Q's 4 Mbaud). On such a link the firmware reads the real LiDAR into `raw_scan`, an ESP32's
@@ -377,7 +377,7 @@ a goal behind the obstacle wall, each leg required to arrive within 180 s
 
 ## `NAV2 LEG … LOST THE BASE`
 
-`/odom/unfiltered`, the base's own odometry, stopped for 6 s during a leg: the micro-ROS session
+`/odom/unfiltered`, the base's own odometry, stopped for 6 s during a leg: the Micro-XRCE-DDS session
 dropped (on Wi-Fi, usually a link gap), so nothing the leg measured after that was the robot. The
 verdict comes before any judgement of the filtered pose, which keeps moving on the EKF's prediction.
 

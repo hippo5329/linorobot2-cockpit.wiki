@@ -9,7 +9,7 @@
 
 There is no Gazebo, Webots or Isaac Sim here. The motor and sensor models are compiled into the
 microcontroller firmware itself, so a board that is flashed and plugged in, with no wiring,
-publishes a complete robot over micro-ROS:
+publishes a complete robot over Micro-XRCE-DDS:
 
 - **simulated odometry** on `/odom/unfiltered` — software kinematics with motor inertia, driven
   by `/cmd_vel` (`use_sim_wheel`),
@@ -33,7 +33,7 @@ it — all on a board with nothing attached.
 
 ## Why it matters
 
-You can prove the entire host stack (micro-ROS agent, EKF, SLAM, Nav2, rosbridge, the map
+You can prove the entire host stack (MicroXRCEAgent, EKF, SLAM, Nav2, rosbridge, the map
 viewer) works before you own a single motor. When something fails later, you already know the
 software side is sound — the fault is in the wiring you just added.
 
@@ -178,11 +178,14 @@ and the controller switches to the Sim MCU. It switches back when a board appear
 chose the Sim MCU yourself; your choice always stands. A 1-Click run that finds no board on the
 bus falls back to it as well, and says so; `--require-board` makes that an error instead.
 
-**The Sim MCU is the real firmware, compiled for the robot computer** (`firmware/host/app`, built
-into the Docker image). It is a micro-ROS UDP4 client of `micro_ros_agent` — the path an ESP32
-takes over Wi-Fi — and its own LD19 emulator streams to the LiDAR driver. So a boardless run
-still goes through micro-ROS, the agent, the XRCE session and the LiDAR driver, with the same
-wheel model, sensor noise and env keys as a flashed board. From a shell:
+**The Sim MCU is the real firmware, compiled for the robot computer** (`firmware/host/`, built
+into the Docker image as the `hostfw` stage). It is a single distro-independent native binary
+compiled from `firmware/src/main.cpp` against `lino_xrce` (Micro-XRCE-DDS-Client + Micro-CDR
+only, no ROS 2 client libraries), speaking UDP4 to `MicroXRCEAgent` (`micro_xrce_agent`) — the
+path an ESP32 takes over Wi-Fi — and its own LD19 emulator streams to the LiDAR driver. So a
+boardless run still goes through Micro-XRCE-DDS, the agent, the XRCE session and the LiDAR
+driver, with the same wheel model, sensor noise and env keys as a flashed board, and the
+`/cmd_vel` type comes from the env block's `stamped_cmd_vel` like a real board's. From a shell:
 
 ```bash
 python3 scripts/one_click_pipeline.py --controller sim
@@ -190,7 +193,7 @@ python3 scripts/one_click_pipeline.py --controller sim
 
 `ros2 launch linorobot2_cockpit bringup.launch.py sim_base:=true` is something else: it runs
 `scripts/sim_base_node.py`, an rclpy stand-in that publishes `odom/unfiltered` and `imu/data`
-straight into DDS with no micro-ROS at all, while `scripts/sim_laser_node.py` raycasts the room
+straight into DDS with no Micro-XRCE-DDS at all, while `scripts/sim_laser_node.py` raycasts the room
 for the scan and the sonar cone on the host. It is the one place the host raycasts the room: a
 CI instrument, a way to debug SLAM and Nav2 without the board's scan path, and the fallback for
 a checkout without the host firmware build.
@@ -215,12 +218,12 @@ The room size and the wall are env keys too (`map_width`, `map_height`, `wall_ob
 
 Where a robot's LiDAR plugs in follows from what the robot has:
 
-- **Most robots:** the MCU talks micro-ROS over **serial** to the robot computer, and the LiDAR
+- **Most robots:** the MCU talks Micro-XRCE-DDS over **serial** to the robot computer, and the LiDAR
   is plugged into the **robot computer**, which runs its driver.
 - **A robot with no robot computer on board:** the MCU talks over **Wi-Fi** (`udp4`) and the
   LiDAR, wired to the MCU, goes out over Wi-Fi too (`lidar.comm_mode: udp`).
 - **A LiDAR wired to the MCU on a robot with a robot computer:** the MCU forwards its frames as
-  `raw_scan` over micro-ROS (`topic`), and only on a serial link fast enough to carry them
+  `raw_scan` over Micro-XRCE-DDS (`topic`), and only on a serial link fast enough to carry them
   beside the 50 Hz control loop. That means native USB (Pico, Pico 2, XRP, an ESP32-S3 on its
   USB-Serial/JTAG port) or a UART at 1.5 Mbaud or more (the Waveshare General Driver's
   1.5 Mbaud, the UNO Q's 4 Mbaud).
@@ -233,7 +236,7 @@ does. `lidar.comm_mode` says which way the frames go:
 | `comm_mode` | How the frames travel | What reads them |
 |---|---|---|
 | `serial` | out a UART pin into a USB-serial bridge on the robot computer, as the General Driver's LiDAR line does (its **LiDAR** USB-C port, `/dev/ttyUSB1`) | the LD driver, on that tty |
-| `topic` | as `raw_scan` (`std_msgs/UInt8MultiArray`) over micro-ROS, on the same link as odometry and the IMU | the LD driver, subscribed to `raw_scan` |
+| `topic` | as `raw_scan` (`std_msgs/UInt8MultiArray`) over Micro-XRCE-DDS, on the same link as odometry and the IMU | the LD driver, subscribed to `raw_scan` |
 | `udp` | UDP datagrams over Wi-Fi (ESP32), or on this computer (the Sim MCU) | the LD driver, as a UDP server |
 
 Whether a link can carry `raw_scan`:
@@ -244,16 +247,16 @@ Whether a link can carry `raw_scan`:
 | ESP32-S3, **native USB** (USB-Serial/JTAG, `/dev/ttyACM0`, `console: usb`) | `/odom` and `/imu` at ~50 Hz with `raw_scan` at ~77 Hz | `topic` |
 | UNO Q, 4 Mbaud UART (`/dev/ttyHS1`) | `raw_scan` about 15 % of the link | `topic` |
 | A **921600-baud UART**: an ESP32 DevKit, or an ESP32-S3 on its UART port like the Yahboom YB-EET01's CP2102 | every topic drops to 40–45 Hz: the link cannot carry the scan beside the control loop | `serial`; `topic` is refused |
-| micro-ROS over **Wi-Fi** (`udp4`) | measured with a real LD19 on a General Driver: `raw_scan` 3.3 Hz, `/scan` 0.8 Hz, and the IMU starved to 3.4 Hz (the same board on its 1.5 Mbaud cable: 37.5, 10 and 40 Hz) | `udp`: never `topic` over Wi-Fi |
+| Micro-XRCE-DDS over **Wi-Fi** (`udp4`) | measured with a real LD19 on a General Driver: `raw_scan` 3.3 Hz, `/scan` 0.8 Hz, and the IMU starved to 3.4 Hz (the same board on its 1.5 Mbaud cable: 37.5, 10 and 40 Hz) | `udp`: never `topic` over Wi-Fi |
 
 Bringup, the pipeline and the env writer refuse `topic` on a link slower than 1.5 Mbaud. Over
-Wi-Fi, use `udp`: the board sends the LiDAR straight to the robot computer, outside micro-ROS, and
+Wi-Fi, use `udp`: the board sends the LiDAR straight to the robot computer, outside Micro-XRCE-DDS, and
 on the same robot every packet arrived (3,798 of 3,798, each passing the LD19's own CRC).
 
 **A LiDAR on the robot computer cannot be raycast in Sim mode.** A `serial` LiDAR whose port
 does not exist has no path from the board's emulator, which only reaches the robot computer
 through a bridge on its LIDAR_RXD, as `raw_scan` or over Wi-Fi. A bare ESP32 DevKit is that
-case: one USB, for micro-ROS, at 921600. Bringup says `NO /scan` and starts no LiDAR driver,
+case: one USB, for Micro-XRCE-DDS, at 921600. Bringup says `NO /scan` and starts no LiDAR driver,
 and the run proves the topics and the drive, with no SLAM or Nav2. In Real mode the LiDAR is
 there and the LD driver reads it. To run SLAM and Nav2 on such a board in Sim mode anyway, ask
 for the robot computer's laser (below).
@@ -266,7 +269,7 @@ file is.
 special cases, and bringup says which:
 
 - **No board, `sim_base:=true`.** `scripts/sim_base_node.py` and the laser together publish the
-  odometry, IMU, scan and sonar straight into DDS, with no board, micro-ROS, agent or LD driver in
+  odometry, IMU, scan and sonar straight into DDS, with no board, Micro-XRCE-DDS, agent or LD driver in
   the loop. Use it to debug SLAM and Nav2 against a scan that cannot be the board's fault. It also
   stands in when the image has no Sim MCU build.
 - **Asked for: `host_laser:=true`** (bringup) or `--host-laser` (the 1-Click pipeline), Sim mode
@@ -281,7 +284,7 @@ agree whichever side produced it.
 
 > [!NOTE]
 > **An ESP32-S3 DevKit has two USB ports; the bare config uses the native one.** The S3 image
-> puts its console and micro-ROS on the **native USB** port (`/dev/ttyACM0`), and the generated
+> puts its console and Micro-XRCE-DDS on the **native USB** port (`/dev/ttyACM0`), and the generated
 > `bare_esp32s3` config says so (`serial_port: /dev/ttyACM0`, `console: usb`). The UART port is
 > the option, set per board: `console: uart0` with `serial_port: /dev/ttyUSB0`, as the Yahboom
 > YB-EET01 does (its only USB is a CP2102 on UART0).
@@ -328,9 +331,9 @@ Hardware Tests), and `base` goes back to the robot firmware.
 
 ## What simulation mode does not test
 
-A flashed bare board exercises micro-ROS, its transport, the board's loop timing, the env
-partition and the flash; the Sim MCU keeps micro-ROS and the agent but drops the board's serial or
-radio link, its timing and the flash; `sim_base:=true` drops micro-ROS too. None of them tests wiring,
+A flashed bare board exercises Micro-XRCE-DDS, its transport, the board's loop timing, the env
+partition and the flash; the Sim MCU keeps Micro-XRCE-DDS and the agent but drops the board's serial or
+radio link, its timing and the flash; `sim_base:=true` drops Micro-XRCE-DDS too. None of them tests wiring,
 real sensor quirks or real motors. A green boardless run beside a red hardware leg tells you the
 fault is in the transport or the board.
 

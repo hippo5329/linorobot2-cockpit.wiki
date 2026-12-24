@@ -124,7 +124,7 @@ bash scripts/install_deps.sh            # python3-yaml python3-fastapi python3-u
 python3 web/backend/main.py             # supervisor on :8000
 ```
 
-You must also have ROS 2 (Jazzy or Lyrical), `micro_ros_agent`, `slam_toolbox`,
+You must also have ROS 2 (Jazzy, Lyrical or Rolling), `MicroXRCEAgent` (the `micro_xrce_agent` launch node), `slam_toolbox`,
 `nav2_bringup`, `robot_localization`, `imu_tools`, `rosbridge_server`, `rosapi`,
 `robot_state_publisher`, `joint_state_publisher`, `laser_filters`, `explore_lite` and
 `ldlidar_stl_ros2` installed and
@@ -155,8 +155,8 @@ The board has no swap and at most 4 GB, so memory decides whether Nav2 starts. T
 containers' open-file limit (`ulimits: nofile` 65536 soft, 524288 hard): Docker on the UNO Q's
 Debian 13 otherwise hands a container a limit of about a billion, and every ROS 2 Jazzy process
 sizes its tracing library's (LTTng-UST) file table by it, about 128 MB each, some 2.3 GB for the
-stack. Keep that limit in a compose file of your own. Bringup also starts the micro-ROS agent's
-program directly rather than through `ros2 run`, and the 1-Click's battery logger reads
+stack. Keep that limit in a compose file of your own. Bringup also starts the `MicroXRCEAgent` binary
+directly rather than through `ros2 run`, and the 1-Click's battery logger reads
 `/battery` through rosbridge, which saves a ROS process each.
 
 ### Keep the stack's shared memory when you log out
@@ -255,7 +255,7 @@ Runtime Rolling handling lives in the cockpit launchers, also automatic:
 - `launchers/bringup.launch.py` transitions `robot_localization`'s `ekf_filter_node` (`configure` → `activate`), which became a `LifecycleNode` in Rolling and Lyrical (no-op on Jazzy).
 - `launchers/nav2.launch.py` synchronizes `enable_stamped_cmd_vel` across `following_server` alongside `controller_server`, `behavior_server`, `velocity_smoother`, `collision_monitor`, and `docking_server`.
 
-Verified on arm64 (Raspberry Pi 5 + Yahboom MC200 mecanum robot with ESP32-S3 micro-ROS firmware): SLAM mapping, 3-waypoint Nav2 patrol, and return-to-home completed cleanly on Rolling for both `linorobot2-cockpit` and `linorobot2_hardware`.
+Verified on arm64 (Raspberry Pi 5 + Yahboom MC200 mecanum robot with ESP32-S3 Micro-XRCE-DDS firmware): SLAM mapping, 3-waypoint Nav2 patrol, and return-to-home completed cleanly on Rolling for both `linorobot2-cockpit` and `linorobot2_hardware`.
 
 ---
 

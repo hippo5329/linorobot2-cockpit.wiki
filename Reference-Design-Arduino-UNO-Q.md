@@ -14,8 +14,8 @@
 | Drivetrain | 4WD mecanum on the **MC200** chassis kit (holonomic): 80 mm mecanum wheels, four 25 mm gear motors with Hall encoders |
 | Robot computer | The board's own Qualcomm QRB2210 (4 × Cortex-A53, Debian) |
 | MCU | The board's STM32U585 (Cortex-M33, 160 MHz), running Zephyr |
-| Firmware image | `unoq-jazzy` / `unoq-lyrical` / `unoq-rolling` release archives (`firmware.elf`, `firmware.bin`), flashed over SWD from the board itself; or built from `firmware/zephyr/unoq` |
-| micro-ROS link | The board's internal UART, `/dev/ttyHS1`, at 4 Mbaud |
+| Firmware image | `unoq` — one distro-independent Zephyr release archive (`firmware.elf`, `firmware.bin`), flashed over SWD from the board itself; or built from `firmware/zephyr/unoq` |
+| Micro-XRCE-DDS link | The board's internal UART, `/dev/ttyHS1`, at 4 Mbaud |
 | LiDAR | LD19 on the MCU (D0), sent to the robot computer as `raw_scan` |
 | Status | ✅ on a real MC200: Nav2 goals with SLAM and a real LD19, its speeds checked against the LiDAR; ✅ 1-Click and exploration in simulation mode on the board, jazzy and lyrical |
 
@@ -25,7 +25,7 @@
 
 The **Arduino UNO Q** is the whole robot on one board. Its Qualcomm **QRB2210** is the robot
 computer that runs the cockpit's Docker stack, and its **STM32U585** is the base controller. The
-two are wired together on the board, so micro-ROS needs no cable: the MCU's LPUART1 is Linux's
+two are wired together on the board, so Micro-XRCE-DDS needs no cable: the MCU's LPUART1 is Linux's
 `/dev/ttyHS1`. Two **AT8236** dual H-bridge boards (one per axle, two PWM inputs per motor), wired to the UNO header,
 drive the four mecanum wheels of an **MC200** chassis kit; the IMU is
 whatever answers the Qwiic connector, an **Arduino Modulino Movement** (LSM6DSOX) or a BNO085. The LD19 is wired to the MCU,
@@ -66,8 +66,8 @@ Your MC200 will be close but not identical: run the
 
 ## Firmware: the same firmware, on Zephyr
 
-PlatformIO cannot build for the UNO Q's MCU, so the firmware is built with **Zephyr** and micro-ROS's
-Zephyr module. It is not a port: `firmware/src/main.cpp` and every library are compiled unchanged against a
+PlatformIO cannot build for the UNO Q's MCU, so the firmware is built with **Zephyr**
+against the native `lino_xrce` library (Micro-XRCE-DDS-Client + Micro-CDR, no micro-ROS Zephyr module). It is not a port: `firmware/src/main.cpp` and every library are compiled unchanged against a
 small Arduino layer (`firmware/zephyr/unoq/fw`), the way the [Sim MCU](Home#supported-microcontrollers)
 runs them on a PC. So everything a board does, the UNO Q does:
 - simulation mode with every simulated sensor;
@@ -77,10 +77,10 @@ runs them on a PC. So everything a board does, the UNO Q does:
 
 | | |
 |---|---|
-| Release | Every release carries `linorobot2-firmware-unoq-jazzy.tar.gz`, `linorobot2-firmware-unoq-lyrical.tar.gz` and `linorobot2-firmware-unoq-rolling.tar.gz`: `firmware.elf`, `firmware.bin` and a `manifest.json` with checksums, the commit and the env-block address. One image per distro: micro-ROS is fixed at link time, and the image's distro also sets its `cmd_vel` type (Twist on jazzy, TwistStamped on lyrical and rolling), which the release checks on the image's bytes before publishing it |
-| Build it yourself | `MICROROS_DISTRO=jazzy\|lyrical\|rolling firmware/zephyr/unoq/build.sh <workdir>` (Zephyr 4.4, in Zephyr's CI container), then `scripts/package_unoq.py <workdir>/build-fw <distro>` for the same layout as the release |
+| Release | Every release carries one `linorobot2-firmware-unoq.tar.gz`: `firmware.elf`, `firmware.bin` and a `manifest.json` with checksums, the commit and the env-block address. One distro-independent image (`FW_ROS_DISTRO=native`): both `/cmd_vel` types are linked and the type is chosen at run time from the env block's `stamped_cmd_vel` (Twist on jazzy, TwistStamped on lyrical and rolling), which the release checks on the image's bytes before publishing it |
+| Build it yourself | `firmware/zephyr/unoq/build.sh <workdir>` (Zephyr 4.4, in Zephyr's CI container), then `scripts/package_unoq.py <workdir>/build-fw` for the same layout as the release |
 | Flash | From the UNO Q's own Linux side, over SWD with the board's OpenOCD (`/opt/openocd`); the env block goes in the last flash page (`0x081FE000`) |
-| micro-ROS link | `/dev/ttyHS1` at **4 Mbaud**, the LPUART's hardware FIFOs on, interrupt-driven; at 115200 one odometry message would outlast the 20 ms control period |
+| Micro-XRCE-DDS link | `/dev/ttyHS1` at **4 Mbaud**, the LPUART's hardware FIFOs on, interrupt-driven; at 115200 one odometry message would outlast the 20 ms control period |
 | Measured on a bare board | `odom/unfiltered`, `imu/data` 50 Hz, simulated LD19 82 Hz; the MCU 12 % busy |
 
 ---
@@ -147,7 +147,7 @@ through a whole SLAM and Nav2 run and on a low pack.
 ## Setup, step by step
 
 The 1-Click flashes the UNO Q's STM32 itself, over SWD from the board's own Linux: it identifies the
-MCU, asks its flash whether it already holds this release's `unoq-<distro>` image (OpenOCD's
+MCU, asks its flash whether it already holds this release's `unoq` image (OpenOCD's
 `verify_image`), installs the image when it does not, writes the env block from your config on every
 run (read back and compared), and resets the MCU into it. Then bringup, SLAM and Nav2 run on the board.
 
@@ -190,7 +190,7 @@ run (read back and compared), and resets the MCU into it. Then bringup, SLAM and
    docker compose -f docker-compose.yml -f docker-compose.unoq.yml up -d
    ```
 
-   The overlay lets the container open `/dev/ttyHS1` (the micro-ROS link) and the GPIO chips (the
+   The overlay lets the container open `/dev/ttyHS1` (the Micro-XRCE-DDS link) and the GPIO chips (the
    MCU's SWD lines), and mounts the board's OpenOCD (`/opt/openocd`) with the host libraries it
    needs. Nothing in it applies to any other robot computer.
 5. **Name your robot** in the header's [[Robot field|Web-UI-Layout#1-application-header]] and press
@@ -198,7 +198,7 @@ run (read back and compared), and resets the MCU into it. Then bringup, SLAM and
    **No design**: your robot is then a bare module of the UNO Q's STM32, every device simulated,
    and the header's badge stays on **🧪 Simulation**. The design comes in step 7, once the robot
    is wired.
-6. **Press 🚀 Start 1-Click.** The run fetches `unoq-<distro>` for the robot image's distro, flashes
+6. **Press 🚀 Start 1-Click.** The run fetches the distro-independent `unoq` image, flashes
    it if the MCU holds another image, writes the env, and goes on to bringup, SLAM and Nav2. Its
    progress, stage by stage with times, is in `logs/latest/progress.log`.
 7. **The real robot:** wire it as above, then select the *Arduino UNO Q* design under **Reference
@@ -212,9 +212,9 @@ run (read back and compared), and resets the MCU into it. Then bringup, SLAM and
 
 ### Flashing by hand
 
-The same, without the cockpit: get the image with `python3 scripts/fetch_prebuilt.py unoq-jazzy` (or
-build it: `MICROROS_DISTRO=jazzy firmware/zephyr/unoq/build.sh <workdir>`, then
-`scripts/package_unoq.py <workdir>/build-fw jazzy`), build the env with
+The same, without the cockpit: get the image with `python3 scripts/fetch_prebuilt.py unoq` (or
+build it: `firmware/zephyr/unoq/build.sh <workdir>`, then
+`scripts/package_unoq.py <workdir>/build-fw`), build the env with
 `python3 scripts/mcu_env.py build --params unoq_config.yaml --out env.bin`, and on the board:
 
 ```bash
@@ -251,7 +251,7 @@ None of these reads encoders; wire the encoders to free header pins.
 
 In simulation mode, with the STM32 as base controller and the stack on the QRB2210:
 - **The 1-Click, flash included:** with `docker-compose.unoq.yml`, a run on the mecanum `unoq` config
-  found the STM32 holding another image, installed `unoq-jazzy` from the release over SWD, wrote and
+  found the STM32 holding another image, installed `unoq` from the release over SWD, wrote and
   read back the env, then reached 8/8 Nav2 goals and passed 8/8 mecanum drive manoeuvres (`/odom`
   63 Hz, `/imu/data` 48 Hz, `/scan` 10 Hz). Probe 21 s, flash and env 26 s.
 - Nav2 reached 8/8 goals behind the obstacle wall, and the drive suite passed 8/8 manoeuvres, for

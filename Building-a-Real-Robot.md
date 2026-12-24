@@ -8,11 +8,11 @@ compiled. Every board runs a prebuilt firmware image, and your robot's wiring an
 settings travel in a 4 KB [env block](The-Env-Partition-and-Prebuilt-Images) that the cockpit
 writes from your config.
 
-> **In This Guide:** [Recommended starter build](#recommended-starter-build-mc200--yahboom-yb-eet01--ld19-wi-fi-robot) · [0 Parts](#step-0-what-you-need) · [1 Simulation first](#step-1-install-and-run-in-simulation-mode) · [2 Board alone](#step-2-connect-the-board-alone-and-check-micro-ros) · [3 Config](#step-3-create-your-robots-config) · [The tool](#the-tool-test-sensors-and-motors) · [Bring-up checklist](#the-bring-up-checklist) · [4 IMU](#step-4-i2c-sensors-imu-and-magnetometer) · [5 Motors](#step-5-motors-and-encoders) · [6 Battery](#step-6-battery-sense) · [7 Chassis](#step-7-assemble-the-chassis-and-measure-it) · [Mecanum X pattern](#mecanum-x-pattern-wheel-setup) · [8 LiDAR](#step-8-mount-the-lidar) · [9 First drive](#step-9-first-bringup-and-teleop) · [Speeds vs LiDAR](#check-the-speeds-against-the-lidar) · [Real limits (acc)](#find-the-real-limits-acc) · [10 Magnetometer](#step-10-calibrate-the-magnetometer) · [11 SLAM & Nav2](#step-11-slam-and-nav2-on-the-real-robot) · [12 Stuck?](#step-12-when-you-are-stuck)
+> **In This Guide:** [Recommended starter build](#recommended-starter-build-mc200--yahboom-yb-eet01--ld19-wi-fi-robot) · [0 Parts](#step-0-what-you-need) · [1 Simulation first](#step-1-install-and-run-in-simulation-mode) · [2 Board alone](#step-2-connect-the-board-alone-and-check-micro-xrce-dds) · [3 Config](#step-3-create-your-robots-config) · [The tool](#the-tool-test-sensors-and-motors) · [Bring-up checklist](#the-bring-up-checklist) · [4 IMU](#step-4-i2c-sensors-imu-and-magnetometer) · [5 Motors](#step-5-motors-and-encoders) · [6 Battery](#step-6-battery-sense) · [7 Chassis](#step-7-assemble-the-chassis-and-measure-it) · [Mecanum X pattern](#mecanum-x-pattern-wheel-setup) · [8 LiDAR](#step-8-mount-the-lidar) · [9 First drive](#step-9-first-bringup-and-teleop) · [Speeds vs LiDAR](#check-the-speeds-against-the-lidar) · [Real limits (acc)](#find-the-real-limits-acc) · [10 Magnetometer](#step-10-calibrate-the-magnetometer) · [11 SLAM & Nav2](#step-11-slam-and-nav2-on-the-real-robot) · [12 Stuck?](#step-12-when-you-are-stuck)
 
 ```mermaid
 flowchart LR
-    S["Simulation<br/>(bare board)"] --> B["Board alone<br/>micro-ROS"] --> I["IMU<br/>sensors"] --> M["Motors<br/>motor, enc"] --> V["Battery<br/>adc"] --> C["Chassis<br/>acc"] --> L["LiDAR<br/>scan"] --> D["Teleop"] --> K["Speeds vs<br/>LiDAR"] --> N["SLAM + Nav2"]
+    S["Simulation<br/>(bare board)"] --> B["Board alone<br/>Micro-XRCE-DDS"] --> I["IMU<br/>sensors"] --> M["Motors<br/>motor, enc"] --> V["Battery<br/>adc"] --> C["Chassis<br/>acc"] --> L["LiDAR<br/>scan"] --> D["Teleop"] --> K["Speeds vs<br/>LiDAR"] --> N["SLAM + Nav2"]
 ```
 
 The rule behind the order: **simulation is for the bare board only.** Steps 1 and 2 run the
@@ -39,7 +39,7 @@ until everything is wired and tested (step 9). See
 
 If you want a robot that simply works, build the recommended starter kit: four items, no soldering,
 no wiring beyond plugging cables into their ports, and no robot computer on the robot. The
-ESP32-S3 board carries micro-ROS over Wi-Fi, so ROS 2 (the agent, SLAM and Nav2) runs on your
+ESP32-S3 board carries Micro-XRCE-DDS over Wi-Fi, so ROS 2 (the agent, SLAM and Nav2) runs on your
 desktop or laptop on the same network; the USB cable is only for the first flash.
 
 1. [MC200 4WD Mecanum Wheel Robot Car Chassis Kit](https://www.amazon.com/dp/B09KL37P43) — the
@@ -134,9 +134,9 @@ press **Connect**. The walkthrough is [[Web UI Guide|Web-UI-Guide]].
 
 ---
 
-## Step 2: Connect the board alone and check micro-ROS
+## Step 2: Connect the board alone and check Micro-XRCE-DDS
 
-Before any wiring, prove the board, its USB link and micro-ROS work. A board with nothing
+Before any wiring, prove the board, its USB link and Micro-XRCE-DDS work. A board with nothing
 attached is a **bare module**: every pin `-1`, every sensor simulated, so nothing can be driven
 or damaged.
 
@@ -205,7 +205,7 @@ firmware. There is one firmware: at every boot the robot firmware (`base`) print
 ```
 
 and waits those 3 s (`base_controller.tool_wait` in the config, in ms; 0 = no wait) before it
-starts micro-ROS. The tool's tests run before the robot firmware checks its IMU, so a board
+starts Micro-XRCE-DDS. The tool's tests run before the robot firmware checks its IMU, so a board
 whose IMU is missing still reaches `i2c` and `sensors`, the tests that say why.
 
 ### Getting in
@@ -220,7 +220,7 @@ test, a wheel picker, live readouts, the terminal, and a **STOP** that stops the
 It works the same for a robot on USB and one on Wi-Fi. **Back to robot (base)** leaves.
 
 **From a terminal**, `lino_tool.py` restarts the board, types `tool` in its window and opens a
-terminal. Stop the robot stack first (**Bringup ⏹**): its micro-ROS agent holds the port. Then,
+terminal. Stop the robot stack first (**Bringup ⏹**): its MicroXRCEAgent holds the port. Then,
 in the directory with your `docker-compose.yml`:
 
 ```bash
@@ -417,7 +417,7 @@ match. Apply it if you want the closer figure.
 
 **Each step closes the tool session it opened.** A step that reads the board through the tool
 (the battery's **Read the board**, the motors, the wheel speeds, the sensors) opens it and lets it
-go once its verdict is in, on success or on error, so the board is back on micro-ROS for the next
+go once its verdict is in, on success or on error, so the board is back on Micro-XRCE-DDS for the next
 step and the 1-Click; a step abandoned half-way lets the tool go after three idle minutes. A tool
 session you opened yourself (**Enter tool**) is never closed by a step.
 
@@ -1111,11 +1111,11 @@ refused if the config still simulates the wheels (step 3).
 
 ## A Wi-Fi robot leaves the cable
 
-Only an ESP32 or ESP32-S3 robot carries micro-ROS over Wi-Fi (`transport: udp4`), and such a robot
+Only an ESP32 or ESP32-S3 robot carries Micro-XRCE-DDS over Wi-Fi (`transport: udp4`), and such a robot
 is flashed over USB **once**. After that it is unplugged and mounted, and everything else runs over
 Wi-Fi: the [tool](#the-tool-test-sensors-and-motors) (`lino_tool.py --params`), bringup, teleop, SLAM
 and Nav2. It is found by the name you pick it by, never by a port. An RP2 board — a Pico W or
-Pico 2 W included — keeps its micro-ROS on USB serial: its radio rides an SPI/PIO link that cannot
+Pico 2 W included — keeps its Micro-XRCE-DDS on USB serial: its radio rides an SPI/PIO link that cannot
 carry the 50 Hz loop, so `udp4` is ESP32-only, and the W boards' Wi-Fi carries syslog and OTA, not
 the transport.
 
@@ -1207,7 +1207,7 @@ commands, stopping, and leaving it.
 - Pins, drivers and the wiring chart: [[Pin Matrix & Wiring|Pin-Matrix-and-Wiring]].
 - Boards that already work, with their pin tables: [[Reference Designs|Reference-Designs]].
 - The LED on a board running `base`: **3 flashes** = IMU not found, **4** = magnetometer not
-  found, **2** = micro-ROS could not create its topics.
+  found, **2** = Micro-XRCE-DDS could not create its topics.
 
 ---
 

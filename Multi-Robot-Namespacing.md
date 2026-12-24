@@ -58,7 +58,7 @@ base_controller:
 ```
 
 The board is flashed for it, and the Sim MCU, the 1-Click and every command the Web UI starts
-run on it (the **ROS Domain ID** field on **MCU & Sim**, tab 1, sets it). The micro-ROS agent puts a
+run on it (the **ROS Domain ID** field on **MCU & Sim**, tab 1, sets it). The MicroXRCEAgent puts a
 board in the domain the *board* asks for and does not read `ROS_DOMAIN_ID`, which is why the
 domain is written into the board's env rather than set on the agent. 233 and up have no port on
 Fast DDS's default mapping, and the agent refuses them.

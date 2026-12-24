@@ -12,8 +12,8 @@ page. The photo there is Yahboom's; this wiki does not copy it.
 | Config | `yb_eet01_config.yaml` |
 | Drivetrain | 4WD mecanum, the **MC200** kit (a skid steer on the same pins: `skid_steer` on **Base**; 2WD by setting channels 3 and 4 to `-1`) |
 | MCU | ESP32-S3 (Xtensa dual-core, 240 MHz), 4 MB flash |
-| Firmware image | `esp32s3-jazzy` / `esp32s3-lyrical` / `esp32s3-rolling` plus the design's env block |
-| micro-ROS link | Wi-Fi (`transport: udp4`): there is no robot computer on the robot; the USB cable (CP2102, `console: uart0`) is for the first flash |
+| Firmware image | `esp32s3` / `esp32s3` / `esp32s3` plus the design's env block |
+| Micro-XRCE-DDS link | Wi-Fi (`transport: udp4`): there is no robot computer on the robot; the USB cable (CP2102, `console: uart0`) is for the first flash |
 | LiDAR | The bundled Oradar MS200, or an LD19, on the board's LiDAR header (data in on GPIO 35); the board forwards it over Wi-Fi (`lidar.comm_mode: udp`, port 8889) |
 | Status | ✅ real robot (MC200 mecanum): Nav2 1-Click and drive suite over Wi-Fi, an LD19 on the header |
 
@@ -45,8 +45,8 @@ distance, RPM and encoder counts for it.
 
 A ready-to-build-and-go Wi-Fi robot takes just four items: **MC200 chassis kit + Yahboom YB-EET01 board + LD19 LiDAR (or bundled MS200) + a 2S/3S Li-Po pack (or two 18650 cells in the MC200's included 2-cell holder)**.
 
-The complete bill of materials for the reference build — a working Wi-Fi micro-ROS robot with no
-onboard robot computer: ROS 2 (the micro-ROS agent, SLAM and Nav2) runs on a PC, laptop or a
+The complete bill of materials for the reference build — a working Wi-Fi Micro-XRCE-DDS robot with no
+onboard robot computer: ROS 2 (the MicroXRCEAgent, SLAM and Nav2) runs on a PC, laptop or a
 Raspberry Pi on the same Wi-Fi LAN. An optional Raspberry Pi 5 can be mounted later
 ([Carrying a Raspberry Pi 5](#carrying-a-raspberry-pi-5)).
 
@@ -125,13 +125,13 @@ Everything except the motors and the LiDAR is on the board:
 2. **LiDAR:** plug the MS200 (or LD19) into the LiDAR header. The MS200's 4-pin cable is TX, RX,
    GND, 5 V; its TX goes to the board's LiDAR RX (GPIO 35).
 3. **Power:** the pack into the board's battery input (a 4S pack only after the [divider change](#the-battery-divider)). Nothing else rides on the robot: the
-   cockpit runs on a computer on the same Wi-Fi network, which gets micro-ROS and the LiDAR's data
+   cockpit runs on a computer on the same Wi-Fi network, which gets Micro-XRCE-DDS and the LiDAR's data
    over UDP. The USB cable is only for the first flash.
 
 ### Carrying a Raspberry Pi 5
 
 A Pi 5 can ride on the robot as its robot computer. The board then stays on its USB cable to the Pi
-(micro-ROS over serial), and a LiDAR or depth camera can plug into the Pi's USB instead of the
+(Micro-XRCE-DDS over serial), and a LiDAR or depth camera can plug into the Pi's USB instead of the
 LiDAR header.
 
 **Power the Pi 5 from the board's 5 V pin header, never from a USB port.** Run 5 V and GND from
@@ -227,7 +227,7 @@ The order is [[Building a Real Robot|Building-a-Real-Robot]]'s; this page fills 
 
 **Over Wi-Fi:** the design sets `transport: udp4` and `lidar.comm_mode: udp`. Fill in the
 **Secrets** tool tab (Wi-Fi, and the agent address: the computer running the cockpit) and flash
-once over USB; after that the board needs only power. micro-ROS goes to the agent over UDP, and the
+once over USB; after that the board needs only power. Micro-XRCE-DDS goes to the agent over UDP, and the
 board sends the LiDAR's bytes to UDP port 8889 on the same computer, where the LiDAR driver reads
 them. Wi-Fi syslog and OTA are on. The serial console (921600 baud) carries the robot but not
 comfortably a 10 Hz scan beside odometry and the IMU, which is why the design does not use it.

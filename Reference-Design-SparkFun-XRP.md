@@ -14,8 +14,8 @@
 | Config | `xrp_config.yaml` |
 | Drivetrain | 2WD differential (the kit's own chassis); 4WD skid steer or mecanum with ports 3 and 4 |
 | MCU | RP2350B on the XRP Controller (48 GPIO, 16 MB flash, 8 MB PSRAM) |
-| Firmware image | `pico2w-jazzy` / `pico2w-lyrical` / `pico2w-rolling` (the Pico 2 W release) plus the XRP env block |
-| micro-ROS link | USB serial (`/dev/ttyACM0`) |
+| Firmware image | `pico2w` / `pico2w` / `pico2w` (the Pico 2 W release) plus the XRP env block |
+| Micro-XRCE-DDS link | USB serial (`/dev/ttyACM0`) |
 | LiDAR | LD19 on the robot computer's USB (`/dev/ttyUSB0`, 230400 baud) |
 | Status | ⬜ flashed on a real XRP Controller: topics and the LSM6DSOX check pass; motors not yet driven |
 
@@ -44,8 +44,7 @@ and weight rather than the shared default chassis. Its Nav2 speed limits are the
 
 ## Firmware: the Pico 2 W image with an XRP env block
 
-The XRP has no image of its own. It runs the RP2350 W release, **`pico2w-jazzy`**,
-**`pico2w-lyrical`** or **`pico2w-rolling`**, the same image as a Pico 2 W. That image numbers all
+The XRP has no image of its own. It runs the RP2350 W release, **`pico2w`**, the same distro-independent image as a Pico 2 W. That image numbers all
 48 GPIO of the RP2350B, and the cockpit writes the XRP's own wiring into its env block when it flashes:
 
 | Env key | XRP value | What it does |
@@ -54,7 +53,7 @@ The XRP has no image of its own. It runs the RP2350 W release, **`pico2w-jazzy`*
 | `i2c_sda` / `i2c_scl` | 38 / 39 | The IMU's bus: an I2C1 pair, so the firmware runs `Wire` on I2C1 |
 | `battery_pin` | 46 | The VIN divider, on ADC6 |
 
-Applying the design does the rest: the cockpit downloads `pico2w-<distro>`, flashes it with picotool,
+Applying the design does the rest: the cockpit downloads the distro-independent `pico2w` image, flashes it with picotool,
 and writes this env.
 
 ---
@@ -64,7 +63,7 @@ and writes this env.
 | Component | Specification | Notes |
 |---|---|---|
 | **MCU** | RP2350B (dual Cortex-M33, 150 MHz) | 48 GPIO; 16 MB flash, 8 MB PSRAM |
-| **Radio** | Raspberry Pi RM2 (CYW43439) on GP26–29 | Off for micro-ROS: an RP2 runs it over USB serial, and the `udp4` transport is ESP32-only; the Pico 2 W image keeps the radio for syslog and OTA. Pins from `cyw43_pins` |
+| **Radio** | Raspberry Pi RM2 (CYW43439) on GP26–29 | Off for Micro-XRCE-DDS: an RP2 runs it over USB serial, and the `udp4` transport is ESP32-only; the Pico 2 W image keeps the radio for syslog and OTA. Pins from `cyw43_pins` |
 | **Motor drivers** | On-board TI **DRV8411A** | Two PWM inputs per motor, no enable (`pwm: -1`) |
 | **Encoders** | Kit gearmotors | 585 counts per wheel revolution |
 | **IMU** | ST **LSM6DSOX** (6-axis) | I2C1; 0x6B with the ADR jumper (JP4) closed as shipped, 0x6A open |
@@ -132,7 +131,7 @@ the tool's `motor` (its `DIR WRONG` flag), not from this table.
    Your robot is real from then on: no simulated devices, and every change you make is saved to it
    as you go.
 4. **Flash:** press **Flash MCU** on **Hardware Tests** (tab 6, Firmware image). The first flash
-   installs `pico2w-<distro>` and the XRP env; then **Enter tool** and **Sensors**: the tool lists
+   installs `pico2w` and the XRP env; then **Enter tool** and **Sensors**: the tool lists
    the LSM6DSOX on I2C1. If the flasher
    reports that the board did not enter BOOTSEL (SparkFun's MicroPython does not answer the usual
    1200-baud reset), either run `import machine; machine.bootloader()` in its REPL, or hold **BOOT**,

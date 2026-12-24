@@ -16,8 +16,8 @@ Photo: Waveshare, [General Driver for Robots](https://www.waveshare.com/wiki/Gen
 | Config | `gendrv_config.yaml` |
 | Drivetrain | 2WD differential (the shared default chassis) |
 | MCU | ESP32-WROOM-32 |
-| Firmware image | `esp32-jazzy` / `esp32-lyrical` / `esp32-rolling` (the plain ESP32 release) plus the design's env block |
-| micro-ROS link | USB serial through the on-board CP2102N at **1.5 Mbaud**, or Wi-Fi (`udp4`) |
+| Firmware image | `esp32` / `esp32` / `esp32` (the plain ESP32 release) plus the design's env block |
+| Micro-XRCE-DDS link | USB serial through the on-board CP2102N at **1.5 Mbaud**, or Wi-Fi (`udp4`) |
 | LiDAR | LD19 on the board's LiDAR connector; the robot computer reads it through the board's own LiDAR USB-C port, and a jumper from **LIDAR** to **IO4** gives the ESP32 the same line |
 | Status | ✅ bench board: serial and Wi-Fi, both distros, in simulation mode; a real LD19 on a real robot has also run |
 
@@ -26,7 +26,7 @@ Photo: Waveshare, [General Driver for Robots](https://www.waveshare.com/wiki/Gen
 ## Overview
 
 The Waveshare General Driver Board carries an ESP32-WROOM-32, a TB6612FNG dual motor driver, four I2C
-sensors, a LiDAR header and a CP2102N USB bridge fast enough for 1.5 Mbaud micro-ROS. It runs the plain
+sensors, a LiDAR header and a CP2102N USB bridge fast enough for 1.5 Mbaud Micro-XRCE-DDS. It runs the plain
 ESP32 release image. What makes it a General Driver is its pin matrix and LiDAR wiring, which the
 cockpit writes into the [[env block|The-Env-Partition-and-Prebuilt-Images]] when it flashes. The
 reference is 2WD. Its kinematics are the shared default-chassis placeholders, so measure and enter
@@ -42,7 +42,7 @@ your own chassis (step 7 below).
 | Two DC gear motors with quadrature encoders | 12 V; each plugs into one of the board's two motor-with-encoder headers |
 | LD19 LiDAR | 230400 baud; powered from the board's LiDAR header |
 | One jumper wire (female–female) | From **LIDAR** to **IO4** on the middle header: the one wire the board needs |
-| Two USB-C cables | The board's **USB** port (micro-ROS) and its **LiDAR** port (the scan) to the robot computer |
+| Two USB-C cables | The board's **USB** port (Micro-XRCE-DDS) and its **LiDAR** port (the scan) to the robot computer |
 | 3S battery (12.6 V full) | Into the board's power input; the board regulates its own 5 V and 3.3 V |
 | Robot computer | A Raspberry Pi 5 or any arm64/x86 computer running the cockpit ([Installation & Docker](Installation-and-Docker)) |
 | Chassis | Any 2WD base: the board mounts on M3 standoffs |
@@ -53,8 +53,8 @@ your own chassis (step 7 below).
 
 | Component | Specification | Notes |
 |---|---|---|
-| **MCU** | ESP32-WROOM-32 (dual Xtensa LX6, 240 MHz) | Wi-Fi on the Wi-Fi transport (micro-ROS, syslog, OTA); off on serial |
-| **USB bridge** | Silicon Labs CP2102N, `/dev/ttyUSB0` | micro-ROS at **1.5 Mbaud**: four sensors at 50 Hz need more than a bare DevKit's 921600 |
+| **MCU** | ESP32-WROOM-32 (dual Xtensa LX6, 240 MHz) | Wi-Fi on the Wi-Fi transport (Micro-XRCE-DDS, syslog, OTA); off on serial |
+| **USB bridge** | Silicon Labs CP2102N, `/dev/ttyUSB0` | Micro-XRCE-DDS at **1.5 Mbaud**: four sensors at 50 Hz need more than a bare DevKit's 921600 |
 | **Motor driver** | Toshiba TB6612FNG | Driven the two-PWM way (`driver_type: BTS7960`); `PWMA` / `PWMB` are held high as the enable. `driver_type` names the firmware's drive scheme, not the chip: `BTS7960` is the two-PWM scheme, where IN A and IN B carry the PWM and the config's `pwm` pin is an enable held high. That is how this board's TB6612 is wired (`PWMA`/`PWMB` on GPIO 25/26), so two PWM pins per motor drive it |
 | **IMU** | QMI8658 (6-axis) | I2C, found by probing the bus |
 | **Magnetometer** | AK09918 | Gives the EKF an absolute heading; see [Heading & Magnetometer Calibration](Heading-and-Magnetometer-Calibration) |
@@ -91,7 +91,7 @@ wired on the board.
 3. **LiDAR:** plug the LD19 into the LiDAR connector, and the board's **LiDAR** USB-C port into the
    robot computer, where it appears as `/dev/ttyUSB1`.
 4. **Power:** the battery goes into the board's power input (DC 9–12.6 V); the **USB** USB-C port to
-   the robot computer carries micro-ROS.
+   the robot computer carries Micro-XRCE-DDS.
 
 ---
 
@@ -165,10 +165,10 @@ How its scan reaches the robot computer is `lidar.comm_mode`, and the choice fol
 | The robot | `comm_mode` | Measured on a real LD19 |
 |---|---|---|
 | A robot computer on board, LiDAR on its own USB port | `serial` (`lidar.serial_port`, e.g. `/dev/ttyUSB1`; not the MCU's port) | the usual robot |
-| **No robot computer**: micro-ROS over Wi-Fi | `udp` | 10 Hz, 456 points a revolution, every packet intact (CRC) |
+| **No robot computer**: Micro-XRCE-DDS over Wi-Fi | `udp` | 10 Hz, 456 points a revolution, every packet intact (CRC) |
 | The LiDAR on the board, the board on the 1.5 Mbaud cable | `topic` | `/raw_scan` 37.5 Hz, `/scan` 9.98 Hz with 456 points, `/odom` 46 Hz, IMU 40 Hz |
 
-**`topic` over Wi-Fi does not carry a real LD19**: the scan floods the micro-ROS session (`/scan`
+**`topic` over Wi-Fi does not carry a real LD19**: the scan floods the Micro-XRCE-DDS session (`/scan`
 came at 0.8 Hz and the IMU at 3.4 Hz), so it is refused. Use `udp`. The **LiDAR Link** selector on
 **Pin Matrix** (tab 5) offers only the links the robot's own link can carry; see
 [[How the scan reaches the robot computer|Sensors-and-Maps#how-the-scan-reaches-the-robot-computer-lidarcomm_mode]].
@@ -182,7 +182,7 @@ pack's 3.0 / 4.2 V a cell, so the percentage is right.
 In simulation mode the board sends its **simulated** LD19 stream *out* of `LIDAR_RXD`. Whatever reads
 that pin on the robot computer (`/dev/ttyUSB1`) gets a scan exactly as a real LD19 would deliver it,
 through the real driver. On a board where nothing reads that pin back, there is no `/scan`: set
-`lidar.comm_mode: topic` and the simulated scan travels over micro-ROS instead. Topic mode shares the
+`lidar.comm_mode: topic` and the simulated scan travels over Micro-XRCE-DDS instead. Topic mode shares the
 USB link with the control loop: at 1.5 Mbaud `/odom` and `/imu/data` measured 46–49 Hz instead of 50,
 and Nav2 still reached every goal. See
 [[Simulation Mode & the Bare Module|Simulation-Mode-and-the-Bare-Module#where-the-virtual-room-is-raycast]].

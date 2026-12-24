@@ -9,6 +9,36 @@ self-hosted forge first, the firmware and images are built and tested from
 there, and the same tag is then published on GitHub as a regular (non-
 prerelease) release. Historical entries below keep their original `rc-*` tags.
 
+## Unreleased (xrce-native)
+
+- **Native `lino_xrce` replaces the per-distro micro-ROS build.** The firmware now compiles
+  directly against eProsima Micro-XRCE-DDS-Client + Micro-CDR with generated CDR serializers
+  (`FW_ROS_DISTRO=native`). There is no `micro_ros_platformio` / `rclc` / `rmw_microxrcedds`,
+  no per-distro precompiled `libmicroros.a`, no `board_microros_distro`, and no `.meta` rebuild
+  dance. See [[The Env Partition & Prebuilt Images|The-Env-Partition-and-Prebuilt-Images#prebuilt-images]].
+- **18 firmware images collapse to 6 distro-independent profiles.** Releases ship one binary per
+  MCU — `pico`, `picow`, `pico2`, `pico2w`, `esp32`, `esp32s3` — plus one Arduino UNO Q Zephyr
+  binary. Switching ROS 2 distro (Jazzy, Lyrical or Rolling) no longer requires reflashing the
+  application: only the `stamped_cmd_vel` key in the 4 KB `env` partition changes (`0` for Jazzy
+  `Twist`, `1` for Lyrical/Rolling `TwistStamped`; `auto` is resolved from `ROS_DISTRO`).
+- **The agent is `micro_xrce_agent`.** The launch node formerly named `micro_ros_agent` now runs
+  the `MicroXRCEAgent` binary directly, built into the Docker image; no `micro_ros_agent` ROS
+  package is needed.
+- **Single-binary Sim MCU.** The no-board default is now one distro-independent native
+  `sim_base_node` binary compiled from `firmware/src/main.cpp` against `lino_xrce`, speaking UDP4
+  to `MicroXRCEAgent` so the real XRCE session and the LiDAR driver's UDP server are exercised.
+  `scripts/sim_base_node.py` remains only for `sim_base:=true` or checkouts without the native
+  host build. See [[Simulation Mode & the Bare Module|Simulation-Mode-and-the-Bare-Module#the-whole-stack-with-no-board-at-all-the-sim-mcu]].
+- **UNO Q: one Zephyr binary.** The STM32U585 firmware is a single distro-independent Zephyr
+  build (`FW_ROS_DISTRO=native`), packaged as `linorobot2-firmware-unoq.tar.gz` instead of one
+  archive per distro. See [[Arduino UNO Q|Reference-Design-Arduino-UNO-Q#firmware-the-same-firmware-on-zephyr]].
+- **RP2 / ESP32 throughput fixes.** RP2 boards are USB-serial for XRCE (the `picow` / `pico2w`
+  Wi-Fi-transport envs are dropped; CYW43 Wi-Fi remains for syslog/OTA, with LED blinking
+  disabled on CYW43 boards to avoid 70 ms SPI stalls). Direct serial TX, 4096 B TX staging,
+  single-pass publish, a fixed-phase timer and float PID/odometry trig push Pico / Pico 2
+  full-telemetry (`odom` + `imu`) ceilings to ~190–198 Hz and simple-message rates well above
+  200 Hz, with the default control loop still at 50 Hz.
+
 ## Since rc-20261103.1 (on main, not yet released)
 
 - **The Yahboom YB-EET01 reference now counts its MC200's wheels in half-quadrature: 444, not 887.**

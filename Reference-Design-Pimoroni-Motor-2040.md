@@ -7,8 +7,8 @@
 | Config | `pimoroni_motor2040_config.yaml` |
 | Drivetrain | 4WD mecanum, or a 4WD skid steer with `kinematics.base_type: skid_steer` (the same pins) |
 | MCU | RP2040, 2 MB flash, native USB |
-| Firmware image | `pico-jazzy` / `pico-lyrical` / `pico-rolling` plus the design's env block |
-| micro-ROS link | USB serial (the RP2040's native USB, 921600 baud) |
+| Firmware image | `pico` / `pico` / `pico` plus the design's env block |
+| Micro-XRCE-DDS link | USB serial (the RP2040's native USB, 921600 baud) |
 | LiDAR | LD19 on the robot computer's USB (`/dev/ttyUSB0`, 230400 baud) |
 | Status | ⬜ from the vendor's documentation; not yet run on a board |
 
@@ -50,9 +50,9 @@ Pimoroni's board header, [`motor2040.hpp`](https://github.com/pimoroni/pimoroni-
 | **Mux address** | 22, 24, 25 | driven 0, 0, 1 at boot |
 | **Status LED** | 16 | move it before wiring an HC-SR04 to the sensor header |
 
-**The image.** This board has no radio, and the plain `pico-<distro>` profile compiles no Wi-Fi
+**The image.** This board has no radio, and the plain `pico` profile compiles no Wi-Fi
 code at all: there is no boot-time radio check reading GPIO 25 or the ADC on GPIO 29 -- this board's
-sense mux -- and nothing can misread them as a radio. The `picow-<distro>` profiles are the Pico W
+sense mux -- and nothing can misread them as a radio. The `picow` profiles are the Pico W
 build (CYW43 compiled in) and are for Pico W boards.
 
 A W image's boot banner answers `radio=`: `radio=cyw43439r5:<MAC>` on a real W, `radio=none` or
@@ -68,8 +68,8 @@ A W image's boot banner answers `radio=`: `radio=cyw43439r5:<MAC>` on a real W, 
 1. **Install the cockpit** on the robot computer: [[Installation & Docker|Installation-and-Docker]].
 2. **Run the bare module first, in simulation mode:** plug the board in by USB (`/dev/ttyACM0`). The header
    detects its MCU and selects the bare module; keep **No design** and press **🚀 Start 1-Click**
-   ([[step 2|Building-a-Real-Robot#step-2-connect-the-board-alone-and-check-micro-ros]]). This proves the
-   board and micro-ROS before anything is wired.
+   ([[step 2|Building-a-Real-Robot#step-2-connect-the-board-alone-and-check-micro-xrce-dds]]). This proves the
+   board and Micro-XRCE-DDS before anything is wired.
 3. **Name your robot and select the design.** Type a name in the header's
    [[Robot field|Web-UI-Layout#1-application-header]] and press Enter, then pick *Pimoroni Motor 2040* under
    **Reference Designs** on **MCU & Sim** (tab 1). Your robot is real from then on (**🔧 Real**).

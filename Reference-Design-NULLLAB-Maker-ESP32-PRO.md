@@ -7,8 +7,8 @@
 | Config | `nulllab_esp32_pro_config.yaml` |
 | Drivetrain | 4WD mecanum, or a 4WD skid steer with `kinematics.base_type: skid_steer` (the same pins) |
 | MCU | ESP32-WROOM-32E, CH340G USB serial |
-| Firmware image | `esp32-jazzy` / `esp32-lyrical` / `esp32-rolling` plus the design's env block |
-| micro-ROS link | USB serial (CH340G, 1.5 Mbaud; the chip runs to 2 Mbaud); syslog and OTA run only on the Wi-Fi transport (`udp4`) |
+| Firmware image | `esp32` / `esp32` / `esp32` plus the design's env block |
+| Micro-XRCE-DDS link | USB serial (CH340G, 1.5 Mbaud; the chip runs to 2 Mbaud); syslog and OTA run only on the Wi-Fi transport (`udp4`) |
 | LiDAR | LD19 on the robot computer's USB (`/dev/ttyUSB1`, 230400 baud) |
 | Status | ⬜ the bare module runs on the bench; motors and encoders not yet driven |
 
@@ -82,8 +82,8 @@ same number, and bring only its encoder (VCC, GND, A, B) to the E-port.
 1. **Install the cockpit** on the robot computer: [[Installation & Docker|Installation-and-Docker]].
 2. **Run the bare module first, in simulation mode:** plug the board in by USB (`/dev/ttyUSB0`). The header
    detects its MCU and selects the bare module; keep **No design** and press **🚀 Start 1-Click**
-   ([[step 2|Building-a-Real-Robot#step-2-connect-the-board-alone-and-check-micro-ros]]). This proves the
-   board and micro-ROS before anything is wired.
+   ([[step 2|Building-a-Real-Robot#step-2-connect-the-board-alone-and-check-micro-xrce-dds]]). This proves the
+   board and Micro-XRCE-DDS before anything is wired.
 3. **Name your robot and select the design.** Type a name in the header's
    [[Robot field|Web-UI-Layout#1-application-header]] and press Enter, then pick *NULLLAB Maker-ESP32 PRO* under
    **Reference Designs** on **MCU & Sim** (tab 1). Your robot is real from then on (**🔧 Real**).

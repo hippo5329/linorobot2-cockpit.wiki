@@ -1,7 +1,7 @@
 # Choosing a Battery
 
 A cockpit robot runs four kinds of load from one pack: the robot computer (a Raspberry Pi 5,
-a Jetson or a mini-PC), the sensors (a 2D LiDAR, perhaps a depth camera), the micro-ROS
+a Jetson or a mini-PC), the sensors (a 2D LiDAR, perhaps a depth camera), the Micro-XRCE-DDS
 board, and the DC motors, whose current jumps every time they start, stall or reverse. The
 pack has to deliver the motors' peaks without its voltage sagging far enough to reset the
 robot computer. Pick it by continuous discharge current, energy, and sag under peak load.
@@ -25,7 +25,7 @@ Ratings are typical; check your cells' datasheet.
 
 **Energy against discharge headroom.** A 3S 21700 pack (5000 mAh) runs about 65 % longer
 than a 3S 18650 pack (3000 mAh) for about 65 g more. It sustains a navigating stack's
-1.5–2.5 A (robot computer, LiDAR, micro-ROS board) plus 3–6 A motor peaks. A 4WD or mecanum
+1.5–2.5 A (robot computer, LiDAR, Micro-XRCE-DDS board) plus 3–6 A motor peaks. A 4WD or mecanum
 base with high-torque gearmotors and frequent hard velocity changes draws more: there, a
 high-drain 21700 (e.g. Molicel P42A or P45B, 30–45 A) avoids the sag of a high-capacity cell
 such as the 50E, rated at ~9.8 A continuous.
@@ -47,7 +47,7 @@ watches `/battery` and shuts down a little above the BMS cutoff does it.
 | Rail | From | Feeds |
 |---|---|---|
 | **Drive** | the pack directly, 9.0–12.6 V | the motor drivers (rated for 12 V: AT8236, BTS7960, TB6612FNG) |
-| **Logic** | the pack through a 5 V buck converter | the micro-ROS board, the LiDAR and the robot computer |
+| **Logic** | the pack through a 5 V buck converter | the Micro-XRCE-DDS board, the LiDAR and the robot computer |
 | **Encoders** | the 5 V logic rail through a 3.3 V LDO of their own | the wheel encoders, never the board's 3.3 V pin |
 
 The drive rail never goes through a regulator. Why, and why the encoders get 3.3 V: [[Power the motors and encoders|Building-a-Real-Robot#power-the-motors-and-encoders]].

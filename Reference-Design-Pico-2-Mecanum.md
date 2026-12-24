@@ -16,9 +16,9 @@
 |---|---|
 | Config | `pico2_mecanum_config.yaml` |
 | Drivetrain | 4WD mecanum on the **MC200** chassis kit (holonomic: `vx`, `vy`, `vyaw`) |
-| MCU | Raspberry Pi Pico 2 (RP2350). A Pico 2 W runs its own image (`pico2w-<distro>`) and needs **Base Controller** `pico2w` (`base_controller.mcu`); a plain `pico2` config on a board whose image answers with a radio is refused (`[IS A W]`) |
-| Firmware image | `pico2-jazzy` / `pico2-lyrical` / `pico2-rolling` (a Pico 2 W: `pico2w-<distro>`) plus the design's env block |
-| micro-ROS link | USB serial (`/dev/ttyACM0`) |
+| MCU | Raspberry Pi Pico 2 (RP2350). A Pico 2 W runs its own image (`pico2w`) and needs **Base Controller** `pico2w` (`base_controller.mcu`); a plain `pico2` config on a board whose image answers with a radio is refused (`[IS A W]`) |
+| Firmware image | `pico2` / `pico2` / `pico2` (a Pico 2 W: `pico2w`) plus the design's env block |
+| Micro-XRCE-DDS link | USB serial (`/dev/ttyACM0`) |
 | LiDAR | LD19 on the robot computer's USB (`/dev/ttyUSB0`, 230400 baud) |
 | Status | ⬜ the config builds and its board passes the bench matrix in simulation mode; the full robot has not run on this config yet |
 
@@ -28,7 +28,7 @@
 
 The project's 4-wheel omnidirectional reference: a Raspberry Pi Pico 2 drives four mecanum wheels
 through four AT8236 H-bridges and reads a 9-axis IMU. The LiDAR goes to the robot computer directly,
-so the MCU's pins and its micro-ROS link carry only the base.
+so the MCU's pins and its Micro-XRCE-DDS link carry only the base.
 
 **A kit design, on the MC200 chassis** — the same kit, with the same numbers, as the
 [[Arduino UNO Q design|Reference-Design-Arduino-UNO-Q#overview]]. Picking it brings the MC200's
@@ -67,7 +67,7 @@ Yours will be close but not identical: check it with the
   INA219 and the BMP280. The magnetometer gives `/imu/data` an absolute heading.
 - **Debug headers:** GP0/GP1 (UART0) and GP4/GP5 (UART1) are left free for debug consoles.
 - **LiDAR on the robot computer:** the LD19 connects to its USB (`/dev/ttyUSB0`), which saves MCU
-  pins and keeps the scan off the micro-ROS link.
+  pins and keeps the scan off the Micro-XRCE-DDS link.
 - **Collision stop in firmware:** an HC-SR04+ on GP27/GP28 stops the robot below ROS.
 
 ---

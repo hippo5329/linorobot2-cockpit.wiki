@@ -13,8 +13,8 @@
 | Config | `cytron_maker_pi_rp2040_config.yaml` |
 | Drivetrain | 2WD differential (the one default chassis) |
 | MCU | RP2040, 2 MB flash, native USB |
-| Firmware image | `pico-jazzy` / `pico-lyrical` / `pico-rolling` plus the design's env block |
-| micro-ROS link | USB serial (the RP2040's native USB, 921600 baud) |
+| Firmware image | `pico` / `pico` / `pico` plus the design's env block |
+| Micro-XRCE-DDS link | USB serial (the RP2040's native USB, 921600 baud) |
 | LiDAR | LD19 on the robot computer's USB (`/dev/ttyUSB0`, 230400 baud) |
 | Status | ⬜ from the vendor's documentation; not yet run on a board |
 
@@ -57,9 +57,9 @@ Cytron's [Maker Pi RP2040 datasheet](https://www.mouser.com/pdfDocs/MAKER-PI-RP2
 | **Battery sense (ADC)** | 29 | VM/2 |
 | **Status LED** | 0 | its blue GPIO-status LED shows the blink |
 
-**The image.** This board has no radio, and the plain `pico-<distro>` profile compiles no Wi-Fi
+**The image.** This board has no radio, and the plain `pico` profile compiles no Wi-Fi
 code at all: there is no boot-time radio check reading GPIO 25 (not connected on this board) or
-GPIO 29 (the supply sense), and nothing can misread them as a radio. The `picow-<distro>` profiles
+GPIO 29 (the supply sense), and nothing can misread them as a radio. The `picow` profiles
 are the Pico W build and are for Pico W boards.
 
 A W image's boot banner answers `radio=`: `radio=cyw43439r5:<MAC>` on a real W, `radio=none` or
@@ -75,8 +75,8 @@ A W image's boot banner answers `radio=`: `radio=cyw43439r5:<MAC>` on a real W, 
 1. **Install the cockpit** on the robot computer: [[Installation & Docker|Installation-and-Docker]].
 2. **Run the bare module first, in simulation mode:** plug the board in by USB (`/dev/ttyACM0`). The header
    detects its MCU and selects the bare module; keep **No design** and press **🚀 Start 1-Click**
-   ([[step 2|Building-a-Real-Robot#step-2-connect-the-board-alone-and-check-micro-ros]]). This proves the
-   board and micro-ROS before anything is wired.
+   ([[step 2|Building-a-Real-Robot#step-2-connect-the-board-alone-and-check-micro-xrce-dds]]). This proves the
+   board and Micro-XRCE-DDS before anything is wired.
 3. **Name your robot and select the design.** Type a name in the header's
    [[Robot field|Web-UI-Layout#1-application-header]] and press Enter, then pick *Cytron Maker Pi RP2040* under
    **Reference Designs** on **MCU & Sim** (tab 1). Your robot is real from then on (**🔧 Real**).

@@ -77,13 +77,13 @@ The header is fixed above all tabs and holds the global status and controls.
 
 ### Live System Status Chips
 * **🔌 Detected MCU** (`#hdr-detected-mcu-badge`): what the USB scan found, e.g. `Raspberry Pi Pico 2 (RP2350)` or `ESP32`; a board running the cockpit's firmware is named as its exact variant (`Raspberry Pi Pico W (RP2040)`, `Raspberry Pi Pico 2 W (RP2350)`). A second pill (`#hdr-board-id-badge`) shows the chip's ID.
-* **⚡ Agent** (`#hdr-agent-pill`): state of `micro_ros_agent`. The 🔍 button (`#hdr-btn-agent-check`) checks whether another process holds the agent's port.
+* **⚡ Agent** (`#hdr-agent-pill`): state of `micro_xrce_agent` (the `MicroXRCEAgent` binary). The 🔍 button (`#hdr-btn-agent-check`) checks whether another process holds the agent's port.
 * **🚀 Bringup** (`#hdr-bringup-pill`): state of the ROS 2 robot stack.
 * **📁 WS** (`#hdr-workspace-pill`): workspace status.
 * **⚙ Settings ▾** (`#btn-hdr-settings`): opens the settings drawer.
 
 ### Collapsible Settings Drawer
-* **🌐 ROS 2**: Jazzy (24.04) or Lyrical (26.04), the two supported distros. Other entries in the list are not supported.
+* **🌐 ROS 2**: Jazzy (24.04), Lyrical (26.04) or Rolling, the supported distros. Other entries in the list are not supported.
 * **🛠️ Build**: Auto, Native (Host), Docker or Podman.
 * **🤖 Agent**: Auto (match workflow), Docker (rootless), Podman + systemd, Podman (container) or Native. The ❔ button opens the rootless setup guide; see [[Rootless vs rootful|Installation-and-Docker#rootless-vs-rootful]].
 * **📦 Registry**: Auto, Private registry, Docker Hub, or Custom `host:port`.
@@ -120,8 +120,8 @@ The numbered tabs follow the order you build a robot in. The four tool tabs on t
 * **Sim Mode preview card**: simulated `/odom` (50 Hz), `/imu/data` (50 Hz) and `/scan` (10 Hz), with **⚡ Make it a real robot: pick a reference design, or assign its pins** and **🚀 Jump to SLAM / Nav2 Preview**. On a real robot the first button is replaced by **↩ Back to a bare module: unassign every pin** ([Back to a bare module](Simulation-Mode-and-the-Bare-Module#back-to-a-bare-module)). See [[Simulation Mode & the Bare Module|Simulation-Mode-and-the-Bare-Module]].
 * **Microcontroller Target & Serial Connection**:
   - Base Controller (`#cfg-mcu`): `pico2`, `pico2w`, `pico`, `picow`, `xrp` (SparkFun XRP Controller, RP2350B), `esp32`, `esp32s3`, `unoq` (Arduino UNO Q: its on-board STM32U585, flashed over SWD), `sim` (Sim MCU: the firmware runs on the robot computer, nothing to flash). The four RP2 entries are four distinct images — plain `pico` / `pico2` compile no radio code, W `picow` / `pico2w` do. A running W board is adopted as its exact variant; in BOOTSEL, or behind a serial bridge, only the silicon is knowable, so a chosen W variant is never downgraded to the plain one.
-  - micro-ROS serial port, e.g. `/dev/ttyACM0`.
-  - micro-ROS baud rate: 921,600 (default), 1,500,000, 4,000,000 (the UNO Q's on-board UART), 115,200 or 57,600. A rate a robot's config names that is not in the list is added to it, so loading and saving a robot never changes its rate.
+  - Micro-XRCE-DDS serial port, e.g. `/dev/ttyACM0`.
+  - Micro-XRCE-DDS baud rate: 921,600 (default), 1,500,000, 4,000,000 (the UNO Q's on-board UART), 115,200 or 57,600. A rate a robot's config names that is not in the list is added to it, so loading and saving a robot never changes its rate.
   - ESP32-S3 console port: Native USB (`/dev/ttyACM*`, default) or UART0 through a USB bridge (`/dev/ttyUSB*`, e.g. the Yahboom YB-EET01).
   - **Network Name (Wi-Fi robot, mDNS)**: what an ESP32 / ESP32-S3 robot on the Wi-Fi transport answers to as `<name>.local` once it is off the USB cable. Blank: the robot's name, made DNS-safe (`telemetry.hostname`).
   - **ROS Domain ID**: the DDS domain this robot's board and stack share (`base_controller.domain_id`, 0–232). The board is flashed for it, and bringup, SLAM, Nav2 and the Web UI's own view join it; two robots on one network stay apart on different domains. Blank uses the container's `ROS_DOMAIN_ID`. After a change, reflash (or rewrite the env) and restart the stack.
@@ -232,7 +232,7 @@ reflash): a bring-up step's **Save**, and **Back to robot** when the env names a
 * **Enter tool**: the cockpit restarts the board and catches its boot window (`tool` + Enter over
   USB; on a Wi-Fi robot `lino-tool` and the terminal's login). A Wi-Fi robot is opened over the
   air unless the port selected on the page exists (the robot on its USB cable). The robot leaves
-  micro-ROS while it is in the tool. **Back to robot (base)** sends `stop` and `base`: the board
+  Micro-XRCE-DDS while it is in the tool. **Back to robot (base)** sends `stop` and `base`: the board
   restarts into the robot firmware. When the boot banner shows an older firmware whose env names a
   test (`app=test_motors` …), Back to robot also writes `app=base` (the env only, never a
   reflash), or that firmware would run the test again at every power-on.
@@ -279,11 +279,11 @@ reflash): a bring-up step's **Save**, and **Back to robot** when the env names a
   simulated pack. It exists on the Sim MCU only; a real board's tool always uses real parts.
 * **The Arduino UNO Q** opens its tool when the cockpit runs on the board itself (its STM32 is on
   `/dev/ttyHS1`); elsewhere the panel says so.
-* **Firmware image** (folded away): **Flash MCU** writes the release image built for the stack's
-  ROS 2 distro, then the env; **Build** compiles it. A Wi-Fi robot off the cable is written over
+* **Firmware image** (folded away): **Flash MCU** writes the distro-independent release image
+  for the board, then the env; **Build** compiles it. A Wi-Fi robot off the cable is written over
   the air, found by its name ([[A Wi-Fi robot leaves the cable|Building-a-Real-Robot#a-wi-fi-robot-leaves-the-cable]]);
   the UNO Q through `flash_mcu.py` over SWD like the other boards (the release's
-  `unoq-<distro>` image, fetched, or the copy here when offline, and a fresh env block from the
+  `unoq` image, fetched, or the copy here when offline, and a fresh env block from the
   robot's config), its output streamed to the console. On the Sim MCU there is no board to build
   or flash.
 * **🔋 ESP32 ADC Calibration Studio** (only on a board with a DAC, the classic ESP32; elsewhere a
@@ -299,7 +299,7 @@ reflash): a bring-up step's **Save**, and **Back to robot** when the env names a
 
 ![Tab 7: LiDAR / Scan](images/08_tab7_lidar_scan.png)
 
-* **Standalone laser driver**: runs the LiDAR driver with no micro-ROS agent. Model (synchronised with the Sensors tab), serial port (stored as `/dev/serial/by-path/…`, with **↻ detect**), baud rate, and connection: direct serial, LiDAR-over-Wi-Fi-UDP bridge (the MCU relays the UART; the bridge device is `/tmp/lidar_udp_bridge`), driver-native UDP server or client. A robot whose board forwards its LiDAR (`lidar.comm_mode: udp`) opens on the UDP server, on the config's port, as bringup reads it. The driver looks for a finished revolution 50 times a second in every mode, so a 10 Hz LiDAR publishes every scan.
+* **Standalone laser driver**: runs the LiDAR driver with no MicroXRCEAgent. Model (synchronised with the Sensors tab), serial port (stored as `/dev/serial/by-path/…`, with **↻ detect**), baud rate, and connection: direct serial, LiDAR-over-Wi-Fi-UDP bridge (the MCU relays the UART; the bridge device is `/tmp/lidar_udp_bridge`), driver-native UDP server or client. A robot whose board forwards its LiDAR (`lidar.comm_mode: udp`) opens on the UDP server, on the config's port, as bringup reads it. The driver looks for a finished revolution 50 times a second in every mode, so a 10 Hz LiDAR publishes every scan.
 * **Live `/scan` viewer**: plots `sensor_msgs/LaserScan` from the ROS graph; the topic can be changed (e.g. `/robot1/scan`). It needs the laser driver or bringup already running.
 
 ---
@@ -308,8 +308,8 @@ reflash): a bring-up step's **Save**, and **Back to robot** when the env names a
 
 ![Tab 8: Bringup](images/09_tab8_bringup_telemetry.png)
 
-* **Read from your config**: kinematics, micro-ROS port and baud, LiDAR and depth camera as `bringup.launch.py` will receive them.
-* **Robot bringup**: **Start bringup**, **Stop**, **Stream logs**. `bringup.launch.py` starts its own micro-ROS agent. A checkbox auto-launches bringup when Teleop, SLAM, Nav or calibration starts.
+* **Read from your config**: kinematics, Micro-XRCE-DDS port and baud, LiDAR and depth camera as `bringup.launch.py` will receive them.
+* **Robot bringup**: **Start bringup**, **Stop**, **Stream logs**. `bringup.launch.py` starts its own MicroXRCEAgent. A checkbox auto-launches bringup when Teleop, SLAM, Nav or calibration starts.
 * **MCU topic monitor**: the board's own topics, ⬆ what it publishes and ⬇ what it subscribes to, and nothing else on the graph. **Measure all** rates every one over 7 s. **⚡ Hz** streams one topic's rate once a second, with the longest gap and the time since the last message, so a stall shows at once. **▶ Echo** streams its messages, a few a second, saying how many it skipped. A rate is always measured, never assumed. A device the robot does not have publishes nothing, so it is not in the list.
 * **Bringup health check**: probes the ROS graph itself, the publish rates of `/odom/unfiltered` (wheel odometry from the MCU), `/odom` (EKF), `/imu/data` and `/scan`, and the `odom → base_footprint → laser` TF chain that SLAM and Nav2 need. The robot is ready when the board publishes `/odom/unfiltered` and, on a robot with a LiDAR (or a depth camera standing in for one), `/scan` arrives at its rate; a robot with neither shows the `/scan` row as not fitted. The summary names what failed: not advertised (no publisher), no messages, or too slow. One probe reads the graph, so a healthy robot answers in a second or two.
 
@@ -397,7 +397,7 @@ Frontier exploration is not started here; it is a checkbox on the Operations tab
 * **⏹ Cancel goal** cancels every `NavigateToPose` goal, including one sent from a shell, the 1-Click or another client. The viewer also watches `/navigate_to_pose/_action/status`, so a goal sent elsewhere is shown ("Nav2 is executing a goal sent elsewhere") and enables Cancel.
 
 ### Secrets (`#tab-secrets`)
-* **Wi-Fi station credentials** (SSID and password), **IP addressing** (blank = DHCP), **micro-ROS and telemetry endpoints** (agent IP and UDP port, syslog server, ArduinoOTA port and password).
+* **Wi-Fi station credentials** (SSID and password), **IP addressing** (blank = DHCP), **Micro-XRCE-DDS and telemetry endpoints** (agent IP and UDP port, syslog server, ArduinoOTA port and password).
 * Saves to `secrets.yaml` in the config directory, which its git repository ignores, and regenerates the firmware header.
 
 * **Wi-Fi keys come before the first flash of a Wi-Fi robot**: with the Wi-Fi transport selected, Flash and the 1-Click refuse without them (`[NO WI-FI KEYS]`). The OTA password set here is shared; each Wi-Fi robot also gets its **own**, generated at its first USB flash and kept in `secrets.ota.yaml` beside `secrets.yaml` (never shown, never committed), and its own one is used first.

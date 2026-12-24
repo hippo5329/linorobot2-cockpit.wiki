@@ -154,8 +154,8 @@ says why the others are greyed out:
 | link | the LiDAR is wired to | when |
 |---|---|---|
 | `serial` | the robot computer's own port (`lidar.serial_port`; a second port, not the MCU's) | a robot computer on board |
-| `topic` | the MCU, which sends it as `/raw_scan` over the micro-ROS link | a fast cable: native USB or 1.5 Mbaud and up |
-| `udp` | the MCU, which forwards it straight to the robot computer, outside micro-ROS | a Wi-Fi robot with no robot computer on board |
+| `topic` | the MCU, which sends it as `/raw_scan` over the Micro-XRCE-DDS link | a fast cable: native USB or 1.5 Mbaud and up |
+| `udp` | the MCU, which forwards it straight to the robot computer, outside Micro-XRCE-DDS | a Wi-Fi robot with no robot computer on board |
 
 `topic` over Wi-Fi is refused, by the selector, by the save and by bringup: measured with a real
 LD19, it brought `/scan` down to 0.8 Hz and starved the IMU. `udp` over the same Wi-Fi lost no

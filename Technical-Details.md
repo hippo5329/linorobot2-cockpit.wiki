@@ -15,7 +15,7 @@ This page collects the technical documentation and developer reference for the c
 5. [Firmware Flashing & Recovery Internals](#5-firmware-flashing--recovery-internals)
 6. [ROS 2 Navigation & Sensor Pipeline](#6-ros-2-navigation--sensor-pipeline)
 7. [Drivetrain Simulation Physics Model](#7-drivetrain-simulation-physics-model)
-8. [micro-ROS Wire Protocol & Topics](#8-micro-ros-wire-protocol--topics)
+8. [Micro-XRCE-DDS Wire Protocol & Topics](#8-micro-xrce-dds-wire-protocol--topics)
 9. [Docker, Platform Engineering & Permissions](#9-docker-platform-engineering--permissions)
 10. [Developer Testing & Quality Assurance](#10-developer-testing--quality-assurance)
 11. [Maintainer Forks & Upstream Divergences](#11-maintainer-forks--upstream-divergences)
@@ -45,10 +45,10 @@ Linorobot2 Cockpit splits responsibilities strictly between the **Robot Computer
 │               │                 └─────────────────▲──────────────────┘ │
 │               │                                   │ DDS / ROS Topics   │
 │               │                 ┌─────────────────▼──────────────────┐ │
-│               │                 │ micro_ros_agent (XRCE-DDS bridge)  │ │
+│               │                 │ micro_xrce_agent (XRCE-DDS bridge)  │ │
 │               │                 └─────────────────▲──────────────────┘ │
 └───────────────┼───────────────────────────────────┼────────────────────┘
-                │ Native USB / esptool / picotool   │ micro-ROS Wire Protocol
+                │ Native USB / esptool / picotool   │ Micro-XRCE-DDS Wire Protocol
                 ▼                                   ▼ (Serial or UDP)
 ┌────────────────────────────────────────────────────────────────────────┐
 │ BASE CONTROLLER (RP2350, RP2040, ESP32, ESP32-S3, STM32U585, Sim MCU)  │
@@ -64,7 +64,7 @@ Linorobot2 Cockpit splits responsibilities strictly between the **Robot Computer
 ### The Dual Runtime Separation
 - **Microcontroller Firmware (`firmware/`)**: Responsible only for deterministic hardware timing. Subscribes to `/cmd_vel`, computes wheel kinematics with PID, reads encoders, queries IMU/compass over I2C, and publishes `/odom/unfiltered`, `/imu/data`, `/battery`, and optional `/sonar`.
 - **Robot Computer**: Runs the ROS 2 computation graph: `robot_localization` fuses odometry and IMU into `/odom`, `robot_state_publisher` broadcasts the TF tree generated from the robot's configuration, `slam_toolbox` generates the 2D occupancy grid, and Nav2 plans paths.
-- **Sim MCU (`firmware/host/`)**: Compiles the identical C++ firmware source (`main.cpp`, motor models, sensor factories) natively for the robot computer (`firmware/host/app`, run by `scripts/host_firmware.py`; built into the robot image as the `hostfw` stage). It links against a hardware abstraction shim, is a micro-ROS UDP4 client of `micro_ros_agent`, and its LD19 emulator streams scan packets to the LiDAR driver. `sim_base:=true` (or a checkout without the host build) runs `scripts/sim_base_node.py` instead: an rclpy stand-in with no micro-ROS, kept as a CI instrument. User-facing description: [[Simulation Mode|Simulation-Mode-and-the-Bare-Module#the-whole-stack-with-no-board-at-all-the-sim-mcu]].
+- **Sim MCU (`firmware/host/`)**: Compiles the identical C++ firmware source (`main.cpp`, motor models, sensor factories) natively for the robot computer (`firmware/host/app`, run by `scripts/host_firmware.py`; built into the robot image as the `hostfw` stage). It links directly against Micro-XRCE-DDS-Client + Micro-CDR through `lino_xrce` (no ROS 2 client libraries), is a single distro-independent UDP4 client of `MicroXRCEAgent` (`micro_xrce_agent`) — the path an ESP32 takes over Wi-Fi — and its LD19 emulator streams scan packets to the LiDAR driver. `sim_base:=true` (or a checkout without the host build) runs `scripts/sim_base_node.py` instead: an rclpy stand-in with no Micro-XRCE-DDS, kept as a CI instrument. User-facing description: [[Simulation Mode|Simulation-Mode-and-the-Bare-Module#the-whole-stack-with-no-board-at-all-the-sim-mcu]].
 
 ---
 
@@ -79,10 +79,10 @@ The 1-Click pipeline (`scripts/one_click_pipeline.py`) — its stages, every fla
 python3 scripts/mcu_probe.py --env pico2 --port /dev/ttyACM0
 
 # Fetch prebuilt release image
-python3 scripts/fetch_prebuilt.py pico2-jazzy
+python3 scripts/fetch_prebuilt.py pico2
 
 # Flash firmware and apply configuration block
-python3 scripts/flash_mcu.py --prebuilt pico2-jazzy --port /dev/ttyACM0 \
+python3 scripts/flash_mcu.py --prebuilt pico2 --port /dev/ttyACM0 \
     --params ~/linorobot2-config/pico2_mecanum_config.yaml
 
 # Rewrite 4 KB configuration block ONLY (no application reflash)
@@ -166,9 +166,9 @@ The supported boards and their release images are listed in [[Home|Home#supporte
 1. **RP2350 / RP2040 W Variants & LED Pin 64**:
    On Pico W, Pico 2 W and the XRP, the user LED is wired through the Infineon CYW43439 Wi-Fi chip rather than directly to an RP2 GPIO. In the firmware, `PIN_LED` is mapped to virtual pin `64`. When running non-W firmware, pin 64 automatically falls back to GP25.
 2. **Wi-Fi Is the ESP32's Transport; an RP2's Radio Stays Off**:
-   The CYW43439 is attached over a single-bit SPI link, which cannot carry the 50 Hz micro-ROS stream, so every RP2 board runs micro-ROS over USB serial with the radio off. Wi-Fi micro-ROS (`udp4`) is an ESP32 / ESP32-S3 transport, and the radio's other jobs come with it: syslog to the robot computer, the `lino?` ping (UDP 3233), mDNS (`<robot>.local`) and ArduinoOTA (3232), which writes the env block **first**, then the application, over the air — a board whose running image cannot take an env over the air is refused before anything is written. A serial robot gets the radio off and no Wi-Fi keys on its flash. See [[A Wi-Fi robot leaves the cable|Building-a-Real-Robot#a-wi-fi-robot-leaves-the-cable]].
+   The CYW43439 is attached over a single-bit SPI link, which cannot carry the 50 Hz Micro-XRCE-DDS stream, so every RP2 board runs Micro-XRCE-DDS over USB serial with the radio off. Wi-Fi Micro-XRCE-DDS (`udp4`) is an ESP32 / ESP32-S3 transport, and the radio's other jobs come with it: syslog to the robot computer, the `lino?` ping (UDP 3233), mDNS (`<robot>.local`) and ArduinoOTA (3232), which writes the env block **first**, then the application, over the air — a board whose running image cannot take an env over the air is refused before anything is written. A serial robot gets the radio off and no Wi-Fi keys on its flash. See [[A Wi-Fi robot leaves the cable|Building-a-Real-Robot#a-wi-fi-robot-leaves-the-cable]].
 3. **ESP32 UART Bandwidth Bottleneck**:
-   Carrying the scan over micro-ROS (`raw_scan`, the `topic` sink) at 921,600 baud alongside the 50 Hz odometry and IMU drops every topic on an ESP32 to 40–45 Hz (about 33 Hz on a GenDrv that also reads four I2C sensors). An RP2 holds 50 Hz with `/raw_scan` at 85–100 Hz on the same setting. So a bare module's scan defaults to `topic` on an RP2 or an ESP32-S3 (native USB), and to `serial` on any other ESP32 (LIDAR_RXD to a USB bridge; `gen_bare_config._bare_comm_mode`). A real ESP32 robot sends it by the radio (`udp`), or the LiDAR goes on the robot computer's own USB port, as on the Pico 2 mecanum reference.
+   Carrying the scan over Micro-XRCE-DDS (`raw_scan`, the `topic` sink) at 921,600 baud alongside the 50 Hz odometry and IMU drops every topic on an ESP32 to 40–45 Hz (about 33 Hz on a GenDrv that also reads four I2C sensors). An RP2 holds 50 Hz with `/raw_scan` at 85–100 Hz on the same setting. So a bare module's scan defaults to `topic` on an RP2 or an ESP32-S3 (native USB), and to `serial` on any other ESP32 (LIDAR_RXD to a USB bridge; `gen_bare_config._bare_comm_mode`). A real ESP32 robot sends it by the radio (`udp`), or the LiDAR goes on the robot computer's own USB port, as on the Pico 2 mecanum reference.
 4. **One RP2350 Image for the A and B Packages**:
    The `pico2w` image also runs an RP2350B board such as the SparkFun XRP; what differs by package is decided at run time. Details: [[Reference Designs|Reference-Design-SparkFun-XRP#firmware-the-pico-2-w-image-with-an-xrp-env-block]].
 5. **Firmware Hazard Safety Stop**:
@@ -249,7 +249,7 @@ The Nav2 velocity and acceleration limits are derived from this model (on by def
 
 ---
 
-## 8. micro-ROS Wire Protocol & Topics
+## 8. Micro-XRCE-DDS Wire Protocol & Topics
 
 ### Published Topics
 
@@ -267,8 +267,8 @@ The Nav2 velocity and acceleration limits are derived from this model (on by def
 | `raw_scan` | `std_msgs/msg/UInt8MultiArray` | per LiDAR packet batch | Best-Effort | LiDAR bytes for the robot computer's LD driver (`lidar.comm_mode: topic`); the driver publishes `scan` |
 
 ### Subscribed Topics
-- `cmd_vel`: `geometry_msgs/msg/Twist` on ROS 2 Jazzy; `geometry_msgs/msg/TwistStamped` on ROS 2 Lyrical.
-- `cmd_vel_unstamped`: Auxiliary teleop topic accepted when running under Lyrical.
+- `cmd_vel`: `geometry_msgs/msg/Twist` on ROS 2 Jazzy; `geometry_msgs/msg/TwistStamped` on ROS 2 Lyrical and Rolling. The native image links both types and picks one at run time from the env partition's `stamped_cmd_vel` key (`0` / `1`, or `auto` resolved from `ROS_DISTRO`) — no reflash per distro.
+- `cmd_vel_unstamped`: Auxiliary teleop topic accepted when running under Lyrical or Rolling.
 
 ### Multi-Robot Namespacing
 `base_controller.topic_prefix` moves a robot's topics under `/<prefix>/` and prefixes its frame names: [[Multi-Robot Namespacing|Multi-Robot-Namespacing#how-it-works]].
@@ -313,11 +313,9 @@ COCKPIT_URL=http://127.0.0.1:18099 COCKPIT_TOKEN=$(cat /tmp/cockpit-test/.cockpi
 
 Linorobot2 Cockpit maintains two downstream forks to address critical bugs in upstream packages:
 
-1. **[`hippo5329/micro_ros_platformio`](https://github.com/hippo5329/micro_ros_platformio)**:
-   - *Problem*: Upstream clones micro-ROS repositories by branch at build time, mapping newer distros to unpinned `rolling` branches. This introduced unbounded memory growth that overflowed ESP32 `dram0_0_seg`.
-   - *Fix*: Strictly pins each micro-ROS dependency to stable distro release tags. The 1024-byte transport MTU is the cockpit's own setting, in `firmware/atomic.meta` (the RP2 builds) and `firmware/esp32.meta` (the ESP32 family).
+1. **[`hippo5329/micro_ros_platformio`](https://github.com/hippo5329/micro_ros_platformio)** — *superseded by native `lino_xrce`*: the firmware now compiles directly against Micro-XRCE-DDS-Client + Micro-CDR with generated CDR serializers (`FW_ROS_DISTRO=native`), so there is no per-distro precompiled `libmicroros.a`, no `board_microros_distro` and no `.meta` cache to clean. The fork's history (per-distro branch drift overflowing ESP32 `dram0_0_seg`) is why the native build exists; the 1024-byte transport MTU is now a `lino_xrce` setting, not a `.meta` file.
 2. **[`hippo5329/ldlidar_stl_ros2`](https://github.com/hippo5329/ldlidar_stl_ros2)**:
-   - *Problem*: Upstream LD19 driver only supports serial TTY connections. Networked LiDARs or micro-ROS UDP streams fail with serial initialization errors.
+   - *Problem*: Upstream LD19 driver only supports serial TTY connections. Networked LiDARs or Micro-XRCE-DDS UDP streams fail with serial initialization errors.
    - *Fix*: Adds `comm_mode: udp_server`, `server_ip`, `server_port`, and `raw_scan_topic` subscription modes.
 
 ---
