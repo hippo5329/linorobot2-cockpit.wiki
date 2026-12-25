@@ -15,7 +15,7 @@ For the kit itself, see Maker's Pet's [BLD-120MM-PACK build instructions](https:
 | Config | `makerspet_mini_config.yaml` |
 | Drivetrain | 2WD differential, 120 mm round body (the kit's own chassis) |
 | MCU | ESP32 30-pin DevKit (dual Xtensa LX6, 240 MHz) |
-| Firmware image | `esp32` / `esp32` / `esp32` plus the kit's env block |
+| Release firmware | `esp32` / `esp32` / `esp32` plus the kit's env block |
 | Micro-XRCE-DDS link | Wi-Fi (`udp4`) |
 | LiDAR | LDROBOT LD14P on the MCU; its bytes travel over Wi-Fi beside Micro-XRCE-DDS |
 | Status | ⬜ vendor config; no kit has run yet |
@@ -46,7 +46,7 @@ constant comes from the vendor's own firmware config (`kaiaai/firmware`, `config
 
 ## Firmware: the ESP32 image with a Maker's Pet env block
 
-The kit has no image of its own. It runs the ESP32 release, **`esp32`** (one distro-independent image),
+The kit has no image of its own. It runs the ESP32 release, **`esp32`** (one distro-independent firmware),
 and the cockpit writes the kit's wiring into the env block when it flashes. Micro-XRCE-DDS runs over Wi-Fi
 (`udp4`), and the ESP32 forwards the LiDAR's bytes over Wi-Fi beside it, the way the kit itself runs.
 
@@ -125,7 +125,7 @@ instructions show.
    network, and the cockpit refuses it without them (`[NO WI-FI KEYS]`). The agent address defaults to
    this computer. The keys go into the env block, never into the image.
 5. **Flash it once over USB, then unplug it.** With the DevKit still on USB, press **🚀 Start 1-Click**.
-   It installs the distro-independent `esp32` image with the kit's env and your Wi-Fi keys, gives the robot its OTA password,
+   It installs the distro-independent `esp32` firmware with the kit's env and your Wi-Fi keys, gives the robot its OTA password,
    and records its IP address when it first joins the network (shown as **Robot IP Address** on **MCU &
    Sim**). From then on the robot needs only its batteries:
    [[A Wi-Fi robot leaves the cable|Building-a-Real-Robot#a-wi-fi-robot-leaves-the-cable]].

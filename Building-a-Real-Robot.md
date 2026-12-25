@@ -4,7 +4,7 @@ A step-by-step guide for a first real robot, from an empty bench to SLAM and Nav
 order of the [linorobot2_hardware wiki](https://github.com/hippo5329/linorobot2_hardware/wiki)
 workflow: test the board before wiring, add one subsystem at a time, test each with its
 diagnostic tool, then assemble and drive. The difference is how each step is done: nothing is
-compiled. Every board runs a prebuilt firmware image, and your robot's wiring and
+compiled. Every board runs prebuilt release firmware, and your robot's wiring and
 settings travel in a 4 KB [env block](The-Env-Partition-and-Prebuilt-Images) that the cockpit
 writes from your config.
 
@@ -145,7 +145,7 @@ or damaged.
    `ESP32`, …) and selects that board's default robot, `lino_<mcu>` (a bare module of it).
 2. For an ESP32 on Wi-Fi, fill in the **Secrets** tool tab (Wi-Fi and agent address).
 3. Press **🚀 Start 1-Click**. A bare module runs simulated; the header badge shows **🧪 Simulation**.
-   The run flashes the release image if the board needs it, writes the env block, starts the
+   The run flashes the release firmware if the board needs it, writes the env block, starts the
    agent and bringup, and checks the topic rates.
 
 **Check:** the flasher prints `Board reports: … app=base`, and the **Bringup** tab's health check
@@ -1141,8 +1141,8 @@ by a broadcast. The board answers with its banner (application, firmware build, 
 that banner to the cockpit's syslog every minute. **🚀 Start 1-Click** and **Flash MCU** on **Hardware
 Tests** then write the board **over the air**, with its OTA password, and **Enter tool** reaches its
 tool over Wi-Fi. A full flash writes the **env block first**, then the application: the order is
-deliberate, because a release image carries no Wi-Fi credentials, and an application written first
-would reboot a board with a blank env straight off the network. A board whose running image cannot
+deliberate, because a release firmware carries no Wi-Fi credentials, and an application written first
+would reboot a board with a blank env straight off the network. A board whose running firmware cannot
 take an env over the air (no `envota=1` in its banner) is **refused before anything is written** —
 the one recovery is a single USB flash — and `--app-only` is the explicit opt-out, warned. Each
 write is confirmed by the board itself after it reboots (the new `envcrc=`, then the new `git=` and

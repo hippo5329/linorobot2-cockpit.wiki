@@ -82,18 +82,18 @@ Every page is also in the sidebar. New to ROS 2 robots? The words the pages use 
 
 ## Supported microcontrollers
 
-| Microcontroller | Architecture | Release image | Micro-XRCE-DDS link | Reference designs |
+| Microcontroller | Architecture | Release firmware | Micro-XRCE-DDS link | Reference designs |
 |---|---|---|---|---|
 | **Raspberry Pi Pico 2** | RP2350 (Cortex-M33) | `pico2` | USB serial | [Pico 2 Mecanum](Reference-Design-Pico-2-Mecanum) |
-| **Raspberry Pi Pico 2 W** | RP2350 (Cortex-M33) + CYW43 | `pico2w` | USB serial; its Wi-Fi carries syslog and OTA, not the transport (`udp4` is ESP32-only) | [SparkFun XRP](Reference-Design-SparkFun-XRP) (runs this image), [Pico 2 Mecanum](Reference-Design-Pico-2-Mecanum) with Base Controller `pico2w` |
+| **Raspberry Pi Pico 2 W** | RP2350 (Cortex-M33) + CYW43 | `pico2w` | USB serial; its Wi-Fi carries syslog and OTA, not the transport (`udp4` is ESP32-only) | [SparkFun XRP](Reference-Design-SparkFun-XRP) (runs this firmware), [Pico 2 Mecanum](Reference-Design-Pico-2-Mecanum) with Base Controller `pico2w` |
 | **Raspberry Pi Pico** | RP2040 (Cortex-M0+) | `pico` | USB serial | [Pimoroni Motor 2040](Reference-Design-Pimoroni-Motor-2040), [Cytron Maker Pi RP2040](Reference-Design-Cytron-Maker-Pi-RP2040) |
 | **Raspberry Pi Pico W** | RP2040 (Cortex-M0+) + CYW43 | `picow` | USB serial; its Wi-Fi carries syslog and OTA, not the transport | — |
 | **ESP32** | ESP32 (Xtensa LX6) | `esp32` | USB serial (bridge chip) or Wi-Fi | [Waveshare General Driver](Reference-Design-Waveshare-General-Driver), [Maker's Pet Mini](Reference-Design-Makers-Pet-Mini), [NULLLAB Maker-ESP32 PRO](Reference-Design-NULLLAB-Maker-ESP32-PRO) |
 | **ESP32-S3** | ESP32-S3 (Xtensa LX7) | `esp32s3` | Native USB (default) or a UART bridge, or Wi-Fi | [Yahboom YB-EET01](Reference-Design-Yahboom-YB-EET01), [GOOUUU ESP32-S3-CAM](Reference-Design-GOOUUU-ESP32-S3-CAM) |
 | **Arduino UNO Q** | STM32U585 (Cortex-M33), on Zephyr; the board's QRB2210 is the robot computer | `unoq` (single Zephyr binary), flashed over SWD from the board | The board's internal UART (`/dev/ttyHS1`), 4 Mbaud | [Arduino UNO Q](Reference-Design-Arduino-UNO-Q) |
-| **Sim MCU** | none: the firmware runs on the robot computer | built into the image (single native binary) | Micro-XRCE-DDS over UDP | — |
+| **Sim MCU** | none: the firmware runs on the robot computer | built into the Docker image (single native binary) | Micro-XRCE-DDS over UDP | — |
 
-Each release image is distro-independent: the same binary serves `jazzy`, `lyrical` and `rolling`
+Each release firmware is distro-independent: the same binary serves `jazzy`, `lyrical` and `rolling`
 over `geometry_msgs/msg/TwistStamped` on `/cmd_vel` (with a host-side `twist_to_stamped` bridge on
 `/cmd_vel_unstamped` for legacy unstamped publishers), with no reflash and no `env` change when
 switching distros. A Rolling stack builds its missing SLAM and Nav2 packages from source:

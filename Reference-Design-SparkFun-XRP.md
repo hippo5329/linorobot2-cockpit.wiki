@@ -1,6 +1,6 @@
 # Reference Design: SparkFun XRP Robot Kit (RP2350B)
 
-> [Overview](#overview) · [What you need](#what-you-need) · [Firmware](#firmware-the-pico-2-w-image-with-an-xrp-env-block) · [Hardware](#key-hardware-specifications) · [Wiring](#wiring) · [Setup](#setup-step-by-step) · [Status](#status)
+> [Overview](#overview) · [What you need](#what-you-need) · [Firmware](#firmware-the-pico-2-w-firmware-with-an-xrp-env-block) · [Hardware](#key-hardware-specifications) · [Wiring](#wiring) · [Setup](#setup-step-by-step) · [Status](#status)
 
 <img src="images/refdesign_xrp_controller.jpg" width="420" alt="SparkFun XRP Controller board"/>
 
@@ -14,7 +14,7 @@
 | Config | `xrp_config.yaml` |
 | Drivetrain | 2WD differential (the kit's own chassis); 4WD skid steer or mecanum with ports 3 and 4 |
 | MCU | RP2350B on the XRP Controller (48 GPIO, 16 MB flash, 8 MB PSRAM) |
-| Firmware image | `pico2w` / `pico2w` / `pico2w` (the Pico 2 W release) plus the XRP env block |
+| Release firmware | `pico2w` / `pico2w` / `pico2w` (the Pico 2 W release) plus the XRP env block |
 | Micro-XRCE-DDS link | USB serial (`/dev/ttyACM0`) |
 | LiDAR | LD19 on the robot computer's USB (`/dev/ttyUSB0`, 230400 baud) |
 | Status | ⬜ flashed on a real XRP Controller: topics and the LSM6DSOX check pass; motors not yet driven |
@@ -42,9 +42,9 @@ and weight rather than the shared default chassis. Its Nav2 speed limits are the
 
 ---
 
-## Firmware: the Pico 2 W image with an XRP env block
+## Firmware: the Pico 2 W firmware with an XRP env block
 
-The XRP has no image of its own. It runs the RP2350 W release, **`pico2w`**, the same distro-independent image as a Pico 2 W. That image numbers all
+The XRP has no image of its own. It runs the RP2350 W release, **`pico2w`**, the same distro-independent firmware as a Pico 2 W. That image numbers all
 48 GPIO of the RP2350B, and the cockpit writes the XRP's own wiring into its env block when it flashes:
 
 | Env key | XRP value | What it does |
@@ -53,7 +53,7 @@ The XRP has no image of its own. It runs the RP2350 W release, **`pico2w`**, the
 | `i2c_sda` / `i2c_scl` | 38 / 39 | The IMU's bus: an I2C1 pair, so the firmware runs `Wire` on I2C1 |
 | `battery_pin` | 46 | The VIN divider, on ADC6 |
 
-Applying the design does the rest: the cockpit downloads the distro-independent `pico2w` image, flashes it with picotool,
+Applying the design does the rest: the cockpit downloads the distro-independent `pico2w` firmware, flashes it with picotool,
 and writes this env.
 
 ---
@@ -63,7 +63,7 @@ and writes this env.
 | Component | Specification | Notes |
 |---|---|---|
 | **MCU** | RP2350B (dual Cortex-M33, 150 MHz) | 48 GPIO; 16 MB flash, 8 MB PSRAM |
-| **Radio** | Raspberry Pi RM2 (CYW43439) on GP26–29 | Off for Micro-XRCE-DDS: an RP2 runs it over USB serial, and the `udp4` transport is ESP32-only; the Pico 2 W image keeps the radio for syslog and OTA. Pins from `cyw43_pins` |
+| **Radio** | Raspberry Pi RM2 (CYW43439) on GP26–29 | Off for Micro-XRCE-DDS: an RP2 runs it over USB serial, and the `udp4` transport is ESP32-only; the Pico 2 W firmware keeps the radio for syslog and OTA. Pins from `cyw43_pins` |
 | **Motor drivers** | On-board TI **DRV8411A** | Two PWM inputs per motor, no enable (`pwm: -1`) |
 | **Encoders** | Kit gearmotors | 585 counts per wheel revolution |
 | **IMU** | ST **LSM6DSOX** (6-axis) | I2C1; 0x6B with the ADR jumper (JP4) closed as shipped, 0x6A open |
@@ -153,7 +153,7 @@ the tool's `motor` (its `DIR WRONG` flag), not from this table.
 
 ## Status
 
-Flashed on a real XRP Controller: the Pico 2 W release image with the XRP env publishes `/odom` at
+Flashed on a real XRP Controller: the Pico 2 W release firmware with the XRP env publishes `/odom` at
 about 49 Hz and `/imu/data` at 50 Hz, and the tool's `sensors` finds the LSM6DSOX and reads gravity.
 The image, the env block and the pin map are checked against SparkFun's sources, and the Pico 2 W
 image passes the bench matrix in simulation mode. Not yet run: the motors, the LiDAR and a Nav2 goal.

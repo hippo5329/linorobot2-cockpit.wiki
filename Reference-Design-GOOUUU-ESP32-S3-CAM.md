@@ -7,7 +7,7 @@
 | Config | `goouuu_s3_cam_config.yaml` |
 | Drivetrain | 2WD differential drive |
 | MCU | ESP32-S3 (N16R8: 16 MB flash, 8 MB octal PSRAM) on the GOOUUU ESP32-S3-CAM v1.3 |
-| Firmware image | `esp32s3` / `esp32s3` / `esp32s3` plus the design's env block |
+| Release firmware | `esp32s3` / `esp32s3` / `esp32s3` plus the design's env block |
 | Motor driver | An external dual-input bridge rated for the 4S pack (a DRV8871 per motor, or a BTS7960 pair), driven two-PWM (`driver_type: AT8236`, `pwm: -1`) |
 | Micro-XRCE-DDS link | Wi-Fi (`transport: udp4`); the board's CH340 (`console: uart0`) for the first flash |
 | LiDAR | LD19 on GPIO 41, forwarded over Wi-Fi (`lidar.comm_mode: udp`, port 8889); its 5 V switched by GPIO 46 |
@@ -103,7 +103,7 @@ The order is [[Building a Real Robot|Building-a-Real-Robot]]'s; this page fills 
 
 1. **Install the cockpit** on the computer that will run the robot over Wi-Fi: [[Installation & Docker|Installation-and-Docker]].
 2. **Prove the bare board first**, with nothing wired. Plug in its **native USB** port (a bare ESP32-S3
-   image keeps its console there) and press **🚀 Start 1-Click** to flash the release image and run the
+   image keeps its console there) and press **🚀 Start 1-Click** to flash the release firmware and run the
    robot in [[simulation mode|Simulation-Mode-and-the-Bare-Module]].
 3. **Name your robot and apply the design** under **Reference Designs** on **MCU & Sim** (tab 1). The design
    moves the console to the CH340 (`console: uart0`), so from here on use the board's **CH340** port. Fill

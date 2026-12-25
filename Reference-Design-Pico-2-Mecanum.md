@@ -16,8 +16,8 @@
 |---|---|
 | Config | `pico2_mecanum_config.yaml` |
 | Drivetrain | 4WD mecanum on the **MC200** chassis kit (holonomic: `vx`, `vy`, `vyaw`) |
-| MCU | Raspberry Pi Pico 2 (RP2350). A Pico 2 W runs its own image (`pico2w`) and needs **Base Controller** `pico2w` (`base_controller.mcu`); a plain `pico2` config on a board whose image answers with a radio is refused (`[IS A W]`) |
-| Firmware image | `pico2` / `pico2` / `pico2` (a Pico 2 W: `pico2w`) plus the design's env block |
+| MCU | Raspberry Pi Pico 2 (RP2350). A Pico 2 W runs its own firmware (`pico2w`) and needs **Base Controller** `pico2w` (`base_controller.mcu`); a plain `pico2` config on a board whose image answers with a radio is refused (`[IS A W]`) |
+| Release firmware | `pico2` / `pico2` / `pico2` (a Pico 2 W: `pico2w`) plus the design's env block |
 | Micro-XRCE-DDS link | USB serial (`/dev/ttyACM0`) |
 | LiDAR | LD19 on the robot computer's USB (`/dev/ttyUSB0`, 230400 baud) |
 | Status | ⬜ the config builds and its board passes the bench matrix in simulation mode; the full robot has not run on this config yet |
@@ -44,7 +44,7 @@ Yours will be close but not identical: check it with the
 
 | Part | Notes |
 |---|---|
-| Raspberry Pi Pico 2 | The base controller. A Pico 2 W runs the `pico2w` image: set **Base Controller** to `pico2w` (the Web UI adopts a running W board as its exact variant) |
+| Raspberry Pi Pico 2 | The base controller. A Pico 2 W runs the `pico2w` firmware: set **Base Controller** to `pico2w` (the Web UI adopts a running W board as its exact variant) |
 | 4 × AT8236 motor driver modules | Two-PWM, one per wheel; or two dual-channel boards |
 | An MC200 4WD mecanum chassis kit | 80 mm mecanum wheels, four 25 mm DC gear motors with Hall encoders (9–12 V; encoder outputs at 3.3 V, or level-shifted), 200 × 150 mm plates. Mount the wheels in the X pattern — the rollers form an X seen from above: [Mecanum X-Pattern Wheel Setup](Building-a-Real-Robot#mecanum-x-pattern-wheel-setup) |
 | ICM-20948 breakout | 9-axis IMU with the AK09916 magnetometer inside |
@@ -113,7 +113,7 @@ The order is [[Building a Real Robot|Building-a-Real-Robot]]'s; this page fills 
 
 1. **Install the cockpit** on the robot computer: [[Installation & Docker|Installation-and-Docker]].
 2. **Prove the bare Pico 2.** Plug it in alone. The header names the silicon (`RP2350`). Press
-   **🚀 Start 1-Click** to flash the release image and run the whole robot in
+   **🚀 Start 1-Click** to flash the release firmware and run the whole robot in
    [[simulation mode|Simulation-Mode-and-the-Bare-Module]]. The run should end with a saved map.
 3. **Name your robot and apply the design.** Type a name for your robot in the header's
    [[Robot field|Web-UI-Layout#1-application-header]] and press Enter, then pick *Raspberry Pi Pico 2 on the MC200 mecanum kit (4WD, real hardware)* under

@@ -279,11 +279,11 @@ reflash): a bring-up step's **Save**, and **Back to robot** when the env names a
   simulated pack. It exists on the Sim MCU only; a real board's tool always uses real parts.
 * **The Arduino UNO Q** opens its tool when the cockpit runs on the board itself (its STM32 is on
   `/dev/ttyHS1`); elsewhere the panel says so.
-* **Firmware image** (folded away): **Flash MCU** writes the distro-independent release image
+* **Firmware image** (folded away): **Flash MCU** writes the distro-independent release firmware
   for the board, then the env; **Build** compiles it. A Wi-Fi robot off the cable is written over
   the air, found by its name ([[A Wi-Fi robot leaves the cable|Building-a-Real-Robot#a-wi-fi-robot-leaves-the-cable]]);
   the UNO Q through `flash_mcu.py` over SWD like the other boards (the release's
-  `unoq` image, fetched, or the copy here when offline, and a fresh env block from the
+  `unoq` firmware, fetched, or the copy here when offline, and a fresh env block from the
   robot's config), its output streamed to the console. On the Sim MCU there is no board to build
   or flash.
 * **🔋 ESP32 ADC Calibration Studio** (only on a board with a DAC, the classic ESP32; elsewhere a

@@ -283,7 +283,7 @@ All of them raycast from `geometry.laser.x`, so the scan and the `base_link → 
 agree whichever side produced it.
 
 > [!NOTE]
-> **An ESP32-S3 DevKit has two USB ports; the bare config uses the native one.** The S3 image
+> **An ESP32-S3 DevKit has two USB ports; the bare config uses the native one.** The S3 firmware
 > puts its console and Micro-XRCE-DDS on the **native USB** port (`/dev/ttyACM0`), and the generated
 > `bare_esp32s3` config says so (`serial_port: /dev/ttyACM0`, `console: usb`). The UART port is
 > the option, set per board: `console: uart0` with `serial_port: /dev/ttyUSB0`, as the Yahboom
@@ -325,7 +325,7 @@ the wheels, and this robot's config simulates them`: `motor`, `motors`, `ramp` a
 simulated wheels, `adc` on a simulated battery. The tool uses real parts only (on a board; the
 Sim MCU's walkthrough mode, `COCKPIT_TOOL_SIM_WALK=1`, uses its models), so `sensors`
 reports what is really on the bus, never a simulated IMU. On a real robot's config nothing is
-simulated and nothing is refused. The tool is in [the one image](The-Env-Partition-and-Prebuilt-Images),
+simulated and nothing is refused. The tool is in [the single firmware binary](The-Env-Partition-and-Prebuilt-Images),
 so reaching it needs no env write and no reflash: type `tool` at boot (or press **Enter tool** on
 Hardware Tests), and `base` goes back to the robot firmware.
 

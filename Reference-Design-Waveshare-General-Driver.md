@@ -16,7 +16,7 @@ Photo: Waveshare, [General Driver for Robots](https://www.waveshare.com/wiki/Gen
 | Config | `gendrv_config.yaml` |
 | Drivetrain | 2WD differential (the shared default chassis) |
 | MCU | ESP32-WROOM-32 |
-| Firmware image | `esp32` / `esp32` / `esp32` (the plain ESP32 release) plus the design's env block |
+| Release firmware | `esp32` / `esp32` / `esp32` (the plain ESP32 release) plus the design's env block |
 | Micro-XRCE-DDS link | USB serial through the on-board CP2102N at **1.5 Mbaud**, or Wi-Fi (`udp4`) |
 | LiDAR | LD19 on the board's LiDAR connector; the robot computer reads it through the board's own LiDAR USB-C port, and a jumper from **LIDAR** to **IO4** gives the ESP32 the same line |
 | Status | ✅ bench board: serial and Wi-Fi, both distros, in simulation mode; a real LD19 on a real robot has also run |

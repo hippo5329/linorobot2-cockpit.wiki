@@ -26,7 +26,7 @@ application image reads it at boot.
 |---|---|---|
 | ESP32, ESP32-S3 | `0x3FF000` | the `env` row of `firmware/common/partitions_lino.csv` (4 MB layout), a `spiffs`-subtype partition so it can be written over the air; the firmware finds it by name |
 | RP2040 (Pico, Pico W) | `0x1FF000` (XIP `0x101FF000`) | last sector of 2 MB, the sector arduino-pico reserves above the sketch |
-| RP2350 (Pico 2, Pico 2 W, XRP) | `0x3FF000` (XIP `0x103FF000`) | last sector of 4 MB; the XRP runs the Pico 2 W image, so its env goes to the same place |
+| RP2350 (Pico 2, Pico 2 W, XRP) | `0x3FF000` (XIP `0x103FF000`) | last sector of 4 MB; the XRP runs the Pico 2 W firmware, so its env goes to the same place |
 
 ```mermaid
 flowchart TB
@@ -152,15 +152,15 @@ before GitHub; a mirror that is down or lacks the tag costs a few seconds, and t
 goes to GitHub. The archive is checked against its manifest either way.
 
 Only the current release is kept published: a datestamped release is superseded as soon as the
-next one is cut, and the old archives and Docker tags are removed so nothing can quietly fetch
-a stale image. The `VERSION` file ending in `-dev` — what a checkout of `main` carries — means
+next one is cut, and the old firmware archives and Docker tags are removed so nothing can quietly
+fetch a stale release. The `VERSION` file ending in `-dev` — what a checkout of `main` carries — means
 "the newest published release", so you get the current release rather than a 404.
 
 > [!NOTE]
-> The pipeline fetches the image fresh on every run when the network allows; the cached copy is
-> an offline fallback, not a fast path. This is deliberate — it removes the "flashed last week's
-> firmware and was told nothing" failure. **Jazzy**, **Lyrical** and **Rolling** are all served by the same native image for
-> every profile.
+> The pipeline fetches the release firmware fresh on every run when the network allows; the cached
+> copy is an offline fallback, not a fast path. This is deliberate — it removes the "flashed last
+> week's firmware and was told nothing" failure. **Jazzy**, **Lyrical** and **Rolling** are all
+> served by the same native firmware binary for every profile.
 
 > [!WARNING]
 > **`flash_mcu.py --prebuilt <profile>` does not fetch.** It flashes whatever is already in

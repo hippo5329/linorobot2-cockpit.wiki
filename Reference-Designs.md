@@ -62,7 +62,7 @@ built one subsystem at a time, each proved by its own tool:
 Each design has its own page with its pins and a step-by-step setup; most also have a photo, a wiring
 diagram and a parts list:
 
-| Design | Drivetrain | MCU | Motor driver | IMU | LiDAR | Micro-XRCE-DDS link | Firmware image | Config | On real hardware |
+| Design | Drivetrain | MCU | Motor driver | IMU | LiDAR | Micro-XRCE-DDS link | Release firmware | Config | On real hardware |
 |---|---|---|---|---|---|---|---|---|---|
 | [Waveshare General Driver](Reference-Design-Waveshare-General-Driver) | 2WD | [ESP32](Home#supported-microcontrollers) | [TB6612FNG](Pin-Matrix-and-Wiring#motor-driver-schemes), driven two-PWM | [QMI8658](Sensors-and-Maps#supported-sensors) + AK09918 mag | [LD19](Sensors-and-Maps#which-lidar) via `LIDAR_RXD` | USB serial (CP2102N, 1.5 Mbaud) or Wi-Fi | `esp32` | `gendrv_config.yaml` | ✅ bench board, serial and Wi-Fi |
 | [Yahboom YB-EET01 V2.0](Reference-Design-Yahboom-YB-EET01) | 4WD mecanum, MC200 kit | [ESP32-S3](Home#supported-microcontrollers) | [AT8236](Pin-Matrix-and-Wiring#motor-driver-schemes) | [ICM-42670-P](Sensors-and-Maps#supported-sensors) | [MS200](Sensors-and-Maps#which-lidar) (bundled) or LD19 on the LiDAR header (GPIO 35) | Wi-Fi (`udp4`); USB (CP2102, `console: uart0`) for the first flash | `esp32s3` | `yb_eet01_config.yaml` | ✅ real robot (mecanum), Nav2 over Wi-Fi |
@@ -77,7 +77,7 @@ diagram and a parts list:
 
 Between them the designs cover all three drivetrains. Change one with the **Base** tab's drivetrain
 field; saving re-derives the Nav2 limits for it (unless `kinematics.auto_nav2_limits` is `false`).
-Each firmware image is distro-independent: the same binary serves `jazzy`, `lyrical` and `rolling` over `geometry_msgs/msg/TwistStamped` on `/cmd_vel` with no reflash and no `env` change (legacy unstamped `Twist` publishers go through the host-side `twist_to_stamped` bridge on `/cmd_vel_unstamped`). Before anything is wired, run your robot with **No design**: a bare
+Each release firmware is distro-independent: the same binary serves `jazzy`, `lyrical` and `rolling` over `geometry_msgs/msg/TwistStamped` on `/cmd_vel` with no reflash and no `env` change (legacy unstamped `Twist` publishers go through the host-side `twist_to_stamped` bridge on `/cmd_vel_unstamped`). Before anything is wired, run your robot with **No design**: a bare
 module of the board in [[simulation mode|Simulation-Mode-and-the-Bare-Module]].
 For a board that is not listed, start from the [[bare module|Simulation-Mode-and-the-Bare-Module]] of its
 MCU and fill in the [[pin matrix|Pin-Matrix-and-Wiring]].

@@ -78,7 +78,7 @@ The 1-Click pipeline (`scripts/one_click_pipeline.py`) — its stages, every fla
 # Probe board firmware identity, build timestamp, and env partition status
 python3 scripts/mcu_probe.py --env pico2 --port /dev/ttyACM0
 
-# Fetch prebuilt release image
+# Fetch prebuilt release firmware
 python3 scripts/fetch_prebuilt.py pico2
 
 # Flash firmware and apply configuration block
@@ -156,10 +156,10 @@ At every bringup, `scripts/gen_robot_description.py` evaluates the `kinematics:`
 
 ### Board Profiles & Compilation Environments
 
-The supported boards and their release images are listed in [[Home|Home#supported-microcontrollers]]. Three build facts are not:
+The supported boards and their release firmwares are listed in [[Home|Home#supported-microcontrollers]]. Three build facts are not:
 
-- The RP2 family is **four variants, four profiles per distro**: `pico` / `pico2` are the plain boards (board `rpipico` / `rpipico2`, no `-D PICO_CYW43_SUPPORTED`, built without `-D HAS_WIFI` — no Wi-Fi, syslog or OTA code compiled in), `picow` / `pico2w` are the W boards. Each profile's `pio_env` matches the board it ships for, so a flash's record lines up with the probe; the one board whose probe name and image env still differ is the SparkFun XRP Controller, which probes as `xrp` but runs the `pico2w` image (its record is `pico2w_<port>`; `stamp_for()`'s fallback to the manifest's `pio_env` stays for it).
-- A plain Pico or Pico 2 enumerates as its own silicon, and its image prints no `radio=`; a running W board enumerates under its own USB pid and is adopted as the exact variant. A W image's `radio=` is still checked against the config's `mcu`, and a flash whose config disagrees stops with `[NO RADIO]` (a W config on a plain board) or `[IS A W]` (a plain config on a W). See [[The Env Partition|The-Env-Partition-and-Prebuilt-Images#what-this-buys-you]]. The flasher's `--env` follows the config's `mcu`: `pico2` for the Pico 2 mecanum design.
+- The RP2 family is **four variants, four profiles**: `pico` / `pico2` are the plain boards (board `rpipico` / `rpipico2`, no `-D PICO_CYW43_SUPPORTED`, built without `-D HAS_WIFI` — no Wi-Fi, syslog or OTA code compiled in), `picow` / `pico2w` are the W boards. Each profile's `pio_env` matches the board it ships for, so a flash's record lines up with the probe; the one board whose probe name and firmware env still differ is the SparkFun XRP Controller, which probes as `xrp` but runs the `pico2w` firmware (its record is `pico2w_<port>`; `stamp_for()`'s fallback to the manifest's `pio_env` stays for it).
+- A plain Pico or Pico 2 enumerates as its own silicon, and its firmware prints no `radio=`; a running W board enumerates under its own USB pid and is adopted as the exact variant. A W firmware's `radio=` is still checked against the config's `mcu`, and a flash whose config disagrees stops with `[NO RADIO]` (a W config on a plain board) or `[IS A W]` (a plain config on a W). See [[The Env Partition|The-Env-Partition-and-Prebuilt-Images#what-this-buys-you]]. The flasher's `--env` follows the config's `mcu`: `pico2` for the Pico 2 mecanum design.
 - The Sim MCU is the `hostfw` stage of the robot image's Dockerfile, so it ships inside the image rather than as a release archive.
 
 ### Silicon Quirks & Traps
@@ -170,7 +170,7 @@ The supported boards and their release images are listed in [[Home|Home#supporte
 3. **ESP32 UART Bandwidth Bottleneck**:
    Carrying the scan over Micro-XRCE-DDS (`raw_scan`, the `topic` sink) at 921,600 baud alongside the 50 Hz odometry and IMU drops every topic on an ESP32 to 40–45 Hz (about 33 Hz on a GenDrv that also reads four I2C sensors). An RP2 holds 50 Hz with `/raw_scan` at 85–100 Hz on the same setting. So a bare module's scan defaults to `topic` on an RP2 or an ESP32-S3 (native USB), and to `serial` on any other ESP32 (LIDAR_RXD to a USB bridge; `gen_bare_config._bare_comm_mode`). A real ESP32 robot sends it by the radio (`udp`), or the LiDAR goes on the robot computer's own USB port, as on the Pico 2 mecanum reference.
 4. **One RP2350 Image for the A and B Packages**:
-   The `pico2w` image also runs an RP2350B board such as the SparkFun XRP; what differs by package is decided at run time. Details: [[Reference Designs|Reference-Design-SparkFun-XRP#firmware-the-pico-2-w-image-with-an-xrp-env-block]].
+   The `pico2w` image also runs an RP2350B board such as the SparkFun XRP; what differs by package is decided at run time. Details: [[Reference Designs|Reference-Design-SparkFun-XRP#firmware-the-pico-2-w-firmware-with-an-xrp-env-block]].
 5. **Firmware Hazard Safety Stop**:
    Off by default. When `base_controller.safety_stop.enabled` is true and real HC-SR04 sonar pins are wired (`sonar.trigger` and `sonar.echo`; a simulated range never brakes), the firmware control loop enforces a forward emergency brake every control cycle. If an obstacle is detected within `safety_stop.range_m` (default 0.25 m), forward linear velocity is zeroed immediately in firmware, preventing collisions even if the robot computer wedged or ROS 2 disconnected. Reverse and rotational commands remain permitted to allow clearing the obstacle.
 

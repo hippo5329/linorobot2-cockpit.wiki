@@ -14,7 +14,7 @@
 | Drivetrain | 4WD mecanum on the **MC200** chassis kit (holonomic): 80 mm mecanum wheels, four 25 mm gear motors with Hall encoders |
 | Robot computer | The board's own Qualcomm QRB2210 (4 × Cortex-A53, Debian) |
 | MCU | The board's STM32U585 (Cortex-M33, 160 MHz), running Zephyr |
-| Firmware image | `unoq` — one distro-independent Zephyr release archive (`firmware.elf`, `firmware.bin`), flashed over SWD from the board itself; or built from `firmware/zephyr/unoq` |
+| Firmware | `unoq` — one distro-independent Zephyr release archive (`firmware.elf`, `firmware.bin`), flashed over SWD from the board itself; or built from `firmware/zephyr/unoq` |
 | Micro-XRCE-DDS link | The board's internal UART, `/dev/ttyHS1`, at 4 Mbaud |
 | LiDAR | LD19 on the MCU (D0), sent to the robot computer as `raw_scan` |
 | Status | ✅ on a real MC200: Nav2 goals with SLAM and a real LD19, its speeds checked against the LiDAR; ✅ 1-Click and exploration in simulation mode on the board, jazzy and lyrical |
@@ -60,7 +60,7 @@ Your MC200 will be close but not identical: run the
 | Arduino Modulino Movement, or a BNO085 breakout | On the Qwiic connector; found by the boot scan (`imu: AUTO`) |
 | LD19 LiDAR | TX to D0; its 5 V from a **separate supply** (the motor driver's 5 V output, or a 5 V buck converter on the pack), never the UNO Q's 5 V pin; its GND joined to the board's GND |
 | Battery | For the motors through the drivers; the board itself runs from USB-C 5 V / 3 A or VIN 7–24 V |
-| A PC with Docker (optional) | Only to build the firmware yourself: the 1-Click fetches the release image, and the board does not build it |
+| A PC with Docker (optional) | Only to build the firmware yourself: the 1-Click fetches the release firmware, and the board does not build it |
 
 ---
 
@@ -77,7 +77,7 @@ runs them on a PC. So everything a board does, the UNO Q does:
 
 | | |
 |---|---|
-| Release | Every release carries one `linorobot2-firmware-unoq.tar.gz`: `firmware.elf`, `firmware.bin` and a `manifest.json` with checksums, the commit and the env-block address. One distro-independent image (`FW_ROS_DISTRO=native`): subscribes to `geometry_msgs/msg/TwistStamped` on `/cmd_vel` across Jazzy, Lyrical, and Rolling with zero `env` change (verified on the image's bytes before publishing) |
+| Release | Every release carries one `linorobot2-firmware-unoq.tar.gz`: `firmware.elf`, `firmware.bin` and a `manifest.json` with checksums, the commit and the env-block address. One distro-independent firmware binary (`FW_ROS_DISTRO=native`): subscribes to `geometry_msgs/msg/TwistStamped` on `/cmd_vel` across Jazzy, Lyrical, and Rolling with zero `env` change (verified on the binary's bytes before publishing) |
 | Build it yourself | `firmware/zephyr/unoq/build.sh <workdir>` (Zephyr 4.4, in Zephyr's CI container), then `scripts/package_unoq.py <workdir>/build-fw` for the same layout as the release |
 | Flash | From the UNO Q's own Linux side, over SWD with the board's OpenOCD (`/opt/openocd`); the env block goes in the last flash page (`0x081FE000`) |
 | Micro-XRCE-DDS link | `/dev/ttyHS1` at **4 Mbaud**, the LPUART's hardware FIFOs on, interrupt-driven; at 115200 one odometry message would outlast the 20 ms control period |
@@ -147,7 +147,7 @@ through a whole SLAM and Nav2 run and on a low pack.
 ## Setup, step by step
 
 The 1-Click flashes the UNO Q's STM32 itself, over SWD from the board's own Linux: it identifies the
-MCU, asks its flash whether it already holds this release's `unoq` image (OpenOCD's
+MCU, asks its flash whether it already holds this release's `unoq` firmware (OpenOCD's
 `verify_image`), installs the image when it does not, writes the env block from your config on every
 run (read back and compared), and resets the MCU into it. Then bringup, SLAM and Nav2 run on the board.
 
@@ -198,7 +198,7 @@ run (read back and compared), and resets the MCU into it. Then bringup, SLAM and
    **No design**: your robot is then a bare module of the UNO Q's STM32, every device simulated,
    and the header's badge stays on **🧪 Simulation**. The design comes in step 7, once the robot
    is wired.
-6. **Press 🚀 Start 1-Click.** The run fetches the distro-independent `unoq` image, flashes
+6. **Press 🚀 Start 1-Click.** The run fetches the distro-independent `unoq` firmware, flashes
    it if the MCU holds another image, writes the env, and goes on to bringup, SLAM and Nav2. Its
    progress, stage by stage with times, is in `logs/latest/progress.log`.
 7. **The real robot:** wire it as above, then select the *Arduino UNO Q* design under **Reference

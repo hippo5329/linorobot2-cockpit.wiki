@@ -13,7 +13,7 @@
 | Config | `cytron_maker_pi_rp2040_config.yaml` |
 | Drivetrain | 2WD differential (the one default chassis) |
 | MCU | RP2040, 2 MB flash, native USB |
-| Firmware image | `pico` / `pico` / `pico` plus the design's env block |
+| Release firmware | `pico` / `pico` / `pico` plus the design's env block |
 | Micro-XRCE-DDS link | USB serial (the RP2040's native USB, 921600 baud) |
 | LiDAR | LD19 on the robot computer's USB (`/dev/ttyUSB0`, 230400 baud) |
 | Status | ⬜ from the vendor's documentation; not yet run on a board |

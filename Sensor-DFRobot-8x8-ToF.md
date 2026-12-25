@@ -183,7 +183,7 @@ A config with both, a simulated LD19 included, is refused by bringup and by the 
 
 **Connected to the MCU** (`connection: i2c`, Gravity connector to the board's I2C bus) the firmware reads
 the board at that address and sends each frame to the robot computer, which makes the point cloud. Any
-board's image reads it; nothing to compile.
+board's firmware reads it; nothing to compile.
 
 **Connected over USB** it looks exactly like a Raspberry Pi Pico. The port named in `usb_port` is shown as
 a ToF, never as a board, and the cockpit refuses to flash it.
@@ -200,7 +200,7 @@ view: cover one edge of the lens and see which zones drop to check.
   zones exactly 4000. The cockpit's node read it and published `tof/points` at 15 Hz.
 - **In simulation**: bringup with a ToF-only robot publishes `tof/points` and `/scan` at 15 Hz in
   `tof_link`.
-- **On the MCU's I2C**: the driver is built into every board's image; not yet run with a board wired to one.
+- **On the MCU's I2C**: the driver is built into every board's firmware; not yet run with a board wired to one.
 - **Not done yet**: a ranging check against a measured target, and a drive with it on a robot.
 
 ---

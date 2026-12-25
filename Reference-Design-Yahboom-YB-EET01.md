@@ -12,7 +12,7 @@ page. The photo there is Yahboom's; this wiki does not copy it.
 | Config | `yb_eet01_config.yaml` |
 | Drivetrain | 4WD mecanum, the **MC200** kit (a skid steer on the same pins: `skid_steer` on **Base**; 2WD by setting channels 3 and 4 to `-1`) |
 | MCU | ESP32-S3 (Xtensa dual-core, 240 MHz), 4 MB flash |
-| Firmware image | `esp32s3` / `esp32s3` / `esp32s3` plus the design's env block |
+| Release firmware | `esp32s3` / `esp32s3` / `esp32s3` plus the design's env block |
 | Micro-XRCE-DDS link | Wi-Fi (`transport: udp4`): there is no robot computer on the robot; the USB cable (CP2102, `console: uart0`) is for the first flash |
 | LiDAR | The bundled Oradar MS200, or an LD19, on the board's LiDAR header (data in on GPIO 35); the board forwards it over Wi-Fi (`lidar.comm_mode: udp`, port 8889) |
 | Status | ✅ real robot (MC200 mecanum): Nav2 1-Click and drive suite over Wi-Fi, an LD19 on the header |
@@ -192,7 +192,7 @@ The order is [[Building a Real Robot|Building-a-Real-Robot]]'s; this page fills 
 
 1. **Install the cockpit** on the computer that will run the robot over Wi-Fi: [[Installation & Docker|Installation-and-Docker]].
 2. **Prove the bare board first.** Plug in the board alone. The header names the silicon (`ESP32-S3`).
-   Press **🚀 Start 1-Click** to flash the release image and run the whole robot in
+   Press **🚀 Start 1-Click** to flash the release firmware and run the whole robot in
    [[simulation mode|Simulation-Mode-and-the-Bare-Module]]. The run should end with a saved map.
 3. **Name your robot and apply the design.** Type a name for your robot in the header's
    [[Robot field|Web-UI-Layout#1-application-header]] and press Enter, then pick *Yahboom microROS Control Board (YB-EET01-V2.0, ESP32-S3), MC200 mecanum* under

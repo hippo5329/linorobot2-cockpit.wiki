@@ -40,7 +40,7 @@ boards and shows a note in its place.
 ## What it does
 
 `adc` is one of the [tool](Building-a-Real-Robot#the-tool-test-sensors-and-motors)'s commands, in
-the same [firmware image](The-Env-Partition-and-Prebuilt-Images) as the robot firmware — no
+the same [release firmware](The-Env-Partition-and-Prebuilt-Images) as the robot firmware — no
 separate flash and no env write. It:
 
 1. sweeps the ESP32's **DAC** output pin across its range,

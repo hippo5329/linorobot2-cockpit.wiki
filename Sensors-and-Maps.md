@@ -8,7 +8,7 @@ under `base_controller`.
 
 ## Supported sensors
 
-Every driver below is in every firmware image. At boot the firmware scans the I2C bus, names
+Every driver below is in every release firmware. At boot the firmware scans the I2C bus, names
 what it finds over serial (`[i2c] IMU: the bus says MPU6050 at 0x68 …`) and starts that
 driver, so `sensors.imu` and `sensors.mag` are a fallback: **the bus wins**. A part with no
 I2C address (sonar, battery divider) is enabled by giving it pins.
