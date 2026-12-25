@@ -35,6 +35,7 @@
 * [[ADC Calibration (ESP32)|ADC-Calibration-ESP32]]
 
 ### Reference
+* [[Native XRCE-DDS|Native-XRCE-DDS]]
 * [[The Env Partition & Prebuilt Firmware|The-Env-Partition-and-Prebuilt-Images]]
 * [[Technical Details|Technical-Details]]
 * [[Troubleshooting|Troubleshooting]]
