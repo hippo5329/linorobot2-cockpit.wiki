@@ -23,6 +23,12 @@ flowchart LR
 
 ## Why Linorobot2 Cockpit?
 
+- **Native Micro-XRCE-DDS (no micro-ROS dependency).** Replaces `micro_ros_platformio` / `rclc` and
+  `micro_ros_agent` with a lightweight native XRCE-DDS client (`lino_xrce`) and standalone `MicroXRCEAgent`.
+  One distro-independent firmware binary per board serves ROS 2 **Jazzy**, **Lyrical**, and **Rolling**
+  without reflashing, saves **22–45% static RAM** (~30–42 KB) and **6–35% Flash** (~76–99 KB), and
+  sustains **50 Hz** default / **83–199 Hz** uncapped `odom + imu` telemetry (**550–836 Hz** simple topics).
+  See [[Native XRCE-DDS|Native-XRCE-DDS]].
 - **One click from a bare board to a saved map.** The cockpit detects the MCU, flashes prebuilt Micro-XRCE-DDS
   firmware, writes the robot's settings into the board's 4 KB [`env` partition](#words-youll-see), starts `micro_xrce_agent` (MicroXRCEAgent),
   checks every topic's rate, brings up SLAM Toolbox and Nav2, maps the room, runs an eight-manoeuvre drive
