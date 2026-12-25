@@ -267,8 +267,8 @@ The Nav2 velocity and acceleration limits are derived from this model (on by def
 | `raw_scan` | `std_msgs/msg/UInt8MultiArray` | per LiDAR packet batch | Best-Effort | LiDAR bytes for the robot computer's LD driver (`lidar.comm_mode: topic`); the driver publishes `scan` |
 
 ### Subscribed Topics
-- `cmd_vel`: `geometry_msgs/msg/Twist` on ROS 2 Jazzy; `geometry_msgs/msg/TwistStamped` on ROS 2 Lyrical and Rolling. The native image links both types and picks one at run time from the env partition's `stamped_cmd_vel` key (`0` / `1`, or `auto` resolved from `ROS_DISTRO`) — no reflash per distro.
-- `cmd_vel_unstamped`: Auxiliary teleop topic accepted when running under Lyrical or Rolling.
+- `cmd_vel`: `geometry_msgs/msg/TwistStamped` across all ROS 2 distros (Jazzy, Lyrical, and Rolling) — no reflash and no `env` partition change when switching distros.
+- `cmd_vel_unstamped`: Legacy unstamped `geometry_msgs/msg/Twist` input handled on the host by `scripts/twist_to_stamped.py` (launched by `bringup.launch.py`), which stamps and forwards commands to `cmd_vel`.
 
 ### Multi-Robot Namespacing
 `base_controller.topic_prefix` moves a robot's topics under `/<prefix>/` and prefixes its frame names: [[Multi-Robot Namespacing|Multi-Robot-Namespacing#how-it-works]].

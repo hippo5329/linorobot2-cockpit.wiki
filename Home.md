@@ -37,7 +37,7 @@ flowchart LR
   with simulated motors, IMU and LiDAR, including DC-motor physics and battery sag, so the whole navigation
   stack is qualified before you solder. See [[Simulation Mode & the Bare Module|Simulation-Mode-and-the-Bare-Module]].
 - **No compiler needed.** Releases ship flashable firmware for every supported board and Docker images for
-  ROS 2 **Jazzy**, **Lyrical** and **Rolling**, amd64 and arm64. One distro-independent firmware binary per board serves all three: switching distro only rewrites the `stamped_cmd_vel` key in the `env` partition.
+  ROS 2 **Jazzy**, **Lyrical** and **Rolling**, amd64 and arm64. One distro-independent firmware binary per board serves all three with zero reflashing and zero `env` changes.
 - **Wi-Fi robots leave the cable.** An ESP32 or ESP32-S3 on Wi-Fi is flashed over USB once; after that the
   cockpit finds it by name and writes its firmware and settings over the air, and its test tools report
   back over Wi-Fi. See [[A Wi-Fi robot leaves the cable|Building-a-Real-Robot#a-wi-fi-robot-leaves-the-cable]].
@@ -93,9 +93,10 @@ Every page is also in the sidebar. New to ROS 2 robots? The words the pages use 
 | **Arduino UNO Q** | STM32U585 (Cortex-M33), on Zephyr; the board's QRB2210 is the robot computer | `unoq` (single Zephyr binary), flashed over SWD from the board | The board's internal UART (`/dev/ttyHS1`), 4 Mbaud | [Arduino UNO Q](Reference-Design-Arduino-UNO-Q) |
 | **Sim MCU** | none: the firmware runs on the robot computer | built into the image (single native binary) | Micro-XRCE-DDS over UDP | — |
 
-Each release image is distro-independent: the same binary serves `jazzy`, `lyrical` and `rolling`, and the
-`/cmd_vel` type (`Twist` vs `TwistStamped`) is chosen at run time from the `env` partition's
-`stamped_cmd_vel` key. A Rolling stack builds its missing SLAM and Nav2 packages from source:
+Each release image is distro-independent: the same binary serves `jazzy`, `lyrical` and `rolling`
+over `geometry_msgs/msg/TwistStamped` on `/cmd_vel` (with a host-side `twist_to_stamped` bridge on
+`/cmd_vel_unstamped` for legacy unstamped publishers), with no reflash and no `env` change when
+switching distros. A Rolling stack builds its missing SLAM and Nav2 packages from source:
 [[Installation & Docker|Installation-and-Docker#building-a-ros-2-rolling-image-missing-apt-packages-built-from-source]].
 Any of these boards also runs as a
 [[bare module|Simulation-Mode-and-the-Bare-Module]] with nothing wired. Per-MCU pin rules are in

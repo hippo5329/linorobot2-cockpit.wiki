@@ -9,6 +9,23 @@ self-hosted forge first, the firmware and images are built and tested from
 there, and the same tag is then published on GitHub as a regular (non-
 prerelease) release. Historical entries below keep their original `rc-*` tags.
 
+## 20261225.3 — 2026-12-25
+
+- **Unified stamped-only `/cmd_vel` across all distros (zero `env` change).** Firmware and
+  `sim_base_node` now subscribe only to `geometry_msgs/msg/TwistStamped` on `cmd_vel` across
+  **Jazzy**, **Lyrical**, and **Rolling** (`MAX_SUBSCRIPTIONS` reduced from 2 to 1; the
+  `stamped_cmd_vel` env-partition key is no longer needed). Switching between Jazzy, Lyrical,
+  and Rolling requires neither reflashing nor rewriting the 4 KB `env` partition — verified on
+  physical ESP32, RP2040, and RP2350 boards across all three distros with a single flash.
+- **Host-side `twist_to_stamped` helper node.** `launchers/bringup.launch.py` now starts
+  `scripts/twist_to_stamped.py`, which bridges legacy unstamped `geometry_msgs/msg/Twist`
+  publishers on `cmd_vel_unstamped` into `TwistStamped` on `cmd_vel` (respecting
+  `topic_prefix` / `frame_prefix`), while Nav2 and stamped publishers talk directly to
+  `cmd_vel`.
+- **Nav2 & teleop default to stamped `/cmd_vel` on every distro.** `launchers/nav2.launch.py`,
+  the web UI teleop, gamepad publisher, and `one_click_pipeline.py` now use `TwistStamped` by
+  default on Jazzy as well as Lyrical and Rolling.
+
 ## 20261225.2 — 2026-12-25
 
 - **Native `lino_xrce` replaces the per-distro micro-ROS build.** The firmware now compiles

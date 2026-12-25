@@ -77,7 +77,7 @@ diagram and a parts list:
 
 Between them the designs cover all three drivetrains. Change one with the **Base** tab's drivetrain
 field; saving re-derives the Nav2 limits for it (unless `kinematics.auto_nav2_limits` is `false`).
-Each firmware image is distro-independent: the same binary serves `jazzy`, `lyrical` and `rolling`, and the `/cmd_vel` type is chosen at run time from the env partition's `stamped_cmd_vel` key. Before anything is wired, run your robot with **No design**: a bare
+Each firmware image is distro-independent: the same binary serves `jazzy`, `lyrical` and `rolling` over `geometry_msgs/msg/TwistStamped` on `/cmd_vel` with no reflash and no `env` change (legacy unstamped `Twist` publishers go through the host-side `twist_to_stamped` bridge on `/cmd_vel_unstamped`). Before anything is wired, run your robot with **No design**: a bare
 module of the board in [[simulation mode|Simulation-Mode-and-the-Bare-Module]].
 For a board that is not listed, start from the [[bare module|Simulation-Mode-and-the-Bare-Module]] of its
 MCU and fill in the [[pin matrix|Pin-Matrix-and-Wiring]].

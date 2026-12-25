@@ -184,8 +184,8 @@ compiled from `firmware/src/main.cpp` against `lino_xrce` (Micro-XRCE-DDS-Client
 only, no ROS 2 client libraries), speaking UDP4 to `MicroXRCEAgent` (`micro_xrce_agent`) — the
 path an ESP32 takes over Wi-Fi — and its own LD19 emulator streams to the LiDAR driver. So a
 boardless run still goes through Micro-XRCE-DDS, the agent, the XRCE session and the LiDAR
-driver, with the same wheel model, sensor noise and env keys as a flashed board, and the
-`/cmd_vel` type comes from the env block's `stamped_cmd_vel` like a real board's. From a shell:
+driver, with the same wheel model, sensor noise, env keys, and stamped `/cmd_vel` contract as a
+flashed board. From a shell:
 
 ```bash
 python3 scripts/one_click_pipeline.py --controller sim

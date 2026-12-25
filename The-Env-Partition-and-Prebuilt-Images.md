@@ -38,8 +38,7 @@ flowchart TB
     env -->|read at boot| app
 ```
 
-The firmware's only compile-time `#if`s are about the **silicon** (RP2040 vs ESP32)
-or the run-time `stamped_cmd_vel` choice (`Twist` vs `TwistStamped`) — never about a particular robot.
+The firmware's only compile-time `#if`s are about the **silicon** (RP2040 vs ESP32) — never about a particular robot or ROS 2 distro.
 
 ## What this buys you
 
@@ -123,8 +122,9 @@ Each release publishes **one distro-independent flashable archive per board prof
 family is four (`pico`, `picow`, `pico2`, `pico2w`), beside `esp32` and `esp32s3`: six profiles,
 not six boards × three distros — and Docker images for the ROS 2 stack. The firmware is built
 directly on eProsima Micro-XRCE-DDS-Client + Micro-CDR through the in-tree `lino_xrce` library
-(`FW_ROS_DISTRO=native`), linking both `/cmd_vel` types. The cockpit fetches the right one for
-your board:
+(`FW_ROS_DISTRO=native`), subscribing to `geometry_msgs/msg/TwistStamped` on `/cmd_vel` across
+all distros (with a host-side `twist_to_stamped` bridge on `/cmd_vel_unstamped` for legacy
+unstamped publishers). The cockpit fetches the right one for your board:
 
 ```bash
 python3 scripts/fetch_prebuilt.py pico2            # the profile name is the board name
@@ -139,13 +139,12 @@ it that way: the env block on every run, the application when the board needs it
 **Flash MCU** on Hardware Tests goes through `flash_mcu.py --prebuilt unoq` the same way. See
 [[Arduino UNO Q|Reference-Design-Arduino-UNO-Q#setup-step-by-step]].
 
-**No reflash to change distro.** A flash takes the release profile for the board's env; the
-running stack's distro is carried only by the env partition's `stamped_cmd_vel` key (`0` for
-Jazzy `Twist`, `1` for Lyrical/Rolling `TwistStamped`, `auto` resolved from `ROS_DISTRO` when
-the env is written). Switching from Jazzy to Lyrical or Rolling therefore rewrites the 4 KB env
-block — the application is not rewritten. The manifest's `ros_distro` is `native` for every
-profile. A variant or a copy in `firmware/prebuilt/` beside the release profile is never picked
-in its place.
+**No reflash or env change to switch distro.** Because the firmware subscribes to
+`geometry_msgs/msg/TwistStamped` on `/cmd_vel` on every distro (and `nav2.launch.py` / teleop
+publish `TwistStamped` on Jazzy, Lyrical, and Rolling alike), switching between ROS 2 distros
+requires neither reflashing the application nor rewriting the 4 KB env partition. The
+manifest's `ros_distro` is `native` for every profile. A variant or a copy in
+`firmware/prebuilt/` beside the release profile is never picked in its place.
 
 **A LAN mirror.** `COCKPIT_FIRMWARE_MIRROR`, a comma-separated list of base URLs, names local
 copies of the release assets laid out as `<base>/<tag>/<asset>`. `fetch_prebuilt.py` tries each

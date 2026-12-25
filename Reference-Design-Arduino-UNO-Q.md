@@ -77,7 +77,7 @@ runs them on a PC. So everything a board does, the UNO Q does:
 
 | | |
 |---|---|
-| Release | Every release carries one `linorobot2-firmware-unoq.tar.gz`: `firmware.elf`, `firmware.bin` and a `manifest.json` with checksums, the commit and the env-block address. One distro-independent image (`FW_ROS_DISTRO=native`): both `/cmd_vel` types are linked and the type is chosen at run time from the env block's `stamped_cmd_vel` (Twist on jazzy, TwistStamped on lyrical and rolling), which the release checks on the image's bytes before publishing it |
+| Release | Every release carries one `linorobot2-firmware-unoq.tar.gz`: `firmware.elf`, `firmware.bin` and a `manifest.json` with checksums, the commit and the env-block address. One distro-independent image (`FW_ROS_DISTRO=native`): subscribes to `geometry_msgs/msg/TwistStamped` on `/cmd_vel` across Jazzy, Lyrical, and Rolling with zero `env` change (verified on the image's bytes before publishing) |
 | Build it yourself | `firmware/zephyr/unoq/build.sh <workdir>` (Zephyr 4.4, in Zephyr's CI container), then `scripts/package_unoq.py <workdir>/build-fw` for the same layout as the release |
 | Flash | From the UNO Q's own Linux side, over SWD with the board's OpenOCD (`/opt/openocd`); the env block goes in the last flash page (`0x081FE000`) |
 | Micro-XRCE-DDS link | `/dev/ttyHS1` at **4 Mbaud**, the LPUART's hardware FIFOs on, interrupt-driven; at 115200 one odometry message would outlast the 20 ms control period |
