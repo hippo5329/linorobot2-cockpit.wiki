@@ -9,7 +9,7 @@ self-hosted forge first, the firmware and images are built and tested from
 there, and the same tag is then published on GitHub as a regular (non-
 prerelease) release. Historical entries below keep their original `rc-*` tags.
 
-## Unreleased (xrce-native)
+## 20261225.2 — 2026-12-25
 
 - **Native `lino_xrce` replaces the per-distro micro-ROS build.** The firmware now compiles
   directly against eProsima Micro-XRCE-DDS-Client + Micro-CDR with generated CDR serializers
