@@ -48,6 +48,16 @@ Measured on real hardware over 10-second `ros2 topic hz` windows:
 | **Raspberry Pi Pico 2 (RP2350)** | USB-CDC | 50.0 Hz | ~192 Hz (`ctrl_ms=5`, USB drain bound) | — |
 | **Arduino UNO Q (Zephyr)** | Serial (4 Mbaud `/dev/ttyHS1`) | 49.7–50.0 Hz | 199.3 Hz (`ctrl_ms=5`) | 739.8 Hz (`ctrl_ms=1`) |
 
+## DDS Interoperability
+
+Because `MicroXRCEAgent` bridges the MCU's XRCE-DDS stream directly onto standard RTPS/DDS on the ROS 2 side, any RTPS-compliant ROS 2 RMW implementation interoperates with the firmware without reflashing or changing the agent:
+
+| RMW Implementation | Jazzy | Lyrical | Rolling | Notes |
+|---|---|---|---|---|
+| **`rmw_fastrtps_cpp`** (Fast DDS, default) | Full | Full | Full | Default cockpit RMW; full discovery, 50 Hz telemetry, closed-loop `/cmd_vel`, EKF, SLAM, and Nav2. |
+| **`rmw_cyclonedds_cpp`** (Eclipse Cyclone DDS) | Full | Full | Full | Verified out of the box with `RMW_IMPLEMENTATION=rmw_cyclonedds_cpp` (and `FASTDDS_DEFAULT_PROFILES_FILE` unset): full topic discovery, **50.0 Hz** `/odom/unfiltered` + `/imu/data`, closed-loop `/cmd_vel`, and **30.0 Hz** EKF (`/odom`) across all three distros. |
+| **`rmw_zenoh_cpp`** (Eclipse Zenoh) | Bridge required | Bridge required | Bridge required | No direct discovery: `MicroXRCEAgent` speaks RTPS/DDS while Zenoh uses a non-RTPS protocol. Use `zenoh-bridge-ros2dds` to bridge RTPS topics onto a Zenoh session. |
+
 ## Related Pages
 
 - [[The Env Partition & Prebuilt Firmware|The-Env-Partition-and-Prebuilt-Images]]
